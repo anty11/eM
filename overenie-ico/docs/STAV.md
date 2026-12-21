@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.48** – Diagnostika „Zoznam PEP – postaviť teraz“ skončila po 150 s (limit čakania panelu): dopyty na Wikidata trvajú spolu
+  1–4 min. Obnova z diagnostiky teraz beží na pozadí po odoslaní odpovede (`after` z next/server, v rámci `maxDuration` 300 s),
+  výsledok ukáže „Zoznam PEP – stav“. Dopyty idú po štyroch súbežne, každý najviac 50 s.
 - **v2.11.47** – Záloha za nedostupný zoznam EÚ: kým zoznam EÚ chýba (výpadok servera EÚ od 17. 12.) a je nastavený
   `DILISENSE_API_KEY`, kontrola `sanctions` preverí každé meno aj u dilisense a započíta jeho sankčné záznamy (EÚ aj ďalšie).
   Volania idú cez pamäť výsledkov (24 h) a mesačný strop (`AML_MONTHLY_LIMIT`, 90); po vyčerpaní alebo výpadku zálohy sa preverenie

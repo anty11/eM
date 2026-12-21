@@ -111,7 +111,7 @@ export async function pepMeta(): Promise<PepMeta | null> {
   return kv().get<PepMeta>(META_KEY).catch(() => null);
 }
 
-export async function runSparql(sparql: string, timeoutMs = 55000): Promise<Binding[]> {
+export async function runSparql(sparql: string, timeoutMs = 50000): Promise<Binding[]> {
   const r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
   if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
   const j = (await r.json()) as { results?: { bindings?: Binding[] } };
@@ -119,7 +119,7 @@ export async function runSparql(sparql: string, timeoutMs = 55000): Promise<Bind
 }
 
 /**
- * Nočná obnova zoznamu PEP. Časti idú po troch (Wikidata povoľuje 5 súbežných dopytov z jednej adresy), každá najviac 55 s. Zoznam sa prepíše, len ak vyšlo aspoň
+ * Nočná obnova zoznamu PEP. Časti idú po štyroch (Wikidata povoľuje 5 súbežných dopytov z jednej adresy), každá najviac 50 s – spolu do ~150 s. Zoznam sa prepíše, len ak vyšlo aspoň
  * 70 % počtu osôb z predchádzajúcej obnovy a časť SK neskončila chybou – inak ostáva predchádzajúci (s chybou v stave).
  */
 export async function buildPep(only?: string[]): Promise<PepMeta> {
@@ -129,9 +129,9 @@ export async function buildPep(only?: string[]): Promise<PepMeta> {
     const qs = Object.entries(pepQueries()).filter(([k]) => !only || only.includes(k));
     const all = new Map<string, SanctionEntry>();
     const parts: PepMeta["parts"] = {};
-    for (let i = 0; i < qs.length; i += 3) {
+    for (let i = 0; i < qs.length; i += 4) {
       await Promise.all(
-        qs.slice(i, i + 3).map(async ([k, q]) => {
+        qs.slice(i, i + 4).map(async ([k, q]) => {
           const t0 = Date.now();
           try {
             const part = parsePep(await runSparql(q.sparql), k);

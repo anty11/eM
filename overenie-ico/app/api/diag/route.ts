@@ -1,5 +1,5 @@
 import { accessStatus, getOvAccess } from "@/lib/access";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { fetchWithTimeout } from "@/lib/http";
 import { handler, requireUser } from "@/lib/auth/guard";
 import { kv } from "@/lib/auth/kv";
@@ -280,7 +280,12 @@ export const GET = handler(async (req) => {
       const { buildPep, pepMeta, loadPepIndex, pepQueries, runSparql } = await import("@/lib/aml/pep");
       const { searchIndex } = await import("@/lib/aml/lists");
       result.before = await pepMeta();
-      if (sourceRaw === "pep-build" || p.get("build") === "1") result.build = await buildPep(p.get("part") ? [p.get("part")!] : undefined).then((m) => m, (e) => ({ error: (e as Error).message }));
+      if (sourceRaw === "pep-build" || p.get("build") === "1") {
+        // dopyty na Wikidata trvajú spolu 1–4 min – obnova beží na pozadí po odoslaní odpovede (after), stav ukáže „Zoznam PEP – stav“
+        const only = p.get("part") ? [p.get("part")!] : undefined;
+        after(() => buildPep(only).then(() => undefined, () => undefined));
+        result.build = { started: true, note: "Zoznam PEP sa stavia na pozadí (1–4 min). Potom spustite „Zoznam PEP – stav“ – ukáže počty po krajinách a prípadné chyby." };
+      }
       else if (p.get("part")) {
         // jedna časť dopytu bez uloženia: počet riadkov a ukážka
         const q = pepQueries()[p.get("part")!];

@@ -22,7 +22,7 @@ const SOURCES = [
   { id: "sanctions", label: "Sankčné zoznamy – stav indexu a náhľad stiahnutých súborov (EÚ, OSN, OFAC, UK)" },
   { id: "sanctions-build", label: "Sankčné zoznamy – postaviť index teraz" },
   { id: "pep", label: "Zoznam PEP – stav, počty po krajinách (meno osoby do poľa Meno = vyhľadanie)" },
-  { id: "pep-build", label: "Zoznam PEP – postaviť teraz (Wikidata, 1–3 min)" },
+  { id: "pep-build", label: "Zoznam PEP – postaviť teraz (beží na pozadí 1–4 min, potom „Zoznam PEP – stav“)" },
   { id: "aml", label: "AML – sankcie a PEP (dilisense; meno osoby do poľa Meno, inak subjekt podľa IČO)" },
   { id: "diskv", label: "Register diskvalifikácií (bez API)" },
   { id: "uvo", label: "ÚVO – zákaz účasti (bez API)" },
