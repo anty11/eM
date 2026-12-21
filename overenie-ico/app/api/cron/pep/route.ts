@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * Denná obnova vlastného zoznamu PEP z Wikidata – Vercel Cron. Chránené CRON_SECRET, ak je nastavený.
+ * Obnova vlastného zoznamu PEP z Wikidata po častiach – Vercel Cron 3× denne (05:50, 07:20, 09:40 UTC); každé spustenie urobí
+ * chýbajúce, zlyhané alebo staršie časti, koľko stihne za ~4 min. Chránené CRON_SECRET, ak je nastavený.
  * Spustiť ručne: Diagnostika → „Zoznam PEP – postaviť teraz“ (admin).
  */
 export async function GET(req: Request) {

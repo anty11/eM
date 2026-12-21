@@ -45,10 +45,12 @@ async function main() {
   assert.deepEqual(jan.dob, ["1975-03-02"]);
   assert.deepEqual(jan.positions, ["poslanec Národnej rady Slovenskej republiky (2023–)", "minister financií Slovenskej republiky (2024–)"]);
 
-  // obnova: všetky časti; malý výsledok alebo chyba SK nezmaže predchádzajúci zoznam
+  // obnova po častiach: zlyhaná časť ponechá svoju predchádzajúcu verziu, čerstvé časti sa neopakujú, rozpočet času
   const many = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => row(`Q${prefix}${i}`, "", `Person${prefix}${i} Surname${i}`, "member of parliament", "2021"));
   let skFail = false;
+  let calls = 0;
   globalThis.fetch = (async (input: any, init: any) => {
+    calls++;
     const u = new URL(String(input));
     assert.equal(u.host, "query.wikidata.org");
     assert.match(new Headers(init?.headers).get("user-agent") || "", /Obozretne/, "Wikidata vyžaduje vlastný User-Agent");
@@ -65,10 +67,23 @@ async function main() {
   assert.equal(m1.count, 153);
   assert.equal(m1.parts.SK.count, 152);
   assert.equal(m1.parts.CZ.count, 1);
+  assert.ok(Object.values(m1.parts).every((p) => p.at && !p.error));
+  const c1 = calls;
+  await buildPep();
+  assert.equal(calls, c1, "čerstvé časti (< 20 h) sa neopakujú");
   skFail = true;
-  await assert.rejects(buildPep(), /neúplný/);
-  assert.equal((await pepMeta())!.count, 153, "ponechaný predchádzajúci zoznam");
+  const m3 = await buildPep(["SK"]);
+  assert.match(m3.parts.SK.error || "", /HTTP 500/);
+  assert.equal(calls, c1 + 2, "pri 5xx jedno opakovanie");
+  assert.equal(m3.parts.SK.count, 152, "zlyhaná časť ponechá predchádzajúcu verziu");
+  assert.equal((await pepMeta())!.count, 153);
   skFail = false;
+  const c2 = calls;
+  await buildPep(undefined, 50000);
+  assert.equal(calls, c2, "bez rozpočtu času sa ďalšia časť nezačne");
+  await buildPep();
+  assert.equal(calls, c2 + 1, "ďalšie spustenie doplní len zlyhanú časť SK");
+  assert.equal((await pepMeta())!.parts.SK.error, undefined);
 
   // vyhľadávanie
   const idx = (await loadPepIndex())!;

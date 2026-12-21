@@ -18,22 +18,23 @@ import type { AmlProvider } from "./provider";
  */
 export const WD_SPARQL = "https://query.wikidata.org/sparql";
 const UA = "ObozretneBot/1.0 (https://obozretne.sk; info@obozretne.sk) AML-PEP";
-const KEY = "aml:pep:WD";
+const partKey = (k: string) => `aml:pep:part:${k}`;
 const META_KEY = "aml:pep:meta";
 
 /** Hranica „skončil funkciu najviac pred 13 mesiacmi“ ako literál xsd:dateTime. */
 const since = () => new Date(Date.now() - 396 * 864e5).toISOString().slice(0, 10) + "T00:00:00Z";
 
 const SELECT = `SELECT ?p ?sk ?en ?dob ?posLabel ?start ?end WHERE {`;
+/** Bez služby wikibase:label (pri tisícoch riadkov pomalá) – názov funkcie priamo z rdfs:label v jednom jazyku. */
 const TAIL = (lang: string) => `
-  ?p wdt:P31 wd:Q5 .
-  OPTIONAL { ?st pq:P580 ?start }
   OPTIONAL { ?st pq:P582 ?end }
   FILTER(!BOUND(?end) || ?end >= "${since()}"^^xsd:dateTime)
+  ?p wdt:P31 wd:Q5 .
+  OPTIONAL { ?st pq:P580 ?start }
   OPTIONAL { ?p wdt:P569 ?dob }
   OPTIONAL { ?p rdfs:label ?sk FILTER(LANG(?sk) = "sk") }
   OPTIONAL { ?p rdfs:label ?en FILTER(LANG(?en) = "en") }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "${lang}". }
+  OPTIONAL { ?pos rdfs:label ?posLabel FILTER(LANG(?posLabel) = "${lang.split(",")[0]}") }
 }`;
 
 /** Dopyty (časti zoznamu). Kľúč = ISO kód / skratka pre stav v diagnostike. */
@@ -101,67 +102,80 @@ export function parsePep(bindings: Binding[], part: string, into = new Map<strin
   return into;
 }
 
+export interface PepPart {
+  count: number;
+  /** čas poslednej úspešnej obnovy časti */
+  at?: string;
+  ms: number;
+  error?: string;
+  errorAt?: string;
+}
 export interface PepMeta {
+  /** čas poslednej zmeny zoznamu (ktorejkoľvek časti) */
   at: string;
   count: number;
-  parts: Record<string, { count: number; error?: string; ms: number }>;
+  parts: Record<string, PepPart>;
 }
 
 export async function pepMeta(): Promise<PepMeta | null> {
   return kv().get<PepMeta>(META_KEY).catch(() => null);
 }
 
-export async function runSparql(sparql: string, timeoutMs = 50000): Promise<Binding[]> {
-  const r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
-  if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
-  const j = (await r.json()) as { results?: { bindings?: Binding[] } };
-  return j.results?.bindings || [];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Dopyt SPARQL; pri preťažení Wikidata (429, 5xx) ešte jeden pokus po pauze (Retry-After, najviac 15 s). */
+export async function runSparql(sparql: string, timeoutMs = 50000, retries = 1): Promise<Binding[]> {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
+    if (r.ok) {
+      const j = (await r.json()) as { results?: { bindings?: Binding[] } };
+      return j.results?.bindings || [];
+    }
+    if (attempt < retries && (r.status === 429 || r.status >= 500)) {
+      await sleep(Math.min(15, Number(r.headers.get("retry-after")) || 5) * 1000);
+      continue;
+    }
+    throw new Error(`Wikidata HTTP ${r.status}`);
+  }
 }
 
+/** Časť staršia ako toľko hodín sa pri obnove robí znova (inak sa preskočí – úspešné časti sa nemusia opakovať). */
+const PART_MAX_AGE_H = 20;
+
 /**
- * Nočná obnova zoznamu PEP. Časti idú po štyroch (Wikidata povoľuje 5 súbežných dopytov z jednej adresy), každá najviac 50 s – spolu do ~150 s. Zoznam sa prepíše, len ak vyšlo aspoň
- * 70 % počtu osôb z predchádzajúcej obnovy a časť SK neskončila chybou – inak ostáva predchádzajúci (s chybou v stave).
+ * Obnova zoznamu PEP PO ČASTIACH: každá časť (krajina) sa ukladá samostatne (`aml:pep:part:{K}`), takže zlyhanie jednej (časový
+ * limit, preťaženie Wikidata) nezmaže ostatné a jej predchádzajúca verzia ostáva. Dopyty idú postupne (zdieľané adresy Vercelu
+ * Wikidata pri súbežných dopytoch odmieta – 429/502), s jedným opakovaním. Rozpočet času `budgetMs` (cron 300 s): ďalšia časť sa
+ * nezačne, ak by sa nestihla – dokončí ju ďalšie spustenie (cron beží viackrát denne). Bez `only` sa robia časti chýbajúce,
+ * zlyhané alebo staršie ako 20 h, najprv tie najstaršie. Časť s menej ako polovicou predchádzajúceho počtu sa neprepíše.
  */
-export async function buildPep(only?: string[]): Promise<PepMeta> {
-  if ((await kv().incr("aml:pep:lock", 900)) !== 1) throw new Error("obnova zoznamu PEP už beží");
+export async function buildPep(only?: string[], budgetMs = 240000): Promise<PepMeta> {
+  if ((await kv().incr("aml:pep:lock", 600)) !== 1) throw new Error("obnova zoznamu PEP už beží");
+  const t0 = Date.now();
   try {
-    const prev = await pepMeta();
-    const qs = Object.entries(pepQueries()).filter(([k]) => !only || only.includes(k));
-    const all = new Map<string, SanctionEntry>();
-    const parts: PepMeta["parts"] = {};
-    for (let i = 0; i < qs.length; i += 4) {
-      await Promise.all(
-        qs.slice(i, i + 4).map(async ([k, q]) => {
-          const t0 = Date.now();
-          try {
-            const part = parsePep(await runSparql(q.sparql), k);
-            for (const [id, e] of part) {
-              const ex = all.get(id);
-              if (!ex) all.set(id, e);
-              else for (const f of ["names", "dob", "country", "positions"] as const) ex[f] = [...new Set([...(ex[f] || []), ...(e[f] || [])])];
-            }
-            parts[k] = { count: part.size, ms: Date.now() - t0 };
-          } catch (e) {
-            parts[k] = { count: 0, error: (e as Error).message.slice(0, 300), ms: Date.now() - t0 };
-          }
-        }),
-      );
+    const meta: PepMeta = (await pepMeta()) || { at: "", count: 0, parts: {} };
+    meta.parts = meta.parts || {};
+    const all = pepQueries();
+    const fresh = (k: string) => meta.parts[k]?.at && !meta.parts[k].error && Date.now() - +new Date(meta.parts[k].at!) < PART_MAX_AGE_H * 3600_000;
+    const todo = (only || Object.keys(all))
+      .filter((k) => all[k] && (only || !fresh(k)))
+      .sort((a, b) => +new Date(meta.parts[a]?.at || 0) - +new Date(meta.parts[b]?.at || 0));
+    for (const k of todo) {
+      if (Date.now() - t0 >= budgetMs - 50000) break;
+      const t1 = Date.now();
+      const prev = meta.parts[k];
+      try {
+        const part = [...parsePep(await runSparql(all[k].sparql), k).values()];
+        if (prev?.count && part.length < prev.count * 0.5) throw new Error(`neočakávane málo osôb (${part.length}, predtým ${prev.count}) – ponechaná predchádzajúca verzia`);
+        await saveEntries(partKey(k), part);
+        meta.parts[k] = { count: part.length, at: new Date().toISOString(), ms: Date.now() - t1 };
+        meta.at = new Date().toISOString();
+      } catch (e) {
+        meta.parts[k] = { ...(prev || { count: 0, ms: 0 }), ms: Date.now() - t1, error: (e as Error).message.slice(0, 300), errorAt: new Date().toISOString() };
+      }
+      await kv().set(META_KEY, { ...meta, count: Object.values(meta.parts).reduce((s, p) => s + (p.at ? p.count : 0), 0) });
     }
-    const entries = [...all.values()];
-    const meta: PepMeta = { at: new Date().toISOString(), count: entries.length, parts };
-    const prevOk = prev && prev.count > 0;
-    if (!only && (parts.SK?.error || (prevOk && entries.length < prev!.count * 0.7) || entries.length < 100)) {
-      const keep: PepMeta = { ...(prev || { at: "", count: 0, parts: {} }), parts: { ...parts } };
-      await kv().set(META_KEY, { ...keep, lastError: `obnova neúplná (${entries.length} osôb) – ponechaný predchádzajúci zoznam`, lastErrorAt: meta.at });
-      throw new Error(`zoznam PEP neúplný (${entries.length} osôb${parts.SK?.error ? `, SK: ${parts.SK.error}` : ""}) – ponechaný predchádzajúci`);
-    }
-    if (only && prevOk) {
-      // čiastočná obnova (diagnostika): doplní k existujúcemu zoznamu
-      for (const e of await loadEntries(KEY)) if (!all.has(e.id.slice(3))) all.set(e.id.slice(3), e);
-      meta.count = all.size;
-      meta.parts = { ...prev!.parts, ...parts };
-    }
-    await saveEntries(KEY, [...all.values()]);
+    meta.count = Object.values(meta.parts).reduce((s, p) => s + (p.at ? p.count : 0), 0);
     await kv().set(META_KEY, meta);
     memo = null;
     return meta;
@@ -172,11 +186,21 @@ export async function buildPep(only?: string[]): Promise<PepMeta> {
 
 let memo: { loadedAt: number; idx: Indexed } | null = null;
 
+/** Index zo všetkých uložených častí; tá istá osoba z viacerých častí sa zlúči. */
 export async function loadPepIndex(): Promise<Indexed | null> {
   const meta = await pepMeta();
   if (!meta?.count) return null;
   if (memo && memo.idx.at === meta.at && Date.now() - memo.loadedAt < 3600_000) return memo.idx;
-  const entries = (await loadEntries(KEY)).map((e) => ({ ...e, list: "PEP" }));
+  const by = new Map<string, SanctionEntry>();
+  for (const [k, p] of Object.entries(meta.parts || {})) {
+    if (!p.at) continue;
+    for (const e of await loadEntries(partKey(k))) {
+      const ex = by.get(e.id);
+      if (!ex) by.set(e.id, e);
+      else for (const f of ["names", "dob", "country", "positions"] as const) ex[f] = [...new Set([...(ex[f] || []), ...(e[f] || [])])];
+    }
+  }
+  const entries = [...by.values()].map((e) => ({ ...e, list: "PEP" }));
   if (!entries.length) return null;
   memo = { loadedAt: Date.now(), idx: buildIndex(meta.at, entries) };
   return memo.idx;

@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.49** – Zoznam PEP po častiach: prvé spustenie na produkcii načítalo CZ (948), SK obce a kraje (279), PL (2 399), HU (1 082),
+  UA (541), BY (425), ale SK a RU dostali od Wikidata 502, EÚ 429 (súbežné dopyty zo zdieľaných adries Vercelu) a AT, DE, hlavy štátov
+  časový limit – a celý zoznam sa zahodil. Teraz sa každá časť ukladá zvlášť (zlyhaná ponechá svoju predchádzajúcu verziu), dopyty
+  idú postupne s jedným opakovaním pri 429/5xx, bez pomalej služby `wikibase:label`, v rozpočte ~4 min na spustenie; cron 3× denne
+  dokončí, čo nestihol. Úspešné časti (< 20 h) sa neopakujú.
 - **v2.11.48** – Diagnostika „Zoznam PEP – postaviť teraz“ skončila po 150 s (limit čakania panelu): dopyty na Wikidata trvajú spolu
   1–4 min. Obnova z diagnostiky teraz beží na pozadí po odoslaní odpovede (`after` z next/server, v rámci `maxDuration` 300 s),
   výsledok ukáže „Zoznam PEP – stav“. Dopyty idú po štyroch súbežne, každý najviac 50 s.
