@@ -48,11 +48,18 @@ async function main() {
   // obnova po častiach: zlyhaná časť ponechá svoju predchádzajúcu verziu, čerstvé časti sa neopakujú, rozpočet času
   const many = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => row(`Q${prefix}${i}`, "", `Person${prefix}${i} Surname${i}`, "member of parliament", "2021"));
   let skFail = false;
+  let qleverDown = true;
   let calls = 0;
+  let qlever = 0;
   globalThis.fetch = (async (input: any, init: any) => {
     calls++;
     const u = new URL(String(input));
-    assert.equal(u.host, "query.wikidata.org");
+    if (u.host === "qlever.cs.uni-freiburg.de") {
+      qlever++;
+      calls--; // počítajú sa len dopyty na WDQS (záloha)
+      assert.match(u.searchParams.get("query") || "", /^PREFIX wd:/, "QLever potrebuje predpony");
+      if (qleverDown) return new Response("down", { status: 503 });
+    } else assert.equal(u.host, "query.wikidata.org");
     assert.match(new Headers(init?.headers).get("user-agent") || "", /Obozretne/, "Wikidata vyžaduje vlastný User-Agent");
     const q = u.searchParams.get("query") || "";
     if (q.includes("?j wdt:P17 wd:Q214")) return Response.json({ results: { bindings: [] } });
@@ -102,6 +109,12 @@ async function main() {
   assert.equal(clean.status, "ok");
   assert.match(clean.summary, /Bez zhody so zoznamom PEP.*153 osôb/);
   assert.equal((await checkPep(ctx([]))).status, "info");
+  // QLever dostupný: odpovedá on, WDQS sa nevolá
+  qleverDown = false;
+  const c3 = calls, q3 = qlever;
+  await buildPep(["CZ"]);
+  assert.equal(qlever, q3 + 1);
+  assert.equal(calls, c3, "pri dostupnom QLever sa WDQS nevolá");
   console.log("OK – PEP: dopyty Wikidata, spracovanie, obnova, vyhľadávanie, kontrola.");
 }
 

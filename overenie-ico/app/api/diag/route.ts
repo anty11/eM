@@ -33,6 +33,7 @@ const TARGETS: Record<string, string> = {
   "sanctions-un": "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
   "sanctions-ofac": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/ALT.CSV",
   "sanctions-uk": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv",
+  "pep-qlever": "https://qlever.cs.uni-freiburg.de/api/wikidata?query=SELECT%20%3Fx%20WHERE%20%7B%20BIND(1%20AS%20%3Fx)%20%7D",
   "pep-wikidata": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fx%20WHERE%20%7B%20BIND(1%20AS%20%3Fx)%20%7D",
 };
 

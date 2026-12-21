@@ -2,7 +2,7 @@ import { runCheck } from "../check";
 import { dilisense, dilisenseKey } from "../aml/dilisense";
 import { withBudget } from "../aml/budget";
 import { LISTS, listsMeta, ownLists, type ListId } from "../aml/lists";
-import { ownPep, pepMeta } from "../aml/pep";
+import { loadPepIndex, ownPep, pepMeta } from "../aml/pep";
 import { dobCompare, nameScore, nameTokens } from "../aml/match";
 import { SOURCE_LABEL, sourceName, type AmlHit, type AmlProvider } from "../aml/provider";
 import { sq } from "../searchlog";
@@ -304,7 +304,8 @@ export async function checkPep(ctx: Ctx, provider: AmlProvider = ownPep): Promis
   return runCheck(PEP_META, async () => {
     const dataset = "Politicky exponované osoby (vlastný zoznam z Wikidata)";
     const meta = await pepMeta();
-    if (!meta?.count)
+    const total = meta ? (await loadPepIndex())?.entries.length || 0 : 0;
+    if (!meta || !total)
       return { status: "info", summary: "Zoznam PEP sa pripravuje (prvé načítanie nočnou úlohou, správca: Diagnostika → „Zoznam PEP – postaviť teraz“).", findings: [], search: [{ dataset, queries: [], rule: "zoznam ešte nie je postavený – vyhľadávanie neprebehlo" }] };
     const persons = (await subjectsOf(ctx)).filter((s) => s.kind === "P");
     if (!persons.length) return { status: "info", summary: "Register neuvádza fyzické osoby (štatutárov, spoločníkov, KUV) na porovnanie so zoznamom PEP.", findings: [], search: [{ dataset, queries: [], rule: "žiadna fyzická osoba na porovnanie" }] };
@@ -313,10 +314,10 @@ export async function checkPep(ctx: Ctx, provider: AmlProvider = ownPep): Promis
     const asOf = new Date(meta.at).toLocaleDateString("sk-SK");
     if (r.search?.[0]) {
       r.search[0].dataset = dataset;
-      r.search[0].total = meta.count;
+      r.search[0].total = total;
       r.search[0].asOf = asOf;
     }
-    const tail = ` Zoznam: ${meta.count.toLocaleString("sk-SK")} osôb k ${asOf}; rodinných príslušníkov a blízke osoby nepokrýva – pri AML použite čestné vyhlásenie klienta.`;
+    const tail = ` Zoznam: ${total.toLocaleString("sk-SK")} osôb k ${asOf}; rodinných príslušníkov a blízke osoby nepokrýva – pri AML použite čestné vyhlásenie klienta.`;
     const summary =
       r.status === "warning"
         ? `Možná zhoda s politicky exponovanou osobou (podľa mena): ${m.map((x) => `${x.subject} (${x.roles.join(", ")}) ↔ ${x.name}${x.positions?.length ? ` – ${x.positions.slice(0, 2).join("; ")}` : ""}${x.dob?.length ? `, nar. ${x.dob[0]}` : ""}`).join("; ")}. Overte totožnosť; pri AML uplatnite zvýšenú starostlivosť.${tail}`

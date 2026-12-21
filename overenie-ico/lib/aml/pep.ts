@@ -18,6 +18,17 @@ import type { AmlProvider } from "./provider";
  * Rodinných príslušníkov a blízke osoby Wikidata nepokrýva – rieši sa čestným vyhlásením klienta (AML dotazník).
  */
 export const WD_SPARQL = "https://query.wikidata.org/sparql";
+/** QLever (Univerzita Freiburg) – rýchly verejný SPARQL nad tými istými dátami Wikidata (CC0); prvá voľba, WDQS záloha. */
+export const QLEVER_SPARQL = "https://qlever.cs.uni-freiburg.de/api/wikidata";
+/** Predpony – QLever ich vyžaduje výslovne, WDQS ich prijme tiež. */
+const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+`;
 const UA = "ObozretneBot/1.0 (https://obozretne.sk; info@obozretne.sk) AML-PEP";
 const partKey = (k: string) => `aml:pep:part:${k}`;
 const META_KEY = "aml:pep:meta";
@@ -125,29 +136,45 @@ export async function pepMeta(): Promise<PepMeta | null> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Dopyt SPARQL; pri preťažení Wikidata (429, 5xx) ešte jeden pokus po pauze (Retry-After, najviac 15 s). */
-export async function runSparql(sparql: string, timeoutMs = 50000, retries = 1): Promise<Binding[]> {
+/** Jeden dopyt na jeden endpoint; pri preťažení (429, 5xx) alebo prerušenom prenose ešte jeden pokus po pauze. */
+async function sparqlAt(base: string, sparql: string, timeoutMs: number, retries: number): Promise<Binding[]> {
+  const host = new URL(base).host;
   for (let attempt = 0; ; attempt++) {
     let r: Response;
     try {
-      r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
+      r = await fetchWithTimeout(`${base}?format=json&query=${encodeURIComponent(PREFIXES + sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
       if (r.ok) {
         const j = (await r.json()) as { results?: { bindings?: Binding[] } };
         return j.results?.bindings || [];
       }
     } catch (e) {
-      // spojenie prerušené Wikidata počas prenosu („terminated“, ECONNRESET) – raz znova; časový limit nie (trval by znova rovnako)
+      // spojenie prerušené počas prenosu („terminated“, ECONNRESET) – raz znova; časový limit nie (trval by znova rovnako)
       if (attempt < retries && !/Časový limit/.test((e as Error).message)) {
         await sleep(3000);
         continue;
       }
-      throw e;
+      throw new Error(`${host}: ${(e as Error).message}`);
     }
     if (attempt < retries && (r.status === 429 || r.status >= 500)) {
       await sleep(Math.min(15, Number(r.headers.get("retry-after")) || 5) * 1000);
       continue;
     }
-    throw new Error(`Wikidata HTTP ${r.status}`);
+    throw new Error(`${host} HTTP ${r.status}`);
+  }
+}
+
+/**
+ * Dopyt SPARQL: najprv QLever (rýchly, bez 60 s limitu WDQS), pri zlyhaní WDQS (query.wikidata.org). Chyba uvádza oba pokusy.
+ */
+export async function runSparql(sparql: string, timeoutMs = 55000, retries = 1): Promise<Binding[]> {
+  try {
+    return await sparqlAt(QLEVER_SPARQL, sparql, Math.min(timeoutMs, 45000), 0);
+  } catch (e1) {
+    try {
+      return await sparqlAt(WD_SPARQL, sparql, timeoutMs, retries);
+    } catch (e2) {
+      throw new Error(`${(e1 as Error).message}; ${(e2 as Error).message}`);
+    }
   }
 }
 
@@ -201,7 +228,7 @@ let memo: { loadedAt: number; idx: Indexed } | null = null;
 /** Index zo všetkých uložených častí; tá istá osoba z viacerých častí sa zlúči. */
 export async function loadPepIndex(): Promise<Indexed | null> {
   const meta = await pepMeta();
-  if (!meta?.count) return null;
+  if (!meta) return null;
   if (memo && memo.idx.at === meta.at && Date.now() - memo.loadedAt < 3600_000) return memo.idx;
   const by = new Map<string, SanctionEntry>();
   for (const [k, p] of Object.entries(meta.parts || {})) {
@@ -212,8 +239,11 @@ export async function loadPepIndex(): Promise<Indexed | null> {
       else for (const f of ["names", "dob", "country", "positions"] as const) ex[f] = [...new Set([...(ex[f] || []), ...(e[f] || [])])];
     }
   }
-  // zoznam z verzie pred obnovou po častiach (v2.11.48, jeden kľúč) – kým nie je hotová žiadna časť
-  if (!by.size) for (const e of await loadEntries("aml:pep:WD")) by.set(e.id, e);
+  // časti, ktoré ešte nemajú vlastnú verziu: osoby zo zoznamu pred obnovou po častiach (v2.11.48, jeden kľúč `aml:pep:WD`)
+  const missing = new Set(Object.keys(pepQueries()).filter((k) => !meta.parts?.[k]?.at));
+  if (missing.size)
+    for (const e of await loadEntries("aml:pep:WD").catch(() => [] as SanctionEntry[]))
+      if (!by.has(e.id) && (e.country || []).some((c) => missing.has(c))) by.set(e.id, e);
   const entries = [...by.values()].map((e) => ({ ...e, list: "PEP" }));
   if (!entries.length) return null;
   memo = { loadedAt: Date.now(), idx: buildIndex(meta.at, entries) };

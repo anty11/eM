@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.54** – Zoznam PEP: Wikidata (WDQS) z Vercelu odpovedá pomaly – CZ, HU a SK obce aj na druhý pokus narazili na časový limit.
+  Dopyty idú teraz najprv na **QLever** (qlever.cs.uni-freiburg.de – rýchly verejný SPARQL nad tými istými dátami Wikidata, CC0;
+  predpony PREFIX výslovne), pri zlyhaní na WDQS; chyba uvádza oba pokusy. Oprava: kým časť nemá vlastnú novú verziu, index použije
+  jej osoby zo zoznamu predchádzajúceho formátu (predtým sa po prvej hotovej časti zvyšok zoznamu – CZ, PL, DE, RU, UA – prestal
+  používať); kontrola PEP uvádza skutočný počet osôb v indexe.
 - **v2.11.53** – Zoznam PEP: na produkcii prešli SK (691), SK obce (279), CZ (948), PL (2 399), DE (4 816), UA (541), RU (2 087);
   HU a AT narazili na časový limit, BY a AT na prerušené spojenie („terminated“), EÚ a hlavy štátov na 502. Dopyty teraz berú len
   žijúce osoby (`FILTER NOT EXISTS { ?p wdt:P570 [] }` – historické osoby bez dátumu konca funkcie dopyty zbytočne zväčšovali; zosnulý
