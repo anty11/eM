@@ -5,6 +5,7 @@ import { saveEntries } from "../lib/aml/lists";
 import { evaluateRisk, type AmlAnswers } from "../lib/aml/risk";
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
 import { GOOD, installMock } from "./mock";
+import { amlMedia, mediaName, mentions } from "../lib/aml/media";
 
 const base: AmlAnswers = { purpose: "vedenie účtovníctva", businessType: "standard", cash: false, country: "sk", faceToFace: true, pepDeclared: "no", kuvVerified: true };
 const clean = { sanctionStrong: 0, sanctionPossible: 0, sanctionCleared: 0, sanctionConfirmed: 0, pepMatches: 0, pepConfirmed: 0 };
@@ -27,6 +28,30 @@ async function main() {
   assert.equal(evaluateRisk({ ...base, kuvVerified: false, sourceOfFunds: "x" }, clean).level, "high");
   assert.equal(evaluateRisk({ ...base, cash: true }, clean).level, "medium");
   assert.equal(evaluateRisk({ ...base, country: "high", sourceOfFunds: "x" }, clean).level, "high");
+
+  // negatívne správy v médiách: celé meno v titulku/perexe, kategórie, menovci s iným menom vylúčení
+  assert.equal(mediaName("Ing. Ján Novák, PhD.", "P"), "Ján Novák");
+  assert.equal(mediaName("ALFA TRADE s.r.o.", "E"), "ALFA TRADE");
+  assert.ok(mentions("Polícia obvinila Jána Nováka? Ján Novák bol zadržaný", "Ján Novák", "P"));
+  assert.ok(!mentions("Jana Nováková obvinená", "Ján Novák", "P"));
+  const rss = (items: [string, string, string][]) => `<rss><channel>${items.map(([t, d, src]) => `<item><title>${t}</title><link>https://x.sk/${encodeURIComponent(t)}</link><pubDate>${d}</pubDate><source url="https://${src}">${src}</source><description>${t}</description></item>`).join("")}</channel></rss>`;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (u: any) => {
+    const url = String(u);
+    if (url.includes("news.google.com") && url.includes("hl=sk")) return new Response(rss([["Ján Novák obvinený z podvodu a prania špinavých peňazí", "Mon, 01 Jun 2026 10:00:00 GMT", "sme.sk"], ["Ján Novák otvoril pekáreň", "Tue, 02 Jun 2026 10:00:00 GMT", "pravda.sk"], ["Jana Nováková zadržaná", "Wed, 03 Jun 2026 10:00:00 GMT", "tasr.sk"], ["Ján Novák obvinený z vraždy v roku 2001", "Mon, 01 Jan 2001 10:00:00 GMT", "old.sk"]]));
+    if (url.includes("bing.com")) return new Response(rss([["Ján Novák obvinený z podvodu a prania špinavých peňazí", "Mon, 01 Jun 2026 10:00:00 GMT", "sme.sk"]]));
+    return new Response(rss([]));
+  }) as typeof fetch;
+  const mres = await amlMedia([{ name: "Ing. Ján Novák", kind: "P" }]);
+  assert.equal(mres.articles.length, 1, "len správa s celým menom, výrazom trestnej činnosti, do 10 rokov, bez duplicít");
+  assert.deepEqual(mres.articles[0].categories, ["Finančná kriminalita", "Trestné konanie"]);
+  assert.equal(mres.articles[0].date, "2026-06-01");
+  assert.equal(mres.queries, 3);
+  globalThis.fetch = realFetch;
+  const med = evaluateRisk(base, { ...clean, mediaHits: 2, mediaCleared: 1 });
+  assert.equal(med.level, "medium", "neposúdená správa = stredné riziko");
+  assert.equal(evaluateRisk(base, { ...clean, mediaHits: 2, mediaCleared: 2 }).level, "low", "netýka sa klienta");
+  assert.equal(evaluateRisk({ ...base, sourceOfFunds: "x" }, { ...clean, mediaHits: 1, mediaConfirmed: 1 }).level, "high", "potvrdená správa");
 
   // preverenie a záznam (registre z mocku, zoznamy priamo v úložisku)
   useMemoryKV();
@@ -52,6 +77,8 @@ async function main() {
   const s3 = await screenClient("org1", { type: "PO", ico: GOOD });
   assert.match(s3.profile?.name || "", /URBAN/);
   assert.ok(s3.subjects.length >= 2, "subjekt aj osoby");
+  assert.equal(s3.ownership?.direct[0]?.share, 100, "podiel z vkladu a základného imania");
+  assert.deepEqual(s3.ownership?.kuvProposal.map((k) => [k.share, k.basis]), [[100, "podiel 25 % a viac"]]);
   assert.match(s3.sanctions.summary, /Nenačítané: EU/, "chýbajúci zoznam EÚ sa uvedie");
   const r3 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s3.id, answers: base });
   assert.equal(r3.summary.incomplete, true);

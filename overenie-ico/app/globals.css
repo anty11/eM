@@ -741,3 +741,16 @@ textarea { width: 100%; min-height: 80px; }
   .aml-doc-head h1 { font-size: 20px; }
 }
 .aml .mini, .aml-doc .mini { width: 100%; }
+
+.aml-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.aml-counters > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.aml-counters b { font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.aml-counters span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.aml-counters .ok b { color: var(--ok); }
+.aml-counters .warn b { color: var(--warn, #8a5200); }
+.aml-counters .bad b { color: var(--crit); }
+@media (max-width: 640px) { .aml-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.aml-pct { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.aml-cats { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.aml-art { display: flex; flex-direction: column; min-width: 0; flex: 1 1 380px; }
+.aml-art a { font-weight: 600; }

@@ -94,6 +94,14 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
           <h2>2. Koneční užívatelia výhod (§ 6a, § 10 ods. 1 písm. b)</h2>
           <table className="mini"><tbody>
             <tr><th>Podľa RPVS</th><td>{sc.kuv?.length ? sc.kuv.join("; ") : sc.profile ? "subjekt nie je zapísaný v RPVS" : "–"}</td></tr>
+            {sc.ownership && (
+              <>
+                <tr><th>Priami spoločníci</th><td>{sc.ownership.direct.map((p: any) => `${p.name}${typeof p.share === "number" ? ` ${p.share} %` : ""}${p.entity ? " (PO)" : ""}`).join("; ") || "–"}</td></tr>
+                {sc.ownership.indirect.length > 0 && <tr><th>Nepriami spoločníci</th><td>{sc.ownership.indirect.map((x: any) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} %` : ""}`).join("; ")}</td></tr>}
+                <tr><th>Návrh KUV z registra</th><td>{sc.ownership.kuvProposal.map((k: any) => `${k.name}${typeof k.share === "number" ? ` (${k.share} %)` : ""} – ${k.basis}`).join("; ") || "–"}</td></tr>
+                {sc.ownership.unresolved.length > 0 && <tr><th>Na dohľadanie</th><td>{sc.ownership.unresolved.join("; ")}</td></tr>}
+              </>
+            )}
             <tr><th>Zistenie a overenie</th><td>{r.answers.kuvVerified ? "overené" : "NEOVERENÉ"}{r.answers.kuvNote ? ` – ${r.answers.kuvNote}` : ""}</td></tr>
           </tbody></table>
         </section>
@@ -101,7 +109,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
         <section className="card">
           <h2>3. Sankčné zoznamy</h2>
           <p>{sc.sanctions.summary}</p>
-          {sm.length > 0 && <ul>{sm.map((m, i) => <li key={i}><b>{m.subject}</b> ↔ „{m.name}“ – {m.list}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""} — <b>{resText(`sanctions:${i}`, m.strength === "strong")}</b></li>)}</ul>}
+          {sm.length > 0 && <ul>{sm.map((m: any, i) => <li key={i}><b>{m.subject}</b> ↔ „{m.name}“ – {m.list}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""}{typeof m.score === "number" ? `, zhoda mena ${Math.round(m.score * 100)} %` : ""} — <b>{resText(`sanctions:${i}`, m.strength === "strong")}</b></li>)}</ul>}
           <p className="hint">Porovnávané mená: {sc.subjects.map((s: any) => `${s.name} (${s.roles.join(", ")})`).join("; ")}.</p>
         </section>
 
@@ -113,7 +121,30 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
         </section>
 
         <section className="card">
-          <h2>5. Obchodný vzťah (§ 10 ods. 1 písm. c, e)</h2>
+          <h2>5. Negatívne správy v médiách</h2>
+          {!sc.media ? (
+            <p>Médiá sa nepodarilo prehľadať.</p>
+          ) : (
+            <>
+              <p>
+                {sc.media.articles.length ? `Nájdené správy s výrazmi trestnej činnosti: ${sc.media.articles.length}` : "Bez negatívnych správ"} (Google News, Bing News, slovensky aj anglicky, posledných 10 rokov; prehľadané: {sc.media.queried.join(", ")}).
+                {Object.keys(sc.media.counts).length > 0 && ` Kategórie: ${Object.entries(sc.media.counts).map(([c, n]) => `${c} ${n}`).join(", ")}.`}
+              </p>
+              {sc.media.articles.length > 0 && (
+                <ul>
+                  {sc.media.articles.map((a: any, i: number) => (
+                    <li key={i}>
+                      {a.date ? `${d(a.date)} · ` : ""}{a.source ? `${a.source} · ` : ""}<a href={a.link}>{a.title}</a> ({a.about}; {a.categories.join(", ")}) — <b>{res[`media:${i}`] === "cleared" ? "netýka sa klienta" : res[`media:${i}`] === "confirmed" ? "TÝKA SA KLIENTA" : "neposúdené"}</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+
+        <section className="card">
+          <h2>6. Obchodný vzťah (§ 10 ods. 1 písm. c, e)</h2>
           <table className="mini"><tbody>
             <tr><th>Účel a povaha</th><td>{r.answers.purpose || "–"}</td></tr>
             <tr><th>Predmet</th><td>{BUSINESS_LABEL[r.answers.businessType as keyof typeof BUSINESS_LABEL]}</td></tr>

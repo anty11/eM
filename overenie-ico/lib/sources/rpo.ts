@@ -282,7 +282,19 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
         const c = a?.country;
         return c ? String(c.value || c.name || "") : undefined;
       };
-      const owners = current(ownerRows).map((s: any) => ({ name: personName(s), role: s.stakeholderType?.value || "spoločník", since: s.validFrom, country: countryOf(s), ...personIdent(s) }));
+      // vklady spoločníkov (RPO `deposits`) → podiel na základnom imaní; meno vkladateľa sa páruje bez diakritiky
+      const deposits = current(e.deposits || []).map((d: any) => ({ who: fold(personName(d) || d.name || ""), amount: Number(d.amount ?? d.value ?? d.deposit) })).filter((d: any) => d.who && Number.isFinite(d.amount) && d.amount > 0);
+      const shareOf = (n: string): number | undefined => {
+        if (!equity || !deposits.length) return undefined;
+        const sum = deposits.filter((d: any) => d.who === fold(n)).reduce((a: number, d: any) => a + d.amount, 0);
+        return sum ? Math.round((sum / equity) * 1000) / 10 : undefined;
+      };
+      const owners = current(ownerRows).map((s: any) => {
+        const n = personName(s);
+        const share = shareOf(n);
+        const ico = String(s.identifier || s.identifiers?.[0]?.value || "").replace(/\D/g, "");
+        return { name: n, role: s.stakeholderType?.value || "spoločník", since: s.validFrom, country: countryOf(s), ...personIdent(s), ...(share !== undefined ? { share } : {}), ...(/^\d{6,8}$/.test(ico) ? { ico: ico.padStart(8, "0") } : {}) };
+      });
       /**
        * Skutočné zmeny osôb (nie aktualizácie zápisu): dátum, ku ktorému sa zmenila množina mien.
        * Register zapisuje novú položku aj pri zmene adresy či funkcie tej istej osoby a pri opätovnom zvolení člena orgánu –

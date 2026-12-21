@@ -150,7 +150,8 @@ export interface CompanyProfile {
   formerStatutory?: (Person & { until?: string })[];
   equity?: number;
   activities?: string[];
-  owners?: (Person & { country?: string })[];
+  /** spoločníci; `share` = podiel na základnom imaní v % (z vkladov, ak ich register uvádza), `ico` = IČO spoločníka – právnickej osoby */
+  owners?: (Person & { country?: string; share?: number; ico?: string })[];
   lastOwnershipChange?: string;
   lastStatutoryChange?: string;
   /** IČO sa v Registri právnických osôb nenašlo – ostatné kontroly sa nevykonávajú. */

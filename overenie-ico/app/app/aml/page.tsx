@@ -5,7 +5,8 @@ import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
 import { BUSINESS_LABEL, COUNTRY_LABEL, HIGH_RISK_COUNTRIES, evaluateRisk, type AmlAnswers, type BusinessType, type CountryRisk, type ScreeningSummary } from "@/lib/aml/risk";
 
-type Match = { subject: string; roles: string[]; strength: "strong" | "possible"; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; pepType?: string; listedOn?: string };
+type Article = { title: string; link: string; source?: string; date?: string; snippet?: string; categories: string[]; about: string };
+type Match = { subject: string; roles: string[]; strength: "strong" | "possible"; score?: number; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; pepType?: string; listedOn?: string };
 type Check = { status: string; summary: string; data?: { matches?: Match[] } };
 type Screening = {
   id: string;
@@ -16,6 +17,8 @@ type Screening = {
   subjects: { name: string; kind: "P" | "E"; roles: string[] }[];
   sanctions: Check;
   pep: Check;
+  ownership?: { direct: { name: string; share?: number; entity?: boolean; country?: string }[]; indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean }[]; kuvProposal: { name: string; share?: number; basis: string }[]; unresolved: string[] };
+  media?: { articles: Article[]; counts: Record<string, number>; queried: string[]; failed: number; queries: number };
 };
 type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string };
 type Sug = { ico: string; name: string; town?: string; address?: string; terminated?: string };
@@ -105,6 +108,9 @@ export default function AmlPage() {
       incomplete: sc.sanctions.status === "error" || sc.sanctions.status === "info" || /Nenačítané|neprebehla/.test(sc.sanctions.summary),
       complexOwnership: (sc.profile?.owners || []).some((o) => o.entity || (o.country && !/slovensk|^sk$|703/i.test(String(o.country)))),
       youngCompany: Number.isFinite(est) && Date.now() - est < 365 * 864e5,
+      mediaHits: sc.media?.articles.length || 0,
+      mediaCleared: (sc.media?.articles || []).filter((_, i) => res[`media:${i}`] === "cleared").length,
+      mediaConfirmed: (sc.media?.articles || []).filter((_, i) => res[`media:${i}`] === "confirmed").length,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sc, res]);
@@ -133,16 +139,17 @@ export default function AmlPage() {
       else n[key] = v;
       return n;
     });
-  const resolveButtons = (key: string, pep = false) => (
+  const resolveButtons = (key: string, kind: "sanction" | "pep" | "media" = "sanction") => (
     <span className="aml-res">
       <button type="button" className={`mbtn ${res[key] === "cleared" ? "on-clean" : ""}`} onClick={() => toggleRes(key, "cleared")}>
-        {pep ? "Iná osoba" : "Menovec – iná osoba"}
+        {kind === "media" ? "Netýka sa klienta" : kind === "pep" ? "Iná osoba" : "Menovec – iná osoba"}
       </button>
       <button type="button" className={`mbtn ${res[key] === "confirmed" ? "on-found" : ""}`} onClick={() => toggleRes(key, "confirmed")}>
-        Potvrdené – tá istá osoba
+        {kind === "media" ? "Týka sa klienta" : "Potvrdené – tá istá osoba"}
       </button>
     </span>
   );
+  const pct = (m: Match) => (typeof m.score === "number" ? ` · zhoda mena ${Math.round(m.score * 100)} %` : "");
 
   return (
     <>
@@ -209,7 +216,10 @@ export default function AmlPage() {
                   <table className="mini">
                     <tbody>
                       <tr><th>Štatutári</th><td>{(sc.profile.statutory || []).map((p) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
-                      <tr><th>Spoločníci</th><td>{(sc.profile.owners || []).map((p) => `${p.name}${p.entity ? " (právnická osoba)" : ""}${p.country && !/sloven/i.test(String(p.country)) ? `, ${p.country}` : ""}`).join("; ") || "–"}</td></tr>
+                      <tr><th>Spoločníci</th><td>{(sc.ownership?.direct || sc.profile.owners || []).map((p: any) => `${p.name}${typeof p.share === "number" ? ` ${p.share} %` : ""}${p.entity ? " (právnická osoba)" : ""}${p.country && !/sloven/i.test(String(p.country)) ? `, ${p.country}` : ""}`).join("; ") || "–"}</td></tr>
+                      {(sc.ownership?.indirect.length || 0) > 0 && <tr><th>Nepriamo</th><td>{sc.ownership!.indirect.map((x) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} % nepriamo` : ""}`).join("; ")}</td></tr>}
+                      {sc.ownership && <tr><th>Návrh KUV z registra</th><td>{sc.ownership.kuvProposal.map((k) => `${k.name}${typeof k.share === "number" ? ` (${k.share} %)` : ""} – ${k.basis}`).join("; ") || "–"}</td></tr>}
+                      {(sc.ownership?.unresolved.length || 0) > 0 && <tr><th>Treba dohľadať</th><td className="f-warning">{sc.ownership!.unresolved.join("; ")}</td></tr>}
                       <tr><th>KUV podľa RPVS</th><td>{sc.kuv.join("; ") || "subjekt nie je v RPVS – KUV zistite z vyhlásenia klienta a dokladov (spoločníci, vrcholový manažment)"}</td></tr>
                     </tbody>
                   </table>
@@ -224,6 +234,13 @@ export default function AmlPage() {
               <div className="field" style={{ marginTop: 8 }}><label>KUV – mená a spôsob overenia (do záznamu)</label><input value={ans.kuvNote} onChange={(e) => set("kuvNote", e.target.value)} placeholder="napr. Ján Novák, 100 % podiel – výpis z OR a vyhlásenie klienta z 21. 12. 2026" /></div>
             </div>
 
+            <div className="aml-counters">
+              <div className={["info", "error"].includes(sc.sanctions.status) ? "warn" : sanctionMatches.length ? "bad" : "ok"}><b>{["info", "error"].includes(sc.sanctions.status) ? "–" : sanctionMatches.length}</b><span>sankcie</span></div>
+              <div className={["info", "error"].includes(sc.pep.status) ? "warn" : pepMatches.length ? "warn" : "ok"}><b>{["info", "error"].includes(sc.pep.status) ? "–" : pepMatches.length}</b><span>PEP</span></div>
+              <div className={(sc.media?.articles.length || 0) ? "warn" : "ok"}><b>{sc.media ? sc.media.articles.length : "–"}</b><span>médiá</span></div>
+              <div className={sc.kuv.length || !sc.profile ? "ok" : "warn"}><b>{sc.profile ? sc.kuv.length || "–" : "–"}</b><span>KUV z RPVS</span></div>
+            </div>
+
             <div className="card">
               <h2>3. Sankčné zoznamy</h2>
               <p className={`aml-status s-${sc.sanctions.status}`}>{sc.sanctions.summary}</p>
@@ -231,7 +248,7 @@ export default function AmlPage() {
                 <ul className="aml-matches">
                   {sanctionMatches.map((m) => (
                     <li key={m.key}>
-                      <div><b>{m.subject}</b> ({m.roles.join(", ")}) ↔ „{m.name}“ – {m.list}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""}{m.citizenship?.length ? `, ${m.citizenship.join(", ")}` : ""}{m.listedOn ? `, zaradený ${m.listedOn}` : ""}</div>
+                      <div><b>{m.subject}</b> ({m.roles.join(", ")}) ↔ „{m.name}“ – {m.list}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""}{m.citizenship?.length ? `, ${m.citizenship.join(", ")}` : ""}{m.listedOn ? `, zaradený ${m.listedOn}` : ""}<span className="aml-pct">{pct(m)}{m.strength === "strong" ? " · dátum narodenia sedí" : " · bez porovnania dátumu narodenia"}</span></div>
                       {m.strength === "strong" ? <span className="pill s-critical">zhoda</span> : resolveButtons(m.key)}
                     </li>
                   ))}
@@ -247,8 +264,8 @@ export default function AmlPage() {
                 <ul className="aml-matches">
                   {pepMatches.map((m) => (
                     <li key={m.key}>
-                      <div><b>{m.subject}</b> ↔ „{m.name}“{m.positions?.length ? ` – ${m.positions.slice(0, 2).join("; ")}` : ""}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""}</div>
-                      {resolveButtons(m.key, true)}
+                      <div><b>{m.subject}</b> ↔ „{m.name}“{m.positions?.length ? ` – ${m.positions.slice(0, 2).join("; ")}` : ""}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""}{m.citizenship?.length ? `, ${m.citizenship.join(", ")}` : ""}<span className="aml-pct">{pct(m)}{m.strength === "strong" ? " · dátum narodenia sedí" : ""}</span></div>
+                      {resolveButtons(m.key, "pep")}
                     </li>
                   ))}
                 </ul>
@@ -265,7 +282,39 @@ export default function AmlPage() {
             </div>
 
             <div className="card">
-              <h2>5. Obchodný vzťah</h2>
+              <h2>5. Negatívne správy v médiách</h2>
+              {!sc.media ? (
+                <p className="aml-status">Médiá sa nepodarilo prehľadať – overte vo vyhľadávači (meno a „podvod“, „korupcia“, „obvinený“).</p>
+              ) : (
+                <>
+                  <p className="aml-status">
+                    {sc.media.articles.length
+                      ? `Nájdené správy s výrazmi trestnej činnosti (${sc.media.articles.length}) – posúďte, či sa týkajú klienta (možní menovci).`
+                      : "Bez negatívnych správ v Google News a Bing News (slovensky aj anglicky) za posledných 10 rokov."}{" "}
+                    Prehľadané: {sc.media.queried.join(", ")}{sc.media.failed ? ` (${sc.media.failed} z ${sc.media.queries} dopytov bez odpovede)` : ""}.
+                  </p>
+                  {Object.keys(sc.media.counts).length > 0 && (
+                    <div className="aml-cats">{Object.entries(sc.media.counts).sort((a, b) => b[1] - a[1]).map(([c, n]) => <span key={c} className="pill s-warning">{c} {n}</span>)}</div>
+                  )}
+                  {sc.media.articles.length > 0 && (
+                    <ul className="aml-matches">
+                      {sc.media.articles.map((a, i) => (
+                        <li key={i}>
+                          <div className="aml-art">
+                            <a href={a.link} target="_blank" rel="noreferrer">{a.title}</a>
+                            <span className="aml-pct">{[a.date ? d(a.date) : "", a.source, a.about, a.categories.join(", ")].filter(Boolean).join(" · ")}</span>
+                          </div>
+                          {resolveButtons(`media:${i}`, "media")}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="card">
+              <h2>6. Obchodný vzťah</h2>
               <div className="aml-grid">
                 <div className="field" style={{ gridColumn: "1 / -1" }}><label>Účel a zamýšľaná povaha obchodného vzťahu *</label><textarea rows={2} value={ans.purpose} onChange={(e) => set("purpose", e.target.value)} placeholder="napr. vedenie účtovníctva od 1/2027, mesačná odmena, platby prevodom z účtu klienta" /></div>
                 <div className="field"><label>Predmet obchodu</label><select value={ans.businessType} onChange={(e) => set("businessType", e.target.value as BusinessType)}>{Object.entries(BUSINESS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -280,7 +329,7 @@ export default function AmlPage() {
 
             {risk && (
               <div className={`card aml-risk lvl-${risk.level}`}>
-                <h2>6. Hodnotenie rizika</h2>
+                <h2>7. Hodnotenie rizika</h2>
                 <div className="aml-risk-head"><span className={`pill ${LEVEL_CLASS[risk.level]}`}>{risk.label}</span>{risk.nextReview && <span className="hint" style={{ margin: 0 }}>ďalšie preverenie najneskôr {d(risk.nextReview)}</span>}</div>
                 <p><b>{risk.decision}</b> {risk.care}</p>
                 {risk.factors.length > 0 && <ul>{risk.factors.map((f, i) => <li key={i} className={`f-${f.level}`}>{f.text}</li>)}</ul>}

@@ -642,6 +642,17 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.58** – AML preverenie podrobnejšie (porovnanie s overklienta.sk):
+  - **Negatívne správy v médiách (adverse media)** v samostatnom AML overení (`lib/aml/media.ts`): pre klienta a najviac 4 jeho osoby
+    Google News (SK aj EN) a Bing News s výrazmi trestnej činnosti; článok sa uzná, len ak titulok alebo perex obsahuje celé meno,
+    posledných 10 rokov, bez duplicít; kategórie Finančná kriminalita, Korupcia, Organizovaný zločin, Terorizmus, Násilná trestná
+    činnosť, Sankcie a regulačné porušenia, Trestné konanie. Pri každej správe „Netýka sa klienta / Týka sa klienta“ (`media:i`);
+    neposúdená správa = stredné riziko, potvrdená = vysoké. V zázname s dátumom, zdrojom, odkazom a posúdením.
+  - **Vlastnícka štruktúra a návrh KUV z registra** (`ownershipOf`): podiely spoločníkov z vkladov a základného imania (RPO
+    `deposits`, `equities`), spoločníci spoločníkov – právnických osôb o úroveň nižšie s prepočítaným nepriamym podielom, návrh KUV
+    (podiel ≥ 25 %, inak vrcholový manažment), „Treba dohľadať“ (zahraniční / nedohľadaní spoločníci, chýbajúce vklady); nepriami
+    spoločníci – fyzické osoby sa preveria v sankciách, PEP aj médiách.
+  - Súhrn počtov (sankcie, PEP, médiá, KUV) a pri každej zhode percento zhody mena a či sedí dátum narodenia.
 - **v2.11.57** – Nová ikona webu: zlaté „o“ a biela bodka na fialovom zaoblenom štvorci (skrátený wordmark „o•“) – `app/icon.svg`,
   `app/favicon.ico` (16/32/48 px) a `app/apple-icon.png` (180 px). Oprava: prihlasovacia brána (`proxy.ts`) presmerúvala požiadavku na
   ikonu na prihlásenie, takže prehliadač ukazoval namiesto ikony len písmeno – ikony sú teraz z brány vyňaté.

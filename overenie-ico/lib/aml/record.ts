@@ -4,6 +4,7 @@ import { canonical, sha256 } from "../seal";
 import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
+import { amlMedia, type MediaResult } from "./media";
 import { evaluateRisk, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
 import type { CheckResult, CompanyProfile, Ctx } from "../types";
 
@@ -26,6 +27,45 @@ export interface AmlClientInput {
   idDocument?: string;
 }
 
+export interface Ownership {
+  direct: { name: string; share?: number; entity?: boolean; country?: string; ico?: string }[];
+  /** spoločníci spoločníkov – právnických osôb (o úroveň nižšie) */
+  indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean; country?: string }[];
+  /** návrh konečných užívateľov výhod: podiel ≥ 25 % (priamo alebo nepriamo), inak vrcholový manažment (štatutári) */
+  kuvProposal: { name: string; share?: number; basis: string }[];
+  /** čo treba dohľadať (zahraniční alebo nedohľadaní spoločníci – právnické osoby, chýbajúce podiely) */
+  unresolved: string[];
+}
+
+/** Vlastnícka štruktúra a návrh KUV z registra (priami spoločníci a o úroveň nižšie pri spoločníkoch – právnických osobách). */
+export async function ownershipOf(profile: CompanyProfile): Promise<Ownership> {
+  const direct = (profile.owners || []).map((o) => ({ name: o.name, share: o.share, entity: o.entity, country: o.country, ico: o.ico }));
+  const indirect: Ownership["indirect"] = [];
+  const unresolved: string[] = [];
+  const foreign = (c?: string) => Boolean(c && !/sloven|^sk$|703/i.test(c));
+  for (const o of direct.filter((x) => x.entity).slice(0, 3)) {
+    if (!o.ico || foreign(o.country)) {
+      unresolved.push(`${o.name}${foreign(o.country) ? ` (${o.country})` : ""} – zahraničná alebo nedohľadaná právnická osoba, vlastníkov zistite z dokladov`);
+      continue;
+    }
+    const sub = await runOne(o.ico, "rpo", {}).catch(() => null);
+    const owners = sub?.profile.owners || [];
+    if (!owners.length) unresolved.push(`${o.name} – register neuvádza spoločníkov (napr. akciová spoločnosť), vlastníkov zistite z dokladov`);
+    for (const x of owners) indirect.push({ via: o.name, name: x.name, share: x.share, effective: o.share !== undefined && x.share !== undefined ? Math.round(((o.share * x.share) / 100) * 10) / 10 : undefined, entity: x.entity, country: x.country });
+  }
+  const persons = new Map<string, number | undefined>();
+  for (const o of direct.filter((x) => !x.entity)) persons.set(o.name, o.share);
+  for (const o of indirect.filter((x) => !x.entity)) persons.set(o.name, o.effective !== undefined || persons.get(o.name) !== undefined ? (persons.get(o.name) || 0) + (o.effective || 0) : undefined);
+  const kuvProposal: Ownership["kuvProposal"] = [...persons.entries()].filter(([, sh]) => sh !== undefined && sh >= 25).map(([name, share]) => ({ name, share, basis: "podiel 25 % a viac" }));
+  if (!kuvProposal.length) {
+    const unknownShares = [...persons.values()].some((v) => v === undefined);
+    if (unknownShares) for (const [name] of persons) kuvProposal.push({ name, basis: "spoločník – podiel register neuvádza, overte" });
+    else for (const st of (profile.statutory || []).filter((x) => !x.entity)) kuvProposal.push({ name: st.name, basis: "vrcholový manažment – nikto nemá 25 % (§ 6a ods. 1 písm. c)" });
+  }
+  if (direct.length && direct.every((d) => d.share === undefined)) unresolved.push("register neuvádza výšku vkladov – podiely overte z výpisu z obchodného registra alebo zo zakladateľských dokumentov");
+  return { direct, indirect, kuvProposal, unresolved };
+}
+
 export interface AmlScreening {
   id: string;
   orgId: string;
@@ -36,6 +76,9 @@ export interface AmlScreening {
   subjects: AmlSubject[];
   sanctions: CheckResult;
   pep: CheckResult;
+  /** negatívne správy v médiách (adverse media) */
+  media?: MediaResult;
+  ownership?: Ownership;
 }
 
 export interface AmlRecord {
@@ -47,7 +90,7 @@ export interface AmlRecord {
   author: string;
   screening: AmlScreening;
   answers: AmlAnswers;
-  /** posúdenie možných zhôd: kľúč „sanctions:0“ / „pep:1“ → menovec / potvrdené */
+  /** posúdenie možných zhôd: kľúč „sanctions:0“ / „pep:1“ / „media:2“ → menovec (netýka sa) / potvrdené */
   resolutions: Record<string, "cleared" | "confirmed">;
   summary: ScreeningSummary;
   risk: RiskResult;
@@ -64,6 +107,7 @@ export async function screenClient(orgId: string, input: AmlClientInput): Promis
   const at = new Date().toISOString();
   let profile: CompanyProfile | undefined;
   let kuv: string[] = [];
+  let ownership: Ownership | undefined;
   let subjects: AmlSubject[];
   if (input.type === "PO") {
     const ico = String(input.ico || "").replace(/\D/g, "").padStart(8, "0");
@@ -72,17 +116,25 @@ export async function screenClient(orgId: string, input: AmlClientInput): Promis
     profile = id?.profile;
     if (id?.check.status === "error" && !profile?.name) throw Object.assign(new Error(`Register právnických osôb neodpovedal – skúste znova. (${id.check.summary.slice(0, 120)})`), { status: 502 });
     if (!profile?.name || profile.notFound) throw Object.assign(new Error("Subjekt sa v Registri právnických osôb nenašiel."), { status: 404 });
-    const rv = await checkRpvs({ ico, profile } as Ctx).catch(() => undefined);
+    const [rv, own] = await Promise.all([checkRpvs({ ico, profile } as Ctx).catch(() => undefined), ownershipOf(profile).catch(() => undefined)]);
     kuv = ((rv?.data as any)?.kuv || []) as string[];
+    ownership = own;
     subjects = amlSubjects(profile, kuv);
+    // nepriami spoločníci (fyzické osoby o úroveň nižšie) sa preveria tiež
+    for (const x of own?.indirect || []) if (!x.entity && subjects.length < 14 && !subjects.some((y) => y.name === x.name)) subjects.push({ name: x.name, kind: "P", roles: [`nepriamy spoločník cez ${x.via}`] });
   } else {
     const name = String(input.name || "").replace(/\s+/g, " ").trim();
     if (name.split(" ").length < 2) throw Object.assign(new Error("Zadajte meno a priezvisko fyzickej osoby."), { status: 400 });
     subjects = [{ name, kind: "P", roles: ["klient"], dob: input.dob && /^\d{4}-\d{2}-\d{2}$/.test(input.dob) ? input.dob : undefined }];
   }
   const ctx: Ctx = { ico: profile?.ico || "00000000", profile: profile || { ico: "00000000", name: input.name }, rpoDone: Promise.resolve(), rpvsDone: Promise.resolve(undefined), amlSubjects: subjects };
-  const [sanctions, pep] = await Promise.all([checkSanctions(ctx), checkPep(ctx)]);
-  const s: AmlScreening = { id: rid(), orgId, at, input, profile, kuv, subjects, sanctions, pep };
+  const [sanctions, pep, media] = await Promise.all([
+    checkSanctions(ctx),
+    checkPep(ctx),
+    // subjekt a najviac 4 osoby (štatutári, KUV) – predchádzajúce mená vynechané
+    amlMedia(subjects.filter((x) => !x.roles.every((r) => /predchádzajúce/.test(r))), { max: 5 }).catch(() => undefined),
+  ]);
+  const s: AmlScreening = { id: rid(), orgId, at, input, profile, kuv, subjects, sanctions, pep, media, ownership };
   await kv().set(screenKey(s.id), s, 24 * 3600);
   return s;
 }
@@ -105,8 +157,11 @@ export function summarize(sc: AmlScreening, resolutions: AmlRecord["resolutions"
     pepMatches: pm.length,
     pepConfirmed: pm.filter((m) => resolutions[m.key] === "confirmed").length,
     incomplete: sc.sanctions.status === "error" || sc.sanctions.status === "info" || /Nenačítané|neprebehla/.test(sc.sanctions.summary),
-    complexOwnership: owners.some((o) => o.entity || (o.country && !/slovensk|^sk$|703/i.test(String(o.country)))),
+    complexOwnership: owners.some((o) => o.entity || (o.country && !/slovensk|^sk$|703/i.test(String(o.country)))) || Boolean(sc.ownership?.unresolved.some((u) => /zahraničn|nedohľadan/.test(u))),
     youngCompany: Number.isFinite(est) && Date.now() - est < 365 * 864e5,
+    mediaHits: sc.media?.articles.length || 0,
+    mediaCleared: (sc.media?.articles || []).filter((_, i) => resolutions[`media:${i}`] === "cleared").length,
+    mediaConfirmed: (sc.media?.articles || []).filter((_, i) => resolutions[`media:${i}`] === "confirmed").length,
   };
 }
 
@@ -116,7 +171,7 @@ export const recordDigest = (r: Omit<AmlRecord, "hash">) => sha256(canonical(r))
 export async function saveRecord(p: { orgId: string; orgName?: string; by: string; author: string; screenId: string; answers: AmlAnswers; resolutions?: AmlRecord["resolutions"] }): Promise<AmlRecord> {
   const sc = await kv().get<AmlScreening>(screenKey(p.screenId));
   if (!sc || sc.orgId !== p.orgId) throw Object.assign(new Error("Preverenie vypršalo (24 h) alebo patrí inej firme – spustite ho znova."), { status: 404 });
-  const resolutions = Object.fromEntries(Object.entries(p.resolutions || {}).filter(([k, v]) => /^(sanctions|pep):\d+$/.test(k) && (v === "cleared" || v === "confirmed")));
+  const resolutions = Object.fromEntries(Object.entries(p.resolutions || {}).filter(([k, v]) => /^(sanctions|pep|media):\d+$/.test(k) && (v === "cleared" || v === "confirmed")));
   const answers: AmlAnswers = {
     purpose: String(p.answers?.purpose || "").slice(0, 1000),
     businessType: (["standard", "real_estate", "crypto", "cash_intensive", "trust_or_shell", "other_high"].includes(p.answers?.businessType) ? p.answers.businessType : "standard") as AmlAnswers["businessType"],

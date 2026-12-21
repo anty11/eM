@@ -149,7 +149,7 @@ const decode = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function parseRss(xml: string, provider: Article["provider"]): Omit<Article, "negative" | "relevance">[] {
+export function parseRss(xml: string, provider: Article["provider"]): Omit<Article, "negative" | "relevance">[] {
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
   return items.map((it) => {
     const g = (tag: string) => decode((it.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)) || [])[1] || "");

@@ -42,6 +42,10 @@ export interface ScreeningSummary {
   pepConfirmed: number;
   /** sankčné zoznamy nie sú úplné (napr. výpadok zoznamu EÚ bez zálohy) */
   incomplete?: boolean;
+  /** negatívne správy v médiách (adverse media): nájdené, posúdené ako netýkajúce sa klienta, potvrdené */
+  mediaHits?: number;
+  mediaCleared?: number;
+  mediaConfirmed?: number;
   /** subjekt (PO) – zložitá štruktúra: spoločník je právnická osoba alebo zahraničná osoba */
   complexOwnership?: boolean;
   /** subjekt vznikol pred menej ako 12 mesiacmi */
@@ -121,6 +125,9 @@ export function evaluateRisk(a: AmlAnswers, s: ScreeningSummary, at = new Date()
   const pep = a.pepDeclared !== "no" || s.pepConfirmed > 0;
   if (pep) f.push({ level: "high", text: `Politicky exponovaná osoba${a.pepDeclared === "family" ? " – rodinný príslušník" : a.pepDeclared === "associate" ? " – blízka osoba" : ""}${s.pepConfirmed ? " (potvrdené zo zoznamu PEP)" : " (vyhlásenie klienta)"} – zvýšená starostlivosť, súhlas štatutárneho orgánu, pôvod prostriedkov (§ 12 ods. 2 písm. c)` });
   else if (s.pepMatches > s.pepConfirmed && s.pepMatches) f.push({ level: "medium", text: `Možná zhoda so zoznamom PEP (${s.pepMatches - s.pepConfirmed}) – klient vyhlásil, že nie je PEP; porovnajte totožnosť` });
+  const mediaOpen = (s.mediaHits || 0) - (s.mediaCleared || 0) - (s.mediaConfirmed || 0);
+  if (s.mediaConfirmed) f.push({ level: "high", text: `Negatívne správy o klientovi alebo jeho osobách potvrdené (${s.mediaConfirmed}) – zvýšená starostlivosť, preverte okolnosti a pôvod prostriedkov` });
+  else if (mediaOpen > 0) f.push({ level: "medium", text: `Negatívne správy v médiách (${mediaOpen}) – posúďte, či sa týkajú klienta (možní menovci)` });
   if (a.country === "high") f.push({ level: "high", text: "Klient zo vysokorizikovej tretej krajiny (zoznam EÚ) – zvýšená starostlivosť (§ 12 ods. 2 písm. b)" });
   else if (a.country === "third") f.push({ level: "medium", text: "Klient z tretej krajiny mimo EÚ / EHP" });
   if (!a.kuvVerified) f.push({ level: "high", text: "Koneční užívatelia výhod nie sú overení – bez ich identifikácie obchod neuzatvárať (§ 15)" });

@@ -56,6 +56,7 @@ const rpoEntity = (ico: string, bad: boolean) => ({
     { economicActivityDescription: "zrušená činnosť", validFrom: "2013-01-09", validTo: "2015-01-01" },
   ],
   equities: [{ validFrom: "2013-01-09", value: 5000, currency: { code: "EUR" } }],
+  deposits: [{ personName: JANKO, amount: 5000, currency: { code: "EUR" }, validFrom: "2024-01-16" }],
   statisticalCodes: { mainActivity: { value: "Právne činnosti", code: "69100" } },
   sourceRegister: { value: { value: "Obchodný register", code: "1" }, registrationOffices: [{ value: "Mestský súd Bratislava III" }], registrationNumbers: [{ value: "Sro/125611/B" }] },
 });
