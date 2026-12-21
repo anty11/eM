@@ -1,6 +1,6 @@
 /** Vlastné sankčné zoznamy: parsery EÚ / OSN / OFAC / UK, denný index v Redise, vyhľadávanie a kontrola `sanctions`. Spustenie: npm test */
 import assert from "node:assert/strict";
-import { useMemoryKV } from "../lib/auth/kv";
+import { kv, useMemoryKV } from "../lib/auth/kv";
 import { buildLists, listsMeta, loadIndex, ownLists, parseCsv, parseEu, parseOfac, parseUk, parseUn, searchIndex } from "../lib/aml/lists";
 import { amlSubjects, screenSubjects, checkSanctions } from "../lib/sources/aml";
 import type { Ctx } from "../lib/types";
@@ -122,6 +122,40 @@ async function main() {
   assert.equal(c.status, "ok", c.summary);
   assert.match(c.summary, /EU 1\s?201 zázn\./);
   assert.equal(c.search?.[0].queries.length, 2);
+
+  // výpadok zoznamu EÚ: záloha cez dilisense (len s kľúčom; len sankčné záznamy; chyba zálohy preverenie nezastaví)
+  const meta = (await listsMeta())!;
+  await kv().set("aml:lists:meta", { ...meta, lists: { ...meta.lists, EU: { count: 0, at: "", error: "výpadok" } } });
+  const backupCalls: string[] = [];
+  const backup = (fail = false) => ({
+    id: "dilisense",
+    label: "dilisense",
+    url: "",
+    async screen(q: { name: string }) {
+      backupCalls.push(q.name);
+      if (fail) throw new Error("mesačný limit AML volaní vyčerpaný (90)");
+      const hits = q.name === "Delta Stavby s.r.o." ? [{ name: "DELTA STAVBY LLC", aliases: [], sourceType: "SANCTION" as const, sourceId: "eu_consolidated_financial_sanctions", entityType: "ENTITY" as const }, { name: "Delta Stavby", aliases: [], sourceType: "PEP" as const, sourceId: "dilisense_pep", entityType: "ENTITY" as const }] : [];
+      return { hits, total: hits.length, url: "" };
+    },
+  });
+  const noKey = await checkSanctions(ctx, ownLists, backup());
+  assert.equal(backupCalls.length, 0, "bez kľúča sa záloha nevolá");
+  assert.match(noKey.summary, /Nenačítané: EU.*sanctionsmap/);
+  process.env.DILISENSE_API_KEY = "test";
+  const bk = await checkSanctions(ctx, ownLists, backup());
+  assert.equal(backupCalls.length, 2);
+  assert.equal(bk.status, "critical", bk.summary);
+  assert.match(bk.findings[0].text, /EÚ – konsolidovaný zoznam/);
+  assert.match(bk.summary, /nahradený overením cez dilisense \(2 mená\)/);
+  const bf = await checkSanctions(ctx, ownLists, backup(true));
+  assert.equal(bf.status, "ok");
+  assert.match(bf.summary, /Záloha za zoznam EÚ \(dilisense\) neprebehla: .*mesačný limit/);
+  process.env.AML_EU_BACKUP = "0";
+  backupCalls.length = 0;
+  await checkSanctions(ctx, ownLists, backup());
+  assert.equal(backupCalls.length, 0, "AML_EU_BACKUP=0 zálohu vypne");
+  delete process.env.AML_EU_BACKUP;
+  delete process.env.DILISENSE_API_KEY;
   console.log("OK – sankčné zoznamy: parsery EÚ/OSN/OFAC/UK, denný index, vyhľadávanie, kontrola.");
 }
 

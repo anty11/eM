@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.47** – Záloha za nedostupný zoznam EÚ: kým zoznam EÚ chýba (výpadok servera EÚ od 17. 12.) a je nastavený
+  `DILISENSE_API_KEY`, kontrola `sanctions` preverí každé meno aj u dilisense a započíta jeho sankčné záznamy (EÚ aj ďalšie).
+  Volania idú cez pamäť výsledkov (24 h) a mesačný strop (`AML_MONTHLY_LIMIT`, 90); po vyčerpaní alebo výpadku zálohy sa preverenie
+  nezastaví – zhrnutie uvedie „záloha neprebehla“ a odporučí sanctionsmap.eu. Po obnovení zoznamu EÚ sa záloha sama vypne;
+  vypnúť ručne `AML_EU_BACKUP=0`.
 - **v2.11.46** – Zoznam EÚ: server EÚ od 17. 12. 2026 presmerúva na stránku „Server temporarily unavailable“ (sorry.ec.europa.eu; výpadok
   potvrdený aj inými – OpenSanctions issue #6652). Sťahovanie rozpozná HTML stránku namiesto zoznamu a zapíše „výpadok zdroja“
   s názvom stránky; preverenie pri chýbajúcom zozname EÚ odporučí overenie na sanctionsmap.eu. Po obnovení zdroja ho načíta nočná úloha.

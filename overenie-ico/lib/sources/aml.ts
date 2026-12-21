@@ -234,7 +234,32 @@ export async function checkAml(ctx: Ctx, provider: AmlProvider = withBudget(dili
 }
 
 /** Vlastné sankčné zoznamy – v každom preverení, bez poplatkov. Bez postaveného indexu „zoznamy sa pripravujú“ (informácia). */
-export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists): Promise<CheckResult> {
+/** Záloha za chýbajúci zoznam EÚ cez dilisense (spoplatnené, s pamäťou a mesačným stropom) – vypnúť `AML_EU_BACKUP=0`. */
+export const euBackupEnabled = () => Boolean(dilisenseKey()) && process.env.AML_EU_BACKUP !== "0";
+
+/**
+ * Vlastné zoznamy + záloha: každé meno sa porovná s vlastným indexom a navyše u dilisense (len sankčné záznamy). Chyba zálohy
+ * (vyčerpaný strop, výpadok) preverenie nezastaví – len sa zaznamená.
+ */
+function withEuBackup(own: AmlProvider, backup: AmlProvider, log: { used: number; failed: string[] }): AmlProvider {
+  return {
+    ...own,
+    label: `${own.label} + záloha za zoznam EÚ: ${backup.label}`,
+    async screen(q) {
+      const a = await own.screen(q);
+      try {
+        const b = await backup.screen(q);
+        log.used++;
+        return { ...a, hits: [...a.hits, ...b.hits.filter((h) => h.sourceType === "SANCTION")] };
+      } catch (e) {
+        log.failed.push(`${q.name}: ${(e as Error).message.slice(0, 120)}`);
+        return a;
+      }
+    },
+  };
+}
+
+export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists, backup: AmlProvider = withBudget(dilisense)): Promise<CheckResult> {
   return runCheck(SANCTIONS_META, async () => {
     const meta = await listsMeta();
     const ok = Object.entries(meta?.lists || {}).filter(([, l]) => l?.count);
@@ -248,17 +273,24 @@ export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists)
       };
     const subjects = await subjectsOf(ctx);
     if (!subjects.length) return { status: "info", summary: "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.", findings: [], search: [{ dataset: "Sankčné zoznamy EÚ, OSN, OFAC, UK (vlastný denný index)", queries: [], rule: "register neuvádza meno subjektu ani osoby" }] };
-    const r = await screenSubjects(subjects, provider, SANCTIONS_META.name);
+    const missing = (Object.keys(LISTS) as ListId[]).filter((id) => !meta?.lists[id]?.count);
+    const useBackup = missing.includes("EU") && euBackupEnabled();
+    const blog = { used: 0, failed: [] as string[] };
+    const r = await screenSubjects(subjects, useBackup ? withEuBackup(provider, backup, blog) : provider, SANCTIONS_META.name);
     const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "?");
     const state = ok.map(([id, l]) => `${id} ${l!.count.toLocaleString("sk-SK")} zázn. k ${d(l!.at)}`).join(", ");
-    const missing = (Object.keys(LISTS) as ListId[]).filter((id) => !meta?.lists[id]?.count);
+    const backupText = useBackup
+      ? blog.failed.length === subjects.length
+        ? ` Záloha za zoznam EÚ (dilisense) neprebehla: ${blog.failed[0]} – zoznam EÚ overte na sanctionsmap.eu.`
+        : ` Zoznam EÚ je dočasne nedostupný – nahradený overením cez dilisense (${blog.used} ${blog.used === 1 ? "meno" : blog.used <= 4 ? "mená" : "mien"}${blog.failed.length ? `, nepreverené: ${blog.failed.length}` : ""}).`
+      : "";
     const stale = ok.some(([, l]) => Date.now() - +new Date(l!.at) > 3 * 864e5);
     if (r.search?.[0]) r.search[0].asOf = d(meta?.at);
     return {
       ...r,
-      summary: `${r.summary} Zoznamy: ${state}.${missing.length ? ` Nenačítané: ${missing.join(", ")} (zdroj je dočasne nedostupný${missing.includes("EU") ? " – zoznam EÚ overte na sanctionsmap.eu" : ""}).` : ""}${stale ? " Pozor: niektorý zoznam je starší ako 3 dni." : ""}`,
+      summary: `${r.summary} Zoznamy: ${state}.${missing.length && !useBackup ? ` Nenačítané: ${missing.join(", ")} (zdroj je dočasne nedostupný${missing.includes("EU") ? " – zoznam EÚ overte na sanctionsmap.eu" : ""}).` : ""}${backupText}${stale ? " Pozor: niektorý zoznam je starší ako 3 dni." : ""}`,
       verifyUrl: SANCTIONS_META.sourceUrl,
-      data: { ...(r.data || {}), lists: meta?.lists },
+      data: { ...(r.data || {}), lists: meta?.lists, ...(useBackup ? { euBackup: { provider: backup.id, used: blog.used, failed: blog.failed } } : {}) },
     };
   });
 }
