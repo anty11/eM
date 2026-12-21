@@ -1,0 +1,139 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import Header, { useMe } from "../../../../components/Header";
+import { withOrg } from "../../../../components/org";
+import { BUSINESS_LABEL, COUNTRY_LABEL } from "@/lib/aml/risk";
+import { shortHash } from "@/lib/seal-shared";
+
+type Match = { subject: string; roles: string[]; strength: string; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; listedOn?: string };
+
+const LEVEL_CLASS: Record<string, string> = { forbidden: "s-critical", pending: "s-manual", high: "s-critical", medium: "s-warning", low: "s-ok" };
+const PEP_DECL: Record<string, string> = { no: "nie je politicky exponovanou osobou", pep: "JE politicky exponovanou osobou", family: "JE rodinným príslušníkom PEP", associate: "JE blízkou osobou PEP" };
+const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
+const dt = (iso?: string) => (iso ? new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
+
+/** Záznam o vykonaní starostlivosti vo vzťahu ku klientovi (AML) – na tlač / PDF. */
+export default function AmlRecordPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const me = useMe();
+  const [r, setR] = useState<any>(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    if (!me) return;
+    fetch(withOrg(`/api/aml/records/${encodeURIComponent(id)}`))
+      .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setR(j); })
+      .catch((e) => setErr(e.message));
+  }, [me, id]);
+
+  if (err) return (<><Header me={me} active="aml" /><main className="wrap"><div className="err">{err}</div></main></>);
+  if (!r) return (<><Header me={me} active="aml" /><main className="wrap"><p className="hint">Načítavam…</p></main></>);
+  const sc = r.screening;
+  const res = r.resolutions || {};
+  const sm: Match[] = sc.sanctions?.data?.matches || [];
+  const pm: Match[] = sc.pep?.data?.matches || [];
+  const resText = (k: string, strong?: boolean) => (strong ? "ZHODA" : res[k] === "cleared" ? "posúdené: iná osoba (menovec)" : res[k] === "confirmed" ? "POTVRDENÉ: tá istá osoba" : "neposúdené");
+
+  return (
+    <>
+      <Header me={me} active="aml" />
+      <main className="wrap aml-doc">
+        <div className="no-print aml-doc-actions">
+          <a href="/app/aml" className="btn ghost">← AML preverenie</a>
+          <button className="btn" onClick={() => window.print()}>Vytlačiť / uložiť PDF</button>
+        </div>
+        <header className="aml-doc-head">
+          <div>
+            <div className="eyebrow">Záznam o vykonaní starostlivosti vo vzťahu ku klientovi</div>
+            <h1>{sc.profile?.name || sc.input.name}</h1>
+            <p>{sc.profile ? `IČO ${sc.profile.ico}${sc.profile.address ? ` · ${sc.profile.address}` : ""}` : [sc.input.dob ? `nar. ${d(sc.input.dob)}` : "", sc.input.nationality, sc.input.address].filter(Boolean).join(" · ")}</p>
+          </div>
+          <div className="aml-doc-meta">
+            <div>Č. záznamu <b>{r.id}</b></div>
+            <div>Vyhotovené {dt(r.createdAt)}</div>
+            <div>Povinná osoba: {r.orgName || "–"}</div>
+            <div>Vypracoval: {r.author}</div>
+          </div>
+        </header>
+
+        <section className={`card aml-risk lvl-${r.risk.level}`}>
+          <h2>Výsledok</h2>
+          <div className="aml-risk-head"><span className={`pill ${LEVEL_CLASS[r.risk.level]}`}>{r.risk.label}</span>{r.risk.nextReview && <span className="hint" style={{ margin: 0 }}>ďalšie preverenie najneskôr {d(r.risk.nextReview)}</span>}</div>
+          <p><b>{r.risk.decision}</b> {r.risk.care}</p>
+          {r.risk.factors.length > 0 && <ul>{r.risk.factors.map((f: any, i: number) => <li key={i} className={`f-${f.level}`}>{f.text}</li>)}</ul>}
+          {r.risk.missing?.length > 0 && <p className="err">Chýbajúce údaje: {r.risk.missing.join(", ")}.</p>}
+        </section>
+
+        <section className="card">
+          <h2>1. Identifikácia klienta (§ 7, § 10 ods. 1 písm. a, b)</h2>
+          <table className="mini"><tbody>
+            <tr><th>Typ</th><td>{sc.input.type === "PO" ? "právnická osoba / podnikateľ" : "fyzická osoba"}</td></tr>
+            {sc.profile ? (
+              <>
+                <tr><th>Obchodné meno</th><td>{sc.profile.name}</td></tr>
+                <tr><th>IČO, sídlo</th><td>{sc.profile.ico}{sc.profile.address ? `, ${sc.profile.address}` : ""}</td></tr>
+                <tr><th>Právna forma, vznik</th><td>{[sc.profile.legalForm, sc.profile.established ? `vznik ${d(sc.profile.established)}` : ""].filter(Boolean).join(", ") || "–"}</td></tr>
+                <tr><th>Štatutárny orgán</th><td>{(sc.profile.statutory || []).map((p: any) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
+                <tr><th>Spoločníci</th><td>{(sc.profile.owners || []).map((p: any) => p.name).join("; ") || "–"}</td></tr>
+                <tr><th>Zdroj</th><td>Register právnických osôb (ŠÚ SR), stav k {dt(sc.at)}</td></tr>
+              </>
+            ) : (
+              <>
+                <tr><th>Meno a priezvisko</th><td>{sc.input.name}</td></tr>
+                <tr><th>Dátum narodenia</th><td>{d(sc.input.dob)}</td></tr>
+                <tr><th>Štátna príslušnosť</th><td>{sc.input.nationality || "–"}</td></tr>
+                <tr><th>Trvalý pobyt</th><td>{sc.input.address || "–"}</td></tr>
+                <tr><th>Doklad totožnosti</th><td>{sc.input.idDocument || "–"}</td></tr>
+              </>
+            )}
+            <tr><th>Fyzická prítomnosť</th><td>{r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>
+          </tbody></table>
+        </section>
+
+        <section className="card">
+          <h2>2. Koneční užívatelia výhod (§ 6a, § 10 ods. 1 písm. b)</h2>
+          <table className="mini"><tbody>
+            <tr><th>Podľa RPVS</th><td>{sc.kuv?.length ? sc.kuv.join("; ") : sc.profile ? "subjekt nie je zapísaný v RPVS" : "–"}</td></tr>
+            <tr><th>Zistenie a overenie</th><td>{r.answers.kuvVerified ? "overené" : "NEOVERENÉ"}{r.answers.kuvNote ? ` – ${r.answers.kuvNote}` : ""}</td></tr>
+          </tbody></table>
+        </section>
+
+        <section className="card">
+          <h2>3. Sankčné zoznamy</h2>
+          <p>{sc.sanctions.summary}</p>
+          {sm.length > 0 && <ul>{sm.map((m, i) => <li key={i}><b>{m.subject}</b> ↔ „{m.name}“ – {m.list}{m.dob?.length ? `, nar. ${m.dob[0]}` : ""} — <b>{resText(`sanctions:${i}`, m.strength === "strong")}</b></li>)}</ul>}
+          <p className="hint">Porovnávané mená: {sc.subjects.map((s: any) => `${s.name} (${s.roles.join(", ")})`).join("; ")}.</p>
+        </section>
+
+        <section className="card">
+          <h2>4. Politicky exponované osoby (§ 6, § 12 ods. 2 písm. c)</h2>
+          <p>{sc.pep.summary}</p>
+          {pm.length > 0 && <ul>{pm.map((m, i) => <li key={i}><b>{m.subject}</b> ↔ „{m.name}“{m.positions?.length ? ` – ${m.positions.slice(0, 2).join("; ")}` : ""} — <b>{resText(`pep:${i}`)}</b></li>)}</ul>}
+          <p>Čestné vyhlásenie klienta: <b>{PEP_DECL[r.answers.pepDeclared]}</b>.</p>
+        </section>
+
+        <section className="card">
+          <h2>5. Obchodný vzťah (§ 10 ods. 1 písm. c, e)</h2>
+          <table className="mini"><tbody>
+            <tr><th>Účel a povaha</th><td>{r.answers.purpose || "–"}</td></tr>
+            <tr><th>Predmet</th><td>{BUSINESS_LABEL[r.answers.businessType as keyof typeof BUSINESS_LABEL]}</td></tr>
+            <tr><th>Hodnota / objem</th><td>{typeof r.answers.value === "number" ? `${r.answers.value.toLocaleString("sk-SK")} €` : "–"}</td></tr>
+            <tr><th>Hotovosť ≥ 10 000 €</th><td>{r.answers.cash ? "áno" : "nie"}</td></tr>
+            <tr><th>Krajina klienta</th><td>{COUNTRY_LABEL[r.answers.country as keyof typeof COUNTRY_LABEL]}</td></tr>
+            <tr><th>Pôvod prostriedkov</th><td>{r.answers.sourceOfFunds || "–"}</td></tr>
+          </tbody></table>
+        </section>
+
+        <section className="card aml-foot">
+          <p>
+            Záznam vyhotovila aplikácia Obozretne {r.appVersion} na základe verejných zdrojov a údajov zadaných povereným zamestnancom.
+            Nenahrádza právne posúdenie; za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá povinná osoba. Záznam
+            uchovávajte 5 rokov od skončenia zmluvného vzťahu (§ 19). Od 10. 7. 2027 sa starostlivosť riadi aj nariadením (EÚ) 2024/1624.
+          </p>
+          <p className="aml-hash">Odtlačok SHA-256: <b>{shortHash(r.hash)}</b> · {r.intact ? "obsah nezmenený od vyhotovenia" : "POZOR: obsah nezodpovedá odtlačku"}</p>
+          <p className="aml-sign">Podpis povereného zamestnanca: ______________________ &nbsp;&nbsp; Schválil (štatutárny orgán, pri zvýšenej starostlivosti): ______________________</p>
+        </section>
+      </main>
+    </>
+  );
+}

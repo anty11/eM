@@ -709,3 +709,35 @@ textarea { width: 100%; min-height: 80px; }
   .top .nav > * { flex: none; white-space: nowrap; }
   .top .nav .org-pick { max-width: 180px; }
 }
+
+/* ---------- AML preverenie klienta (/app/aml) a záznam ---------- */
+.aml-type { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+.aml-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+.aml-id { margin: 0 0 10px; font-size: 15px; }
+.aml-status { margin: 0 0 8px; line-height: 1.5; }
+.aml-matches { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.aml-matches li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: var(--bg, #faf9fc); border: 1px solid var(--line); font-size: 14px; }
+.aml-res { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.aml-risk ul { margin: 8px 0 0 18px; padding: 0; }
+.aml-risk li { margin: 3px 0; line-height: 1.45; }
+.aml-risk li.f-forbidden, .aml-risk li.f-high { color: var(--crit); }
+.aml-risk li.f-pending, .aml-risk li.f-medium { color: var(--warn, #8a5200); }
+.aml-risk-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.aml-risk.lvl-forbidden, .aml-risk.lvl-high { border-color: var(--crit); }
+.aml-risk.lvl-low { border-color: var(--ok); }
+.aml-save { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.aml-doc-actions { display: flex; gap: 10px; justify-content: space-between; margin: 20px 0 4px; }
+.aml-doc-head { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin: 18px 0 6px; }
+.aml-doc-head h1 { margin: 4px 0; font-size: 28px; }
+.aml-doc-head p { margin: 0; color: var(--muted); }
+.aml-doc-head .eyebrow { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.aml-doc-meta { font-size: 13px; color: var(--muted); display: grid; gap: 2px; text-align: right; }
+.aml-doc .mini th { width: 200px; }
+.aml-foot p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.aml-hash b { font-family: ui-monospace, monospace; color: var(--ink); }
+.aml-sign { margin-top: 28px !important; color: var(--ink) !important; }
+@media print {
+  .aml-doc .card { break-inside: avoid; margin-top: 8px; padding: 10px 12px; }
+  .aml-doc-head h1 { font-size: 20px; }
+}
+.aml .mini, .aml-doc .mini { width: 100%; }

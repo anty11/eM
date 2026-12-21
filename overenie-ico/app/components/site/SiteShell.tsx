@@ -36,11 +36,12 @@ export const FIRMS = {
   },
 } as const;
 
-export type NavKey = "home" | "law" | "order" | "what" | "how" | "who";
+export type NavKey = "home" | "law" | "order" | "what" | "how" | "who" | "aml";
 
 const NAV: { key: NavKey; href: string; label: string; sec?: boolean }[] = [
   { key: "home", href: "/#preco", label: "Prečo overovať" },
   { key: "what", href: "/co-overujeme", label: "Čo overujeme" },
+  { key: "aml", href: "/aml", label: "AML" },
   { key: "how", href: "/ako-to-funguje", label: "Ako to funguje", sec: true },
   { key: "who", href: "/pre-koho", label: "Pre koho", sec: true },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },

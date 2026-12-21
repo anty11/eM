@@ -3,19 +3,22 @@
 import { useEffect, useState } from "react";
 import { OPERATOR, SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { CompareTable } from "../components/site/content";
+import { ONE_OFF_PRICES, eur } from "../components/site/pricing";
 
-type Plan = "standard" | "rozsirene";
+type Plan = "standard" | "rozsirene" | "aml" | "jednorazove";
 
 export default function OrderPage() {
   const [plan, setPlan] = useState<Plan>("rozsirene");
   const [f, setF] = useState({ company: "", ico: "", contactName: "", email: "", phone: "", users: "3", message: "", consent: false, website: "" });
+  const [oneOff, setOneOff] = useState<string>("aml");
+  const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<string | null>(null);
 
   useEffect(() => {
     const p = new URLSearchParams(location.search).get("plan");
-    if (p === "rozsirene" || p === "standard") setPlan(p);
+    if (p === "rozsirene" || p === "standard" || p === "aml" || p === "jednorazove") setPlan(p);
   }, []);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -26,7 +29,7 @@ export default function OrderPage() {
     setErr("");
     setBusy(true);
     try {
-      const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, plan }) });
+      const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, plan, message: plan === "jednorazove" ? `Jednorazové: ${ONE_OFF_PRICES.find((p) => p.key === oneOff)?.name} (${eur(ONE_OFF_PRICES.find((p) => p.key === oneOff)?.price || 0)} bez DPH) – preveriť: ${target || "–"}. ${f.message}`.trim() : f.message }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setDone(j.id);
@@ -81,7 +84,27 @@ export default function OrderPage() {
                     <b>Štandard</b>
                     <small>verejné registre, indikátory rizika, protokol s pečaťou, databáza preverení</small>
                   </label>
+                  <label className={plan === "aml" ? "on" : ""}>
+                    <input type="radio" name="plan" checked={plan === "aml"} onChange={() => setPlan("aml")} style={{ display: "none" }} />
+                    <b>AML klientov</b>
+                    <small>pre povinné osoby: sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika, záznam na 5 rokov</small>
+                  </label>
+                  <label className={plan === "jednorazove" ? "on" : ""}>
+                    <input type="radio" name="plan" checked={plan === "jednorazove"} onChange={() => setPlan("jednorazove")} style={{ display: "none" }} />
+                    <b>Jednorazové overenie</b>
+                    <small>bez zmluvy, od {eur(ONE_OFF_PRICES[0].price)} bez DPH</small>
+                  </label>
                 </div>
+                {plan === "jednorazove" && (
+                  <div className="row" style={{ marginTop: 12 }}>
+                    <label>Druh overenia
+                      <select value={oneOff} onChange={(e) => setOneOff(e.target.value)}>
+                        {ONE_OFF_PRICES.map((p) => <option key={p.key} value={p.key}>{p.name} – {eur(p.price)}</option>)}
+                      </select>
+                    </label>
+                    <label>Koho preveriť (IČO alebo meno)<input required value={target} onChange={(e) => setTarget(e.target.value)} placeholder="IČO firmy alebo meno a dátum narodenia" /></label>
+                  </div>
+                )}
                 <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--s-muted)" }}><a href="#porovnanie">Úplné porovnanie verzií ↓</a></p>
               </div>
               <div className="row">
@@ -90,7 +113,7 @@ export default function OrderPage() {
               </div>
               <div className="row">
                 <label>Kontaktná osoba<input required value={f.contactName} onChange={set("contactName")} placeholder="Meno a priezvisko" /></label>
-                <label>Počet poverených zamestnancov (používateľov)
+                <label style={plan === "jednorazove" ? { display: "none" } : undefined}>Počet poverených zamestnancov (používateľov)
                   <select value={f.users} onChange={set("users")}>
                     {["1", "2", "3", "5", "10", "20", "50"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "používateľ" : +n < 5 ? "používatelia" : "používateľov"}</option>)}
                   </select>

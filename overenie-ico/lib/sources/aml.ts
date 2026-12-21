@@ -219,6 +219,7 @@ export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvid
 
 /** Mená na preverenie z kontextu (čaká na RPO a KUV z RPVS). */
 async function subjectsOf(ctx: Ctx): Promise<AmlSubject[]> {
+  if (ctx.amlSubjects) return ctx.amlSubjects.map((s) => ({ ...s, roles: [...s.roles] }));
   await ctx.rpoDone;
   const rpvs = await ctx.rpvsDone?.catch(() => undefined);
   const kuv = ((rpvs?.data as any)?.kuv || []) as string[];

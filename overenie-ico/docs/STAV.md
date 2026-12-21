@@ -642,6 +642,21 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.52** – **AML fáza 3 a 4: samostatné AML preverenie klienta, web, objednávka, VOP.**
+  - Klientska sekcia **AML** (`/app/aml`): klient – právnická osoba (IČO s návrhmi) alebo fyzická osoba (meno, dátum narodenia,
+    štátna príslušnosť, pobyt, doklad); preverenie (`/api/aml/screen`, `lib/aml/record.ts`): identifikácia z RPO, KUV z RPVS,
+    sankčné zoznamy a PEP (vlastné zoznamy, pri osobe s dátumom narodenia silná zhoda); posúdenie možných zhôd (menovec /
+    potvrdené); dotazník (účel a povaha vzťahu, predmet, hodnota, hotovosť ≥ 10 000 €, krajina, fyzická prítomnosť, čestné
+    vyhlásenie o PEP, pôvod prostriedkov, overenie KUV); hodnotenie rizika (`lib/aml/risk.ts`: zákaz / nedokončené / vysoké /
+    stredné / nízke, typ starostlivosti § 10 – § 12, rozhodnutie, ďalšie preverenie o 1 / 3 / 5 rokov) – server ho pri uložení
+    prepočíta. **Záznam o vykonaní starostlivosti** (`/app/aml/zaznam/[id]`, tlač / PDF) s odtlačkom SHA-256 a kontrolou
+    neporušenosti, uložený bez lehoty v `aml:rec:{org}:{id}`, zoznam záznamov firmy s termínmi ďalšieho preverenia (po termíne
+    červeno). Odkaz „AML“ v hlavičke klientskej sekcie.
+  - Web: stránka **/aml** (pre povinné osoby – čo sa overuje, novela 73/2026, AMLR 2027, čo aplikácia nerobí, cenník), odkaz
+    v menu; cenník jednorazových overení (`app/components/site/pricing.ts`: AML 9,90 €, partner 14,90 €, kompletné 19,90 €
+    bez DPH – návrh); objednávka s verziami **AML klientov** a **Jednorazové overenie** (druh a koho preveriť).
+  - VOP (dokument na pripomienky): nový čl. 13 o AML overení (povaha výstupu, zoznamy a zhody, sprostredkovateľ pri údajoch
+    klientov, uchovávanie, jednorazové overenie a cena, zodpovednosť). Platby kartou zatiaľ nie (dohodne sa).
 - **v2.11.51** – Návrhy firiem ako pri vyhľadávaní adries: od 2 znakov okamžite podľa **začiatku názvu** z vlastného indexu
   (`fsx:names` – zoradená množina „názov bez diakritiky|IČO|názov|obec“ z denného exportu platiteľov DPH, stavia ju úloha FS exportov;
   `zaddLex` / `zrangeByLex` v `lib/auth/kv.ts`), pri menej ako 3 návrhoch doplnené fulltextom RPO (celé slová kdekoľvek v názve).

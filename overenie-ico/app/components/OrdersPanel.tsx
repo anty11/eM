@@ -8,7 +8,7 @@ const STATUS: Record<Order["status"], { label: string; cls: string }> = {
   contacted: { label: "Oslovená", cls: "s-info" },
   done: { label: "Vybavená", cls: "s-ok" },
 };
-const PLAN: Record<Order["plan"], string> = { standard: "Štandard", rozsirene: "Rozšírené" };
+const PLAN: Record<Order["plan"], string> = { standard: "Štandard", rozsirene: "Rozšírené", aml: "AML klientov", jednorazove: "Jednorazové" };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" });
 
 /** Objednávky z verejného webu – administrátor ich tu vidí a mení stav. */

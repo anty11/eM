@@ -52,7 +52,7 @@ export async function logout() {
   location.href = "/login";
 }
 
-export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" }) {
+export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" | "aml" }) {
   return (
     <header className="top">
       {/* Rovnaké písma ako verejný web; v tlači (PDF) sa používajú pôvodné písma z globals.css */}
@@ -66,6 +66,7 @@ export default function Header({ me, active }: { me?: Me | null; active?: "check
         {me ? (
           <nav className="nav no-print">
             <a href="/app" style={{ fontWeight: active === "check" ? 600 : 400 }}>Preverenie</a>
+            <a href="/app/aml" style={{ fontWeight: active === "aml" ? 600 : 400 }}>AML</a>
             {me.role === "admin" && <a href="/admin" style={{ fontWeight: active === "admin" ? 600 : 400 }}>Administrácia</a>}
             <a href="/account" style={{ fontWeight: active === "account" ? 600 : 400 }}>Preverené spoločnosti</a>
             {me.role === "admin" ? <OrgPicker /> : me.orgName && <span className="who org" title="Vaša spoločnosť">{me.orgName}</span>}

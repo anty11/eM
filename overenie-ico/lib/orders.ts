@@ -16,7 +16,8 @@ export interface Order {
   email: string;
   phone: string;
   users: number;
-  plan: "standard" | "rozsirene";
+  /** standard / rozsirene = preverenie partnerov (Štandard / Rozšírené), aml = AML preverovanie klientov, jednorazove = jedno overenie bez zmluvy */
+  plan: "standard" | "rozsirene" | "aml" | "jednorazove";
   message: string;
   consent: true;
   ip?: string;
@@ -46,7 +47,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (phone && !/^[+\d][\d\s/()-]{5,}$/.test(phone)) throw new OrderError("Neplatné telefónne číslo.");
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
-  const plan = input.plan === "rozsirene" ? "rozsirene" : "standard";
+  const plan: Order["plan"] = (["rozsirene", "aml", "jednorazove"] as const).find((p) => p === input.plan) || "standard";
 
   const o: Order = {
     id: `OBJ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,

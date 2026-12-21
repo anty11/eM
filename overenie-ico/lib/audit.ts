@@ -23,7 +23,8 @@ export type AuditType =
   | "protocol_sealed"
   | "org_created"
   | "org_updated"
-  | "ov_import";
+  | "ov_import"
+  | "aml_record";
 
 export interface AuditEvent {
   at: string;

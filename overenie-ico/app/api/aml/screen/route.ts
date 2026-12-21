@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { audit } from "@/lib/audit";
+import { handler, orgScope, requireUser } from "@/lib/auth/guard";
+import { screenClient } from "@/lib/aml/record";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/** AML preverenie klienta – krok 1: identifikácia, sankčné zoznamy a PEP. { type: "PO"|"FO", ico? | name, dob?, nationality?, address?, idDocument? } */
+export const POST = handler(async (req) => {
+  const me = await requireUser();
+  const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
+  const b = await req.json().catch(() => ({}));
+  const s = await screenClient(orgId, {
+    type: b.type === "FO" ? "FO" : "PO",
+    ico: b.ico ? String(b.ico) : undefined,
+    name: b.name ? String(b.name).slice(0, 160) : undefined,
+    dob: b.dob ? String(b.dob).slice(0, 10) : undefined,
+    nationality: b.nationality ? String(b.nationality).slice(0, 80) : undefined,
+    address: b.address ? String(b.address).slice(0, 200) : undefined,
+    idDocument: b.idDocument ? String(b.idDocument).slice(0, 80) : undefined,
+  });
+  await audit({ type: "aml_record", by: me.email, orgId, ico: s.profile?.ico, detail: `AML preverenie ${s.id}: ${s.profile?.name || s.input.name} (sankcie: ${s.sanctions.status}, PEP: ${s.pep.status})` });
+  return NextResponse.json(s);
+});
