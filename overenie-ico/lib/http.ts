@@ -42,6 +42,23 @@ export async function fetchWithTimeout(
   }
 }
 
+/** Text chyby aj s príčinou („fetch failed“ samo nič nepovie – príčina je v `cause`: ECONNRESET, certifikát, DNS …). */
+export function errDetail(e: unknown): string {
+  const err = e as Error & { cause?: { code?: string; message?: string; cause?: { code?: string; message?: string } } };
+  const c = err?.cause;
+  const parts = [c?.code, c?.message, c?.cause?.code, c?.cause?.message].filter(Boolean);
+  return `${err?.message || String(e)}${parts.length ? ` (${[...new Set(parts)].join(" – ")})` : ""}`;
+}
+
+/** Načítanie cez proxy z Administrácie (Prístupy) bez ohľadu na zoznam domén – záloha pri zdroji, ktorý server nedosiahne priamo. */
+export async function fetchViaProxy(url: string, timeoutMs = 120000): Promise<Response | null> {
+  const { getProxyConfig } = await import("./access");
+  const px = await getProxyConfig().catch(() => null);
+  if (!px || !/^https?:/.test(px.url)) return null;
+  const { fetch: viaProxy } = await import("undici");
+  return (await viaProxy(url, { signal: AbortSignal.timeout(timeoutMs), headers: { "User-Agent": UA }, dispatcher: await proxyAgent(px.url) } as any)) as unknown as Response;
+}
+
 const agents = new Map<string, unknown>();
 async function proxyAgent(url: string): Promise<any> {
   if (!agents.has(url)) {

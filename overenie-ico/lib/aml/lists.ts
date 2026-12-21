@@ -1,6 +1,6 @@
 import { gunzipSync, gzipSync } from "fflate";
 import { kv } from "../auth/kv";
-import { fetchWithTimeout } from "../http";
+import { errDetail, fetchViaProxy, fetchWithTimeout } from "../http";
 import { nameScore, nameTokens, normDob, translit } from "./match";
 import type { AmlHit, AmlProvider, AmlQuery } from "./provider";
 
@@ -236,10 +236,30 @@ export async function listsMeta(): Promise<ListsMeta | null> {
   return kv().get<ListsMeta>(META_KEY).catch(() => null);
 }
 
-async function download(url: string): Promise<string> {
-  const r = await fetchWithTimeout(url, { timeoutMs: 120000 });
-  if (!r.ok) throw new Error(`HTTP ${r.status} – ${url}`);
-  return await r.text();
+/**
+ * Stiahnutie súboru: 2 pokusy priamo, potom cez proxy z Administrácie (ak je nastavená) – niektoré servery (napr. webgate.ec.europa.eu)
+ * odmietajú spojenia z dátových centier alebo spojenie prerušia. Chyba uvádza príčinu z každého pokusu.
+ */
+export async function download(url: string): Promise<string> {
+  const errs: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetchWithTimeout(url, { timeoutMs: 120000 });
+      if (r.ok) return await r.text();
+      errs.push(`HTTP ${r.status}`);
+      if (r.status === 404) break;
+    } catch (e) {
+      errs.push(errDetail(e));
+    }
+  }
+  try {
+    const r = await fetchViaProxy(url);
+    if (r?.ok) return await r.text();
+    errs.push(r ? `cez proxy HTTP ${r.status}` : "proxy nie je nastavená (Administrácia → Prístupy)");
+  } catch (e) {
+    errs.push(`cez proxy: ${errDetail(e)}`);
+  }
+  throw new Error(`${errs.join("; ")} – ${new URL(url).host}`);
 }
 
 /** Nočná obnova: každý zoznam samostatne; zlyhaný alebo podozrivo malý zoznam ponechá predchádzajúcu verziu. */

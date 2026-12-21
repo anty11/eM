@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.45** – Sankčné zoznamy: prvé spustenie na produkcii načítalo UK (5 785), OSN (1 008) a OFAC (17 736) záznamov, zoznam EÚ
+  zlyhal na „fetch failed“. Sťahovanie má teraz 2 pokusy priamo a potom zálohu cez proxy z Administrácie → Prístupy (`fetchViaProxy`,
+  bez ohľadu na zoznam domén); chyba uvádza príčinu z každého pokusu (`errDetail` – kód z `cause`: ECONNRESET, certifikát, DNS…).
+  Diagnostika „Sankčné zoznamy – náhľad“ navyše skúša spojenie na webgate.ec.europa.eu (len hlavička) a vypíše príčinu.
 - **v2.11.44** – **Vlastný zoznam politicky exponovaných osôb (PEP) bez poplatkov** (kontrola `pep` v každom preverení,
   `lib/aml/pep.ts`): každú noc (`/api/cron/pep` 05:50 UTC) dopyty SPARQL na Wikidata (údaje CC0 – voľne aj na komerčné použitie)
   – osoby vo funkcii alebo najviac 13 mesiacov po jej skončení: Slovensko (celoštátne funkcie aj obce, mestá a kraje), Česko,

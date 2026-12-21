@@ -244,7 +244,7 @@ export const GET = handler(async (req) => {
     }
     if (source === "sanctions") {
       // vlastné sankčné zoznamy: stav indexu; náhľad = stiahne súbory a ukáže začiatok, počet záznamov a 2 ukážky; build = obnova teraz
-      const { LISTS, buildLists, listsMeta, parseList, loadIndex, searchIndex } = await import("@/lib/aml/lists");
+      const { LISTS, buildLists, listsMeta, parseList, loadIndex, searchIndex, download } = await import("@/lib/aml/lists");
       result.before = await listsMeta();
       if (sourceRaw === "sanctions-build" || p.get("build") === "1") result.build = await buildLists().then((m) => m, (e) => ({ error: (e as Error).message }));
       else {
@@ -253,7 +253,7 @@ export const GET = handler(async (req) => {
           Object.entries(LISTS).map(async ([id, l]) => {
             const t1 = Date.now();
             try {
-              const texts = await Promise.all(l.urls.map(async (u) => { const r = await fetchWithTimeout(u, { timeoutMs: 100000 }); if (!r.ok) throw new Error(`HTTP ${r.status} – ${u}`); return r.text(); }));
+              const texts = await Promise.all(l.urls.map(download));
               const entries = parseList(id as any, texts);
               prev[id] = { ms: Date.now() - t1, bytes: texts.map((t) => t.length), count: entries.length, sample: entries.slice(0, 2), head: texts.map((t) => t.slice(0, 500)) };
             } catch (e) {
@@ -262,6 +262,12 @@ export const GET = handler(async (req) => {
           }),
         );
         result.preview = prev;
+        // doplňujúci test spojenia na EÚ (príčina „fetch failed“): len hlavička, bez sťahovania celého súboru
+        const t2 = Date.now();
+        result.euProbe = await fetchWithTimeout("https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw", { timeoutMs: 20000, method: "HEAD" }).then(
+          (r) => ({ status: r.status, type: r.headers.get("content-type"), len: r.headers.get("content-length"), ms: Date.now() - t2 }),
+          async (e) => ({ error: (await import("@/lib/http")).errDetail(e), ms: Date.now() - t2 }),
+        );
       }
       if (names.length) {
         const idx = await loadIndex();
