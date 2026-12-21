@@ -92,7 +92,9 @@ export function jaroWinkler(a: string, b: string): number {
 export function tokenSim(a: string, b: string): number {
   if (a === b) return 1;
   if (a.length <= 3 || b.length <= 3) return translit(a) === translit(b) ? 0.95 : 0;
-  return Math.max(jaroWinkler(a, b), translit(a) === translit(b) ? 0.96 : jaroWinkler(translit(a), translit(b)) - 0.02);
+  const sim = Math.max(jaroWinkler(a, b), translit(a) === translit(b) ? 0.96 : jaroWinkler(translit(a), translit(b)) - 0.02);
+  // slovo s dlhou príponou je iné slovo (Novák ≠ Nováková, Vladimir ≠ Vladimirovna) – Jaro-Winkler by spoločný začiatok preceňoval
+  return Math.abs(a.length - b.length) >= 3 ? sim - 0.1 : sim;
 }
 
 /** Prah podobnosti slova, od ktorého ho považujeme za to isté slovo. */

@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.55** – Sankčné zoznamy overené na produkcii: všetky 4 načítané (EÚ 8 009, OFAC 17 736, UK 5 785, OSN 1 008), „Vladimir Putin“
+  sa nájde v EÚ, OFAC aj UK s dátumom narodenia. Spresnenie porovnania mien: slovo s príponou dlhšou o 3 a viac znakov je iné slovo
+  (Novák ≠ Nováková, Vladimir ≠ Vladimirovna) – dcéry s otčestvom sa už neukazujú ako možná zhoda otca.
 - **v2.11.54** – Zoznam PEP: Wikidata (WDQS) z Vercelu odpovedá pomaly – CZ, HU a SK obce aj na druhý pokus narazili na časový limit.
   Dopyty idú teraz najprv na **QLever** (qlever.cs.uni-freiburg.de – rýchly verejný SPARQL nad tými istými dátami Wikidata, CC0;
   predpony PREFIX výslovne), pri zlyhaní na WDQS; chyba uvádza oba pokusy. Oprava: kým časť nemá vlastnú novú verziu, index použije

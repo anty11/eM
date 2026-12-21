@@ -20,6 +20,9 @@ async function main() {
   assert.ok(nameScore("Jevgenij Prigožin", "Yevgeniy PRIGOZHIN", "P") >= 0.9, "prepis z cyriliky");
   assert.equal(nameScore("Ján Novák", "Ján Kováč", "P"), 0, "iné priezvisko");
   assert.equal(nameScore("Novák", "Ján Novák", "P"), 0, "osoba potrebuje meno aj priezvisko");
+  assert.equal(nameScore("Ján Novák", "Jana Nováková", "P"), 0, "ženský tvar priezviska je iná osoba");
+  assert.equal(nameScore("Vladimir Putin", "Marija Vladimirovna PUTINA", "P"), 0, "otčestvo nie je krstné meno");
+  assert.ok(nameScore("Vladimir Putin", "Vladimir Vladimirovich PUTIN", "P") >= 0.95);
   assert.ok(nameScore("Ján Novák", "Jan Novak Al Rashid Hussein", "P") < 0.95, "veľa slov naviac nie je silná zhoda");
   assert.equal(nameScore("ALFA TRADE s.r.o.", "Alfa Trade LLC", "E"), 1, "právna forma sa ignoruje");
   assert.ok(nameScore("ALFA TRADE s.r.o.", "Alfa Trading Group Holdings", "E") < 0.97);
