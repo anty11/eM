@@ -1,7 +1,8 @@
 /**
  * Logo Obozretne.
  * - Wordmark (hlavné logo): „obozretne“ + zlatá bodka – číta sa ako výrok „Obozretne.“; prvé písmeno zvýraznené zlatou.
- * - Seal (symbol): dvojitý kruh so zlatou fajkou – používa sa tam, kde treba len znak (favicon, malé plochy).
+ * - Seal (symbol): dvojitý kruh so zlatou fajkou – pečať v protokoloch.
+ * - Ikona webu (app/icon.svg, favicon.ico, apple-icon.png): zlaté „o“ a bodka na fialovom štvorci – skrátený wordmark „o•“.
  * Farby sa dedia z CSS premenných, kde sú k dispozícii; na tmavom pozadí použite `onDark`.
  */
 export function Wordmark({ size = 26, onDark = false, sub }: { size?: number; onDark?: boolean; sub?: string }) {
