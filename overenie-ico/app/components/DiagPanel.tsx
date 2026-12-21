@@ -19,6 +19,8 @@ const SOURCES = [
   { id: "insolvency", label: "REPLIK – konkurzy a likvidácie" },
   { id: "rpvs", label: "RPVS – partneri verejného sektora" },
   { id: "news", label: "Médiá" },
+  { id: "sanctions", label: "Sankčné zoznamy – stav indexu a náhľad stiahnutých súborov (EÚ, OSN, OFAC, UK)" },
+  { id: "sanctions-build", label: "Sankčné zoznamy – postaviť index teraz" },
   { id: "aml", label: "AML – sankcie a PEP (dilisense; meno osoby do poľa Meno, inak subjekt podľa IČO)" },
   { id: "diskv", label: "Register diskvalifikácií (bez API)" },
   { id: "uvo", label: "ÚVO – zákaz účasti (bez API)" },

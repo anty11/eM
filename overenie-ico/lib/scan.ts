@@ -16,18 +16,18 @@ import { checkNews } from "./sources/news";
 import { checkRpo } from "./sources/rpo";
 import { checkPersons } from "./sources/persons";
 import { checkRpvs } from "./sources/rpvs";
-import { amlAuto, amlEnabled, amlOnDemand, checkAml } from "./sources/aml";
+import { amlAuto, amlEnabled, amlOnDemand, checkAml, checkSanctions } from "./sources/aml";
 import { checkRuz } from "./sources/ruz";
 import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.11.42";
+export const APP_VERSION = "2.11.43";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
 /** Prepojenia osôb (zaparkované, PERSONS_ENABLED) čakajú na RPO a potom robia desiatky dopytov do RPO – vlastný limit (v rámci limitu registrov bez API, 55 s). */
-const DEADLINE_BY_ID: Record<string, number> = { persons: 45000, aml: 40000 };
+const DEADLINE_BY_ID: Record<string, number> = { persons: 45000, aml: 40000, sanctions: 40000 };
 /** Prepojenia osôb (`lib/sources/persons.ts`) sú od v2.11.33 zaparkované na pokyn používateľa – kód ostáva, do preverenia sa nezapája. */
 export const PERSONS_ENABLED = false;
 /** Len informačné zdroje: po limite „informácia – nepodarilo sa overiť“, nie chyba (neobjavia sa v zozname na manuálne overenie). */
@@ -186,6 +186,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     cap("insolvency", run("insolvency", checkInsolvency)),
     cap("rpvs", rpvsP),
     cap("news", nameReady.then(() => run("news", checkNews))),
+    cap("sanctions", nameReady.then(() => run("sanctions", checkSanctions))),
     // AML (sankcie, PEP) – len s kľúčom poskytovateľa; čaká na osoby z RPO a KUV z RPVS. Volania sú spoplatnené: predvolene len
     // položka „na požiadanie“ (tlačidlo spustí runOne("aml")), automaticky s AML_AUTO=1
     ...(amlOn ? [cap("aml", nameReady.then(() => (amlAuto() ? run("aml", checkAml) : amlOnDemand(ctx))))] : []),
@@ -217,7 +218,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const settled = await allP;
   const [rpo, ...rest] = settled;
   const persons = PERSONS_ENABLED ? rest.shift() : undefined;
-  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, rpvs, news, ...amlRest] = rest;
+  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, rpvs, news, sanctions, ...amlRest] = rest;
   const aml = amlOn ? amlRest[0] : undefined;
   nameFallback();
 
@@ -229,7 +230,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
       ),
     ),
   ]);
-  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), ...(aml ? [aml] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, rpvs, news, ...manual];
+  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), sanctions, ...(aml ? [aml] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, rpvs, news, ...manual];
   if (!icoChecksumValid(ico))
     rpo.findings.push({ severity: "info", text: "IČO nespĺňa kontrolný súčet (môže ísť o historické IČO) – overte správnosť", penalty: 0 });
 
@@ -345,6 +346,10 @@ const RUNNERS: Record<string, (c: Ctx) => Promise<CheckResult>> = {
   aml: async (c) => {
     c.rpvsDone = checkRpvs(c);
     return checkAml(c);
+  },
+  sanctions: async (c) => {
+    c.rpvsDone = checkRpvs(c);
+    return checkSanctions(c);
   },
   ov: async (c) => (await checkOv(c)) || manualChecks(c).find((m) => m.id === "ov")!,
   exek: checkExek,

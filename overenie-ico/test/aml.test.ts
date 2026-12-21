@@ -133,7 +133,7 @@ async function main() {
   assert.equal((a0.data as any).onDemand, true);
   assert.match(a0.summary, /Spustiť AML preverenie/);
   assert.equal(asked.length, 0, "bez spustenia sa API nevolá");
-  assert.equal(rep0.keyFacts.find((k) => k.id === "aml"), undefined);
+  assert.doesNotMatch(rep0.keyFacts.find((k) => k.id === "aml")?.question || "", /politicky/, "nespustené PEP sa v kľúčovej otázke neuvádza");
   // tlačidlo = runOne("aml") s profilom z preverenia
   const one = await runOne(GOOD, "aml", rep0.profile);
   assert.equal(one!.check.status, "ok", one!.check.summary);
@@ -149,7 +149,7 @@ async function main() {
   const a = rep.checks.find((c) => c.id === "aml")!;
   assert.equal(a.category, "aml");
   assert.equal(a.status, "ok", a.summary);
-  assert.equal(rep.keyFacts.find((k) => k.id === "aml")?.tone, "good");
+  assert.match(rep.keyFacts.find((k) => k.id === "aml")?.question || "", /politicky/, "po spustení PEP je v kľúčovej otázke");
   delete process.env.AML_AUTO;
   // mesačný strop volaní
   process.env.AML_MONTHLY_LIMIT = String(calls1 + 1);

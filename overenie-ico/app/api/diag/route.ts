@@ -13,7 +13,7 @@ import type { Ctx } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 /** Diagnostika po nasadení: overí dostupnosť každého zdroja zo servera. */
 const TARGETS: Record<string, string> = {
@@ -29,6 +29,10 @@ const TARGETS: Record<string, string> = {
   replik: "https://replik.justice.sk/ru-verejnost-web/",
   rpvs: "https://rpvs.gov.sk/opendatav2/PartneriVerejnehoSektora?$top=1",
   news: "https://news.google.com/rss/search?q=Slovensko&hl=sk&gl=SK&ceid=SK:sk",
+  "sanctions-eu": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw",
+  "sanctions-un": "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
+  "sanctions-ofac": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/ALT.CSV",
+  "sanctions-uk": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv",
 };
 
 /** Kľúčové adresy jednotlivých zdrojov – surová odpoveď pre dané IČO (na doladenie parserov bez prístupu k registru). */
@@ -56,7 +60,7 @@ export const GET = handler(async (req) => {
   // Diagnostika jedného registra bez API: ?source=diskv|uvo|vszp|union&ico=…&name=… – vráti všetky pokusy s výňatkami odpovedí,
   // aby sa dali doladiť adresy a rozpoznávanie výsledku bez hádania.
   const sourceRaw = p.get("source");
-  const source = sourceRaw === "fs-exports-build" ? "fs-exports" : sourceRaw;
+  const source = sourceRaw === "fs-exports-build" ? "fs-exports" : sourceRaw === "sanctions-build" ? "sanctions" : sourceRaw;
   if (source) {
     const ico = p.get("ico") || "47244895";
     const names = (p.get("name") || "").split(";").map((n) => n.trim()).filter(Boolean);
@@ -233,6 +237,34 @@ export const GET = handler(async (req) => {
         } catch (e) {
           result.vatPreview = { error: (e as Error).message };
         }
+      }
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
+    if (source === "sanctions") {
+      // vlastné sankčné zoznamy: stav indexu; náhľad = stiahne súbory a ukáže začiatok, počet záznamov a 2 ukážky; build = obnova teraz
+      const { LISTS, buildLists, listsMeta, parseList, loadIndex, searchIndex } = await import("@/lib/aml/lists");
+      result.before = await listsMeta();
+      if (sourceRaw === "sanctions-build" || p.get("build") === "1") result.build = await buildLists().then((m) => m, (e) => ({ error: (e as Error).message }));
+      else {
+        const prev: Record<string, unknown> = {};
+        await Promise.all(
+          Object.entries(LISTS).map(async ([id, l]) => {
+            const t1 = Date.now();
+            try {
+              const texts = await Promise.all(l.urls.map(async (u) => { const r = await fetchWithTimeout(u, { timeoutMs: 100000 }); if (!r.ok) throw new Error(`HTTP ${r.status} – ${u}`); return r.text(); }));
+              const entries = parseList(id as any, texts);
+              prev[id] = { ms: Date.now() - t1, bytes: texts.map((t) => t.length), count: entries.length, sample: entries.slice(0, 2), head: texts.map((t) => t.slice(0, 500)) };
+            } catch (e) {
+              prev[id] = { ms: Date.now() - t1, error: (e as Error).message };
+            }
+          }),
+        );
+        result.preview = prev;
+      }
+      if (names.length) {
+        const idx = await loadIndex();
+        result.search = idx ? names.map((n) => ({ name: n, hits: searchIndex(idx, { name: n, kind: /\b(s\.?\s?r\.?\s?o|a\.?\s?s|ltd|llc|gmbh|bank|ooo)\b/i.test(n) ? "E" : "P" }).slice(0, 5) })) : "index nie je postavený";
       }
       result.ms = Date.now() - t0;
       return NextResponse.json(result);

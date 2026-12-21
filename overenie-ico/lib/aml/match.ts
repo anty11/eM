@@ -38,7 +38,7 @@ export function nameTokens(s: string, kind: "P" | "E"): string[] {
 }
 
 /** Bežné prepisy z cyriliky/arabčiny, aby sa Yevgeniy a Jevgenij, Mohammed a Muhammad priblížili. */
-function translit(t: string): string {
+export function translit(t: string): string {
   return t
     .replace(/^ye/, "e")
     .replace(/^je/, "e")

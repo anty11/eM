@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.43** – **Vlastné sankčné zoznamy bez poplatkov** (kontrola `sanctions` v každom preverení, `lib/aml/lists.ts`): EÚ (FSF),
+  OSN, OFAC SDN (USA) a UK Sanctions List sa sťahujú každú noc (`/api/cron/sanctions` 05:30 UTC), prevedú na jednotný tvar
+  a uložia do Redisu (každý zoznam zvlášť; chybný alebo podozrivo malý zoznam ponechá predchádzajúcu verziu). Mená subjektu,
+  štatutárov, spoločníkov a KUV z RPVS sa porovnávajú vlastným algoritmom (tituly, právna forma, diakritika, prepis z cyriliky,
+  dátum narodenia). Hodnotenie ako pri AML: zhoda subjektu → NEODPORÚČAME, osoba len podľa mena → manuálne posúdenie. Do prvej
+  obnovy „zoznamy sa pripravujú“ (správca: Diagnostika → „Sankčné zoznamy – postaviť index teraz“; náhľad ukáže stiahnuté súbory,
+  počty a ukážky záznamov – na overenie formátov, najmä UK CSV). Dilisense ostáva voliteľný (PEP, kriminálne zoznamy).
 - **v2.11.42** – AML šetrí kredity (bezplatný plán dilisense má 100 volaní mesačne): predvolene sa AML spúšťa **na požiadanie** –
   v preverení je položka bez vplyvu na hodnotenie s počtom mien a tlačidlom „Spustiť AML preverenie“ (`amlOnDemand`, tlačidlo
   volá `runOne("aml")`); automaticky v každom preverení len s `AML_AUTO=1`. Pamäť výsledkov podľa mena 24 h (`AML_CACHE_HOURS`) –

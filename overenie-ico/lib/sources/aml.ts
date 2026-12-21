@@ -1,13 +1,16 @@
 import { runCheck } from "../check";
 import { dilisense, dilisenseKey } from "../aml/dilisense";
 import { withBudget } from "../aml/budget";
+import { LISTS, listsMeta, ownLists, type ListId } from "../aml/lists";
 import { dobCompare, nameScore, nameTokens } from "../aml/match";
 import { SOURCE_LABEL, sourceName, type AmlHit, type AmlProvider } from "../aml/provider";
 import { sq } from "../searchlog";
 import type { CheckResult, CompanyProfile, Ctx, Finding, SearchQuery } from "../types";
 
 /**
- * AML – sankčné zoznamy, politicky exponované osoby (PEP) a kriminálne zoznamy cez externého poskytovateľa (dilisense).
+ * AML – dve kontroly nad spoločným vyhodnotením zhôd:
+ *  - `sanctions` – VLASTNÉ sankčné zoznamy EÚ, OSN, OFAC, UK (`lib/aml/lists.ts`, denný index, bez poplatkov) – v každom preverení,
+ *  - `aml` – voliteľný externý poskytovateľ dilisense (PEP, kriminálne zoznamy; spoplatnené, na požiadanie) – len s kľúčom.
  * Preveruje sa subjekt (aj predchádzajúce obchodné mená), štatutári, spoločníci a koneční užívatelia výhod z RPVS.
  * Poskytovateľ vracia aj voľné (fuzzy) zhody; tie sa tu prefiltrujú vlastným porovnaním mien (`lib/aml/match.ts`):
  *  - zhoda so sankčným / kriminálnym zoznamom: subjekt s takmer zhodným menom, osoba s menom aj dátumom narodenia → KRITICKÉ
@@ -18,10 +21,18 @@ import type { CheckResult, CompanyProfile, Ctx, Finding, SearchQuery } from "../
  * (v preverení je položka s tlačidlom „Spustiť AML preverenie“, `amlOnDemand`); automaticky v každom preverení len s `AML_AUTO=1`.
  * Pamäť výsledkov a mesačný strop volaní: `lib/aml/budget.ts`.
  */
+export const SANCTIONS_META = {
+  id: "sanctions",
+  category: "aml" as const,
+  name: "Sankčné zoznamy (EÚ, OSN, USA, UK)",
+  source: "Vlastný denný index oficiálnych zoznamov – EÚ (FSF), OSN, OFAC SDN, UK FCDO",
+  sourceUrl: "https://www.sanctionsmap.eu",
+};
+
 export const AML_META = {
   id: "aml",
   category: "aml" as const,
-  name: "Sankčné zoznamy, PEP a kriminálne záznamy",
+  name: "PEP a kriminálne záznamy (dilisense)",
   source: "dilisense – sankcie EÚ, OSN, OFAC (USA), UK a ďalšie, PEP, kriminálne zoznamy",
   sourceUrl: "https://www.sanctionsmap.eu",
 };
@@ -110,7 +121,7 @@ const hitLine = (m: AmlMatch) => {
 };
 
 /** Pre test a samostatné AML preverenie: preverí zoznam mien u poskytovateľa a zostaví výsledok kontroly. */
-export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvider = dilisense): Promise<Omit<CheckResult, keyof typeof AML_META | "checkedAt" | "durationMs" | "automated">> {
+export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvider = dilisense, checkName = AML_META.name): Promise<Omit<CheckResult, keyof typeof AML_META | "checkedAt" | "durationMs" | "automated">> {
   const queries: SearchQuery[] = [];
   const matches: AmlMatch[] = [];
   const failed: string[] = [];
@@ -185,7 +196,7 @@ export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvid
       search,
       status: "error",
       summary: `Preverenie nie je úplné.${failText} Bez zhody: ${subjects.filter((s) => !failed.includes(s.name)).map((s) => s.name).join(", ") || "–"}.${pepText}`,
-      findings: [{ severity: "warning", text: `${AML_META.name}: časť mien sa nepodarilo preveriť – skúste znova`, penalty: 0 }, ...pepFindings],
+      findings: [{ severity: "warning", text: `${checkName}: časť mien sa nepodarilo preveriť – skúste znova`, penalty: 0 }, ...pepFindings],
       data,
     };
   return {
@@ -213,6 +224,36 @@ export async function checkAml(ctx: Ctx, provider: AmlProvider = withBudget(dili
   });
 }
 
+/** Vlastné sankčné zoznamy – v každom preverení, bez poplatkov. Bez postaveného indexu „zoznamy sa pripravujú“ (informácia). */
+export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists): Promise<CheckResult> {
+  return runCheck(SANCTIONS_META, async () => {
+    const meta = await listsMeta();
+    const ok = Object.entries(meta?.lists || {}).filter(([, l]) => l?.count);
+    if (!ok.length)
+      return {
+        status: "info",
+        summary: "Sankčné zoznamy sa pripravujú (prvé načítanie nočnou úlohou, správca: Diagnostika → „Sankčné zoznamy – postaviť index teraz“). Overte na sanctionsmap.eu.",
+        findings: [],
+        verifyUrl: SANCTIONS_META.sourceUrl,
+        search: [{ dataset: "Sankčné zoznamy EÚ, OSN, OFAC, UK (vlastný denný index)", queries: [], rule: "index zoznamov ešte nie je postavený – vyhľadávanie neprebehlo" }],
+      };
+    const subjects = await subjectsOf(ctx);
+    if (!subjects.length) return { status: "info", summary: "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.", findings: [], search: [{ dataset: "Sankčné zoznamy EÚ, OSN, OFAC, UK (vlastný denný index)", queries: [], rule: "register neuvádza meno subjektu ani osoby" }] };
+    const r = await screenSubjects(subjects, provider, SANCTIONS_META.name);
+    const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "?");
+    const state = ok.map(([id, l]) => `${id} ${l!.count.toLocaleString("sk-SK")} zázn. k ${d(l!.at)}`).join(", ");
+    const missing = (Object.keys(LISTS) as ListId[]).filter((id) => !meta?.lists[id]?.count);
+    const stale = ok.some(([, l]) => Date.now() - +new Date(l!.at) > 3 * 864e5);
+    if (r.search?.[0]) r.search[0].asOf = d(meta?.at);
+    return {
+      ...r,
+      summary: `${r.summary} Zoznamy: ${state}.${missing.length ? ` Nenačítané: ${missing.join(", ")}.` : ""}${stale ? " Pozor: niektorý zoznam je starší ako 3 dni." : ""}`,
+      verifyUrl: SANCTIONS_META.sourceUrl,
+      data: { ...(r.data || {}), lists: meta?.lists },
+    };
+  });
+}
+
 /** Položka v preverení, keď sa AML spúšťa na požiadanie: bez vplyvu na hodnotenie, s počtom mien (= kreditov) na preverenie. */
 export async function amlOnDemand(ctx: Ctx): Promise<CheckResult> {
   return runCheck(AML_META, async () => {
@@ -225,6 +266,7 @@ export async function amlOnDemand(ctx: Ctx): Promise<CheckResult> {
         : "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.",
       findings: [],
       data: { onDemand: n > 0, subjects: subjects.map((s) => ({ name: s.name, kind: s.kind, roles: s.roles })) },
+      search: [{ dataset: `AML zoznamy – ${dilisense.label}`, queries: [], rule: "spúšťa sa na požiadanie – zatiaľ nespustené" }],
     };
   });
 }

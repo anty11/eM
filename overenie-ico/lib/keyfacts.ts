@@ -190,23 +190,26 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
     });
   }
 
-  // 9. AML – sankcie a PEP (len ak bola kontrola zapnutá)
+  // 9. AML – sankčné zoznamy (vlastný index) a voliteľne PEP (dilisense)
   {
-    const a = c("aml");
-    if (a && a.status !== "pending" && !(a.data as any)?.onDemand) {
-      const q = "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?";
-      const pep = a.findings.some((f) => /Politicky exponovan/.test(f.text));
-      const f: KeyFact =
-        a.status === "critical"
-          ? { id: "aml", question: q, answer: `ÁNO – ${a.findings.find((x) => x.severity === "critical")?.text || "zhoda so sankčným zoznamom"}`, tone: "bad" }
-          : a.status === "manual"
-            ? { id: "aml", question: q, answer: "Možná zhoda len podľa mena – posúďte, či ide o tú istú osobu.", tone: "warn" }
-            : a.status === "error" || a.status === "info"
-              ? { id: "aml", question: q, answer: "Nepodarilo sa úplne overiť – skúste znova.", tone: "unknown" }
-              : pep
-                ? { id: "aml", question: q, answer: "Sankcie bez zhody; niektorá osoba je pravdepodobne politicky exponovaná – pri AML zvýšená starostlivosť.", tone: "warn" }
-                : { id: "aml", question: q, answer: "Nie – bez zhody so sankčnými, PEP a kriminálnymi zoznamami.", tone: "good" };
-      facts.push({ ...f, source: "Sankčné zoznamy EÚ, OSN, USA, UK; PEP" });
+    const sc = c("sanctions");
+    const pc = c("aml");
+    const pcDone = pc && pc.status !== "pending" && !(pc.data as any)?.onDemand ? pc : undefined;
+    const all = [sc, pcDone].filter((x): x is CheckResult => Boolean(x && x.status !== "pending"));
+    if (all.length) {
+      const q = pcDone ? "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?" : "Je subjekt alebo jeho osoby na sankčnom zozname?";
+      const crit = all.find((x) => x.status === "critical");
+      const pep = all.some((x) => x.findings.some((f) => /Politicky exponovan/.test(f.text)));
+      const f: KeyFact = crit
+        ? { id: "aml", question: q, answer: `ÁNO – ${crit.findings.find((x) => x.severity === "critical")?.text || "zhoda so sankčným zoznamom"}`, tone: "bad" }
+        : all.some((x) => x.status === "manual")
+          ? { id: "aml", question: q, answer: "Možná zhoda len podľa mena – posúďte, či ide o tú istú osobu.", tone: "warn" }
+          : all.some((x) => x.status === "error" || x.status === "info")
+            ? { id: "aml", question: q, answer: sc?.status === "info" && /pripravuj/.test(sc.summary) ? "Sankčné zoznamy sa pripravujú – overte na sanctionsmap.eu." : "Nepodarilo sa úplne overiť – skúste znova.", tone: "unknown" }
+            : pep
+              ? { id: "aml", question: q, answer: "Sankcie bez zhody; niektorá osoba je pravdepodobne politicky exponovaná – pri AML zvýšená starostlivosť.", tone: "warn" }
+              : { id: "aml", question: q, answer: `Nie – bez zhody so sankčnými zoznamami EÚ, OSN, USA a UK${pcDone ? " ani zoznamami PEP" : ""}.`, tone: "good" };
+      facts.push({ ...f, source: "Sankčné zoznamy EÚ, OSN, USA, UK" + (pcDone ? "; PEP" : "") });
     }
   }
   return facts;

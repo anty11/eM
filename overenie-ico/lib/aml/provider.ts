@@ -53,6 +53,10 @@ export function sourceName(id: string): string {
     un_security_council_consolidated: "OSN – konsolidovaný zoznam Bezpečnostnej rady",
     uk_hm_treasury_consolidated: "UK – zoznam sankcií",
     dilisense_pep: "databáza PEP (dilisense)",
+    EU: "EÚ – konsolidovaný zoznam finančných sankcií",
+    UN: "OSN – konsolidovaný zoznam Bezpečnostnej rady",
+    OFAC: "USA – OFAC SDN",
+    UK: "UK – UK Sanctions List",
   };
   if (known[id]) return known[id];
   return id
