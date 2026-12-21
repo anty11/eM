@@ -94,6 +94,7 @@ export interface CheckResult {
 
 export type CategoryId =
   | "register"
+  | "aml"
   | "tax"
   | "insurance"
   | "insolvency"
@@ -104,6 +105,7 @@ export type CategoryId =
 
 export const CATEGORIES: Record<CategoryId, string> = {
   register: "Obchodný register a identifikácia",
+  aml: "Sankcie, PEP a kriminálne záznamy (AML)",
   tax: "Dane a DPH",
   insurance: "Sociálna a zdravotné poisťovne",
   insolvency: "Konkurz, reštrukturalizácia, exekúcie",
@@ -207,6 +209,8 @@ export interface Ctx {
   rpoDone?: Promise<unknown>;
   /** Výsledok Registra účtovných závierok (daň z príjmov z výkazu, uložené závierky) – pre daňové kontroly. */
   ruzDone?: Promise<CheckResult | null>;
+  /** Výsledok RPVS (koneční užívatelia výhod) – pre AML preverenie osôb. */
+  rpvsDone?: Promise<CheckResult | undefined>;
   /** Splnené, keď je známe DIČ (z RÚZ) alebo je jasné, že nie je. */
   dicReady?: Promise<unknown>;
   /** Interné: vyriešenie dicReady. */

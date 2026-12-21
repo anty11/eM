@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.11.40** (október 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.11.41** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -209,6 +209,7 @@ zdrojoch – nič neoverené nesmie vyzerať ako „bezpečný partner“.
 | `socpoist` | Dlžníci Sociálnej poisťovne | index v Redise z exportu (cron 04:20) | `data.row, amount, preparing` | dlžník −35 kritické | offline |
 | `insolvency` | REPLIK | HTML vyhľadávanie konaní | `data.proceedings[], dissolution, asOf` | prebiehajúce konanie – kritické, minulé −8 | offline, retro |
 | `rpvs` | RPVS | OData v2 | `data.kuv[], partnerId, cisloVlozky, deleted` | informatívne / pozitívne | offline |
+| `aml` | Sankčné zoznamy, PEP a kriminálne záznamy (`lib/sources/aml.ts`) – **len s kľúčom `DILISENSE_API_KEY`** (`amlEnabled`; bez neho sa kontrola nespúšťa a nie je v `META`) | API dilisense `GET api.dilisense.com/v1/checkIndividual` / `checkEntity` (`names`, `fuzzy_search=1`, `dob` dd/mm/yyyy ak je známy; hlavička `x-api-key`; `lib/aml/dilisense.ts`, rozhranie poskytovateľa `lib/aml/provider.ts`). Mená (`amlSubjects`, najviac 12, bez duplicít bez diakritiky/titulov/právnej formy): subjekt, 2 predchádzajúce mená, štatutári, spoločníci, KUV z RPVS (`ctx.rpvsDone`, čaká najviac 15 s); po 4 súbežne. Zhody poskytovateľa sa prefiltrujú (`classifyHits`, `lib/aml/match.ts`: `nameScore` ≥ 0,9 – všetky slová kratšieho mena s Jaro-Winkler ≥ 0,9 aj po prepise, osoba aspoň meno + priezvisko; iný dátum narodenia alebo osoba ↔ subjekt = vylúčené) | `data.subjects[] {name, kind, roles}`, `data.matches[] {subject, roles, strength, score, type, list, name, dob, citizenship, pepType, positions, listedOn, details}`, `data.failed[]`; pri možnej zhode `penaltyIfFound 100, severityIfFound critical` | sankcia / kriminálny záznam: subjekt so skóre ≥ 0,97 alebo osoba ≥ 0,95 s rovnakým dátumom narodenia → kritické −100 (NEODPORÚČAME); len podľa mena → `manual` (posúdi zamestnanec); PEP → upozornenie 0 b. s otázkou (zvýšená starostlivosť); časť mien zlyhala → `error`; limit 40 s (`DEADLINE_BY_ID`); kľúčová otázka „Je subjekt alebo jeho osoby na sankčnom zozname…?“ | aml |
 | `news` | Médiá | Google News, Bing, slovenské weby | `data.articles[], rejected[], query, variants` | negatívne správy −10 upozornenie | offline |
 
 ### Registre bez API (`lib/sources/manual.ts`)
@@ -351,6 +352,7 @@ flowchart LR
 | `retro.test.ts` | spätné preverenie k dátumu |
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |
+| `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
 | `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní) |
 | `browserpool.test.ts` | prehliadače v jednej inštancii: limit súbežnosti, čakanie, uvoľnenie slotu |
 | `loadtest.test.ts` | záťažová skúška: percentily, štatistika zdrojov, rozpoznanie obmedzovania (403/429/časový limit) |
@@ -408,6 +410,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `BROWSER_DISABLED`, `BROWSER_WS_ENDPOINT`, `CHROMIUM_PATH`, `BROWSER_MAX_PER_INSTANCE` | Vercel / lokálne | prehliadač: vypnúť, vzdialený (CDP), lokálny; najviac N prehliadačov naraz v jednej inštancii (predvolene 4 – jedno preverenie má 3 behy: OV, Union, exekúcie; ďalšie čakajú) |
 | `REGISTRY_PROXY_URL`, `REGISTRY_PROXY_DOMAINS` | Vercel / Administrácia | proxy pre blokované registre |
 | `OV_EXPORT_URL`, `OV_USER`, `OV_PASSWORD` | Vercel / Administrácia | export Obchodného vestníka |
+| `DILISENSE_API_KEY` | Vercel | AML poskytovateľ dilisense (sankcie, PEP, kriminálne zoznamy) – bez kľúča sa kontrola `aml` nespúšťa |
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
 | `DISKV_API_URL` | testy | iná adresa API registra diskvalifikácií (len testy) |
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
@@ -422,6 +425,7 @@ Cron (vercel.json): `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40 (UTC).
 | Vercel (projekt `e-m`, región `fra1` vo `vercel.json`) | beh aplikácie | `vercel.json`, Vercel → Settings | funkcie bežia v AWS Frankfurt; zmena regiónu blokáciu justice.gov.sk nerieši (403 overené 6. 10. 2026 aj z `fra1`, priamo aj cez Edge) |
 | Upstash Redis | databáza | Vercel → Storage | – |
 | **Webshare** – [zoznam proxy](https://dashboard.webshare.io/14492237/proxy/list?authenticationMethod=%22username_password%22&connectionMethod=%22direct%22&proxyControl=%220%22&removeType=%22refresh_all%22) | proxy pre registre, ktoré blokujú dátové centrá (Register diskvalifikácií na justice.gov.sk) | Administrácia → Prístupy (tvar `http://meno:heslo@IP:port`, prihlásenie meno/heslo, pripojenie „direct“) | **funguje** – proxy Poľsko (Varšava), 6. 10. 2026 „Otestovať proxy“: Register diskvalifikácií HTTP 200 za 1,1 s (výstupná IP sa nezobrazila). Ak by register v budúcnosti vrátil 403 aj cez Webshare, treba rezidenčnú proxy alebo VPS u slovenského hostingu (tinyproxy). Pri výmene proxy vo Webshare (refresh) treba novú adresu uložiť v Prístupoch. |
+| dilisense (dilisense GmbH, Švajčiarsko) | AML: sankcie, PEP, kriminálne zoznamy (100 volaní mesačne zadarmo, potom 0,10 €) | Vercel env `DILISENSE_API_KEY` | účet zakladá prevádzkovateľ; na protokoly pre zákazníkov treba dohodu o ďalšom predaji |
 | Anthropic / OpenAI / TypeSafe (Jev) | AI overenie | Vercel env alebo Administrácia → AI | – |
 
 Prihlasovacie údaje sa do repozitára ani dokumentov nezapisujú – sú len v Administrácii (šifrované v Redise) alebo vo Vercel env.

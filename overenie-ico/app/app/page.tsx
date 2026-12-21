@@ -309,7 +309,7 @@ export default function Page() {
 
   const retryButton = (c: CheckResult) => {
     const cur = baseChecks.find((o) => o.id === c.id) || c;
-    const retryable = AUTO_ORDER.includes(c.id) || NON_PUBLIC.includes(c.id);
+    const retryable = AUTO_ORDER.includes(c.id) || NON_PUBLIC.includes(c.id) || c.id === "aml";
     if (!retryable || (cur.status !== "error" && cur.status !== "manual")) return null;
     return (
       <button className="mbtn no-print" disabled={retrying[c.id]} onClick={() => retryOne(c.id)}>

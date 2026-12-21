@@ -189,5 +189,25 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
       source: "Finančná správa, Sociálna poisťovňa",
     });
   }
+
+  // 9. AML – sankcie a PEP (len ak bola kontrola zapnutá)
+  {
+    const a = c("aml");
+    if (a && a.status !== "pending") {
+      const q = "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?";
+      const pep = a.findings.some((f) => /Politicky exponovan/.test(f.text));
+      const f: KeyFact =
+        a.status === "critical"
+          ? { id: "aml", question: q, answer: `ÁNO – ${a.findings.find((x) => x.severity === "critical")?.text || "zhoda so sankčným zoznamom"}`, tone: "bad" }
+          : a.status === "manual"
+            ? { id: "aml", question: q, answer: "Možná zhoda len podľa mena – posúďte, či ide o tú istú osobu.", tone: "warn" }
+            : a.status === "error" || a.status === "info"
+              ? { id: "aml", question: q, answer: "Nepodarilo sa úplne overiť – skúste znova.", tone: "unknown" }
+              : pep
+                ? { id: "aml", question: q, answer: "Sankcie bez zhody; niektorá osoba je pravdepodobne politicky exponovaná – pri AML zvýšená starostlivosť.", tone: "warn" }
+                : { id: "aml", question: q, answer: "Nie – bez zhody so sankčnými, PEP a kriminálnymi zoznamami.", tone: "good" };
+      facts.push({ ...f, source: "Sankčné zoznamy EÚ, OSN, USA, UK; PEP" });
+    }
+  }
   return facts;
 }

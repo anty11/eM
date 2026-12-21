@@ -25,6 +25,7 @@ const SHORT: Record<string, string> = {
   socpoist: "Sociálna poisťovňa",
   insolvency: "konkurz a likvidácia",
   rpvs: "RPVS",
+  aml: "sankcie a PEP",
   news: "médiá",
   ov: "Obchodný vestník",
   exek: "exekúcie",

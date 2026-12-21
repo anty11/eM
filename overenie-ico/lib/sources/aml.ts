@@ -1,0 +1,204 @@
+import { runCheck } from "../check";
+import { dilisense, dilisenseKey } from "../aml/dilisense";
+import { dobCompare, nameScore, nameTokens } from "../aml/match";
+import { SOURCE_LABEL, sourceName, type AmlHit, type AmlProvider } from "../aml/provider";
+import { sq } from "../searchlog";
+import type { CheckResult, CompanyProfile, Ctx, Finding, SearchQuery } from "../types";
+
+/**
+ * AML – sankčné zoznamy, politicky exponované osoby (PEP) a kriminálne zoznamy cez externého poskytovateľa (dilisense).
+ * Preveruje sa subjekt (aj predchádzajúce obchodné mená), štatutári, spoločníci a koneční užívatelia výhod z RPVS.
+ * Poskytovateľ vracia aj voľné (fuzzy) zhody; tie sa tu prefiltrujú vlastným porovnaním mien (`lib/aml/match.ts`):
+ *  - zhoda so sankčným / kriminálnym zoznamom: subjekt s takmer zhodným menom, osoba s menom aj dátumom narodenia → KRITICKÉ
+ *  - zhoda len podľa mena (RPO dátum narodenia osôb nezverejňuje) → „možná zhoda“ na manuálne posúdenie (falošná zhoda
+ *    menovca sa označí „bez záznamu“, potvrdená zhoda ako nález)
+ *  - PEP → upozornenie bez bodov (pri AML znamená zvýšenú starostlivosť, nie negatívny záznam)
+ * Bez kľúča DILISENSE_API_KEY sa kontrola nespúšťa (`amlEnabled`).
+ */
+export const AML_META = {
+  id: "aml",
+  category: "aml" as const,
+  name: "Sankčné zoznamy, PEP a kriminálne záznamy",
+  source: "dilisense – sankcie EÚ, OSN, OFAC (USA), UK a ďalšie, PEP, kriminálne zoznamy",
+  sourceUrl: "https://www.sanctionsmap.eu",
+};
+
+export const amlEnabled = () => Boolean(dilisenseKey());
+
+export interface AmlSubject {
+  name: string;
+  kind: "P" | "E";
+  /** úlohy osoby / subjektu (štatutár, spoločník, KUV …) */
+  roles: string[];
+  dob?: string;
+}
+
+/** Najviac toľko mien sa preverí v jednom preverení (každé meno = jedno spoplatnené volanie). */
+export const AML_MAX_SUBJECTS = 12;
+
+/** Zoznam mien na preverenie z profilu subjektu a KUV z RPVS – bez duplicít (porovnanie bez diakritiky, titulov a právnej formy). */
+export function amlSubjects(profile: CompanyProfile, kuv: string[] = []): AmlSubject[] {
+  const out: AmlSubject[] = [];
+  const add = (name: string | undefined, kind: "P" | "E", role: string, dob?: string) => {
+    const n = String(name || "").replace(/\s+/g, " ").trim();
+    if (n.length < 3) return;
+    const k = (x: string, t: "P" | "E") => `${t}:${nameTokens(x, t).join(" ")}`;
+    const ex = out.find((s) => k(s.name, s.kind) === k(n, kind));
+    if (ex) {
+      if (!ex.roles.includes(role)) ex.roles.push(role);
+      if (!ex.dob && dob) ex.dob = dob;
+      return;
+    }
+    out.push({ name: n, kind, roles: [role], dob });
+  };
+  add(profile.name, "E", "preverovaný subjekt");
+  for (const f of (profile.formerNames || []).slice(0, 2)) add(f, "E", "predchádzajúce obchodné meno");
+  for (const p of profile.statutory || []) add(p.name, p.entity ? "E" : "P", p.role || "štatutár");
+  for (const p of profile.owners || []) add(p.name, p.entity ? "E" : "P", p.role || "spoločník");
+  for (const k of kuv) add(k, "P", "konečný užívateľ výhod (RPVS)");
+  return out.slice(0, AML_MAX_SUBJECTS);
+}
+
+export interface AmlMatch {
+  subject: string;
+  roles: string[];
+  kind: "P" | "E";
+  hit: AmlHit;
+  score: number;
+  /** strong = zhoda aj podľa dátumu narodenia (osoba) alebo takmer zhodného mena (subjekt); possible = len podľa mena */
+  strength: "strong" | "possible";
+}
+
+/** Vyhodnotí odpoveď poskytovateľa pre jedno meno: zhody, ktoré obstoja, a počet vylúčených (iné meno / iný dátum narodenia). */
+export function classifyHits(s: AmlSubject, hits: AmlHit[]): { matches: AmlMatch[]; excluded: number } {
+  const matches: AmlMatch[] = [];
+  let excluded = 0;
+  for (const h of hits) {
+    if (s.kind === "P" && h.entityType === "ENTITY") {
+      excluded++;
+      continue;
+    }
+    const score = Math.max(...[h.name, ...h.aliases].filter(Boolean).map((c) => nameScore(s.name, c, s.kind)), 0);
+    const dob = dobCompare(s.dob, h.dob);
+    if (score < 0.9 || dob === "differ") {
+      excluded++;
+      continue;
+    }
+    const strong = s.kind === "E" ? score >= 0.97 : score >= 0.95 && dob === "same";
+    matches.push({ subject: s.name, roles: s.roles, kind: s.kind, hit: h, score, strength: strong ? "strong" : "possible" });
+  }
+  return { matches, excluded };
+}
+
+const who = (m: AmlMatch) => `${m.subject} (${m.roles.join(", ")})`;
+const hitLine = (m: AmlMatch) => {
+  const h = m.hit;
+  const extra = [
+    sourceName(h.sourceId),
+    h.pepType ? h.pepType.toLowerCase() : "",
+    h.positions?.length ? h.positions.slice(0, 2).join("; ") : "",
+    h.dob?.length ? `nar. ${h.dob[0]}` : "",
+    h.citizenship?.length ? h.citizenship.slice(0, 2).join(", ") : "",
+    h.listedOn ? `zaradený ${h.listedOn}` : "",
+  ].filter(Boolean);
+  return `„${h.name}“ – ${extra.join(", ")}`;
+};
+
+/** Pre test a samostatné AML preverenie: preverí zoznam mien u poskytovateľa a zostaví výsledok kontroly. */
+export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvider = dilisense): Promise<Omit<CheckResult, keyof typeof AML_META | "checkedAt" | "durationMs" | "automated">> {
+  const queries: SearchQuery[] = [];
+  const matches: AmlMatch[] = [];
+  const failed: string[] = [];
+  // po 4 súbežne – poskytovateľ uvádza len mesačnú kvótu, nie limit za sekundu
+  for (let i = 0; i < subjects.length; i += 4) {
+    await Promise.all(
+      subjects.slice(i, i + 4).map(async (s) => {
+        try {
+          const r = await provider.screen({ name: s.name, kind: s.kind, dob: s.dob });
+          const c = classifyHits(s, r.hits);
+          matches.push(...c.matches);
+          queries.push(sq(s.kind === "E" ? "obchodného mena" : "mena osoby", `${s.name} – ${s.roles.join(", ")}`, r.total, c.matches.length, undefined, c.excluded ? `${c.excluded} voľných zhôd vylúčených (iné meno alebo dátum narodenia)` : undefined));
+        } catch (e) {
+          failed.push(s.name);
+          queries.push(sq(s.kind === "E" ? "obchodného mena" : "mena osoby", `${s.name} – ${s.roles.join(", ")}`, null, 0, undefined, `chyba: ${(e as Error).message.slice(0, 120)}`));
+        }
+      }),
+    );
+  }
+  if (subjects.length && failed.length === subjects.length) throw new Error(`AML poskytovateľ neodpovedal (${failed.length} ${failed.length === 1 ? "meno" : "mien"})`);
+
+  const search = [
+    {
+      dataset: `AML zoznamy – ${provider.label}`,
+      queries,
+      rule: "osoba: všetky slová mena (bez diakritiky, s toleranciou prepisu) a dátum narodenia, ak je známy; subjekt: obchodné meno bez právnej formy",
+    },
+  ];
+  const bad = matches.filter((m) => m.hit.sourceType === "SANCTION" || m.hit.sourceType === "CRIMINAL");
+  const strong = bad.filter((m) => m.strength === "strong");
+  const possible = bad.filter((m) => m.strength === "possible");
+  const peps = matches.filter((m) => m.hit.sourceType === "PEP");
+  const pepText = peps.length ? ` Politicky exponované osoby (možná zhoda podľa mena): ${[...new Set(peps.map(who))].join("; ")} – pri AML zvýšená starostlivosť.` : "";
+  const failText = failed.length ? ` Nepreverené pre chybu poskytovateľa: ${failed.join(", ")}.` : "";
+  const data = {
+    provider: provider.id,
+    subjects: subjects.map((s) => ({ name: s.name, kind: s.kind, roles: s.roles })),
+    matches: matches.map((m) => ({ subject: m.subject, roles: m.roles, strength: m.strength, score: m.score, type: m.hit.sourceType, list: sourceName(m.hit.sourceId), name: m.hit.name, dob: m.hit.dob, citizenship: m.hit.citizenship, pepType: m.hit.pepType, positions: m.hit.positions, listedOn: m.hit.listedOn, details: m.hit.details })),
+    failed,
+  };
+  const pepFindings: Finding[] = [...new Map(peps.map((m) => [m.subject, m])).values()].map((m) => ({
+    severity: "warning",
+    text: `Politicky exponovaná osoba – ${who(m)}: možná zhoda s ${hitLine(m)}`,
+    penalty: 0,
+    ask: "Overte totožnosť osoby (dátum narodenia) a pri AML uplatnite zvýšenú starostlivosť (pôvod finančných prostriedkov).",
+  }));
+
+  if (strong.length) {
+    const f: Finding[] = [...new Map(strong.map((m) => [m.subject + m.hit.sourceId, m])).values()].map((m) => ({
+      severity: "critical",
+      text: `${m.hit.sourceType === "SANCTION" ? "Sankčný zoznam" : "Kriminálny záznam"} – ${who(m)}: zhoda s ${hitLine(m)}`,
+      penalty: 100,
+    }));
+    return {
+      search,
+      status: "critical",
+      summary: `ZHODA: ${strong.length === 1 ? "1 záznam" : `${strong.length} záznamy`} v ${[...new Set(strong.map((m) => SOURCE_LABEL[m.hit.sourceType]))].join(" a ")} (${[...new Set(strong.map(who))].join("; ")}). Obchod nerealizujte bez právneho posúdenia; pri sankciách platí zákaz sprístupniť prostriedky.${pepText}${failText}`,
+      findings: [...f, ...pepFindings],
+      data,
+    };
+  }
+  if (possible.length)
+    return {
+      search,
+      status: "manual",
+      summary: `Možná zhoda len podľa mena – treba posúdiť, či ide o tú istú osobu (porovnajte dátum narodenia, štátnu príslušnosť): ${possible.map((m) => `${who(m)} ↔ ${hitLine(m)}`).join("; ")}. Ak ide o menovca, označte „bez záznamu“.${pepText}${failText}`,
+      findings: pepFindings,
+      data: { ...data, penaltyIfFound: 100, severityIfFound: "critical" },
+    };
+  if (failed.length)
+    return {
+      search,
+      status: "error",
+      summary: `Preverenie nie je úplné.${failText} Bez zhody: ${subjects.filter((s) => !failed.includes(s.name)).map((s) => s.name).join(", ") || "–"}.${pepText}`,
+      findings: [{ severity: "warning", text: `${AML_META.name}: časť mien sa nepodarilo preveriť – skúste znova`, penalty: 0 }, ...pepFindings],
+      data,
+    };
+  return {
+    search,
+    status: peps.length ? "warning" : "ok",
+    summary: `Bez zhody so sankčnými a kriminálnymi zoznamami (${subjects.length} ${subjects.length === 1 ? "meno" : subjects.length <= 4 ? "mená" : "mien"}: ${subjects.map((s) => s.name).join(", ")}).${pepText}`,
+    findings: pepFindings,
+    data,
+  };
+}
+
+export async function checkAml(ctx: Ctx, provider: AmlProvider = dilisense): Promise<CheckResult> {
+  return runCheck(AML_META, async () => {
+    await ctx.rpoDone;
+    const rpvs = await ctx.rpvsDone?.catch(() => undefined);
+    const kuv = ((rpvs?.data as any)?.kuv || []) as string[];
+    const subjects = amlSubjects(ctx.profile, kuv);
+    if (!subjects.length) return { status: "info", summary: "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.", findings: [] };
+    return { ...(await screenSubjects(subjects, provider)), verifyUrl: AML_META.sourceUrl };
+  });
+}

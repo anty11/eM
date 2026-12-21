@@ -237,6 +237,24 @@ export const GET = handler(async (req) => {
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }
+    if (source === "aml") {
+      // AML poskytovateľ: kľúč, surová odpoveď pre zadané meno (alebo celé AML preverenie subjektu podľa IČO)
+      const { dilisense, dilisenseKey } = await import("@/lib/aml/dilisense");
+      result.keyConfigured = Boolean(dilisenseKey());
+      if (result.keyConfigured) {
+        if (names.length) {
+          result.screens = await Promise.all(
+            names.map((n) => dilisense.screen({ name: n, kind: /\b(s\.?\s?r\.?\s?o|a\.?\s?s|ltd|llc|gmbh)\b/i.test(n) ? "E" : "P" }).then((r) => ({ name: n, total: r.total, hits: r.hits.slice(0, 10) }), (e) => ({ name: n, error: (e as Error).message }))),
+          );
+        } else {
+          const id = await runOne(ico, "rpo", {});
+          const one = await runOne(ico, "aml", id?.profile || {});
+          result.check = one?.check;
+        }
+      }
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
     if (source === "firmapi") {
       const { firmapiCompany } = await import("@/lib/sources/firmapi");
       const { getFirmapiKey } = await import("@/lib/access");

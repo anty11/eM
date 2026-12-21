@@ -642,6 +642,16 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.41** – **AML, fáza 1: sankčné zoznamy, PEP a kriminálne záznamy** (`lib/sources/aml.ts`, kontrola `aml`, nová kategória
+  „Sankcie, PEP a kriminálne záznamy (AML)“). Preveruje sa subjekt (aj predchádzajúce mená), štatutári, spoločníci a koneční
+  užívatelia výhod z RPVS (najviac 12 mien) cez API dilisense (sankcie EÚ, OSN, OFAC, UK a ďalšie, PEP, kriminálne zoznamy;
+  `lib/aml/dilisense.ts`, poskytovateľ je vymeniteľný – `lib/aml/provider.ts`). Voľné zhody poskytovateľa sa prefiltrujú vlastným
+  porovnaním mien (`lib/aml/match.ts`: bez diakritiky, titulov a právnej formy, tolerancia prepisu z cyriliky, dátum narodenia).
+  Zhoda subjektu / osoby s dátumom narodenia na sankčnom alebo kriminálnom zozname = kritické (NEODPORÚČAME); zhoda len podľa
+  mena (RPO dátum narodenia nezverejňuje) = manuálne posúdenie (menovec → „bez záznamu“, potvrdená zhoda → kritický nález);
+  PEP = upozornenie bez bodov. Nová kľúčová otázka o sankciách a PEP, položka v diagnostike („AML – sankcie a PEP“), „Skúsiť
+  znova“ pri kontrole. Kontrola beží len s kľúčom `DILISENSE_API_KEY` (bez neho sa preverenie nemení). Pozn.: podmienky dilisense
+  povoľujú použitie na vlastné KYC – výsledky v protokoloch pre zákazníkov vyžadujú dohodu o ďalšom predaji (reseller).
 - **v2.11.40** – Ukážka výsledku v úvode webu: namiesto zmeny konateľa chýbajúca účtovná závierka za predchádzajúci rok (−15),
   skóre 84 a verdikt S výhradou s odporúčaním vyžiadať si závierku – zodpovedá skutočnému hodnoteniu v aplikácii.
 - **v2.11.39** – Úvod webu: krátky hlavný nadpis „Obchodujte obozretne.“ s menším podnadpisom, kratší úvodný text zarovnaný

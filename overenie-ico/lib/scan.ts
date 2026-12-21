@@ -16,17 +16,18 @@ import { checkNews } from "./sources/news";
 import { checkRpo } from "./sources/rpo";
 import { checkPersons } from "./sources/persons";
 import { checkRpvs } from "./sources/rpvs";
+import { amlEnabled, checkAml } from "./sources/aml";
 import { checkRuz } from "./sources/ruz";
 import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.11.40";
+export const APP_VERSION = "2.11.41";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
 /** Prepojenia osôb (zaparkované, PERSONS_ENABLED) čakajú na RPO a potom robia desiatky dopytov do RPO – vlastný limit (v rámci limitu registrov bez API, 55 s). */
-const DEADLINE_BY_ID: Record<string, number> = { persons: 45000 };
+const DEADLINE_BY_ID: Record<string, number> = { persons: 45000, aml: 40000 };
 /** Prepojenia osôb (`lib/sources/persons.ts`) sú od v2.11.33 zaparkované na pokyn používateľa – kód ostáva, do preverenia sa nezapája. */
 export const PERSONS_ENABLED = false;
 /** Len informačné zdroje: po limite „informácia – nepodarilo sa overiť“, nie chyba (neobjavia sa v zozname na manuálne overenie). */
@@ -168,6 +169,9 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   // Registre bez API: server položí dopyt priamo (diskvalifikácie, ÚVO, VšZP, Union) alebo číta index Obchodného vestníka;
   // ak odpoveď nie je jednoznačná, ostáva manuálna kontrola
   // výsledky registrov bez API, ako prichádzajú – pri vypršaní limitu sa použijú hotové a len zvyšok ostane manuálny
+  const rpvsP = run("rpvs", checkRpvs);
+  ctx.rpvsDone = Promise.race([rpvsP, sleep(15000).then(() => undefined)]).catch(() => undefined);
+  const amlOn = amlEnabled();
   const manualDone = new Map<string, CheckResult>();
   const manualP = resolveManual({ ...ctx, rpoDone: nameReady } as Ctx, (c) => onProgress?.(c, ctx.profile), fresh, manualDone);
   const allP = Promise.all([
@@ -180,8 +184,10 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     cap("fs-dppo", after("fs-dppo", checkIncomeTax)),
     cap("socpoist", run("socpoist", checkSocpoist)),
     cap("insolvency", run("insolvency", checkInsolvency)),
-    cap("rpvs", run("rpvs", checkRpvs)),
+    cap("rpvs", rpvsP),
     cap("news", nameReady.then(() => run("news", checkNews))),
+    // AML (sankcie, PEP) – len s kľúčom poskytovateľa; čaká na osoby z RPO a KUV z RPVS
+    ...(amlOn ? [cap("aml", nameReady.then(() => run("aml", checkAml)))] : []),
   ]);
 
   // IČO neexistuje → koniec (ostatné výsledky sa zahodia)
@@ -210,7 +216,8 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const settled = await allP;
   const [rpo, ...rest] = settled;
   const persons = PERSONS_ENABLED ? rest.shift() : undefined;
-  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, rpvs, news] = rest;
+  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, rpvs, news, ...amlRest] = rest;
+  const aml = amlOn ? amlRest[0] : undefined;
   nameFallback();
 
   const manual = await Promise.race([
@@ -221,7 +228,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
       ),
     ),
   ]);
-  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, rpvs, news, ...manual];
+  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), ...(aml ? [aml] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, rpvs, news, ...manual];
   if (!icoChecksumValid(ico))
     rpo.findings.push({ severity: "info", text: "IČO nespĺňa kontrolný súčet (môže ísť o historické IČO) – overte správnosť", penalty: 0 });
 
@@ -334,6 +341,10 @@ const RUNNERS: Record<string, (c: Ctx) => Promise<CheckResult>> = {
   insolvency: checkInsolvency,
   rpvs: checkRpvs,
   news: checkNews,
+  aml: async (c) => {
+    c.rpvsDone = checkRpvs(c);
+    return checkAml(c);
+  },
   ov: async (c) => (await checkOv(c)) || manualChecks(c).find((m) => m.id === "ov")!,
   exek: checkExek,
   dovera: async (c) => (await checkDoveraViaFirmapi(c)) || manualChecks(c).find((m) => m.id === "dovera")!,
