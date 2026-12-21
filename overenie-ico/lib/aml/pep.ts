@@ -14,6 +14,7 @@ import type { AmlProvider } from "./provider";
  *        verejných funkcií“ k § 6 zákona),
  *  - susedné a významné krajiny (CZ, HU, PL, AT, UA, DE, RU, BY) a inštitúcie EÚ – funkcie s celoštátnou pôsobnosťou,
  *  - hlavy štátov a predsedovia vlád všetkých krajín.
+ * Len žijúce osoby (bez dátumu úmrtia P570) – zmenší dopyty (historické osoby bez dátumu konca funkcie) a zodpovedá definícii PEP.
  * Rodinných príslušníkov a blízke osoby Wikidata nepokrýva – rieši sa čestným vyhlásením klienta (AML dotazník).
  */
 export const WD_SPARQL = "https://query.wikidata.org/sparql";
@@ -30,6 +31,7 @@ const TAIL = (lang: string) => `
   OPTIONAL { ?st pq:P582 ?end }
   FILTER(!BOUND(?end) || ?end >= "${since()}"^^xsd:dateTime)
   ?p wdt:P31 wd:Q5 .
+  FILTER NOT EXISTS { ?p wdt:P570 [] }
   OPTIONAL { ?st pq:P580 ?start }
   OPTIONAL { ?p wdt:P569 ?dob }
   OPTIONAL { ?p rdfs:label ?sk FILTER(LANG(?sk) = "sk") }
@@ -126,10 +128,20 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Dopyt SPARQL; pri preťažení Wikidata (429, 5xx) ešte jeden pokus po pauze (Retry-After, najviac 15 s). */
 export async function runSparql(sparql: string, timeoutMs = 50000, retries = 1): Promise<Binding[]> {
   for (let attempt = 0; ; attempt++) {
-    const r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
-    if (r.ok) {
-      const j = (await r.json()) as { results?: { bindings?: Binding[] } };
-      return j.results?.bindings || [];
+    let r: Response;
+    try {
+      r = await fetchWithTimeout(`${WD_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`, { timeoutMs, headers: { "User-Agent": UA, accept: "application/sparql-results+json" } });
+      if (r.ok) {
+        const j = (await r.json()) as { results?: { bindings?: Binding[] } };
+        return j.results?.bindings || [];
+      }
+    } catch (e) {
+      // spojenie prerušené Wikidata počas prenosu („terminated“, ECONNRESET) – raz znova; časový limit nie (trval by znova rovnako)
+      if (attempt < retries && !/Časový limit/.test((e as Error).message)) {
+        await sleep(3000);
+        continue;
+      }
+      throw e;
     }
     if (attempt < retries && (r.status === 429 || r.status >= 500)) {
       await sleep(Math.min(15, Number(r.headers.get("retry-after")) || 5) * 1000);
@@ -200,6 +212,8 @@ export async function loadPepIndex(): Promise<Indexed | null> {
       else for (const f of ["names", "dob", "country", "positions"] as const) ex[f] = [...new Set([...(ex[f] || []), ...(e[f] || [])])];
     }
   }
+  // zoznam z verzie pred obnovou po častiach (v2.11.48, jeden kľúč) – kým nie je hotová žiadna časť
+  if (!by.size) for (const e of await loadEntries("aml:pep:WD")) by.set(e.id, e);
   const entries = [...by.values()].map((e) => ({ ...e, list: "PEP" }));
   if (!entries.length) return null;
   memo = { loadedAt: Date.now(), idx: buildIndex(meta.at, entries) };

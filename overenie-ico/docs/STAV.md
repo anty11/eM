@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.53** – Zoznam PEP: na produkcii prešli SK (691), SK obce (279), CZ (948), PL (2 399), DE (4 816), UA (541), RU (2 087);
+  HU a AT narazili na časový limit, BY a AT na prerušené spojenie („terminated“), EÚ a hlavy štátov na 502. Dopyty teraz berú len
+  žijúce osoby (`FILTER NOT EXISTS { ?p wdt:P570 [] }` – historické osoby bez dátumu konca funkcie dopyty zbytočne zväčšovali; zosnulý
+  nie je PEP) a pri prerušenom prenose sa raz zopakujú. Zoznam z predchádzajúceho formátu (`aml:pep:WD`) sa použije, kým nie je
+  hotová žiadna časť.
 - **v2.11.52** – **AML fáza 3 a 4: samostatné AML preverenie klienta, web, objednávka, VOP.**
   - Klientska sekcia **AML** (`/app/aml`): klient – právnická osoba (IČO s návrhmi) alebo fyzická osoba (meno, dátum narodenia,
     štátna príslušnosť, pobyt, doklad); preverenie (`/api/aml/screen`, `lib/aml/record.ts`): identifikácia z RPO, KUV z RPVS,
