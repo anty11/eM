@@ -356,13 +356,16 @@ export function searchIndex(idx: Indexed, q: AmlQuery): AmlHit[] {
       positions: e.positions,
       entityType: e.type === "P" ? "INDIVIDUAL" : "ENTITY",
       dob: e.dob,
-      citizenship: e.country,
+      // PEP: v poli country sú časti zoznamu (SK, SK-LOCAL, HEADS…) – na zobrazenie krajina, kde osoba pôsobí
+      citizenship: e.list === "PEP" ? [...new Set((e.country || []).map((c) => PEP_PART_COUNTRY[c]).filter(Boolean))] : e.country,
       details: e.list === "PEP" ? e.id : [e.program ? `program ${e.program}` : "", e.id].filter(Boolean).join(", "),
       listedOn: e.listed ? normDob(e.listed) : undefined,
     });
   }
   return hits.sort((a, b) => b._s - a._s).slice(0, 20).map(({ _s, ...h }) => h);
 }
+
+const PEP_PART_COUNTRY: Record<string, string> = { SK: "Slovensko", "SK-LOCAL": "Slovensko", CZ: "Česko", HU: "Maďarsko", PL: "Poľsko", AT: "Rakúsko", DE: "Nemecko", UA: "Ukrajina", RU: "Rusko", BY: "Bielorusko", EU: "EÚ" };
 
 export const LIST_LABEL = (id: string) => (LISTS as Record<string, { label: string }>)[id]?.label;
 

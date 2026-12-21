@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { kv } from "../auth/kv";
 import { fetchWithTimeout } from "../http";
 import { buildIndex, loadEntries, saveEntries, searchIndex, type Indexed, type SanctionEntry } from "./lists";
@@ -122,6 +123,8 @@ export interface PepPart {
   ms: number;
   error?: string;
   errorAt?: string;
+  /** verzia dopytu (odtlačok jeho znenia bez dátumu) – po zmene dopytu sa pokles počtu nepovažuje za chybu */
+  v?: string;
 }
 export interface PepMeta {
   /** čas poslednej zmeny zoznamu (ktorejkoľvek časti) */
@@ -134,6 +137,7 @@ export async function pepMeta(): Promise<PepMeta | null> {
   return kv().get<PepMeta>(META_KEY).catch(() => null);
 }
 
+const sha1 = (t: string) => createHash("sha1").update(t).digest("hex").slice(0, 10);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Jeden dopyt na jeden endpoint; pri preťažení (429, 5xx) alebo prerušenom prenose ešte jeden pokus po pauze. */
@@ -205,9 +209,10 @@ export async function buildPep(only?: string[], budgetMs = 240000): Promise<PepM
       const prev = meta.parts[k];
       try {
         const part = [...parsePep(await runSparql(all[k].sparql), k).values()];
-        if (prev?.count && part.length < prev.count * 0.5) throw new Error(`neočakávane málo osôb (${part.length}, predtým ${prev.count}) – ponechaná predchádzajúca verzia`);
+        const v = sha1(all[k].sparql.replace(/"\d{4}-\d{2}-\d{2}T00:00:00Z"/g, ""));
+        if (prev?.count && prev.v === v && part.length < prev.count * 0.5) throw new Error(`neočakávane málo osôb (${part.length}, predtým ${prev.count}) – ponechaná predchádzajúca verzia`);
         await saveEntries(partKey(k), part);
-        meta.parts[k] = { count: part.length, at: new Date().toISOString(), ms: Date.now() - t1 };
+        meta.parts[k] = { count: part.length, at: new Date().toISOString(), ms: Date.now() - t1, v };
         meta.at = new Date().toISOString();
       } catch (e) {
         meta.parts[k] = { ...(prev || { count: 0, ms: 0 }), ms: Date.now() - t1, error: (e as Error).message.slice(0, 300), errorAt: new Date().toISOString() };

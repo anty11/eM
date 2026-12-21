@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.56** – Zoznam PEP cez QLever na produkcii: všetky časti za 0,3 – 0,8 s (SK obce 200, CZ 932, HU 1 042, UA 479, RU 1 691,
+  BY 354, EÚ 1 110, hlavy štátov 381; spolu ~10 000 osôb), „Robert Fico“ sa nájde aj s funkciami a dátumom narodenia. Nemecko
+  zablokovala ochrana pred poklesom (2 373 oproti 4 816), hoci pokles spôsobil nový filter len žijúcich osôb – časť si teraz pamätá
+  verziu dopytu (`v`, odtlačok znenia bez dátumu) a pri zmenenom dopyte sa pokles neposudzuje. Pri zhode PEP sa namiesto kódov častí
+  (SK-LOCAL, HEADS) zobrazí krajina pôsobenia.
 - **v2.11.55** – Sankčné zoznamy overené na produkcii: všetky 4 načítané (EÚ 8 009, OFAC 17 736, UK 5 785, OSN 1 008), „Vladimir Putin“
   sa nájde v EÚ, OFAC aj UK s dátumom narodenia. Spresnenie porovnania mien: slovo s príponou dlhšou o 3 a viac znakov je iné slovo
   (Novák ≠ Nováková, Vladimir ≠ Vladimirovna) – dcéry s otčestvom sa už neukazujú ako možná zhoda otca.
