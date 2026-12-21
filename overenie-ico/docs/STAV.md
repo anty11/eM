@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.46** – Zoznam EÚ: server EÚ od 17. 12. 2026 presmerúva na stránku „Server temporarily unavailable“ (sorry.ec.europa.eu; výpadok
+  potvrdený aj inými – OpenSanctions issue #6652). Sťahovanie rozpozná HTML stránku namiesto zoznamu a zapíše „výpadok zdroja“
+  s názvom stránky; preverenie pri chýbajúcom zozname EÚ odporučí overenie na sanctionsmap.eu. Po obnovení zdroja ho načíta nočná úloha.
 - **v2.11.45** – Sankčné zoznamy: prvé spustenie na produkcii načítalo UK (5 785), OSN (1 008) a OFAC (17 736) záznamov, zoznam EÚ
   zlyhal na „fetch failed“. Sťahovanie má teraz 2 pokusy priamo a potom zálohu cez proxy z Administrácie → Prístupy (`fetchViaProxy`,
   bez ohľadu na zoznam domén); chyba uvádza príčinu z každého pokusu (`errDetail` – kód z `cause`: ECONNRESET, certifikát, DNS…).

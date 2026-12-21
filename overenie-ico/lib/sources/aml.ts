@@ -256,7 +256,7 @@ export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists)
     if (r.search?.[0]) r.search[0].asOf = d(meta?.at);
     return {
       ...r,
-      summary: `${r.summary} Zoznamy: ${state}.${missing.length ? ` Nenačítané: ${missing.join(", ")}.` : ""}${stale ? " Pozor: niektorý zoznam je starší ako 3 dni." : ""}`,
+      summary: `${r.summary} Zoznamy: ${state}.${missing.length ? ` Nenačítané: ${missing.join(", ")} (zdroj je dočasne nedostupný${missing.includes("EU") ? " – zoznam EÚ overte na sanctionsmap.eu" : ""}).` : ""}${stale ? " Pozor: niektorý zoznam je starší ako 3 dni." : ""}`,
       verifyUrl: SANCTIONS_META.sourceUrl,
       data: { ...(r.data || {}), lists: meta?.lists },
     };

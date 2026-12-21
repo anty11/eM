@@ -245,7 +245,15 @@ export async function download(url: string): Promise<string> {
   for (let i = 0; i < 2; i++) {
     try {
       const r = await fetchWithTimeout(url, { timeoutMs: 120000 });
-      if (r.ok) return await r.text();
+      if (r.ok) {
+        const t = await r.text();
+        // výpadok zdroja: server vráti HTML stránku (napr. EÚ → sorry.ec.europa.eu „Server temporarily unavailable“) namiesto súboru
+        if (/^\s*<!doctype html|^\s*<html/i.test(t)) {
+          errs.push(`server vrátil stránku „${(t.match(/<title>([^<]*)<\/title>/i)?.[1] || "HTML").trim()}“ namiesto zoznamu (výpadok zdroja)`);
+          continue;
+        }
+        return t;
+      }
       errs.push(`HTTP ${r.status}`);
       if (r.status === 404) break;
     } catch (e) {
