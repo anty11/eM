@@ -67,6 +67,17 @@ button { font: inherit; cursor: pointer; }
 .search { display: flex; gap: 10px; flex-wrap: wrap; }
 .search input { flex: 1 1 240px; font-size: 20px; letter-spacing: 0.08em; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
 .search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+/* návrhy firiem pod poľom IČO / názov */
+.search-box { position: relative; flex: 1 1 240px; display: flex; min-width: 0; }
+.search-box input { flex: 1 1 auto; min-width: 0; width: 100%; letter-spacing: 0.02em; }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; list-style: none; margin: 0; padding: 6px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(29, 26, 43, 0.12); max-height: 360px; overflow: auto; }
+.suggest li { margin: 0; }
+.suggest button { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; font: inherit; letter-spacing: 0; }
+.suggest button:hover, .suggest button.on { background: var(--brand-soft, #f1eef8); }
+.suggest .sg-name { font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.suggest .sg-meta { font-size: 12.5px; color: var(--muted, #6b6680); font-variant-numeric: tabular-nums; }
+.suggest .sg-pill { font-size: 11px; padding: 1px 7px; }
+.suggest .sg-note { padding: 8px 12px; font-size: 12.5px; color: var(--muted, #6b6680); }
 .btn { border: 0; border-radius: 6px; padding: 12px 22px; background: var(--brand); color: var(--brand-ink); font-weight: 600; transition: background 0.15s, box-shadow 0.15s; }
 .btn:hover:not(:disabled) { background: var(--brand-2); box-shadow: 0 8px 20px rgba(91, 53, 201, 0.2); }
 .btn:disabled { opacity: .6; cursor: progress; }

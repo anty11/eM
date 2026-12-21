@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.50** – **Návrhy firiem pri písaní**: do poľa preverenia sa dá písať IČO aj názov firmy; pod poľom sa ukážu zhodné subjekty
+  z Registra právnických osôb (názov, IČO, sídlo, prípadne „zaniknutá“), výber myšou alebo šípkami a Enter spustí preverenie.
+  `/api/suggest` → `lib/suggest.ts`: 6–8 číslic = `search?identifier`, text = `search?fullName` (fulltext RPO hľadá celé slová bez
+  diakritiky – rozpísané posledné slovo sa hľadá bez neho a výsledky sa filtrujú podľa začiatku slova), najviac 8 návrhov,
+  existujúce pred zaniknutými; výsledok na 6 h v Redise. Pri zadanom názve bez výberu: jediný návrh sa preverí, inak výzva vybrať.
 - **v2.11.49** – Zoznam PEP po častiach: prvé spustenie na produkcii načítalo CZ (948), SK obce a kraje (279), PL (2 399), HU (1 082),
   UA (541), BY (425), ale SK a RU dostali od Wikidata 502, EÚ 429 (súbežné dopyty zo zdieľaných adries Vercelu) a AT, DE, hlavy štátov
   časový limit – a celý zoznam sa zahodil. Teraz sa každá časť ukladá zvlášť (zlyhaná ponechá svoju predchádzajúcu verziu), dopyty

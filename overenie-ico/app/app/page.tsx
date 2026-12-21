@@ -70,6 +70,14 @@ function safeSet(k: string, v: unknown) {
 export default function Page() {
   const me = useMe();
   const [ico, setIco] = useState("");
+  // návrhy firiem pri písaní IČO alebo názvu (Register právnických osôb)
+  type Sug = { ico: string; name: string; address?: string; established?: string; terminated?: string };
+  const [sugs, setSugs] = useState<Sug[]>([]);
+  const [sugNote, setSugNote] = useState("");
+  const [sugOpen, setSugOpen] = useState(false);
+  const [sugActive, setSugActive] = useState(-1);
+  const [sugBusy, setSugBusy] = useState(false);
+  const sugSkip = useRef("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ScanReport | null>(null);
@@ -123,12 +131,59 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const q = ico.trim();
+    if (!q || q === sugSkip.current) return;
+    const digits = q.replace(/\s/g, "");
+    const isNum = /^\d+$/.test(digits);
+    if ((isNum && digits.length < 6) || (!isNum && q.length < 3)) {
+      setSugs([]);
+      setSugNote("");
+      return;
+    }
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      if (sugSkip.current === q) return; // medzitým sa spustilo preverenie
+      setSugBusy(true);
+      try {
+        const r = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
+        const j = await r.json();
+        if (sugSkip.current === q) return;
+        setSugs(j.items || []);
+        setSugNote(j.note || "");
+        setSugActive(-1);
+        setSugOpen(true);
+      } catch {
+        /* prerušené ďalším písaním */
+      } finally {
+        setSugBusy(false);
+      }
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [ico]);
+
+  function pickSug(s: Sug) {
+    sugSkip.current = s.ico;
+    setIco(s.ico);
+    setSugOpen(false);
+    setSugs([]);
+    run(s.ico);
+  }
+
   async function run(value = ico, fresh = false) {
     const v = value.replace(/\s/g, "");
     if (!/^\d{6,8}$/.test(v)) {
-      setError("IČO musí mať 6 až 8 číslic.");
+      // zadaný názov: jediný návrh = preveriť ho, inak vybrať zo zoznamu
+      if (!/^\d+$/.test(v) && sugs.length === 1) return pickSug(sugs[0]);
+      setError(/^\d+$/.test(v) ? "IČO musí mať 6 až 8 číslic." : "Vyberte firmu zo zoznamu návrhov alebo zadajte IČO.");
+      if (sugs.length) setSugOpen(true);
       return;
     }
+    sugSkip.current = value.trim();
+    setSugOpen(false);
     setLoading(true);
     setScanSince(Date.now());
     setError(null);
@@ -526,7 +581,45 @@ export default function Page() {
               run();
             }}
           >
-            <input inputMode="numeric" placeholder="IČO, napr. 47244895" value={ico} onChange={(e) => setIco(e.target.value)} aria-label="IČO" autoFocus />
+            <div className="search-box">
+              <input
+                placeholder="IČO alebo názov firmy, napr. 47244895 alebo Urban Partners"
+                value={ico}
+                onChange={(e) => {
+                  sugSkip.current = "";
+                  setIco(e.target.value);
+                  setError(null);
+                }}
+                onFocus={() => sugs.length && setSugOpen(true)}
+                onBlur={() => setTimeout(() => setSugOpen(false), 150)}
+                onKeyDown={(e) => {
+                  if (!sugOpen || !sugs.length) return;
+                  if (e.key === "ArrowDown") { e.preventDefault(); setSugActive((i) => Math.min(sugs.length - 1, i + 1)); }
+                  else if (e.key === "ArrowUp") { e.preventDefault(); setSugActive((i) => Math.max(-1, i - 1)); }
+                  else if (e.key === "Escape") setSugOpen(false);
+                  else if (e.key === "Enter" && sugActive >= 0) { e.preventDefault(); pickSug(sugs[sugActive]); }
+                }}
+                aria-label="IČO alebo názov firmy"
+                aria-autocomplete="list"
+                aria-expanded={sugOpen}
+                role="combobox"
+                autoComplete="off"
+                autoFocus
+              />
+              {sugOpen && (sugs.length > 0 || sugNote || sugBusy) && (
+                <ul className="suggest" role="listbox">
+                  {sugs.map((s, i) => (
+                    <li key={s.ico} role="option" aria-selected={i === sugActive}>
+                      <button type="button" className={i === sugActive ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pickSug(s)}>
+                        <span className="sg-name">{s.name}{s.terminated && <span className="pill s-critical sg-pill">zaniknutá {new Date(s.terminated).getFullYear()}</span>}</span>
+                        <span className="sg-meta">IČO {s.ico}{s.address ? ` · ${s.address}` : ""}</span>
+                      </button>
+                    </li>
+                  ))}
+                  {(sugNote || (sugBusy && !sugs.length)) && <li className="sg-note">{sugBusy && !sugs.length ? "Hľadám v registri…" : sugNote}</li>}
+                </ul>
+              )}
+            </div>
             <button className="btn" disabled={loading}>{loading ? "Preverujem…" : "Preveriť"}</button>
           </form>
           <div className="hero-row">

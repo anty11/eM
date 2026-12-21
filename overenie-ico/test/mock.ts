@@ -119,6 +119,16 @@ globalThis.fetch = (async (input: any, init?: any) => {
       const ids = u.searchParams.get("statutoryBodyFamilyName") ? [501, 503] : [501, 502];
       return json({ results: [stub(rpoEntity(GOOD, false)), stub(rpoEntity(BAD, true)), ...ids.map((i) => stub(LINKED[i]))] });
     }
+    // vyhľadávanie podľa názvu (návrhy pri písaní): RPO hľadá celé slová – „urban“ / „partners“ → GOOD, „riziko“ → BAD
+    if (url.includes("/search") && u.searchParams.get("fullName")) {
+      const w = (u.searchParams.get("fullName") || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/);
+      const all = [rpoEntity(GOOD, false), rpoEntity(BAD, true)];
+      const hit = all.filter((e: any) => {
+        const n = String(e.fullNames?.find((x: any) => !x.validTo)?.value || e.fullNames?.[0]?.value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return w.every((x) => n.split(/[^a-z0-9]+/).includes(x));
+      });
+      return json({ results: hit });
+    }
     if (url.includes("/search")) return json({ results: icoParam === "00000000" ? [] : [rpoEntity(icoParam, icoParam === BAD)] });
     const em = url.match(/entity\/(50[123])\?/);
     if (em) return json(LINKED[em[1]]);
