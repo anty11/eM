@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.11.50** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.11.51** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -355,7 +355,7 @@ flowchart LR
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |
 | `pep.test.ts` | vlastný zoznam PEP: dopyty SPARQL (SK aj obce/kraje, susedné krajiny, hranica 13 mesiacov), spracovanie výsledkov (osoba so všetkými funkciami), obnova (chyba SK ponechá predchádzajúci zoznam), vyhľadávanie, kontrola `pep` (zhoda 0 b., len osoby) |
-| `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
+| `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
 | `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní) |

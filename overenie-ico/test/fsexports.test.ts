@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { zipSync } from "fflate";
 import { useMemoryKV } from "../lib/auth/kv";
-import { buildFsExports, parseXmlRows, vatHistory } from "../lib/sources/fsexports";
+import { buildFsExports, parseXmlRows, vatHistory, KEY_NAMES } from "../lib/sources/fsexports";
+import { kv } from "../lib/auth/kv";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const vatXml = (icos: string[]) =>
@@ -36,6 +37,9 @@ async function main() {
   assert.equal(h1.current?.icDph, "SK1000000500");
   assert.equal(h1.current?.registeredFrom, "2015-03-01");
   assert.equal(h1.gone, undefined);
+  // index názvov na návrhy pri písaní
+  assert.equal(m1.namesCount, 100_001, m1.namesError);
+  assert.deepEqual(await kv().zrangeByLex(KEY_NAMES, "firma 1000000", 2), ["firma 10000000 spol|10000000|Firma 10000000 & spol.|", "firma 10000001 spol|10000001|Firma 10000001 & spol.|"]);
 
   day = "2026-10-28";
   vat = many.filter((i) => i !== "10000005");

@@ -1,11 +1,14 @@
 import { kv } from "./auth/kv";
 import { getJson } from "./http";
 import { foldName } from "./aml/match";
+import { KEY_NAMES } from "./sources/fsexports";
 
 /**
  * Návrhy firiem pri písaní do poľa preverenia (IČO alebo obchodné meno) – Register právnických osôb (ŠÚ SR):
  *  - 6 – 8 číslic → `search?identifier=` (presná zhoda IČO),
- *  - text (≥ 3 znaky) → `search?fullName=` – fulltext RPO hľadá CELÉ SLOVÁ (bez diakritiky a veľkosti písmen), takže rozpísané
+ *  - text od 2 znakov → najprv vlastný index názvov podľa ZAČIATKU názvu (`fsx:names` – zoradená množina z denného exportu
+ *    platiteľov DPH, `lib/sources/fsexports.ts`; okamžite, „fra“ → Franz…, Frapa…), potom, ak sú menej ako 3 návrhy,
+ *  - `search?fullName=` v RPO – fulltext hľadá CELÉ SLOVÁ (bez diakritiky a veľkosti písmen) kdekoľvek v názve, takže rozpísané
  *    posledné slovo („urban partn“) sa hľadá bez neho a výsledky sa doplnkovo vyfiltrujú podľa začiatku slova.
  * Najprv existujúce subjekty, potom tie, ktorých meno sa začína hľadaným textom, kratšie mená skôr. Výsledok na 6 h v Redise.
  */
@@ -14,6 +17,8 @@ const RPO = "https://api.statistics.sk/rpo/v1/search";
 export interface Suggestion {
   ico: string;
   name: string;
+  /** obec sídla (index názvov) */
+  town?: string;
   address?: string;
   established?: string;
   terminated?: string;
@@ -52,6 +57,19 @@ async function rpoSearch(param: string, value: string): Promise<Suggestion[]> {
   return (j.results || []).map(mapRpoRow).filter((x): x is Suggestion => Boolean(x));
 }
 
+/** Návrhy podľa začiatku názvu z vlastného indexu (prázdne, kým nie je postavený). */
+export async function prefixSearch(q: string, count = 8): Promise<Suggestion[]> {
+  const fq = foldName(q);
+  if (fq.length < 2) return [];
+  const rows = await kv().zrangeByLex(KEY_NAMES, fq, count).catch(() => [] as string[]);
+  const out: Suggestion[] = [];
+  for (const m of rows) {
+    const [, ico, name, town] = m.split("|");
+    if (ico && name) out.push({ ico, name, town: town || undefined });
+  }
+  return out;
+}
+
 export async function suggestCompanies(raw: string): Promise<{ items: Suggestion[]; note?: string }> {
   const q = raw.replace(/\s+/g, " ").trim().slice(0, 120);
   const digits = q.replace(/\s/g, "");
@@ -59,19 +77,24 @@ export async function suggestCompanies(raw: string): Promise<{ items: Suggestion
     if (digits.length < 6 || digits.length > 8) return { items: [], note: "IČO má 6 až 8 číslic" };
     return { items: (await rpoSearch("identifier", digits.padStart(8, "0"))).slice(0, 3) };
   }
-  if (foldName(q).replace(/ /g, "").length < 3) return { items: [], note: "napíšte aspoň 3 znaky názvu" };
-  const key = `suggest:v1:${foldName(q)}`;
+  if (foldName(q).replace(/ /g, "").length < 2) return { items: [], note: "napíšte aspoň 2 znaky názvu" };
+  const key = `suggest:v2:${foldName(q)}`;
   const hit = await kv().get<{ items: Suggestion[]; note?: string }>(key).catch(() => null);
   if (hit) return hit;
-  const words = foldName(q).split(" ").filter(Boolean);
-  let rows = await rpoSearch("fullName", q);
-  // posledné slovo ešte nie je dopísané: hľadať bez neho a ponechať mená, kde sa niektoré slovo ním začína
-  if (!rows.length && words.length > 1) {
-    const last = words[words.length - 1];
-    const head = words.slice(0, -1).join(" ");
-    if (head.replace(/ /g, "").length >= 3) rows = (await rpoSearch("fullName", head)).filter((r) => foldName(r.name).split(" ").some((w) => w.startsWith(last)));
+  const pre = await prefixSearch(q);
+  let rows: Suggestion[] = [];
+  if (pre.length < 3 && foldName(q).replace(/ /g, "").length >= 3) {
+    const words = foldName(q).split(" ").filter(Boolean);
+    rows = await rpoSearch("fullName", q).catch(() => [] as Suggestion[]);
+    // posledné slovo ešte nie je dopísané: hľadať bez neho a ponechať mená, kde sa niektoré slovo ním začína
+    if (!rows.length && words.length > 1) {
+      const last = words[words.length - 1];
+      const head = words.slice(0, -1).join(" ");
+      if (head.replace(/ /g, "").length >= 3) rows = (await rpoSearch("fullName", head).catch(() => [] as Suggestion[])).filter((r) => foldName(r.name).split(" ").some((w) => w.startsWith(last)));
+    }
   }
-  const out = { items: rankSuggestions(rows, q), note: rows.length > 8 ? `zobrazených 8 z ${rows.length} – spresnite názov` : rows.length ? undefined : "nič sa nenašlo – skúste celé slovo z názvu alebo IČO" };
+  const merged = [...pre, ...rankSuggestions(rows, q, 50).filter((r) => !pre.some((p) => p.ico === r.ico))];
+  const out = { items: merged.slice(0, 8), note: merged.length ? undefined : "nič sa nenašlo – skúste celé slovo z názvu alebo IČO" };
   await kv().set(key, out, 6 * 3600).catch(() => undefined);
   return out;
 }

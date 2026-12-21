@@ -10,7 +10,8 @@ const PUBLIC = ["/", "/api/edgefetch", "/api/browser/flow", "/overit", "/obchodn
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PUBLIC.some((p) => pathname === p) || pathname.startsWith("/overit/")) return NextResponse.next();
+  // cron úlohy (Vercel Cron nemá reláciu) – každá overuje CRON_SECRET sama
+  if (PUBLIC.some((p) => pathname === p) || pathname.startsWith("/overit/") || pathname.startsWith("/api/cron/")) return NextResponse.next();
   const s = await verifySession(req.cookies.get(COOKIE)?.value);
   if (!s) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Prihláste sa." }, { status: 401 });

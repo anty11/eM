@@ -4,6 +4,7 @@ import { useState } from "react";
 
 const SOURCES = [
   { id: "rpo", label: "Obchodný register / RPO (API ŠÚ SR)" },
+  { id: "suggest", label: "Návrhy firiem pri písaní (RPO podľa názvu; názov do poľa Meno)" },
   { id: "orsr", label: "Obchodný register SR (orsr.sk) – záloha identifikácie" },
   { id: "ruz", label: "Register účtovných závierok (API)" },
   { id: "fs", label: "Finančná správa – zoznamy a stĺpce (API)" },

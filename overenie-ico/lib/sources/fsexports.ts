@@ -1,6 +1,7 @@
 import { gunzipSync, gzipSync, unzipSync } from "fflate";
 import { fetchWithTimeout, fold } from "../http";
 import { kv } from "../auth/kv";
+import { foldName } from "../aml/match";
 
 /**
  * Exporty informačných zoznamov Finančnej správy (https://www.financnasprava.sk/sk/elektronicke-sluzby/verejne-sluzby/zoznamy/
@@ -33,7 +34,14 @@ export interface FsxMeta {
   goneTotal?: number;
   firstSnapshot?: string;
   error?: string;
+  /** index názvov firiem na návrhy pri písaní (`fsx:names`) */
+  namesCount?: number;
+  namesError?: string;
 }
+
+/** Zoradená množina „názov bez diakritiky|IČO|názov|obec“ – návrhy firiem podľa začiatku názvu (`lib/suggest.ts`). */
+export const KEY_NAMES = "fsx:names";
+export const nameMember = (name: string, ico: string, town = "") => `${foldName(name).slice(0, 80)}|${ico}|${name.replace(/\|/g, "/").slice(0, 140)}|${town.replace(/\|/g, "/").slice(0, 60)}`;
 
 /** Stiahne ZIP a vráti text prvého XML (alebo CSV) v archíve. */
 export async function downloadExport(url: string): Promise<{ name: string; text: string; bytes: number }> {
@@ -133,6 +141,7 @@ export async function buildFsExports(): Promise<FsxMeta> {
     meta.vatRowTag = parsed.rowTag;
     meta.vatFields = parsed.fields.slice(0, 20);
     const cur = new Map<string, string>();
+    const names = new Map<string, string>();
     for (const r of parsed.rows) {
       const ico = icoOf(r);
       if (!ico) continue;
@@ -140,6 +149,8 @@ export async function buildFsExports(): Promise<FsxMeta> {
       const reg = isoDate(pick(r, /datum_?reg|reg.*datum|dat_?reg|od$/));
       const kind = pick(r, /druh|typ_?reg/) || "";
       cur.set(ico, [icdph, reg, kind].join("|"));
+      const nm = pick(r, /(^|_)(nazov|obchodne_meno|meno)/);
+      if (nm && !names.has(ico)) names.set(ico, nameMember(nm, ico, pick(r, /(^|_)(obec|mesto)($|_)/) || ""));
     }
     if (cur.size < 100_000) throw new Error(`zoznam platiteľov DPH má neočakávane málo záznamov (${cur.size}; značka riadku „${parsed.rowTag}“, polia: ${parsed.fields.slice(0, 12).join(", ")})`);
     meta.vatCount = cur.size;
@@ -165,6 +176,17 @@ export async function buildFsExports(): Promise<FsxMeta> {
     await hsetChunked(tmp, [...cur.entries()]);
     await kv().rename(tmp, KEY_CUR);
     await saveSet(KEY_SET, [...cur.keys()]);
+    // 4) index názvov na návrhy pri písaní (chyba nezastaví index DPH)
+    try {
+      if (names.size < 50_000) throw new Error(`málo názvov (${names.size}) – pole s názvom sa v exporte nenašlo (polia: ${parsed.fields.slice(0, 12).join(", ")})`);
+      const tmpN = `${KEY_NAMES}:${Date.now()}`;
+      const all = [...names.values()];
+      for (let i = 0; i < all.length; i += 1000) await kv().zaddLex(tmpN, all.slice(i, i + 1000));
+      await kv().rename(tmpN, KEY_NAMES);
+      meta.namesCount = names.size;
+    } catch (e) {
+      meta.namesError = (e as Error).message.slice(0, 300);
+    }
     await kv().set(KEY_META, meta);
     return meta;
   } finally {

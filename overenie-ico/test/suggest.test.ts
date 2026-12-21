@@ -1,6 +1,7 @@
 /** Návrhy firiem pri písaní IČO alebo názvu (RPO search identifier / fullName, rozpísané posledné slovo, poradie). Spustenie: npm test */
 import assert from "node:assert/strict";
-import { useMemoryKV } from "../lib/auth/kv";
+import { kv, useMemoryKV } from "../lib/auth/kv";
+import { KEY_NAMES, nameMember } from "../lib/sources/fsexports";
 import { rankSuggestions, suggestCompanies } from "../lib/suggest";
 import { BAD, GOOD, calls, installMock } from "./mock";
 
@@ -26,7 +27,15 @@ async function main() {
   const d = await suggestCompanies("xyzabc neexistuje");
   assert.equal(d.items.length, 0);
   assert.match(d.note || "", /nič sa nenašlo/);
-  assert.match((await suggestCompanies("ab")).note || "", /aspoň 3 znaky/);
+  assert.match((await suggestCompanies("a")).note || "", /aspoň 2 znaky/);
+  // index názvov (z exportu DPH): návrhy podľa začiatku názvu od 2 znakov, bez dopytu do registra
+  await kv().zaddLex(KEY_NAMES, [nameMember("FRANZ TRADE s.r.o.", "11111111", "Brno"), nameMember("Frapa, spol. s r.o.", "22222222", "Košice"), nameMember("Fragment a.s.", "33333333", "Žilina"), nameMember("Alfa s.r.o.", "44444444", "Nitra")]);
+  const n2 = calls.length;
+  const f = await suggestCompanies("fra");
+  assert.deepEqual(f.items.map((x) => x.ico), ["33333333", "11111111", "22222222"]);
+  assert.equal(f.items[1].town, "Brno");
+  assert.equal(calls.length, n2, "3 návrhy z indexu – register sa nevolá");
+  assert.deepEqual((await suggestCompanies("Fráň")).items.map((x) => x.ico), ["11111111"], "bez diakritiky");
   // pamäť: opakovaný dopyt bez volania registra
   const n1 = calls.length;
   await suggestCompanies("urban partners");

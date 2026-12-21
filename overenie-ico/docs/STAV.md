@@ -642,6 +642,14 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.51** – Návrhy firiem ako pri vyhľadávaní adries: od 2 znakov okamžite podľa **začiatku názvu** z vlastného indexu
+  (`fsx:names` – zoradená množina „názov bez diakritiky|IČO|názov|obec“ z denného exportu platiteľov DPH, stavia ju úloha FS exportov;
+  `zaddLex` / `zrangeByLex` v `lib/auth/kv.ts`), pri menej ako 3 návrhoch doplnené fulltextom RPO (celé slová kdekoľvek v názve).
+  Zoznam: zelená bodka (existuje) / červená (zaniknutá), názov, IČO, obec vpravo; tlačidlo „×“ na vymazanie; chyba servera sa
+  zobrazí v zozname (predtým sa zoznam pri chybe neukázal vôbec). Diagnostika „Návrhy firiem“ (surová odpoveď RPO podľa názvu).
+  **Oprava: cron úlohy** (`/api/cron/ov`, `fs-exports`, `sanctions`, `pep`) blokovala prihlasovacia brána (`proxy.ts` púšťala len
+  `/api/cron/socpoist`) – Vercel Cron dostával 401 a nočné obnovy nebežali; teraz sú všetky `/api/cron/*` bez relácie (každá
+  overuje `CRON_SECRET`).
 - **v2.11.50** – **Návrhy firiem pri písaní**: do poľa preverenia sa dá písať IČO aj názov firmy; pod poľom sa ukážu zhodné subjekty
   z Registra právnických osôb (názov, IČO, sídlo, prípadne „zaniknutá“), výber myšou alebo šípkami a Enter spustí preverenie.
   `/api/suggest` → `lib/suggest.ts`: 6–8 číslic = `search?identifier`, text = `search?fullName` (fulltext RPO hľadá celé slová bez

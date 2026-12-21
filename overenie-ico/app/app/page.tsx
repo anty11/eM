@@ -71,7 +71,7 @@ export default function Page() {
   const me = useMe();
   const [ico, setIco] = useState("");
   // návrhy firiem pri písaní IČO alebo názvu (Register právnických osôb)
-  type Sug = { ico: string; name: string; address?: string; established?: string; terminated?: string };
+  type Sug = { ico: string; name: string; town?: string; address?: string; established?: string; terminated?: string };
   const [sugs, setSugs] = useState<Sug[]>([]);
   const [sugNote, setSugNote] = useState("");
   const [sugOpen, setSugOpen] = useState(false);
@@ -147,14 +147,14 @@ export default function Page() {
       setSugBusy(true);
       try {
         const r = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
-        const j = await r.json();
+        const j = await r.json().catch(() => ({}));
         if (sugSkip.current === q) return;
         setSugs(j.items || []);
-        setSugNote(j.note || "");
+        setSugNote(!r.ok ? `Návrhy nie sú dostupné (${j.error || `chyba ${r.status}`}) – zadajte IČO.` : j.note || (j.items?.length ? "" : "Nič sa nenašlo – skúste celé slovo z názvu alebo IČO."));
         setSugActive(-1);
         setSugOpen(true);
-      } catch {
-        /* prerušené ďalším písaním */
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") { setSugNote("Návrhy sa nepodarilo načítať – zadajte IČO."); setSugOpen(true); }
       } finally {
         setSugBusy(false);
       }
@@ -606,13 +606,22 @@ export default function Page() {
                 autoComplete="off"
                 autoFocus
               />
+              {ico && (
+                <button type="button" className="search-clear" aria-label="Vymazať" onClick={() => { setIco(""); setSugs([]); setSugNote(""); setSugOpen(false); setError(null); }}>
+                  ×
+                </button>
+              )}
               {sugOpen && (sugs.length > 0 || sugNote || sugBusy) && (
                 <ul className="suggest" role="listbox">
                   {sugs.map((s, i) => (
                     <li key={s.ico} role="option" aria-selected={i === sugActive}>
-                      <button type="button" className={i === sugActive ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pickSug(s)}>
-                        <span className="sg-name">{s.name}{s.terminated && <span className="pill s-critical sg-pill">zaniknutá {new Date(s.terminated).getFullYear()}</span>}</span>
-                        <span className="sg-meta">IČO {s.ico}{s.address ? ` · ${s.address}` : ""}</span>
+                      <button type="button" className={i === sugActive ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setSugActive(i)} onClick={() => pickSug(s)}>
+                        <span className={`sg-dot${s.terminated ? " off" : ""}`} aria-hidden="true" />
+                        <span className="sg-main">
+                          <span className="sg-name">{s.name}{s.terminated && <span className="sg-gone"> · zaniknutá {new Date(s.terminated).getFullYear()}</span>}</span>
+                          <span className="sg-meta">IČO {s.ico}</span>
+                        </span>
+                        <span className="sg-town">{s.town || (s.address ? s.address.split(",").pop()!.replace(/^\s*\d{3}\s?\d{2}\s*/, "").trim() : "")}</span>
                       </button>
                     </li>
                   ))}

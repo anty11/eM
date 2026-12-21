@@ -20,6 +20,10 @@ export interface KV {
   hdel(key: string, field: string): Promise<void>;
   /** Premenuje kľúč (atomické prepnutie nového indexu na ostrý). */
   rename(key: string, newKey: string): Promise<void>;
+  /** Pridá reťazce do množiny zoradenej podľa abecedy (skóre 0) – vyhľadávanie podľa začiatku (`zrangeByLex`). */
+  zaddLex(key: string, members: string[]): Promise<void>;
+  /** Prvky s predponou `prefix` (ZRANGE BYLEX [prefix [prefix~), najviac `count`. */
+  zrangeByLex(key: string, prefix: string, count: number): Promise<string[]>;
 }
 
 class RedisKV implements KV {
@@ -73,6 +77,14 @@ class RedisKV implements KV {
   }
   async rename(key: string, newKey: string) {
     await this.r.rename(key, newKey);
+  }
+  async zaddLex(key: string, members: string[]) {
+    if (!members.length) return;
+    const [first, ...rest] = members.map((member) => ({ score: 0, member }));
+    await this.r.zadd(key, first, ...rest);
+  }
+  async zrangeByLex(key: string, prefix: string, count: number) {
+    return (await this.r.zrange<string[]>(key, `[${prefix}`, `[${prefix}~`, { byLex: true, offset: 0, count })).map(String);
   }
 }
 
@@ -145,6 +157,14 @@ class MemoryKV implements KV {
     if (!e) throw new Error("no such key");
     this.m.set(newKey, e);
     this.m.delete(key);
+  }
+  async zaddLex(key: string, members: string[]) {
+    const cur = new Set<string>(this.live(key)?.v || []);
+    for (const m of members) cur.add(m);
+    this.m.set(key, { v: [...cur].sort() });
+  }
+  async zrangeByLex(key: string, prefix: string, count: number) {
+    return ((this.live(key)?.v || []) as string[]).filter((m) => m >= prefix && m <= `${prefix}~`).slice(0, count);
   }
 }
 

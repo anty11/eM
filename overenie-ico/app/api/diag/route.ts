@@ -276,6 +276,20 @@ export const GET = handler(async (req) => {
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }
+    if (source === "suggest") {
+      // návrhy firiem: surová odpoveď RPO pre názov (pole Meno) a výsledok suggestCompanies
+      const q = names[0] || "urban partners";
+      const u = `https://api.statistics.sk/rpo/v1/search?fullName=${encodeURIComponent(q)}`;
+      const t1 = Date.now();
+      result.rpo = await fetchWithTimeout(u, { timeoutMs: 15000, headers: { Accept: "application/json" } }).then(
+        async (r) => { const t = await r.text(); return { url: u, status: r.status, ms: Date.now() - t1, bytes: t.length, head: t.slice(0, 1500) }; },
+        async (e) => ({ url: u, error: (await import("@/lib/http")).errDetail(e) }),
+      );
+      const { suggestCompanies } = await import("@/lib/suggest");
+      result.suggest = await suggestCompanies(q).catch((e) => ({ error: (e as Error).message }));
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
     if (source === "pep") {
       const { buildPep, pepMeta, loadPepIndex, pepQueries, runSparql } = await import("@/lib/aml/pep");
       const { searchIndex } = await import("@/lib/aml/lists");
