@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.42** – AML šetrí kredity (bezplatný plán dilisense má 100 volaní mesačne): predvolene sa AML spúšťa **na požiadanie** –
+  v preverení je položka bez vplyvu na hodnotenie s počtom mien a tlačidlom „Spustiť AML preverenie“ (`amlOnDemand`, tlačidlo
+  volá `runOne("aml")`); automaticky v každom preverení len s `AML_AUTO=1`. Pamäť výsledkov podľa mena 24 h (`AML_CACHE_HOURS`) –
+  opakované preverenie tej istej firmy kredit nemíňa; mesačný strop volaní `AML_MONTHLY_LIMIT` (predvolene 90), potom chyba
+  „mesačný limit“ (`lib/aml/budget.ts`).
 - **v2.11.41** – **AML, fáza 1: sankčné zoznamy, PEP a kriminálne záznamy** (`lib/sources/aml.ts`, kontrola `aml`, nová kategória
   „Sankcie, PEP a kriminálne záznamy (AML)“). Preveruje sa subjekt (aj predchádzajúce mená), štatutári, spoločníci a koneční
   užívatelia výhod z RPVS (najviac 12 mien) cez API dilisense (sankcie EÚ, OSN, OFAC, UK a ďalšie, PEP, kriminálne zoznamy;

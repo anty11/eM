@@ -7,6 +7,8 @@ import { amlSubjects, classifyHits, screenSubjects } from "../lib/sources/aml";
 import { computeVerdict } from "../lib/scoring";
 import { scan } from "../lib/scan";
 import { GOOD, installMock } from "./mock";
+import { amlUsage, withBudget } from "../lib/aml/budget";
+import { runOne } from "../lib/scan";
 import type { CheckResult } from "../lib/types";
 
 const hit = (o: Partial<AmlHit>): AmlHit => ({ name: "", aliases: [], sourceType: "SANCTION", sourceId: "eu_consolidated_financial_sanctions", entityType: "INDIVIDUAL", ...o });
@@ -124,14 +126,37 @@ async function main() {
   }) as typeof fetch;
   process.env.MANUAL_DEADLINE_MS = "3000";
   process.env.DILISENSE_API_KEY = "test-key";
+  // predvolene na požiadanie: položka bez vplyvu na hodnotenie, žiadne spoplatnené volanie
+  const rep0 = await scan(GOOD);
+  const a0 = rep0.checks.find((c) => c.id === "aml")!;
+  assert.equal(a0.status, "info");
+  assert.equal((a0.data as any).onDemand, true);
+  assert.match(a0.summary, /Spustiť AML preverenie/);
+  assert.equal(asked.length, 0, "bez spustenia sa API nevolá");
+  assert.equal(rep0.keyFacts.find((k) => k.id === "aml"), undefined);
+  // tlačidlo = runOne("aml") s profilom z preverenia
+  const one = await runOne(GOOD, "aml", rep0.profile);
+  assert.equal(one!.check.status, "ok", one!.check.summary);
+  const calls1 = asked.length;
+  assert.ok(calls1 >= 2 && asked.includes(rep0.profile.name!), "preveruje sa obchodné meno aj osoby");
+  assert.ok((rep0.profile.statutory || []).filter((p) => !p.entity).every((p) => asked.includes(p.name)), "aj štatutári");
+  await runOne(GOOD, "aml", rep0.profile);
+  assert.equal(asked.length, calls1, "opakované preverenie do 24 h kredit nemíňa (pamäť výsledkov)");
+  assert.equal((await amlUsage()).used, calls1);
+  // automaticky v každom preverení len s AML_AUTO=1
+  process.env.AML_AUTO = "1";
   const rep = await scan(GOOD);
   const a = rep.checks.find((c) => c.id === "aml")!;
-  assert.ok(a, "kontrola aml je v preverení");
   assert.equal(a.category, "aml");
   assert.equal(a.status, "ok", a.summary);
-  assert.ok(asked.includes(rep.profile.name!), "preveruje sa obchodné meno");
-  assert.ok((rep.profile.statutory || []).filter((p) => !p.entity).every((p) => asked.some((n) => n === p.name)), "aj štatutári");
   assert.equal(rep.keyFacts.find((k) => k.id === "aml")?.tone, "good");
+  delete process.env.AML_AUTO;
+  // mesačný strop volaní
+  process.env.AML_MONTHLY_LIMIT = String(calls1 + 1);
+  const guarded = withBudget({ id: "cnt", label: "", url: "", screen: async () => ({ hits: [], total: 0, url: "" }) });
+  await guarded.screen({ name: "Nové Meno", kind: "P" });
+  await assert.rejects(guarded.screen({ name: "Iné Meno", kind: "P" }), /mesačný limit/);
+  delete process.env.AML_MONTHLY_LIMIT;
   delete process.env.DILISENSE_API_KEY;
   const rep2 = await scan(GOOD);
   assert.equal(rep2.checks.find((c) => c.id === "aml"), undefined, "bez kľúča sa AML nespúšťa");

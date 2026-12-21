@@ -193,7 +193,7 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
   // 9. AML – sankcie a PEP (len ak bola kontrola zapnutá)
   {
     const a = c("aml");
-    if (a && a.status !== "pending") {
+    if (a && a.status !== "pending" && !(a.data as any)?.onDemand) {
       const q = "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?";
       const pep = a.findings.some((f) => /Politicky exponovan/.test(f.text));
       const f: KeyFact =

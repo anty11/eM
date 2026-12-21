@@ -16,13 +16,13 @@ import { checkNews } from "./sources/news";
 import { checkRpo } from "./sources/rpo";
 import { checkPersons } from "./sources/persons";
 import { checkRpvs } from "./sources/rpvs";
-import { amlEnabled, checkAml } from "./sources/aml";
+import { amlAuto, amlEnabled, amlOnDemand, checkAml } from "./sources/aml";
 import { checkRuz } from "./sources/ruz";
 import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.11.41";
+export const APP_VERSION = "2.11.42";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -186,8 +186,9 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     cap("insolvency", run("insolvency", checkInsolvency)),
     cap("rpvs", rpvsP),
     cap("news", nameReady.then(() => run("news", checkNews))),
-    // AML (sankcie, PEP) – len s kľúčom poskytovateľa; čaká na osoby z RPO a KUV z RPVS
-    ...(amlOn ? [cap("aml", nameReady.then(() => run("aml", checkAml)))] : []),
+    // AML (sankcie, PEP) – len s kľúčom poskytovateľa; čaká na osoby z RPO a KUV z RPVS. Volania sú spoplatnené: predvolene len
+    // položka „na požiadanie“ (tlačidlo spustí runOne("aml")), automaticky s AML_AUTO=1
+    ...(amlOn ? [cap("aml", nameReady.then(() => (amlAuto() ? run("aml", checkAml) : amlOnDemand(ctx))))] : []),
   ]);
 
   // IČO neexistuje → koniec (ostatné výsledky sa zahodia)

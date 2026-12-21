@@ -1,5 +1,6 @@
 import { runCheck } from "../check";
 import { dilisense, dilisenseKey } from "../aml/dilisense";
+import { withBudget } from "../aml/budget";
 import { dobCompare, nameScore, nameTokens } from "../aml/match";
 import { SOURCE_LABEL, sourceName, type AmlHit, type AmlProvider } from "../aml/provider";
 import { sq } from "../searchlog";
@@ -13,7 +14,9 @@ import type { CheckResult, CompanyProfile, Ctx, Finding, SearchQuery } from "../
  *  - zhoda len podľa mena (RPO dátum narodenia osôb nezverejňuje) → „možná zhoda“ na manuálne posúdenie (falošná zhoda
  *    menovca sa označí „bez záznamu“, potvrdená zhoda ako nález)
  *  - PEP → upozornenie bez bodov (pri AML znamená zvýšenú starostlivosť, nie negatívny záznam)
- * Bez kľúča DILISENSE_API_KEY sa kontrola nespúšťa (`amlEnabled`).
+ * Bez kľúča DILISENSE_API_KEY sa kontrola nespúšťa (`amlEnabled`). Volania sú spoplatnené, preto sa AML predvolene spúšťa NA POŽIADANIE
+ * (v preverení je položka s tlačidlom „Spustiť AML preverenie“, `amlOnDemand`); automaticky v každom preverení len s `AML_AUTO=1`.
+ * Pamäť výsledkov a mesačný strop volaní: `lib/aml/budget.ts`.
  */
 export const AML_META = {
   id: "aml",
@@ -24,6 +27,8 @@ export const AML_META = {
 };
 
 export const amlEnabled = () => Boolean(dilisenseKey());
+/** AML v každom preverení automaticky (inak na požiadanie tlačidlom). */
+export const amlAuto = () => process.env.AML_AUTO === "1";
 
 export interface AmlSubject {
   name: string;
@@ -192,13 +197,34 @@ export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvid
   };
 }
 
-export async function checkAml(ctx: Ctx, provider: AmlProvider = dilisense): Promise<CheckResult> {
+/** Mená na preverenie z kontextu (čaká na RPO a KUV z RPVS). */
+async function subjectsOf(ctx: Ctx): Promise<AmlSubject[]> {
+  await ctx.rpoDone;
+  const rpvs = await ctx.rpvsDone?.catch(() => undefined);
+  const kuv = ((rpvs?.data as any)?.kuv || []) as string[];
+  return amlSubjects(ctx.profile, kuv);
+}
+
+export async function checkAml(ctx: Ctx, provider: AmlProvider = withBudget(dilisense)): Promise<CheckResult> {
   return runCheck(AML_META, async () => {
-    await ctx.rpoDone;
-    const rpvs = await ctx.rpvsDone?.catch(() => undefined);
-    const kuv = ((rpvs?.data as any)?.kuv || []) as string[];
-    const subjects = amlSubjects(ctx.profile, kuv);
+    const subjects = await subjectsOf(ctx);
     if (!subjects.length) return { status: "info", summary: "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.", findings: [] };
     return { ...(await screenSubjects(subjects, provider)), verifyUrl: AML_META.sourceUrl };
+  });
+}
+
+/** Položka v preverení, keď sa AML spúšťa na požiadanie: bez vplyvu na hodnotenie, s počtom mien (= kreditov) na preverenie. */
+export async function amlOnDemand(ctx: Ctx): Promise<CheckResult> {
+  return runCheck(AML_META, async () => {
+    const subjects = await subjectsOf(ctx);
+    const n = subjects.length;
+    return {
+      status: "info",
+      summary: n
+        ? `AML preverenie sa spúšťa na požiadanie – tlačidlom „Spustiť AML preverenie“. Preverí sa ${n} ${n === 1 ? "meno" : n <= 4 ? "mená" : "mien"} (${subjects.map((s) => s.name).join(", ")}); každé meno spotrebuje 1 kredit, ak nebolo preverené za posledných 24 hodín.`
+        : "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.",
+      findings: [],
+      data: { onDemand: n > 0, subjects: subjects.map((s) => ({ name: s.name, kind: s.kind, roles: s.roles })) },
+    };
   });
 }

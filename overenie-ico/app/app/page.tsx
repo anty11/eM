@@ -310,6 +310,13 @@ export default function Page() {
   const retryButton = (c: CheckResult) => {
     const cur = baseChecks.find((o) => o.id === c.id) || c;
     const retryable = AUTO_ORDER.includes(c.id) || NON_PUBLIC.includes(c.id) || c.id === "aml";
+    // AML na požiadanie (spoplatnené volania): tlačidlo spustí preverenie mien
+    if (c.id === "aml" && (c.data as any)?.onDemand)
+      return (
+        <button className="mbtn no-print" disabled={retrying[c.id]} onClick={() => retryOne(c.id)}>
+          {retrying[c.id] ? "Preverujem sankcie a PEP…" : "Spustiť AML preverenie"}
+        </button>
+      );
     if (!retryable || (cur.status !== "error" && cur.status !== "manual")) return null;
     return (
       <button className="mbtn no-print" disabled={retrying[c.id]} onClick={() => retryOne(c.id)}>
