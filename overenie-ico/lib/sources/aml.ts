@@ -2,6 +2,7 @@ import { runCheck } from "../check";
 import { dilisense, dilisenseKey } from "../aml/dilisense";
 import { withBudget } from "../aml/budget";
 import { LISTS, listsMeta, ownLists, type ListId } from "../aml/lists";
+import { ownPep, pepMeta } from "../aml/pep";
 import { dobCompare, nameScore, nameTokens } from "../aml/match";
 import { SOURCE_LABEL, sourceName, type AmlHit, type AmlProvider } from "../aml/provider";
 import { sq } from "../searchlog";
@@ -27,6 +28,14 @@ export const SANCTIONS_META = {
   name: "Sankčné zoznamy (EÚ, OSN, USA, UK)",
   source: "Vlastný denný index oficiálnych zoznamov – EÚ (FSF), OSN, OFAC SDN, UK FCDO",
   sourceUrl: "https://www.sanctionsmap.eu",
+};
+
+export const PEP_META = {
+  id: "pep",
+  category: "aml" as const,
+  name: "Politicky exponované osoby (PEP)",
+  source: "Vlastný denný zoznam z Wikidata (CC0) – funkcie podľa § 6 zákona 297/2008, SK, susedné krajiny, EÚ, hlavy štátov",
+  sourceUrl: "https://www.wikidata.org",
 };
 
 export const AML_META = {
@@ -251,6 +260,37 @@ export async function checkSanctions(ctx: Ctx, provider: AmlProvider = ownLists)
       verifyUrl: SANCTIONS_META.sourceUrl,
       data: { ...(r.data || {}), lists: meta?.lists },
     };
+  });
+}
+
+/**
+ * Politicky exponované osoby z vlastného zoznamu (Wikidata) – v každom preverení, bez poplatkov. Len osoby (štatutári, spoločníci,
+ * KUV). Zhoda = upozornenie bez bodov (pri AML zvýšená starostlivosť), nie negatívny záznam.
+ */
+export async function checkPep(ctx: Ctx, provider: AmlProvider = ownPep): Promise<CheckResult> {
+  return runCheck(PEP_META, async () => {
+    const dataset = "Politicky exponované osoby (vlastný zoznam z Wikidata)";
+    const meta = await pepMeta();
+    if (!meta?.count)
+      return { status: "info", summary: "Zoznam PEP sa pripravuje (prvé načítanie nočnou úlohou, správca: Diagnostika → „Zoznam PEP – postaviť teraz“).", findings: [], search: [{ dataset, queries: [], rule: "zoznam ešte nie je postavený – vyhľadávanie neprebehlo" }] };
+    const persons = (await subjectsOf(ctx)).filter((s) => s.kind === "P");
+    if (!persons.length) return { status: "info", summary: "Register neuvádza fyzické osoby (štatutárov, spoločníkov, KUV) na porovnanie so zoznamom PEP.", findings: [], search: [{ dataset, queries: [], rule: "žiadna fyzická osoba na porovnanie" }] };
+    const r = await screenSubjects(persons, provider, PEP_META.name);
+    const m = ((r.data as any)?.matches || []) as { subject: string; roles: string[]; name: string; positions?: string[]; dob?: string[] }[];
+    const asOf = new Date(meta.at).toLocaleDateString("sk-SK");
+    if (r.search?.[0]) {
+      r.search[0].dataset = dataset;
+      r.search[0].total = meta.count;
+      r.search[0].asOf = asOf;
+    }
+    const tail = ` Zoznam: ${meta.count.toLocaleString("sk-SK")} osôb k ${asOf}; rodinných príslušníkov a blízke osoby nepokrýva – pri AML použite čestné vyhlásenie klienta.`;
+    const summary =
+      r.status === "warning"
+        ? `Možná zhoda s politicky exponovanou osobou (podľa mena): ${m.map((x) => `${x.subject} (${x.roles.join(", ")}) ↔ ${x.name}${x.positions?.length ? ` – ${x.positions.slice(0, 2).join("; ")}` : ""}${x.dob?.length ? `, nar. ${x.dob[0]}` : ""}`).join("; ")}. Overte totožnosť; pri AML uplatnite zvýšenú starostlivosť.${tail}`
+        : r.status === "ok"
+          ? `Bez zhody so zoznamom PEP (${persons.length} ${persons.length === 1 ? "osoba" : persons.length <= 4 ? "osoby" : "osôb"}: ${persons.map((p) => p.name).join(", ")}).${tail}`
+          : `${r.summary}${tail}`;
+    return { ...r, summary, verifyUrl: PEP_META.sourceUrl };
   });
 }
 

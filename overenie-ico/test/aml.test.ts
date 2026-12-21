@@ -133,7 +133,6 @@ async function main() {
   assert.equal((a0.data as any).onDemand, true);
   assert.match(a0.summary, /Spustiť AML preverenie/);
   assert.equal(asked.length, 0, "bez spustenia sa API nevolá");
-  assert.doesNotMatch(rep0.keyFacts.find((k) => k.id === "aml")?.question || "", /politicky/, "nespustené PEP sa v kľúčovej otázke neuvádza");
   // tlačidlo = runOne("aml") s profilom z preverenia
   const one = await runOne(GOOD, "aml", rep0.profile);
   assert.equal(one!.check.status, "ok", one!.check.summary);

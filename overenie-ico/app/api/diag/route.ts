@@ -33,6 +33,7 @@ const TARGETS: Record<string, string> = {
   "sanctions-un": "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
   "sanctions-ofac": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/ALT.CSV",
   "sanctions-uk": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv",
+  "pep-wikidata": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fx%20WHERE%20%7B%20BIND(1%20AS%20%3Fx)%20%7D",
 };
 
 /** Kľúčové adresy jednotlivých zdrojov – surová odpoveď pre dané IČO (na doladenie parserov bez prístupu k registru). */
@@ -60,7 +61,7 @@ export const GET = handler(async (req) => {
   // Diagnostika jedného registra bez API: ?source=diskv|uvo|vszp|union&ico=…&name=… – vráti všetky pokusy s výňatkami odpovedí,
   // aby sa dali doladiť adresy a rozpoznávanie výsledku bez hádania.
   const sourceRaw = p.get("source");
-  const source = sourceRaw === "fs-exports-build" ? "fs-exports" : sourceRaw === "sanctions-build" ? "sanctions" : sourceRaw;
+  const source = sourceRaw === "fs-exports-build" ? "fs-exports" : sourceRaw === "sanctions-build" ? "sanctions" : sourceRaw === "pep-build" ? "pep" : sourceRaw;
   if (source) {
     const ico = p.get("ico") || "47244895";
     const names = (p.get("name") || "").split(";").map((n) => n.trim()).filter(Boolean);
@@ -265,6 +266,23 @@ export const GET = handler(async (req) => {
       if (names.length) {
         const idx = await loadIndex();
         result.search = idx ? names.map((n) => ({ name: n, hits: searchIndex(idx, { name: n, kind: /\b(s\.?\s?r\.?\s?o|a\.?\s?s|ltd|llc|gmbh|bank|ooo)\b/i.test(n) ? "E" : "P" }).slice(0, 5) })) : "index nie je postavený";
+      }
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
+    if (source === "pep") {
+      const { buildPep, pepMeta, loadPepIndex, pepQueries, runSparql } = await import("@/lib/aml/pep");
+      const { searchIndex } = await import("@/lib/aml/lists");
+      result.before = await pepMeta();
+      if (sourceRaw === "pep-build" || p.get("build") === "1") result.build = await buildPep(p.get("part") ? [p.get("part")!] : undefined).then((m) => m, (e) => ({ error: (e as Error).message }));
+      else if (p.get("part")) {
+        // jedna časť dopytu bez uloženia: počet riadkov a ukážka
+        const q = pepQueries()[p.get("part")!];
+        result.part = q ? await runSparql(q.sparql, 100000).then((rows) => ({ rows: rows.length, sample: rows.slice(0, 3) }), (e) => ({ error: (e as Error).message })) : { error: `neznáma časť; možnosti: ${Object.keys(pepQueries()).join(", ")}` };
+      }
+      if (names.length) {
+        const idx = await loadPepIndex();
+        result.search = idx ? names.map((n) => ({ name: n, hits: searchIndex(idx, { name: n, kind: "P" }).slice(0, 5) })) : "zoznam nie je postavený";
       }
       result.ms = Date.now() - t0;
       return NextResponse.json(result);

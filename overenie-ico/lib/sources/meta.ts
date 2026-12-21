@@ -4,6 +4,7 @@ import type { CategoryId, CheckResult } from "../types";
 export const META: Record<string, { name: string; category: CategoryId; source: string; sourceUrl: string }> = {
   rpo: { name: "Obchodný register / Register právnických osôb", category: "register", source: "Štatistický úrad SR – RPO", sourceUrl: "https://rpo.statistics.sk" },
   sanctions: { name: "Sankčné zoznamy (EÚ, OSN, USA, UK)", category: "aml", source: "Vlastný denný index oficiálnych zoznamov – EÚ (FSF), OSN, OFAC SDN, UK FCDO", sourceUrl: "https://www.sanctionsmap.eu" },
+  pep: { name: "Politicky exponované osoby (PEP)", category: "aml", source: "Vlastný denný zoznam z Wikidata (CC0) – funkcie podľa § 6 zákona 297/2008, SK, susedné krajiny, EÚ, hlavy štátov", sourceUrl: "https://www.wikidata.org" },
   ruz: { name: "Register účtovných závierok", category: "financials", source: "Ministerstvo financií SR – registeruz.sk", sourceUrl: "https://www.registeruz.sk" },
   "fs-debtors": { name: "Zoznam daňových dlžníkov", category: "tax", source: "Finančná správa SR – OpenData", sourceUrl: "https://opendata.financnasprava.sk" },
   "fs-vat": { name: "Registrácia DPH a dôvody na zrušenie", category: "tax", source: "Finančná správa SR – OpenData", sourceUrl: "https://opendata.financnasprava.sk" },

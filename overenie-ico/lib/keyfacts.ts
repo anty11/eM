@@ -195,9 +195,11 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
     const sc = c("sanctions");
     const pc = c("aml");
     const pcDone = pc && pc.status !== "pending" && !(pc.data as any)?.onDemand ? pc : undefined;
-    const all = [sc, pcDone].filter((x): x is CheckResult => Boolean(x && x.status !== "pending"));
+    const pp = c("pep");
+    const all = [sc, pp, pcDone].filter((x): x is CheckResult => Boolean(x && x.status !== "pending"));
+    const hasPep = Boolean(pcDone || (pp && pp.status !== "pending"));
     if (all.length) {
-      const q = pcDone ? "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?" : "Je subjekt alebo jeho osoby na sankčnom zozname?";
+      const q = hasPep ? "Je subjekt alebo jeho osoby na sankčnom zozname, prípadne politicky exponovaná osoba?" : "Je subjekt alebo jeho osoby na sankčnom zozname?";
       const crit = all.find((x) => x.status === "critical");
       const pep = all.some((x) => x.findings.some((f) => /Politicky exponovan/.test(f.text)));
       const f: KeyFact = crit
@@ -205,11 +207,11 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
         : all.some((x) => x.status === "manual")
           ? { id: "aml", question: q, answer: "Možná zhoda len podľa mena – posúďte, či ide o tú istú osobu.", tone: "warn" }
           : all.some((x) => x.status === "error" || x.status === "info")
-            ? { id: "aml", question: q, answer: sc?.status === "info" && /pripravuj/.test(sc.summary) ? "Sankčné zoznamy sa pripravujú – overte na sanctionsmap.eu." : "Nepodarilo sa úplne overiť – skúste znova.", tone: "unknown" }
+            ? { id: "aml", question: q, answer: all.some((x) => x.status === "info" && /pripravuj/.test(x.summary)) ? "Zoznamy sa pripravujú – overte na sanctionsmap.eu." : all.some((x) => x.status === "error") ? "Nepodarilo sa úplne overiť – skúste znova." : pep ? "Sankcie bez zhody; niektorá osoba je pravdepodobne politicky exponovaná – pri AML zvýšená starostlivosť." : "Bez zhody so sankčnými zoznamami EÚ, OSN, USA a UK.", tone: all.some((x) => x.status === "error" || /pripravuj/.test(x.summary)) ? "unknown" : pep ? "warn" : "good" }
             : pep
               ? { id: "aml", question: q, answer: "Sankcie bez zhody; niektorá osoba je pravdepodobne politicky exponovaná – pri AML zvýšená starostlivosť.", tone: "warn" }
-              : { id: "aml", question: q, answer: `Nie – bez zhody so sankčnými zoznamami EÚ, OSN, USA a UK${pcDone ? " ani zoznamami PEP" : ""}.`, tone: "good" };
-      facts.push({ ...f, source: "Sankčné zoznamy EÚ, OSN, USA, UK" + (pcDone ? "; PEP" : "") });
+              : { id: "aml", question: q, answer: `Nie – bez zhody so sankčnými zoznamami EÚ, OSN, USA a UK${hasPep ? " ani so zoznamom PEP" : ""}.`, tone: "good" };
+      facts.push({ ...f, source: "Sankčné zoznamy EÚ, OSN, USA, UK" + (hasPep ? "; PEP" : "") });
     }
   }
   return facts;

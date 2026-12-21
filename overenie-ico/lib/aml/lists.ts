@@ -36,6 +36,8 @@ export interface SanctionEntry {
   country?: string[];
   program?: string;
   listed?: string;
+  /** PEP: funkcie osoby („poslanec NR SR (od 2023)“) */
+  positions?: string[];
 }
 
 // ---------- pomocníci na XML a CSV (bez knižníc, ako parser exportov FS) ----------
@@ -206,23 +208,23 @@ export interface ListsMeta {
   lists: Partial<Record<ListId, { count: number; at: string; bytes?: number; error?: string; lastError?: string; lastErrorAt?: string }>>;
 }
 
-async function saveEntries(id: ListId, entries: SanctionEntry[]) {
+export async function saveEntries(key: string, entries: SanctionEntry[]) {
   const packed = Buffer.from(gzipSync(new TextEncoder().encode(JSON.stringify(entries)))).toString("base64");
   const n = Math.ceil(packed.length / CHUNK);
-  const tmp = `${listKey(id)}:${Date.now()}`;
+  const tmp = `${key}:${Date.now()}`;
   for (let i = 0; i < n; i += 3) {
     const f: Record<string, string> = {};
     for (let j = i; j < Math.min(n, i + 3); j++) f[`c${j}`] = packed.slice(j * CHUNK, (j + 1) * CHUNK);
     await kv().hset(tmp, f);
   }
   await kv().hset(tmp, { n: String(n) });
-  await kv().rename(tmp, listKey(id));
+  await kv().rename(tmp, key);
 }
 
-async function loadEntries(id: ListId): Promise<SanctionEntry[]> {
-  const n = Number(await kv().hget(listKey(id), "n").catch(() => null)) || 0;
+export async function loadEntries(key: string): Promise<SanctionEntry[]> {
+  const n = Number(await kv().hget(key, "n").catch(() => null)) || 0;
   if (!n) return [];
-  const parts = await Promise.all(Array.from({ length: n }, (_, i) => kv().hget(listKey(id), `c${i}`)));
+  const parts = await Promise.all(Array.from({ length: n }, (_, i) => kv().hget(key, `c${i}`)));
   try {
     return JSON.parse(new TextDecoder().decode(gunzipSync(new Uint8Array(Buffer.from(parts.join(""), "base64")))));
   } catch {
@@ -254,7 +256,7 @@ export async function buildLists(only?: ListId[]): Promise<ListsMeta> {
             const texts = await Promise.all(LISTS[id].urls.map(download));
             const entries = parseList(id, texts);
             if (entries.length < LISTS[id].min) throw new Error(`neočakávane málo záznamov (${entries.length}) – zmenil sa formát? Začiatok súboru: ${texts[0].slice(0, 200).replace(/\s+/g, " ")}`);
-            await saveEntries(id, entries);
+            await saveEntries(listKey(id), entries);
             meta.lists[id] = { count: entries.length, at: meta.at, bytes: texts.reduce((s, t) => s + t.length, 0) };
           } catch (e) {
             const old = prev.lists[id];
@@ -272,9 +274,9 @@ export async function buildLists(only?: ListId[]): Promise<ListsMeta> {
 
 // ---------- index v pamäti inštancie a vyhľadávanie ----------
 
-interface Indexed {
+export interface Indexed {
   at: string;
-  entries: (SanctionEntry & { list: ListId })[];
+  entries: (SanctionEntry & { list: string })[];
   /** prvé 3 znaky slova (po prepise) → čísla záznamov */
   block: Map<string, number[]>;
 }
@@ -282,13 +284,8 @@ let memo: { loadedAt: number; idx: Indexed } | null = null;
 
 const blockKeys = (name: string, kind: "P" | "E") => uniq(nameTokens(name, kind).filter((t) => t.length >= 2).map((t) => translit(t).slice(0, 3)));
 
-export async function loadIndex(): Promise<Indexed | null> {
-  const meta = await listsMeta();
-  if (!meta) return null;
-  if (memo && memo.idx.at === meta.at && Date.now() - memo.loadedAt < 3600_000) return memo.idx;
-  const entries: Indexed["entries"] = [];
-  for (const id of Object.keys(LISTS) as ListId[]) for (const e of await loadEntries(id)) entries.push({ ...e, list: id });
-  if (!entries.length) return null;
+/** Index v pamäti: prvé 3 znaky slov mien (po prepise) → čísla záznamov. */
+export function buildIndex(at: string, entries: Indexed["entries"]): Indexed {
   const block = new Map<string, number[]>();
   entries.forEach((e, i) => {
     for (const n of e.names) for (const k of blockKeys(n, e.type)) {
@@ -297,7 +294,17 @@ export async function loadIndex(): Promise<Indexed | null> {
       else if (a[a.length - 1] !== i) a.push(i);
     }
   });
-  memo = { loadedAt: Date.now(), idx: { at: meta.at, entries, block } };
+  return { at, entries, block };
+}
+
+export async function loadIndex(): Promise<Indexed | null> {
+  const meta = await listsMeta();
+  if (!meta) return null;
+  if (memo && memo.idx.at === meta.at && Date.now() - memo.loadedAt < 3600_000) return memo.idx;
+  const entries: Indexed["entries"] = [];
+  for (const id of Object.keys(LISTS) as ListId[]) for (const e of await loadEntries(listKey(id))) entries.push({ ...e, list: id });
+  if (!entries.length) return null;
+  memo = { loadedAt: Date.now(), idx: buildIndex(meta.at, entries) };
   return memo.idx;
 }
 
@@ -315,12 +322,14 @@ export function searchIndex(idx: Indexed, q: AmlQuery): AmlHit[] {
       _s: s,
       name: e.names[0],
       aliases: e.names.slice(1, 30),
-      sourceType: "SANCTION",
+      sourceType: e.list === "PEP" ? "PEP" : "SANCTION",
       sourceId: e.list,
+      pepType: e.list === "PEP" ? e.program : undefined,
+      positions: e.positions,
       entityType: e.type === "P" ? "INDIVIDUAL" : "ENTITY",
       dob: e.dob,
       citizenship: e.country,
-      details: [e.program ? `program ${e.program}` : "", e.id].filter(Boolean).join(", "),
+      details: e.list === "PEP" ? e.id : [e.program ? `program ${e.program}` : "", e.id].filter(Boolean).join(", "),
       listedOn: e.listed ? normDob(e.listed) : undefined,
     });
   }

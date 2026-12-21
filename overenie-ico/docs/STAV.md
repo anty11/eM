@@ -642,6 +642,14 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.11.44** – **Vlastný zoznam politicky exponovaných osôb (PEP) bez poplatkov** (kontrola `pep` v každom preverení,
+  `lib/aml/pep.ts`): každú noc (`/api/cron/pep` 05:50 UTC) dopyty SPARQL na Wikidata (údaje CC0 – voľne aj na komerčné použitie)
+  – osoby vo funkcii alebo najviac 13 mesiacov po jej skončení: Slovensko (celoštátne funkcie aj obce, mestá a kraje), Česko,
+  Maďarsko, Poľsko, Rakúsko, Nemecko, Ukrajina, Rusko, Bielorusko, inštitúcie EÚ a hlavy štátov a predsedovia vlád celého sveta.
+  Porovnávajú sa štatutári, spoločníci a KUV; zhoda je upozornenie bez bodov s funkciou osoby (pri AML zvýšená starostlivosť).
+  Kľúčová otázka o sankciách a PEP, diagnostika „Zoznam PEP – stav / postaviť teraz“ (aj po častiach `&part=SK`). Rodinných
+  príslušníkov Wikidata nepokrýva – doplní čestné vyhlásenie klienta v AML dotazníku (fáza 3). Iné voľne komerčne použiteľné
+  zoznamy PEP neexistujú (OpenSanctions / EveryPolitician sú CC BY-NC – komerčne len s licenciou).
 - **v2.11.43** – **Vlastné sankčné zoznamy bez poplatkov** (kontrola `sanctions` v každom preverení, `lib/aml/lists.ts`): EÚ (FSF),
   OSN, OFAC SDN (USA) a UK Sanctions List sa sťahujú každú noc (`/api/cron/sanctions` 05:30 UTC), prevedú na jednotný tvar
   a uložia do Redisu (každý zoznam zvlášť; chybný alebo podozrivo malý zoznam ponechá predchádzajúcu verziu). Mená subjektu,
