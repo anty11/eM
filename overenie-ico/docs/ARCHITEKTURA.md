@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.11.58** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.12.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -112,6 +112,21 @@ a záznam do `org:<id>:seals` (archív firmy, najviac 10 000). Bez doby platnost
 (Môj účet → Archív zapečatených protokolov), obsah: `GET /api/protocol/archive/doc` → stránka `/protokol/<číslo>/<poradie>`
 („Obsah zhodný s pečaťou“, tlač PDF znova). Pečate spred archívu sa doplnia raz z auditu (len kód, bez obsahu).
 Časti pre prehliadač (`shortHash`) sú v `lib/seal-shared.ts` (bez node:crypto/zlib).
+Vytlačený protokol nesie pri pečati **QR kód** s adresou `https://obozretne.sk/overit/<číslo>/<kód>` (`app/components/SealQr.tsx`,
+knižnica `qrcode`, SVG vykreslené v prehliadači; tlač čaká 450 ms na vykreslenie) – rovnako v `/app` aj v `/protokol/<číslo>/<poradie>`.
+
+**Čas obnovy zoznamov** (`lib/aml/status.ts`, verejné `GET /api/lists-status`, cache 5 min): z `aml:lists:meta` a `aml:pep:meta`
+vráti čas poslednej obnovy sankčných zoznamov (počty EU/UN/OFAC/UK) a zoznamu PEP. Zobrazuje sa na webe, pri prihlásení aj v `/app`
+(„Zoznamy aktualizované dnes 05:31“, `app/components/site/live.tsx`); bez údajov „Sankčné zoznamy a PEP obnovujeme denne“.
+
+**Rozhranie (dizajn 2027)**: `app/brand.css` (tokeny `--b-*`, triedy `n-*` pre verejný web), `app/globals.css` (aplikácia, tlač
+protokolu); písma Inter Tight, Playfair Display, JetBrains Mono z balíkov `@fontsource/*` (bez Google Fonts). Skóre sa zobrazuje
+ako 20 dielikov po 5 bodov s prahmi 60/85 (`VerdictPanel`), pod ním „Zhrnutie“ a riadok „čo by skóre zvýšilo“ –
+`scoreIfResolved` v `lib/scoring.ts` (odstráni najzávažnejšie upozornenie, pri strope prednostne strop; pri kritickom zistení nič).
+Vlastníci v identifikácii: `app/components/OwnershipTree.tsx` (spoločníci s podielom, návrh KUV – FO ≥ 25 %, inak štatutár, „Overte
+zápis v RPVS“). Objednávka (`/objednavka`, `lib/orders.ts`): Základný balík (`standard`), Rozšírený balík (`rozsirene`, komunikácia
+s advokátom podľa jeho hodinovej sadzby) alebo jednorazové overenie (`jednorazove` + `oneOff` aml/partner/kompletne, `target`);
+pri balíkoch `volume` a záujem o Strážcu (`strazca`).
 
 Limity: zdroj s API 25 s (potom „Zdroj neodpovedal“), registre bez API 55 s, funkcia 120 s.
 Výsledky sa **neukladajú do pamäte** – každé preverenie číta registre nanovo (`CHECK_CACHE_MIN` len ako vedomá výnimka).
@@ -350,7 +365,7 @@ flowchart LR
 | Test | Čo overuje |
 |---|---|
 | `offline.test.ts` | celé preverenie nad mockom, kľúčové fakty, pomalé RPO nezdrží ostatné zdroje, pamäť výsledkov |
-| `scoring.test.ts` | výpočet skóre, stropy, manuálne výsledky |
+| `scoring.test.ts` | výpočet skóre, stropy, manuálne výsledky, `scoreIfResolved` (skóre po vyriešení zistenia) |
 | `retro.test.ts` | spätné preverenie k dátumu |
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |

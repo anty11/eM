@@ -20,6 +20,7 @@ export const OPERATOR = {
 export const FIRMS = {
   urban: {
     short: "URBAN & PARTNERS",
+    legal: "URBAN & PARTNERS s.r.o.",
     tagline: "Advokátska kancelária",
     web: "https://www.urbanpartners.sk",
     webLabel: "www.urbanpartners.sk",
@@ -28,6 +29,7 @@ export const FIRMS = {
   },
   lexnera: {
     short: "LEXNERA Legal",
+    legal: "LEXNERA Legal s.r.o.",
     tagline: "Advokátska kancelária",
     web: "https://www.lexnera.eu",
     webLabel: "www.lexnera.eu",
@@ -38,13 +40,13 @@ export const FIRMS = {
 
 export type NavKey = "home" | "law" | "order" | "what" | "how" | "who" | "aml";
 
-const NAV: { key: NavKey; href: string; label: string; sec?: boolean }[] = [
-  { key: "home", href: "/#preco", label: "Prečo overovať" },
+const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "what", href: "/co-overujeme", label: "Čo overujeme" },
   { key: "aml", href: "/aml", label: "AML" },
-  { key: "how", href: "/ako-to-funguje", label: "Ako to funguje", sec: true },
-  { key: "who", href: "/pre-koho", label: "Pre koho", sec: true },
+  { key: "how", href: "/ako-to-funguje", label: "Ako to funguje" },
+  { key: "who", href: "/pre-koho", label: "Pre koho" },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },
+  { key: "order", href: "/objednavka", label: "Cenník" },
 ];
 
 /** Právne dokumenty v päte – obsah sa doplní; zatiaľ stránky s informáciou, že sa pripravujú. */
@@ -58,30 +60,21 @@ export const LEGAL_DOCS: { href: string; label: string; title: string }[] = [
 
 export function SiteHeader({ active }: { active?: NavKey }) {
   return (
-    <header className="s-top">
-      {/* Písma: Montserrat (text), Playfair Display (nadpisy) */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" />
-      <div className="s-wrap">
-        <a className="s-brand" href="/" aria-label="Obozretne – úvod">
-          <Wordmark size={26} sub="overenie obchodného partnera" />
-        </a>
-        <nav className="s-nav">
-          {NAV.map((n) => (
-            <a key={n.key} href={n.href} className={n.sec ? "sec" : undefined} aria-current={active === n.key ? "page" : undefined} style={{ fontWeight: active === n.key ? 600 : 500 }}>{n.label}</a>
-          ))}
-          {/* Na užších obrazovkách: skryté položky v rozbaľovacom menu */}
-          <details className="s-more">
-            <summary>Viac</summary>
-            <div className="s-more-menu">
-              {NAV.map((n) => <a key={n.key} href={n.href}>{n.label}</a>)}
-            </div>
-          </details>
-          <a href="/objednavka" className="s-btn ghost">Objednať</a>
-          <a href="/login" className="s-btn gold">Klientska sekcia</a>
-        </nav>
-      </div>
+    <header className="n-top">
+      <a className="n-brand" href="/" aria-label="Obozretne – úvod"><Wordmark size={27} /></a>
+      <nav className="n-nav" aria-label="Hlavná navigácia">
+        {NAV.map((n) => (
+          <a key={n.key} href={n.href} aria-current={active === n.key ? "page" : undefined}>{n.label}</a>
+        ))}
+      </nav>
+      <details className="n-menu">
+        <summary aria-label="Menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" strokeWidth="2" /></svg></summary>
+        <div className="n-menu-list">
+          {NAV.map((n) => <a key={n.key} href={n.href}>{n.label}</a>)}
+          <a href="/login">Klientska sekcia →</a>
+        </div>
+      </details>
+      <a className="n-cta" href="/login">Klientska sekcia →</a>
     </header>
   );
 }
@@ -90,37 +83,39 @@ export function SiteFooter() {
   const u = FIRMS.urban;
   const l = FIRMS.lexnera;
   return (
-    <footer className="s-foot">
-      <div className="s-wrap">
+    <footer className="n-foot">
+      <div className="n-wrap">
         <div className="cols">
           <div>
-            <div style={{ marginBottom: 10 }}><Wordmark size={22} onDark /></div>
-            <p style={{ margin: 0 }}>
-              Nástroj na overenie dodávateľa a odberateľa vo verejných registroch Slovenskej republiky s protokolom o preverení.
-            </p>
-            <p style={{ margin: "10px 0 0" }}>
-              <a href="/objednavka">Objednať</a> · <a href="/pravny-zaklad">Právny základ</a> · <a href="/login">Klientska sekcia</a>
-            </p>
+            <Wordmark size={27} onDark />
+            <span>Preverenie obchodných partnerov a AML klientov z verejných registrov SR a medzinárodných zoznamov.</span>
           </div>
+          <nav aria-label="Produkt">
+            <h4>Produkt</h4>
+            <a href="/co-overujeme">Čo overujeme</a>
+            <a href="/aml">AML overenie</a>
+            <a href="/ako-to-funguje">Ako to funguje</a>
+            <a href="/objednavka">Cenník a objednávka</a>
+            <a href="/overit">Overiť protokol</a>
+          </nav>
+          <nav aria-label="Právne dokumenty">
+            <h4>Právne</h4>
+            {LEGAL_DOCS.map((d) => <a key={d.href} href={d.href}>{d.label}</a>)}
+          </nav>
           <div>
-            <h4>Kontakt</h4>
-            <div><a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>{OPERATOR.phone ? ` · ${OPERATOR.phone}` : ""}</div>
-            <div><a href="/objednavka">Objednávka a cenová ponuka</a></div>
-          </div>
-          <div>
-            <h4>Odborná záštita</h4>
-            <div><a href={u.web} target="_blank" rel="noreferrer">{u.short}</a> – {u.webLabel}</div>
-            <div><a href={l.web} target="_blank" rel="noreferrer">{l.short}</a> – {l.webLabel}</div>
-          </div>
-          <div>
-            <h4>Právne dokumenty</h4>
-            {LEGAL_DOCS.map((d) => <div key={d.href}><a href={d.href}>{d.label}</a></div>)}
+            <h4>Záštita</h4>
+            <a href={u.web} target="_blank" rel="noreferrer">{u.legal}</a>
+            <a href={l.web} target="_blank" rel="noreferrer">{l.legal}</a>
+            <h4 style={{ marginTop: 8 }}>Kontakt</h4>
+            <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+            {OPERATOR.phone && <span>{OPERATOR.phone}</span>}
           </div>
         </div>
+        <div className="bottom"><span>© {new Date().getFullYear()} {OPERATOR.name}</span><span>Údaje z verejných registrov · pečať SHA-256</span></div>
         <div className="legal">
-          © {new Date().getFullYear()} {OPERATOR.name}. Odbornú záštitu nad obsahom overenia poskytujú advokátske kancelárie {u.short} a {l.short}.
-          Výstup aplikácie je automatizovaný súhrn údajov z verejných registrov k času preverenia a nie je právnou službou ani právnym stanoviskom;
-          nenahrádza posúdenie konkrétneho obchodného prípadu advokátom alebo daňovým poradcom.
+          Odbornú záštitu nad obsahom overenia poskytujú advokátske kancelárie {u.legal} a {l.legal}. Výstup aplikácie je automatizovaný súhrn údajov
+          z verejných registrov k času preverenia a nie je právnou službou ani právnym stanoviskom; nenahrádza posúdenie konkrétneho obchodného prípadu
+          advokátom alebo daňovým poradcom.
         </div>
       </div>
     </footer>

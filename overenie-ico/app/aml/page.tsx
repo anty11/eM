@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { PRODUCT, SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { ONE_OFF_PRICES, eur } from "../components/site/pricing";
+import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
+import { Acc, PageHero, PriceCards, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "AML preverenie klienta pre povinné osoby",
-  description: "Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z.: sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, koneční užívatelia výhod, hodnotenie rizika a záznam na 5 rokov.",
+  description:
+    "Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z.: sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, koneční užívatelia výhod, hodnotenie rizika a záznam na 5 rokov.",
 };
 
 const CHECKS = [
@@ -17,65 +18,51 @@ const CHECKS = [
 ];
 
 export default function AmlPage() {
-  const aml = ONE_OFF_PRICES.find((p) => p.key === "aml")!;
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="aml" />
-      <section className="s-band">
-        <div className="s-wrap">
-          <div className="s-head">
-            <span className="s-eyebrow">AML pre povinné osoby</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Starostlivosť vo vzťahu ku klientovi za pár minút.</h1>
-            <p>
-              Účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a ďalšie povinné osoby musia pred obchodom klienta
-              identifikovať, zistiť konečného užívateľa výhod, preveriť sankcie a politicky exponované osoby a výsledok zaznamenať.
-              {" "}{PRODUCT} to urobí v jednom kroku a pripraví záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z.
-            </p>
-          </div>
-          <div className="s-grid">
-            {CHECKS.map(([h, p]) => (
-              <div className="s-card" key={h}><h3>{h}</h3><p>{p}</p></div>
-            ))}
-          </div>
-          <div className="s-actions" style={{ marginTop: 28 }}>
-            <a className="s-btn gold" href="/objednavka?plan=aml">Objednať AML overenie</a>
-            <a className="s-btn ghost" href="/objednavka?plan=jednorazove">Jednorazové overenie za {eur(aml.price)}</a>
+      <PageHero eyebrow="AML pre povinné osoby" title="Starostlivosť o klienta" accent="za pár minút."
+        lead="Účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a ďalšie povinné osoby musia klienta identifikovať, zistiť konečného užívateľa výhod, preveriť sankcie a PEP a výsledok zaznamenať. Obozretne to urobí v jednom kroku a pripraví záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z.">
+        <div className="n-actions" style={{ marginTop: 32 }}>
+          <a className="n-btn" href="/objednavka?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
+          <a className="n-btn ghost" href="/objednavka#balik">Balík na zmluvu pre kanceláriu</a>
+        </div>
+      </PageHero>
+      <section className="n-sec">
+        <div className="n-wrap">
+          <SecHead title="Čo obsahuje" accent="AML záznam." />
+          <div className="n-ruled">
+            {CHECKS.map(([h, p], i) => <div key={h}><span className="num">{i + 1}</span><h3>{h}</h3><p>{p}</p></div>)}
           </div>
         </div>
       </section>
-      <section className="s-band alt">
-        <div className="s-wrap">
-          <div className="s-grid two">
-            <div className="s-card">
-              <h3>Prečo práve teraz</h3>
-              <p>
-                Od 1. 6. 2026 platí novela č. 73/2026 Z. z.: povinné osoby evidujú aj členov štatutárneho orgánu klienta, konečného
-                užívateľa výhod overujú zo spoľahlivých zdrojov a registrujú sa v systéme goAML. Od 10. 7. 2027 sa starostlivosť
-                v celej EÚ riadi priamo nariadením (EÚ) 2024/1624 (AMLR) – opakované preverenie rizikových klientov každý rok.
-              </p>
-            </div>
-            <div className="s-card">
-              <h3>Čo aplikácia nerobí</h3>
-              <p>
-                Nenahrádza program vlastnej činnosti (§ 20), hlásenie neobvyklej obchodnej operácie ani rozhodnutie povinnej osoby.
-                Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá
-                povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.
-              </p>
-            </div>
-          </div>
-          <div className="s-head" style={{ marginTop: 40 }}>
-            <span className="s-eyebrow">Cenník</span>
-            <h2>Jednorazové overenie alebo predplatné</h2>
-            <p>Ceny bez DPH. Pri pravidelnom používaní kredity alebo predplatné podľa počtu overení – pripravíme ponuku.</p>
-          </div>
-          <div className="s-grid">
-            {ONE_OFF_PRICES.map((p) => (
-              <div className="s-card" key={p.key}>
-                <div className="num">{eur(p.price)}</div>
-                <h3>{p.name}</h3>
-                <p>{p.note}</p>
+      <section style={{ paddingTop: 72 }}>
+        <div className="n-wrap">
+          <div className="n-split">
+            <div>
+              <span className="n-eyebrow">Prečo práve teraz</span>
+              <div style={{ display: "grid", gridTemplateColumns: "120px minmax(0, 1fr)", gap: "8px 20px", fontSize: 16, lineHeight: 1.5 }}>
+                <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>1. 6. 2026</b>
+                <span style={{ color: "var(--b-body)" }}>Novela č. 73/2026 Z. z.: povinné osoby evidujú aj členov štatutárneho orgánu klienta, konečného užívateľa výhod overujú zo spoľahlivých zdrojov a registrujú sa v systéme goAML.</span>
+                <span style={{ gridColumn: "1 / -1", height: 1, background: "var(--b-line)" }} />
+                <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>10. 7. 2027</b>
+                <span style={{ color: "var(--b-body)" }}>Starostlivosť sa v celej EÚ riadi priamo nariadením (EÚ) 2024/1624 (AMLR) – opakované preverenie rizikových klientov každý rok.</span>
               </div>
-            ))}
+            </div>
+            <div>
+              <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Čo aplikácia nerobí</span>
+              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nenahrádza program vlastnej činnosti (§ 20), hlásenie neobvyklej obchodnej operácie ani rozhodnutie povinnej osoby. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="n-sec last">
+        <div className="n-wrap">
+          <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní základný alebo rozšírený balík na zmluvu. Ceny sú bez DPH." />
+          <PriceCards cta highlight="aml" />
+          <div className="n-strip">
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML overovanie je súčasťou oboch balíkov – <Acc>cenu dohodneme podľa rozsahu.</Acc></b></div>
+            <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
           </div>
         </div>
       </section>

@@ -1,56 +1,52 @@
 import type { Metadata } from "next";
-import { PRODUCT, SiteFooter, SiteHeader } from "../components/site/SiteShell";
+import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { REGISTERS } from "../components/site/content";
+import { CtaBand, PageHero, SecHead, SegBar } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Čo overujeme",
-  description: "Sedemnásť registrov a zdrojov, ktoré aplikácia Obozretne preverí pri jednom zadaní IČO: obchodný register, Finančná správa, Sociálna poisťovňa, závierky, konkurzy, RPVS, médiá, bankové účty.",
+  description: "Sedemnásť registrov a zdrojov, ktoré Obozretne preverí pri jednom zadaní IČO: obchodný register, Finančná správa, Sociálna poisťovňa, závierky, konkurzy, RPVS, sankčné zoznamy, PEP, médiá a bankové účty.",
 };
 
 export default function WhatPage() {
+  const half = Math.ceil(REGISTERS.length / 2);
+  const item = (r: (typeof REGISTERS)[number], i: number) => (
+    <div className="n-li" key={r.name}><span className="k">{String(i + 1).padStart(2, "0")}</span><b>{r.name}</b><small>{r.src}</small></div>
+  );
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="what" />
-      <section className="s-band">
-        <div className="s-wrap">
-          <div className="s-head">
-            <span className="s-eyebrow">Čo overujeme</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Sedemnásť registrov a zdrojov, jeden prehľadný výsledok.</h1>
-            <p>Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť. Prioritou je priamy dodávateľ a odberateľ.</p>
-          </div>
-          <ul className="s-regs">
-            {REGISTERS.map((r) => (
-              <li key={r.name}><span>{r.name}<small>{r.src}</small></span></li>
-            ))}
-          </ul>
+      <PageHero eyebrow="Čo overujeme" title="Sedemnásť registrov," accent="jeden výsledok."
+        lead="Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť." />
+      <section style={{ paddingTop: 64 }}>
+        <div className="n-wrap n-list2">
+          <div>{REGISTERS.slice(0, half).map((r, i) => item(r, i))}</div>
+          <div>{REGISTERS.slice(half).map((r, i) => item(r, i + half))}</div>
         </div>
       </section>
-      <section className="s-band alt">
-        <div className="s-wrap">
-          <div className="s-grid">
-            <div className="s-card">
+      <section className="n-sec last">
+        <div className="n-wrap">
+          <SecHead title="Ako čítať" accent="výsledok." />
+          <div className="n-cards">
+            <div>
+              <SegBar score={84} />
               <h3>Výsledok a skóre</h3>
-              <p>Každý nález má bodovú váhu; výsledok je <b>Odporúčame</b> (85 a viac), <b>S výhradou</b> (60 – 84) alebo <b>Neodporúčame</b>. Kritický nález – daňový dlh, konkurz, záporné imanie, chýbajúce závierky za dve a viac období – znamená Neodporúčame bez ohľadu na body. Neoverené a neposúdené položky nikdy nejdú v neprospech partnera.</p>
+              <p>Každý nález má bodovú váhu. <b>Odporúčame</b> od 85 bodov, <b>S výhradou</b> 60 – 84, inak <b>Neodporúčame</b>. Daňový dlh, konkurz, záporné imanie alebo chýbajúce závierky za dve obdobia znamenajú Neodporúčame bez ohľadu na body. Neoverené položky nikdy nejdú v neprospech partnera.</p>
             </div>
-            <div className="s-card">
-              <h3>Deväť kľúčových otázok</h3>
+            <div>
+              <h3>Kľúčové otázky</h3>
               <p>Podala závierku a daňové priznanie? Je vedené konanie o zrušení či likvidácii? Typ a vek spoločnosti, predmet podnikania, posledná zmena vlastníka a štatutára, spoľahlivý platiteľ DPH, nedoplatky na daniach a odvodoch – odpovede sú na začiatku protokolu.</p>
             </div>
-            <div className="s-card">
+            <div>
               <h3>Indikátory rizika obchodu</h3>
-              <p>Podľa Bulletinu Slovenskej komory daňových poradcov 03/2024: predmet obchodu oproti predmetu podnikania, účet partnera v zozname Finančnej správy, cena, platby v hotovosti, preprava, sprostredkovatelia, tlak na čas. Čo z registrov zistiť nemožno, posúdi poverený zamestnanec a zapíše sa do protokolu.</p>
+              <p>Podľa Bulletinu Slovenskej komory daňových poradcov 03/2024: predmet obchodu oproti predmetu podnikania, účet partnera v zozname Finančnej správy, cena, platby v hotovosti, preprava, sprostredkovatelia, tlak na čas. Posúdi ich poverený zamestnanec a zapíšu sa do protokolu.</p>
             </div>
           </div>
-          <p style={{ color: "var(--s-muted)", marginTop: 24, fontSize: 15 }}>
-            Ak IČO v Registri právnických osôb neexistuje, aplikácia {PRODUCT} preverenie zastaví – bez identifikácie subjektu sa v ďalších kontrolách nepokračuje a nič sa nezapíše do databázy preverení.
-            Neverejné registre (exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie, verejné obstarávanie) sú vo verzii Rozšírené ako kontrolný zoznam s odkazmi; výsledok manuálneho overenia sa premietne do skóre.
-          </p>
-          <div className="s-actions" style={{ marginTop: 24 }}>
-            <a className="s-btn gold" href="/objednavka">Objednať pre našu firmu</a>
-            <a className="s-btn ghost" href="/ako-to-funguje">Ako to funguje →</a>
-          </div>
+          <p className="n-note">Ak IČO v Registri právnických osôb neexistuje, preverenie sa zastaví – bez identifikácie subjektu sa v ďalších kontrolách nepokračuje a nič sa nezapíše do databázy preverení.</p>
         </div>
       </section>
+      <CtaBand title="Preverte prvého" accent="partnera ešte dnes." text="Jednorazové overenie bez zmluvy, alebo balík na zmluvu pre celú firmu."
+        primary={{ href: "/objednavka", label: "Cenník a objednávka" }} secondary={{ href: "/ako-to-funguje", label: "Ako to funguje →" }} />
       <SiteFooter />
     </div>
   );

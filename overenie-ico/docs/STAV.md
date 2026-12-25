@@ -642,6 +642,17 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.12.0** – nový dizajn webu a aplikácie (fialová a zlatá, ostré hrany, Inter Tight) a 1. fáza noviniek:
+  - Verejný web prerobený: úvod s meniacimi sa slovami (dlhy, exekúcie, sankcie, konkurzy, PEP), ukážka protokolu, odborná záštita
+    URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o. (len názvy), Strážca (ukážka, pripravujeme), ceny jednorazových overení pred
+    záštitou; podstránky Čo overujeme, AML, Ako to funguje, Pre koho, Právny základ, overenie protokolu, právne texty.
+  - Objednávka: nezáväzne Základný alebo Rozšírený balík (cena po dohode; pri rozšírenom komunikácia s advokátom podľa jeho hodinovej
+    sadzby, nie je v cene) a dočasne aj jednorazové overenie (kým nebude platba kartou) – druh overenia a koho preveriť.
+  - Čas poslednej obnovy sankčných zoznamov a PEP (`/api/lists-status`) na webe, pri prihlásení aj v aplikácii.
+  - Aplikácia: nová hlavička, prihlásenie, skóre z 20 dielikov, „Zhrnutie“, riadok „po vyriešení zistenia … by skóre bolo“,
+    vlastnícka štruktúra s návrhom KUV.
+  - PDF protokol v novom vzhľade s QR kódom na overenie pravosti pri pečati; nová ikona webu (zlatý krúžok a tmavá bodka).
+  - Ešte nie je: platba kartou, faktúry, e-maily z info@, Strážca, spojený protokol partner + AML.
 - **v2.11.58** – AML preverenie podrobnejšie (porovnanie s overklienta.sk):
   - **Negatívne správy v médiách (adverse media)** v samostatnom AML overení (`lib/aml/media.ts`): pre klienta a najviac 4 jeho osoby
     Google News (SK aj EN) a Bing News s výrazmi trestnej činnosti; článok sa uzná, len ak titulok alebo perex obsahuje celé meno,

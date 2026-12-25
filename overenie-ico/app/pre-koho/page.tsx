@@ -1,42 +1,45 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AUDIENCES } from "../components/site/content";
+import { CtaBand, PageHero } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Pre koho",
-  description: "Pre každú firmu, ktorá nakupuje alebo predáva: nový dodávateľ, odberateľ na faktúru, pravidelná kontrola stálych partnerov, daňová kontrola.",
+  description: "Pre každú firmu, ktorá nakupuje alebo predáva: nový dodávateľ, odberateľ na faktúru, AML klient, pravidelná kontrola stálych partnerov, daňová kontrola.",
 };
 
+const AML = { title: "AML klient", text: "Účtovník, daňový poradca, realitná kancelária alebo advokát pred prijatím klienta.", more: "Sankčné zoznamy, politicky exponované osoby, koneční užívatelia výhod a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole Finančnej spravodajskej jednotky." };
+
 export default function WhoPage() {
+  const list = [...AUDIENCES.slice(0, 2), AML, ...AUDIENCES.slice(2)];
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="who" />
-      <section className="s-band">
-        <div className="s-wrap">
-          <div className="s-head">
-            <span className="s-eyebrow">Pre koho</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Pre každú firmu, ktorá nakupuje alebo predáva.</h1>
-            <p>Od prvej objednávky u nového dodávateľa po pravidelnú kontrolu stálych partnerov – a pre deň, keď príde správca dane s otázkou, čo ste o partnerovi vedeli.</p>
-          </div>
-          <div className="s-grid two">
-            {AUDIENCES.map((a, i) => (
-              <div className="s-card" key={a.title}>
-                <div className="num">{i + 1}</div>
-                <h3>{a.title}</h3>
-                <p><b style={{ color: "var(--s-ink)" }}>{a.text}</b></p>
-                <p style={{ marginTop: 10 }}>{a.more}</p>
+      <PageHero eyebrow="Pre koho" title="Pre každú firmu, ktorá" accent="nakupuje alebo predáva."
+        lead="Od prvej objednávky u nového dodávateľa po pravidelnú kontrolu stálych partnerov – a pre deň, keď príde správca dane s otázkou, čo ste o partnerovi vedeli." />
+      <section style={{ paddingTop: 72 }}>
+        <div className="n-wrap">
+          {list.map((a, i) => (
+            <div key={a.title} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "16px 48px", padding: "36px 0", borderTop: "2px solid var(--b-ink)" }}>
+              <div style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
+                <span className="n-eyebrow" style={{ fontSize: 14 }}>{String(i + 1).padStart(2, "0")}</span>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <h3 style={{ fontSize: 34, letterSpacing: "-0.035em", lineHeight: 1 }}>{a.title}</h3>
+                  <p style={{ margin: 0, fontSize: 18, fontWeight: 600, lineHeight: 1.45 }}>{a.text}</p>
+                </div>
               </div>
-            ))}
-          </div>
-          <p style={{ color: "var(--s-muted)", marginTop: 24, fontSize: 15 }}>
-            Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze alebo významnom obchode je vo verzii Rozšírené k dispozícii komunikácia s advokátom obratom (právne služby sa účtujú osobitne).
-          </p>
-          <div className="s-actions" style={{ marginTop: 24 }}>
-            <a className="s-btn gold" href="/objednavka">Objednať pre našu firmu</a>
-            <a className="s-btn ghost" href="/pravny-zaklad">Právny základ →</a>
-          </div>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--b-body)" }}>{a.more}</p>
+            </div>
+          ))}
         </div>
       </section>
+      <section className="n-sec last" style={{ paddingTop: 24 }}>
+        <div className="n-wrap">
+          <p className="n-note" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v rozšírenom balíku k dispozícii kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
+        </div>
+      </section>
+      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní základný alebo rozšírený balík."
+        primary={{ href: "/objednavka", label: "Cenník a objednávka" }} secondary={{ href: "/pravny-zaklad", label: "Právny základ →" }} />
       <SiteFooter />
     </div>
   );

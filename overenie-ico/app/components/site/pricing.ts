@@ -9,3 +9,32 @@ export const ONE_OFF_PRICES = [
 ] as const;
 
 export const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/** Balíky na zmluvu (cena po dohode podľa rozsahu). Komunikácia s advokátom nie je v cene – účtuje sa podľa hodinovej sadzby advokáta. */
+export const PACKAGES = {
+  zakladny: {
+    name: "Základný",
+    lead: "Pravidelné preverovanie dodávateľov a odberateľov s protokolom.",
+    items: [
+      "Preverenie partnerov – 10 automatických zdrojov, skóre a kľúčové otázky",
+      "AML overovanie klientov – sankcie, PEP, KUV, riziko",
+      "Indikátory rizika a overenie IBAN v zozname Finančnej správy",
+      "Dvojstranový PDF protokol s pečaťou a overovacou stránkou",
+      "Databáza preverení s pripomienkou po 180 dňoch",
+      "Poverení zamestnanci s vlastným prihlásením",
+    ],
+  },
+  rozsirene: {
+    name: "Rozšírený",
+    lead: "Všetko zo základného balíka a navyše:",
+    items: [
+      "Neverejné registre so zápisom výsledku do skóre",
+      "Spätné preverenie k dátumu začiatku spolupráce",
+      "Úvodné školenie poverených zamestnancov",
+      "Strážca – opakovaná kontrola partnerov (čoskoro)",
+      "Prednostný kontakt na advokáta pri rizikovom náleze – podľa hodinovej sadzby",
+    ],
+  },
+} as const;
+
+export const LAWYER_FEE_NOTE = "Komunikácia s advokátom nie je v cene balíka. Účtuje sa osobitne podľa hodinovej sadzby advokáta dohodnutej v zmluve.";

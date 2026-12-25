@@ -1,106 +1,110 @@
 import type { Metadata } from "next";
-import { PRODUCT, SiteFooter, SiteHeader } from "./components/site/SiteShell";
-import { CompareTable } from "./components/site/content";
-import { Firms, Hero } from "./components/site/Hero";
+import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
+import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
+import { ListsUpdated, WatchDemo } from "./components/site/live";
 
 export const metadata: Metadata = {
-  title: "Obozretne – overenie dodávateľa a odberateľa podľa IČO",
+  title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
   description:
-    "Overenie obchodného partnera vo verejných registroch SR za pol minúty: obchodný register, dane a DPH, poisťovne, konkurzy, závierky, médiá. Protokol o preverení ako doklad náležitej starostlivosti. S odbornou záštitou advokátskych kancelárií URBAN & PARTNERS a LEXNERA Legal.",
+    "Pred podpisom overte dlhy, exekúcie, sankcie, konkurzy a PEP. Sedemnásť registrov, sankčné zoznamy EÚ, OSN, USA a UK a médiá v jednom výsledku so skóre a protokolom s pečaťou. Odborná záštita URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o.",
   alternates: { canonical: "/" },
 };
 
+const WORDS = ["dlhy.", "exekúcie.", "sankcie.", "konkurzy.", "PEP."];
+
 export default function Home() {
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="home" />
-      <Hero />
 
-      <section className="s-band" id="preco">
-        <div className="s-wrap">
-          <div className="s-head wide">
-            <span className="s-eyebrow">Prečo overovať</span>
-            <h2>Náležitá starostlivosť je súčasťou podnikania. A dá sa preukázať.</h2>
-            <p>
-              Právo na odpočet DPH je chránené u podnikateľa, ktorý koná v dobrej viere a prijme opatrenia, ktoré od neho možno rozumne požadovať.
-              Kto o problémoch partnera <b>vedel alebo vedieť mal</b>, ochranu stráca – a podľa § 69 ods. 13 zákona o DPH môže <b>ručiť za daň, ktorú dodávateľ nezaplatil</b>.
-            </p>
+      <section className="n-hero">
+        <div className="n-wrap">
+          <Kicker left="Preverenie partnera a AML · pripravené na AMLR 2027" right={<ListsUpdated />} />
+          <h1 className="n-h1">
+            Pred podpisom<br />overte{" "}
+            <span className="n-rot n-acc" aria-label={WORDS.join(" ")}>
+              <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
+            </span>
+          </h1>
+          <div className="n-hero-grid">
+            <div className="n-hero-left">
+              <p>Jedno zadanie IČO alebo mena. Sedemnásť registrov, sankčné zoznamy, PEP a médiá. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
+              <form className="n-search" action="/objednavka" method="get">
+                <input type="hidden" name="plan" value="jednorazove" />
+                <label className="n-sr" htmlFor="home-q">IČO alebo názov firmy</label>
+                <input id="home-q" name="ciel" placeholder="IČO alebo názov firmy" autoComplete="off" />
+                <button type="submit">Preveriť</button>
+              </form>
+              <div className="n-search-note">Jednorazové overenie bez zmluvy od 9,90 €. Klienti s balíkom preverujú v <a href="/login">klientskej sekcii</a>.</div>
+              <ul className="n-stats">
+                <li><b>17</b><span>registrov</span></li>
+                <li><b>20&nbsp;s</b><span>do výsledku</span></li>
+                <li><b>5&nbsp;r.</b><span>archív záznamov</span></li>
+              </ul>
+              <div className="n-endorse">
+                <span className="n-eyebrow">Odborná záštita</span>
+                <p>Metodiku preverenia a AML postupy pripravujú advokátske kancelárie <b>{FIRMS.urban.legal}</b> a <b>{FIRMS.lexnera.legal}</b></p>
+              </div>
+            </div>
+            <ProtocolPreview />
           </div>
-          <div className="s-why">
-            <blockquote className="s-quote">
-              „… hospodárskym subjektom, ktoré prijmú všetky opatrenia, ktoré od nich možno rozumne požadovať, aby sa uistili, že ich plnenia nie
-              sú súčasťou podvodu, musí byť umožnené spoľahnúť sa na zákonnosť týchto plnení.“
-              <small>Súdny dvor EÚ, Kittel a Recolta Recycling, C‑439/04 a C‑440/04</small>
-            </blockquote>
+        </div>
+      </section>
+
+      <section className="n-dark">
+        <div className="n-wrap" style={{ padding: "88px 32px" }}>
+          <h2 className="n-h2" style={{ fontSize: "clamp(48px, 6.6vw, 104px)", marginBottom: 56 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
+          <div className="n-cols3">
+            <div><span className="no">01</span><h3>Partner</h3><p>Dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
+            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12.</p></div>
+            <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="n-sec">
+        <div className="n-wrap">
+          <SecHead title="Ako to" accent="funguje." side="Bez inštalácie a bez školenia. Prvé preverenie zvládnete skôr, ako dočítate túto stránku." />
+          <div className="n-ruled">
+            <div><span className="num">1</span><h3>Zadáte IČO alebo meno</h3><p>Firmu nájdete už pri písaní názvu. Pri AML preverení zadáte aj fyzickú osobu s dátumom narodenia.</p></div>
+            <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, PEP a médiá – súbežne, za pár sekúnd.</p></div>
+            <div><span className="num">3</span><h3>Rozhodnete s protokolom</h3><p>Skóre, jasné odporúčanie a protokol s pečaťou SHA-256, ktorý uložíte k zmluve alebo do AML spisu.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ paddingTop: 72 }}>
+        <div className="n-wrap">
+          <div className="n-split">
             <div>
-              <p style={{ marginTop: 0 }}>
-                Správca dane aj súdy sa pýtajú rovnako: <b>čo ste urobili pre to, aby ste svojho partnera poznali – a viete to preukázať?</b>{" "}
-                {PRODUCT} odpovedá na obe časti: overením v registroch k presnému času a protokolom, ktorý si založíte k zmluve alebo faktúre.
-              </p>
-              <a className="s-btn ghost" href="/pravny-zaklad">Právny základ a rozhodnutia súdov →</a>
+              <span className="n-eyebrow">§ Pre povinné osoby podľa zákona č. 297/2008 Z. z.</span>
+              <h2 className="n-h2 sm">AML záznam<br /><Acc>bez tabuliek.</Acc></h2>
+              <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
+              <div><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a></div>
+            </div>
+            <div style={{ gap: 0 }}>
+              <div className="n-kv"><span>Identifikácia a overenie klienta</span><b>§ 10</b></div>
+              <div className="n-kv"><span>Koneční užívatelia výhod a vlastnícka štruktúra</span><b>RPVS · ORSR</b></div>
+              <div className="n-kv"><span>Sankčné zoznamy</span><b>EÚ · OSN · OFAC · UK</b></div>
+              <div className="n-kv"><span>Politicky exponované osoby</span><b>denne obnovované</b></div>
+              <div className="n-kv"><span>Negatívne správy v médiách</span><b>10 rokov</b></div>
+              <div className="n-kv" style={{ alignItems: "center" }}><span style={{ fontWeight: 700, color: "var(--b-ink)" }}>Hodnotenie rizika</span><span className="n-pill ok">Nízke · kontrola o 5 rokov</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="s-band alt">
-        <div className="s-wrap">
-          <div className="s-grid">
-            <a className="s-card s-teaser" href="/co-overujeme">
-              <span className="s-eyebrow">Čo overujeme</span>
-              <h3>Sedemnásť registrov a zdrojov</h3>
-              <p>Obchodný register, Finančná správa (dlžníci, DPH, index spoľahlivosti, bankové účty), Sociálna poisťovňa, závierky, konkurzy, RPVS, médiá. Výsledok, skóre a indikátory rizika podľa SKDP.</p>
-              <span className="more">Podrobne →</span>
-            </a>
-            <a className="s-card s-teaser" href="/ako-to-funguje">
-              <span className="s-eyebrow">Ako to funguje</span>
-              <h3>Štyri kroky, pol minúty</h3>
-              <p>Zadáte IČO, registre odpovedajú priebežne, dostanete prehľadný výsledok a uložíte zapečatený protokol. Overenie vykonajú vaši poverení zamestnanci.</p>
-              <span className="more">Podrobne →</span>
-            </a>
-            <a className="s-card s-teaser" href="/pre-koho">
-              <span className="s-eyebrow">Pre koho</span>
-              <h3>Štyri situácie z praxe</h3>
-              <p>Nový dodávateľ, odberateľ na faktúru, pravidelná kontrola stálych partnerov a deň, keď príde daňová kontrola s otázkou, čo ste o partnerovi vedeli.</p>
-              <span className="more">Podrobne →</span>
-            </a>
-          </div>
-        </div>
+      <section style={{ paddingTop: 24 }}>
+        <div className="n-wrap"><WatchDemo /></div>
       </section>
 
-      <section className="s-band warm" id="objednat">
-        <div className="s-wrap">
-          <div className="s-head">
-            <span className="s-eyebrow">Objednávka</span>
-            <h2>Dve verzie podľa potrieb vašej firmy.</h2>
-            <p>Cena závisí od počtu poverených zamestnancov. Po odoslaní objednávky vám do jedného pracovného dňa pošleme ponuku, zmluvu a prístupy do klientskej sekcie.</p>
-          </div>
-          <CompareTable compact moreHref="/objednavka#porovnanie" />
-        </div>
-      </section>
-
-      <section className="s-band" id="zastita">
-        <div className="s-wrap">
-          <div className="s-head wide">
-            <span className="s-eyebrow">O projekte</span>
-            <h2>Samostatný projekt s odbornou záštitou dvoch advokátskych kancelárií.</h2>
-          </div>
-          <Firms />
-        </div>
-      </section>
-
-      <section className="s-band s-close">
-        <div className="s-wrap">
-          <div className="s-close-box">
-            <div>
-              <span className="s-eyebrow">Začnite dnes</span>
-              <h2>Prvé preverenie môžete urobiť ešte tento týždeň.</h2>
-              <p>Po objednávke vám do jedného pracovného dňa pošleme ponuku a prístupy do klientskej sekcie.</p>
-            </div>
-            <div className="s-actions">
-              <a className="s-btn gold" href="/objednavka">Objednať pre našu firmu</a>
-              <a className="s-btn ghost" href="/pravny-zaklad">Právny základ</a>
-            </div>
+      <section className="n-sec last">
+        <div className="n-wrap">
+          <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
+          <PriceCards cta />
+          <div className="n-strip">
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Základný alebo rozšírený balík – cenu dohodneme podľa rozsahu.</b></div>
+            <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
           </div>
         </div>
       </section>

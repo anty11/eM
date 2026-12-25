@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { WARNING_CAP } from "@/lib/scoring";
+import { scoreIfResolved, WARNING_CAP } from "@/lib/scoring";
 import type { CheckResult, CompanyProfile, Finding, Verdict } from "@/lib/types";
 
 /**
- * Panel výsledku preverenia (návrh D, v2.11.35): vľavo skóre so stupnicou a hranicami verdiktu, pod ním verdikt a čo s tým;
+ * Panel výsledku preverenia (dizajn 2027): vľavo skóre z 20 dielikov s hranicami verdiktu, verdikt a zhrnutie; ak sa dá skóre
+ * zlepšiť vyriešením upozornenia, aj „skóre po vyriešení“;
  * vpravo „Čo znižuje skóre“ – nálezy s bodovou zrážkou a zdrojom – a riadok zdrojov bez záznamu. Hore firma a stav preverenia.
  * Rovnaký panel je v aplikácii aj v tlačenom protokole (aj v archíve zapečatených protokolov).
  */
@@ -69,6 +70,17 @@ function Icon({ severity }: { severity: Finding["severity"] }) {
   );
 }
 
+/** Skóre ako 20 dielikov po 5 bodov; načatý dielik je zlatý. Rovnaký prvok je na webe aj v protokole. */
+function Segments({ score }: { score: number }) {
+  const s = Math.max(0, Math.min(100, Math.round(score)));
+  const full = Math.floor(s / 5);
+  return (
+    <div className="vp-seg" role="img" aria-label={`Skóre ${s} zo 100; hranica S výhradou ${T_CAUTION}, Odporúčame ${T_RECOMMENDED}`}>
+      {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < full ? "on" : i === full && s % 5 ? "part" : undefined} style={i <= full ? { animationDelay: `${0.04 * (i + 1)}s` } : undefined} />)}
+    </div>
+  );
+}
+
 export default function VerdictPanel({
   verdict,
   checks,
@@ -115,6 +127,7 @@ export default function VerdictPanel({
   const [expanded, setExpanded] = useState(false);
 
   const missing = Math.max(0, T_RECOMMENDED - verdict.score);
+  const whatIf = scoreIfResolved(checks.filter((c) => !ignore.includes(c.id)), { ignore });
   const advice =
     verdict.level === "recommended"
       ? `Spoluprácu odporúčame – v sledovaných registroch nie sú negatívne záznamy${nWarn ? "; upozornenia vpravo si overte" : ""}.`
@@ -163,20 +176,11 @@ export default function VerdictPanel({
               <b>{verdict.score}</b>
               <span>/100</span>
             </div>
-            <div className="vp-scale" role="img" aria-label={`Skóre ${verdict.score} zo 100; hranica S výhradou ${T_CAUTION}, Odporúčame ${T_RECOMMENDED}`}>
-              <div className="vp-track">
-                <i style={{ flex: T_CAUTION }} />
-                <i style={{ flex: T_RECOMMENDED - T_CAUTION }} />
-                <i style={{ flex: 100 - T_RECOMMENDED }} />
-              </div>
-              <div className="vp-fill" style={{ width: `${verdict.score}%` }} />
-              <div className="vp-mark" style={{ left: `${verdict.score}%` }} />
-            </div>
+            <Segments score={verdict.score} />
             <div className="vp-ticks">
               <span>0</span>
-              <span style={{ left: `${T_CAUTION}%` }}>{T_CAUTION}</span>
-              <span style={{ left: `${T_RECOMMENDED}%` }}>{T_RECOMMENDED}</span>
-              <span>100</span>
+              <span style={{ left: `${T_CAUTION}%` }}>{T_CAUTION} S výhradou</span>
+              <span style={{ left: `${T_RECOMMENDED}%` }}>{T_RECOMMENDED} Odporúčame</span>
             </div>
           </div>
           <div className="vp-verdict">
@@ -184,7 +188,7 @@ export default function VerdictPanel({
               <span className="vp-sq" />
               {LEVEL_SHORT[verdict.level]}
             </div>
-            <p>{advice}</p>
+            <div className="vp-summary"><small>✦ Zhrnutie</small><p>{advice}</p></div>
           </div>
         </div>
 
@@ -235,6 +239,11 @@ export default function VerdictPanel({
             <div className="vp-none">
               Skóre neznižuje žiadne zistenie.
               {positives.length ? <span> {positives.slice(0, 2).map((p) => p.text).join(" · ")}</span> : null}
+            </div>
+          )}
+          {whatIf && (
+            <div className="vp-whatif">
+              Po vyriešení zistenia „{splitFinding(whatIf.finding).title}“ by skóre bolo <b>{whatIf.score} – {LEVEL_SHORT[whatIf.level]}</b>.
             </div>
           )}
           {warnSum > WARNING_CAP && <div className="vp-capnote">Upozornenia sa do skóre započítavajú spolu najviac −{WARNING_CAP} bodov.</div>}

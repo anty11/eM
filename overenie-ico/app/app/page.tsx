@@ -9,6 +9,9 @@ import ContactCard from "../components/ContactCard";
 import KeyFacts from "../components/KeyFacts";
 import SearchLogView from "../components/SearchLogView";
 import PersonsTable from "../components/PersonsTable";
+import OwnershipTree from "../components/OwnershipTree";
+import SealQr from "../components/SealQr";
+import { ListsUpdated } from "../components/site/live";
 import VerdictPanel from "../components/VerdictPanel";
 import VerifyLink from "../components/VerifyLink";
 import DealCard, { EMPTY_DEAL } from "../components/DealCard";
@@ -359,7 +362,7 @@ export default function Page() {
       setSealing(false);
     }
     // nech sa pečať stihne vykresliť do tlačovej hlavičky
-    setTimeout(() => window.print(), 150);
+    setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
   }
 
   const retryButton = (c: CheckResult) => {
@@ -565,7 +568,8 @@ export default function Page() {
 
       <main className="wrap">
         <section className={`hero no-print${report && !report.notFound ? " compact" : ""}`}>
-          <h1>{lawyer ? "Preverenie obchodného partnera – rozšírené" : "Preverte si obchodného partnera"}</h1>
+          <div className="app-kicker"><span>{lawyer ? "Rozšírený balík" : "Preverenie partnera"}</span><ListsUpdated /></div>
+          <h1>Koho <span className="acc">preveríme?</span></h1>
           <p>
             {lawyer
               ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Čo nie je verejne dostupné, aplikácia ponúkne poverenému zamestnancovi na manuálne overenie s odkazom na register. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
@@ -689,8 +693,11 @@ export default function Page() {
           <>
             <div className="print-only print-head">
               <div className="ph-row">
-                <h1>Protokol o preverení obchodného partnera <span className="ph-brand">obozretne.sk</span></h1>
-                <div className="ph-co">{p.name || "Neznámy subjekt"} · IČO {p.ico}</div>
+                <div>
+                  <div className="ph-label">Protokol o preverení obchodného partnera</div>
+                  <h1>{p.name || "Neznámy subjekt"} <span className="ph-ico">· IČO {p.ico}</span></h1>
+                </div>
+                <span className="ph-word"><span className="o">o</span>bozretne<span className="d">.</span></span>
               </div>
               {report.asOf && <div className="ph-retro">Spätné preverenie vyhotovené {fmtDate(report.scannedAt)} k rozhodnému dátumu začiatku spolupráce {new Date(report.asOf).toLocaleDateString("sk-SK")}</div>}
               <div className="ph-meta">Číslo preverenia {report.scanId} · Stav k {fmtDate(report.scannedAt)}{report.orgName ? ` · Preverila ${report.orgName}` : ""}{report.scannedBy ? ` (${report.scannedBy})` : ""} · {lawyer ? "rozšírené overenie" : "štandardné overenie"}</div>
@@ -802,8 +809,11 @@ export default function Page() {
                 </div>
                 {p.owners && p.owners.length > 0 && (
                   <div style={{ gridColumn: "1 / -1" }}>
-                    <dt>Vlastníci (spoločníci)</dt>
-                    <dd>{p.owners.map((o) => `${o.name}${o.since ? ` (od ${o.since})` : ""}`).join("; ")}</dd>
+                    <dt>Vlastníci (spoločníci) a návrh KUV</dt>
+                    <dd>
+                      <span className="print-only">{p.owners.map((o) => `${o.name}${typeof o.share === "number" ? ` ${o.share} %` : ""}${o.since ? ` (od ${o.since})` : ""}`).join("; ")}</span>
+                      <span className="no-print"><OwnershipTree profile={p} /></span>
+                    </dd>
                   </div>
                 )}
                 {p.activities && p.activities.length > 0 && (
@@ -1031,10 +1041,13 @@ export default function Page() {
               </div>
               <div className="print-only seal-print">
                 {seal ? (
-                  <>
+                  <div className="seal-box">
+                    <SealQr scanId={seal.scanId} code={seal.code} />
+                    <div>
                     <b>Pečať protokolu #{seal.seq}:</b> odtlačok SHA-256 {shortHash(seal.hash)} zapísaný {new Date(seal.sealedAt).toLocaleString("sk-SK", { dateStyle: "long", timeStyle: "medium" })} ·
                     overovací kód <b>{seal.code}</b> · overenie: {DOMAIN}/overit/{seal.scanId}/{seal.code} · úplný odtlačok: <span className="mono">{seal.hash}</span>
-                  </>
+                  </div>
+                  </div>
                 ) : (
                   <>Protokol bol vytlačený bez pečate (odtlačok sa nepodarilo zapísať). Čas preverenia je uvedený v hlavičke protokolu.</>
                 )}

@@ -10,19 +10,19 @@ export function legalMetadata(href: string): Metadata {
 export function LegalPage({ href }: { href: string }) {
   const d = LEGAL_DOCS.find((x) => x.href === href);
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader />
-      <section className="s-band">
-        <div className="s-wrap">
-          <article className="s-article">
-            <span className="s-eyebrow">Právne dokumenty</span>
-            <h1 style={{ fontSize: "clamp(26px, 3.4vw, 38px)" }}>{d?.title || "Právny dokument"}</h1>
-            <div className="s-form" style={{ marginTop: 24 }}>
-              <p style={{ margin: 0, color: "var(--s-ink-2)" }}>
+      <section className="n-sec last" style={{ paddingTop: 64 }}>
+        <div className="n-wrap">
+          <article className="n-article">
+            <span className="n-eyebrow">Právne dokumenty</span>
+            <h1>{d?.title || "Právny dokument"}</h1>
+            <div className="n-formcard" style={{ marginTop: 24 }}>
+              <p style={{ margin: 0, color: "var(--b-body)" }}>
                 Dokument sa pripravuje a bude zverejnený pred spustením služby. Do jeho zverejnenia sa vzťahy medzi {OPERATOR.name} a objednávateľom riadia zmluvou
                 uzavretou na základe objednávky.
               </p>
-              <p style={{ margin: 0, color: "var(--s-muted)", fontSize: 14 }}>
+              <p style={{ margin: 0, color: "var(--b-muted)", fontSize: 14 }}>
                 Otázky k dokumentu: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
               </p>
             </div>

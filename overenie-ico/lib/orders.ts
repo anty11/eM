@@ -16,8 +16,16 @@ export interface Order {
   email: string;
   phone: string;
   users: number;
-  /** standard / rozsirene = preverenie partnerov (Štandard / Rozšírené), aml = AML preverovanie klientov, jednorazove = jedno overenie bez zmluvy */
+  /** standard = základný balík, rozsirene = rozšírený balík (oba na zmluvu, cena po dohode), jednorazove = jedno overenie bez zmluvy
+   *  (kým nie je spustená platba kartou); aml = staršie objednávky AML balíka */
   plan: "standard" | "rozsirene" | "aml" | "jednorazove";
+  /** pri jednorazovom overení: druh (aml / partner / complete) a koho preveriť */
+  oneOff?: string;
+  target?: string;
+  /** odhad počtu overení mesačne (balíky) */
+  volume?: string;
+  /** záujem o Strážcu (opakovaná kontrola partnerov), keď bude dostupný */
+  strazca?: boolean;
   message: string;
   consent: true;
   ip?: string;
@@ -59,6 +67,9 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     phone,
     users,
     plan,
+    ...(plan === "jednorazove" ? { oneOff: (["aml", "partner", "complete"] as const).find((k) => k === input.oneOff) || "partner", target: str(input.target, 200) } : {}),
+    ...(str(input.volume, 40) ? { volume: str(input.volume, 40) } : {}),
+    ...(input.strazca === true || input.strazca === "on" ? { strazca: true } : {}),
     message: str(input.message, 2000),
     consent: true,
     ip,
@@ -73,7 +84,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
   if (!url) return;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });
 }
 

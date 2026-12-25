@@ -1,6 +1,6 @@
 /** Testy hodnotenia: stropy upozornení, kritické nálezy, zaradenie právnych skutočností z registra. Spustenie: npm test */
 import assert from "node:assert/strict";
-import { computeVerdict, WARNING_CAP } from "../lib/scoring";
+import { computeVerdict, scoreIfResolved, WARNING_CAP } from "../lib/scoring";
 import { classifyLegalFact } from "../lib/sources/rpo";
 import type { CheckResult, Finding } from "../lib/types";
 
@@ -19,6 +19,12 @@ function main() {
   const crit = computeVerdict([check("a", [c(30), pos(3), pos(4)])]);
   assert.equal(crit.level, "not_recommended");
   assert.equal(crit.score, 77);
+  // „čo ak“: vyriešenie chýbajúcej závierky (strop) zdvihne skóre aj verdikt; pri kritickom náleze sa nepočíta
+  const capped: Finding = { severity: "warning", text: "Chýba závierka", penalty: 15, cap: "caution" };
+  const wi = scoreIfResolved([check("ruz", [capped]), check("rpo", [w(1)])]);
+  assert.ok(wi && wi.finding === "Chýba závierka" && wi.score === 99 && wi.level === "recommended");
+  assert.equal(scoreIfResolved([check("a", [c(30), w(10)])]), null);
+  assert.equal(scoreIfResolved([check("a", [pos(5)])]), null);
   // bonus najviac +10
   assert.equal(computeVerdict([check("a", [pos(5), pos(5), pos(5)])]).score, 100);
   assert.equal(computeVerdict([check("a", [w(20), pos(5), pos(5), pos(5)])]).score, 90);

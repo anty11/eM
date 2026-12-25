@@ -10,10 +10,12 @@ export const REGISTERS: { name: string; src: string }[] = [
   { name: "Dlžníci Sociálnej poisťovne", src: "Sociálna poisťovňa" },
   { name: "Konkurz, reštrukturalizácia, likvidácia", src: "Register úpadcov REPLIK" },
   { name: "Register partnerov verejného sektora a koneční užívatelia výhod", src: "Ministerstvo spravodlivosti SR" },
-  { name: "Médiá a internet – správy o spoločnosti a jej štatutároch", src: "slovenské spravodajské weby" },
+  { name: "Sankčné zoznamy EÚ, OSN, USA (OFAC) a Spojeného kráľovstva", src: "denne obnovovaný vlastný index oficiálnych zoznamov" },
+  { name: "Politicky exponované osoby", src: "denne obnovovaný zoznam (Wikidata, CC0)" },
+  { name: "Médiá a internet – správy o spoločnosti a jej štatutároch", src: "slovenské a zahraničné spravodajské weby" },
   { name: "Vek spoločnosti, zmeny vlastníkov a štatutárov, predmet podnikania", src: "Obchodný register" },
   { name: "Zoznam bankových účtov platiteľov DPH – overenie IBAN z faktúry", src: "Finančná správa SR" },
-  { name: "Kontrolný zoznam neverejných registrov (exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie)", src: "na manuálne overenie – verzia Rozšírené" },
+  { name: "Neverejné registre – exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie", src: "kontrolný zoznam na manuálne overenie – rozšírený balík" },
 ];
 
 export interface Feature {

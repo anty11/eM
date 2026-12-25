@@ -1,0 +1,118 @@
+import type { ReactNode } from "react";
+import { ONE_OFF_PRICES, eur } from "./pricing";
+import { ListsUpdated } from "./live";
+
+/** Stavebné prvky verejného webu v dizajne 2027 (triedy n-* v app/brand.css). */
+
+export const Acc = ({ children, light }: { children: ReactNode; light?: boolean }) => <span className={`n-acc${light ? " light" : ""}`}>{children}</span>;
+
+export function Kicker({ left, right }: { left: ReactNode; right?: ReactNode }) {
+  return (
+    <div className="n-kicker">
+      <span><span className="p">§</span>{left}</span>
+      {right}
+    </div>
+  );
+}
+
+/** Úvod podstránky: § štítok, veľký nadpis s kurzívou a perex. */
+export function PageHero({ eyebrow, title, accent, lead, right, children }: { eyebrow: string; title: ReactNode; accent: ReactNode; lead?: ReactNode; right?: ReactNode; children?: ReactNode }) {
+  return (
+    <section className="n-hero">
+      <div className="n-wrap">
+        <Kicker left={eyebrow} right={right ?? <ListsUpdated />} />
+        <h1 className="n-h1 mid">{title}<br /><Acc>{accent}</Acc></h1>
+        {lead && <p className="n-lead" style={{ marginTop: 32 }}>{lead}</p>}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function SecHead({ title, accent, side, light }: { title: ReactNode; accent: ReactNode; side?: ReactNode; light?: boolean }) {
+  return (
+    <div className="n-head">
+      <h2 className="n-h2">{title}<br /><Acc light={light}>{accent}</Acc></h2>
+      {side && <p>{side}</p>}
+    </div>
+  );
+}
+
+/** Skóre ako 20 dielikov (po 5 bodov); posledný načatý dielik je zlatý. */
+export function SegBar({ score, lg, label = true }: { score: number; lg?: boolean; label?: boolean }) {
+  const s = Math.max(0, Math.min(100, Math.round(score)));
+  const full = Math.floor(s / 5);
+  return (
+    <div className={`n-seg${lg ? " lg" : ""}`} role={label ? "img" : undefined} aria-label={label ? `Skóre ${s} zo 100` : undefined} aria-hidden={label ? undefined : true}>
+      {Array.from({ length: 20 }, (_, i) => (
+        <i key={i} className={i < full ? "on" : i === full && s % 5 ? "part" : ""} style={i <= full ? { animationDelay: `${0.05 * (i + 1)}s` } : undefined} />
+      ))}
+    </div>
+  );
+}
+
+export function CtaBand({ title, accent, text, primary, secondary }: { title: ReactNode; accent: ReactNode; text: ReactNode; primary: { href: string; label: string }; secondary?: { href: string; label: string } }) {
+  return (
+    <section className="n-dark n-cta-band">
+      <div className="n-wrap">
+        <div className="t">
+          <h2 className="n-h2 sm">{title}<br /><Acc light>{accent}</Acc></h2>
+          <p>{text}</p>
+        </div>
+        <div className="n-actions">
+          <a className="n-btn" href={primary.href}>{primary.label}</a>
+          {secondary && <a className="n-btn ghost" href={secondary.href}>{secondary.label}</a>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const SHORT: Record<string, { note: string; cta: string }> = {
+  aml: { note: "sankcie, PEP, KUV, médiá, riziko", cta: "Overiť klienta →" },
+  partner: { note: "17 registrov, skóre, protokol", cta: "Preveriť partnera →" },
+  complete: { note: "partner aj AML v jednom", cta: "Overiť kompletne →" },
+};
+
+/** Tri jednorazové ceny (bez DPH). Kým nie je spustená platba kartou, tlačidlá vedú na objednávku jednorazového overenia. */
+export function PriceCards({ cta = false, highlight = "partner" }: { cta?: boolean; highlight?: string }) {
+  return (
+    <div className="n-prices">
+      {ONE_OFF_PRICES.map((p) => (
+        <div key={p.key} className={p.key === highlight ? "hi" : undefined}>
+          <span className="n">{p.key === "partner" ? "Preverenie partnera" : p.name}{p.key === highlight && p.key === "partner" ? " · najčastejšie" : ""}</span>
+          <span className="p">{eur(p.price)}</span>
+          <small>{SHORT[p.key].note}</small>
+          {cta && <a className={`n-btn sm${p.key === highlight ? " light" : ""}`} href={`/objednavka?plan=jednorazove&druh=${p.key}`}>{SHORT[p.key].cta}</a>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Ukážka výsledku (karta protokolu) – vzorová spoločnosť, nie skutočné údaje. */
+export function ProtocolPreview() {
+  return (
+    <div className="n-proto" aria-label="Ukážka výsledku preverenia (vzorová spoločnosť)">
+      <div className="n-proto-head">
+        <div><small>Protokol č. SK-12345678 <span style={{ color: "var(--b-gold-t)" }}>✦</span></small><b>Vzorová spoločnosť s.r.o.</b></div>
+        <time>ukážka</time>
+      </div>
+      <div className="n-score">
+        <div className="n-score-top">
+          <div className="n-score-num"><b>84</b><span>zo 100</span></div>
+          <div className="n-score-lvl"><span className="n-pill caution">S výhradou</span><span className="n-gap">Do „Odporúčame“ chýba 1 bod.</span></div>
+        </div>
+        <SegBar score={84} />
+        <div className="n-ai"><small>✦ Zhrnutie</small><p>Spolupráca je možná. Pred podpisom si vyžiadajte závierku za rok 2025.</p></div>
+      </div>
+      <div className="n-rows">
+        <div><span style={{ fontWeight: 600 }}>Chýba účtovná závierka 2025</span><span className="w">−15</span></div>
+        <div><span>Sankčné zoznamy EÚ, OSN, OFAC, UK</span><span className="g">bez zhody</span></div>
+        <div><span>Politicky exponované osoby</span><span className="g">bez zhody</span></div>
+        <div><span>Daňové dlhy, DPH, Sociálna poisťovňa</span><span className="g">bez záznamu</span></div>
+      </div>
+      <div className="n-proto-bar" />
+    </div>
+  );
+}

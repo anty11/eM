@@ -5,6 +5,7 @@ import Header, { useMe } from "../../../components/Header";
 import KeyFacts from "../../../components/KeyFacts";
 import SearchLogView from "../../../components/SearchLogView";
 import VerdictPanel from "../../../components/VerdictPanel";
+import SealQr from "../../../components/SealQr";
 import { withOrg } from "../../../components/org";
 import { DOMAIN } from "../../../components/site/SiteShell";
 import { shortHash } from "@/lib/seal-shared";
@@ -129,10 +130,13 @@ export default function SealedProtocol({ params }: { params: Promise<{ scanId: s
               <div className="sign" style={{ marginTop: 12 }}>
                 <div>Vypracoval (poverený zamestnanec): {doc.author || seal.by}</div>
               </div>
-              <div className="seal-print" style={{ marginTop: 12 }}>
+              <div className="seal-print seal-box" style={{ marginTop: 12 }}>
+                <SealQr scanId={seal.scanId} code={seal.code} />
+                <div>
                 <b>Pečať protokolu #{seal.seq}:</b> odtlačok SHA-256 {shortHash(seal.hash)} zapísaný {fmt(seal.sealedAt)} · overovací kód <b>{seal.code}</b> ·
                 overenie: {DOMAIN}/overit/{seal.scanId}/{seal.code} · úplný odtlačok: <span className="mono">{seal.hash}</span>
                 {doc.appVersion ? ` · verzia aplikácie ${doc.appVersion}` : ""}
+                </div>
               </div>
             </section>
           </>

@@ -1,64 +1,45 @@
 import type { Metadata } from "next";
-import { PRODUCT, SiteFooter, SiteHeader } from "../components/site/SiteShell";
+import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { STEPS } from "../components/site/content";
+import { CtaBand, PageHero, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Ako to funguje",
   description: "Zadáte IČO, registre odpovedajú priebežne, dostanete výsledok a uložíte zapečatený protokol. Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov.",
 };
 
+const FEATURES = [
+  ["Poverení zamestnanci", "Administrátor pridá zamestnancov podľa e-mailu; každý dostane jednorazový kód a nastaví si heslo. Protokol nesie meno zamestnanca, ktorý preverenie vykonal – e-maily sa vo výstupoch neuvádzajú."],
+  ["Pečať a overenie protokolu", "Pri uložení PDF sa z obsahu protokolu vypočíta odtlačok SHA-256 a zapíše sa s presným časom. Ktokoľvek – aj správca dane – si s kódom z protokolu alebo cez QR kód overí, že obsah nebol zmenený."],
+  ["Databáza preverení", "Každá preverená spoločnosť sa uloží do zoznamu spoločného pre celú firmu: kto, kedy, s akým výsledkom. Po 180 dňoch od posledného preverenia zoznam upozorní a jedným klikom preveríte znova."],
+  ["Existujúca spolupráca", "Pri partneroch, s ktorými spolupracujete dlhšie, zadáte dátum začiatku spolupráce. Protokol doplní, čo bolo k tomu dňu zistiteľné, a výslovne uvedie, čo overiť nemožno. Dátum vyhotovenia je vždy skutočný."],
+  ["Neverejné registre", "Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie a verejné obstarávanie nemajú verejné rozhranie. Aplikácia pripraví presný odkaz, poverený zamestnanec výsledok označí a skóre sa prepočíta."],
+  ["Údaje a bezpečnosť", "Pracujeme s údajmi o právnických osobách a podnikateľoch z verejných registrov. Osobné údaje spracúvame len v rozsahu prihlásenia zamestnancov a kontaktov, ktoré si k partnerovi sami zapíšete. Dáta sú uložené v EÚ."],
+];
+
 export default function HowPage() {
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="how" />
-      <section className="s-band">
-        <div className="s-wrap">
-          <div className="s-head">
-            <span className="s-eyebrow">Ako to funguje</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Overenie vykoná vaša spoločnosť sama. Trvá pol minúty.</h1>
-            <p>Nie je potrebný externý poradca – overenie vykonajú vaši poverení zamestnanci priamo v klientskej sekcii. Každé preverenie je zaznamenané: kto, kedy a s akým výsledkom.</p>
-          </div>
-          <div className="s-steps">
-            {STEPS.map((s) => (
-              <div className="s-step" key={s.title}><h3>{s.title}</h3><p>{s.text}</p></div>
-            ))}
+      <PageHero eyebrow="Ako to funguje" title="Overenie vykoná vaša firma sama." accent="Za pol minúty."
+        lead="Nie je potrebný externý poradca – overenie vykonajú vaši poverení zamestnanci priamo v klientskej sekcii. Každé preverenie je zaznamenané: kto, kedy a s akým výsledkom." />
+      <section style={{ paddingTop: 72 }}>
+        <div className="n-wrap n-steps">
+          {STEPS.map((s, i) => (
+            <div key={s.title}><span className="num">{i + 1}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></div>
+          ))}
+        </div>
+      </section>
+      <section className="n-sec last" style={{ paddingTop: 72 }}>
+        <div className="n-wrap">
+          <SecHead title="Čo ešte" accent="dostanete." />
+          <div className="n-cards">
+            {FEATURES.map(([t, p]) => <div key={t}><h3>{t}</h3><p>{p}</p></div>)}
           </div>
         </div>
       </section>
-      <section className="s-band alt">
-        <div className="s-wrap">
-          <div className="s-grid">
-            <div className="s-card">
-              <h3>Poverení zamestnanci</h3>
-              <p>Administrátor vo vašej firme pridá zamestnancov podľa e-mailu; každý dostane jednorazový kód a nastaví si heslo. Protokol nesie meno zamestnanca, ktorý preverenie vykonal – e-maily sa vo výstupoch neuvádzajú.</p>
-            </div>
-            <div className="s-card">
-              <h3>Pečať a overenie protokolu</h3>
-              <p>Pri uložení PDF sa z obsahu protokolu vypočíta odtlačok SHA-256 a zapíše sa s presným časom. V protokole je odtlačok, overovací kód a adresa, kde si ktokoľvek – aj správca dane – overí, že protokol s týmto obsahom v danom čase vznikol. Bez kódu z protokolu sa nič nezobrazí.</p>
-            </div>
-            <div className="s-card">
-              <h3>Databáza preverení</h3>
-              <p>Každá preverená spoločnosť sa uloží do zoznamu spoločného pre celú firmu: kto, kedy, s akým výsledkom. Po 180 dňoch od posledného preverenia zoznam upozorní a jedným klikom preveríte znova.</p>
-            </div>
-            <div className="s-card">
-              <h3>Existujúca spolupráca (Rozšírené)</h3>
-              <p>Pri partneroch, s ktorými spolupracujete dlhšie, zadáte dátum začiatku spolupráce. Protokol doplní, čo bolo k tomu dňu zistiteľné z obchodného registra, závierok, registra úpadcov a médií – a výslovne uvedie, čo k tomu dňu overiť nemožno. Dátum vyhotovenia je vždy skutočný.</p>
-            </div>
-            <div className="s-card">
-              <h3>Neverejné registre (Rozšírené)</h3>
-              <p>Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie a verejné obstarávanie nemajú verejné rozhranie. Aplikácia pripraví presný odkaz, poverený zamestnanec výsledok označí a verdikt sa prepočíta.</p>
-            </div>
-            <div className="s-card">
-              <h3>Údaje a bezpečnosť</h3>
-              <p>Aplikácia {PRODUCT} pracuje s údajmi o právnických osobách a podnikateľoch z verejných registrov. Osobné údaje spracúva len v rozsahu prihlásenia zamestnancov a kontaktov, ktoré si k partnerovi sami zapíšete. Dáta sú uložené v EÚ.</p>
-            </div>
-          </div>
-          <div className="s-actions" style={{ marginTop: 24 }}>
-            <a className="s-btn gold" href="/objednavka">Objednať pre našu firmu</a>
-            <a className="s-btn ghost" href="/pre-koho">Pre koho →</a>
-          </div>
-        </div>
-      </section>
+      <CtaBand title="Vyskúšajte to" accent="na vlastnom partnerovi." text="Prvé preverenie zvládnete skôr, ako dočítate túto stránku."
+        primary={{ href: "/objednavka?plan=jednorazove&druh=partner", label: "Preveriť partnera · 14,90 €" }} secondary={{ href: "/pre-koho", label: "Pre koho →" }} />
       <SiteFooter />
     </div>
   );

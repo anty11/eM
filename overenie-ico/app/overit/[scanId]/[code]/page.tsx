@@ -25,32 +25,36 @@ export default async function VerifyPage({ params }: { params: Promise<{ scanId:
   const seals = !limited && SCAN_ID_RE.test(scanId) ? await listSeals(scanId, code) : [];
   const first = seals[0];
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader />
-      <section className="s-band">
-        <div className="s-wrap">
-          <div className="s-article">
-            <span className="s-eyebrow">Overenie protokolu</span>
-            <h1 style={{ fontSize: "clamp(26px, 3.4vw, 38px)" }}>Protokol č. {scanId}</h1>
+      <section className="n-sec last" style={{ paddingTop: 64 }}>
+        <div className="n-wrap">
+          <div className="n-article">
+            <span className="n-eyebrow">Overenie protokolu</span>
+            <h1>Protokol č. {scanId}</h1>
             {!first ? (
-              <div className="s-form" style={{ marginTop: 24 }}>
-                <div className="s-err">
+              <div className="n-formcard" style={{ marginTop: 24 }}>
+                <div className="n-err">
                   {limited
                     ? "Príliš veľa pokusov z tejto adresy. Skúste to o hodinu."
                     : "Protokol s týmto číslom a overovacím kódom sa nenašiel. Skontrolujte číslo aj kód z riadku „Pečať protokolu“ v PDF. Protokoly vytlačené pred zavedením pečatí sa dajú overiť len v audite aplikácie."}
                 </div>
-                <div><a className="s-btn ghost" href={`/overit/${encodeURIComponent(scanId)}`}>Zadať kód znova</a></div>
+                <div><a className="n-btn ghost" href={`/overit/${encodeURIComponent(scanId)}`}>Zadať kód znova</a></div>
               </div>
             ) : (
               <>
-                <p className="s-lead" style={{ marginTop: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 22px", background: "var(--b-ok-soft)", border: "1px solid var(--b-ok)", margin: "8px 0 20px" }}>
+                  <span aria-hidden style={{ width: 40, height: 40, flex: "none", background: "var(--b-ok)", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 800 }}>✓</span>
+                  <span style={{ display: "flex", flexDirection: "column" }}><b style={{ fontSize: 20, color: "#0f4a2c" }}>Protokol je v systéme zapečatený</b><span style={{ fontSize: 15, color: "var(--b-ok)" }}>Porovnajte odtlačok nižšie s odtlačkom v PDF.</span></span>
+                </div>
+                <p className="n-lead" style={{ marginTop: 14 }}>
                   Preverenie spoločnosti <b>{first.company || "–"}</b> (IČO {first.ico}) prebehlo v aplikácii {PRODUCT} <b>{fmt(first.scannedAt)}</b>{first.orgName ? <> – vykonala ho spoločnosť <b>{first.orgName}</b></> : null}.
                   {first.asOf && <> Ide o <b>spätné preverenie</b> k rozhodnému dátumu začiatku spolupráce {new Date(first.asOf).toLocaleDateString("sk-SK")} – protokol bol vyhotovený až v uvedenom čase preverenia.</>}
                   {" "}Protokol bol zapečatený {seals.length === 1 ? "raz" : `${seals.length}×`}; porovnajte odtlačok vytlačený v PDF s odtlačkom nižšie –
                   zhoda potvrdzuje, že obsah protokolu je od času pečate nezmenený.
                 </p>
-                <div className="s-compare-wrap" style={{ marginTop: 24 }}>
-                  <table className="s-compare" style={{ minWidth: 0 }}>
+                <div className="n-tablewrap" style={{ marginTop: 24 }}>
+                  <table className="n-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr><th className="feat"><span>Pečať</span></th><th className="feat"><span>Zapečatené</span></th><th className="feat"><span>Výsledok</span></th><th className="feat"><span>Odtlačok SHA-256</span></th></tr>
                     </thead>
@@ -66,7 +70,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ scanId:
                     </tbody>
                   </table>
                 </div>
-                <p style={{ fontSize: 13, color: "var(--s-muted)", marginTop: 20 }}>
+                <p style={{ fontSize: 13, color: "var(--b-muted)", marginTop: 20 }}>
                   Odtlačok je SHA-256 z úplného obsahu protokolu (výsledky registrov, kľúčové otázky, údaje o obchode, karta kontaktu, poznámka, meno vypracovateľa) a je zapísaný
                   v systéme {PRODUCT} v okamihu uloženia PDF. Čas je serverový čas prevádzkovateľa; {first.tsa ? `kvalifikovaná časová pečiatka: ${first.tsa.provider}, ${fmt(first.tsa.time)}, č. ${first.tsa.serial}.` : "kvalifikovaná časová pečiatka tretej strany nie je k tomuto protokolu pripojená."}
                   {" "}Osobné údaje sa na tejto stránke neuvádzajú. Adresa na overenie: {DOMAIN}/overit/{scanId}/{code}

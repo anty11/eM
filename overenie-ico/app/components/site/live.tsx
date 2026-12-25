@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Status = { sanctionsAt: string | null; counts: Record<string, number>; pepAt: string | null; pepCount: number };
+
+let cache: Promise<Status | null> | null = null;
+/** Stav zoznamov sa načíta raz na stránku (všetky výskyty zdieľajú jeden dopyt). */
+export function useListsStatus() {
+  const [s, setS] = useState<Status | null>(null);
+  useEffect(() => {
+    cache ??= fetch("/api/lists-status").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    let live = true;
+    cache.then((v) => live && setS(v));
+    return () => { live = false; };
+  }, []);
+  return s;
+}
+
+/** „dnes 05:30“ / „včera 05:30“ / „23. 12. 05:30“ v časovom pásme Bratislavy. */
+export function whenLabel(iso: string, now = new Date()) {
+  const d = new Date(iso);
+  const tz = { timeZone: "Europe/Bratislava" } as const;
+  const day = (x: Date) => x.toLocaleDateString("sk-SK", tz);
+  const time = d.toLocaleTimeString("sk-SK", { ...tz, hour: "2-digit", minute: "2-digit" });
+  if (day(d) === day(now)) return `dnes ${time}`;
+  if (day(d) === day(new Date(now.getTime() - 86400000))) return `včera ${time}`;
+  return `${d.toLocaleDateString("sk-SK", { ...tz, day: "numeric", month: "numeric" })} ${time}`;
+}
+
+export function ListsUpdated({ prefix = "Zoznamy aktualizované" }: { prefix?: string }) {
+  const s = useListsStatus();
+  const at = s?.sanctionsAt;
+  return <span className="n-live">{at ? `${prefix} ${whenLabel(at)}` : "Sankčné zoznamy a PEP obnovujeme denne"}</span>;
+}
+
+/** Ukážka Strážcu s funkčným prepínačom (na webe len ukážka – služba sa pripravuje). */
+export function WatchDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="n-watch">
+      <div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+          <span className="n-eyebrow" style={{ color: "var(--b-gold-light)" }}>Strážca · pripravujeme</span>
+          <button type="button" className="n-switch" aria-pressed={on} onClick={() => setOn(!on)}>
+            <span>{on ? "Zapnutý" : "Vypnutý"}</span><i aria-hidden />
+          </button>
+        </div>
+        <h2>Upozorníme vás, keď sa u&nbsp;partnera <span className="n-acc light">niečo zmení.</span></h2>
+        <p>Raz mesačne preveríme vašich partnerov znova. Sankčné zoznamy a zoznamy dlžníkov kontrolujeme každý deň – pri zmene vám príde e&#8209;mail.</p>
+        <div className="n-tags"><span>Nový dlh</span><span>Exekúcia</span><span>Konkurz</span><span>Zmena konateľa</span><span>Sankčný zoznam</span></div>
+      </div>
+      <div>
+        <span className="n-eyebrow" style={{ color: "#9c93b8" }}>Ukážka upozornenia</span>
+        <div className={`n-mail${on ? "" : " off"}`}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--b-muted)" }}><span>Strážca · obozretne.sk</span><span>ukážka</span></div>
+          <b style={{ fontSize: 17 }}>Vzorová spoločnosť s.r.o.: zmena konateľa</b>
+          <span style={{ fontSize: 14, color: "var(--b-body)", lineHeight: 1.45 }}>Skóre sa nezmenilo (84). Odporúčame overiť, kto je oprávnený podpísať zmluvu.</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "var(--b-pur)" }}>Otvoriť nový protokol →</span>
+        </div>
+        <span style={{ fontSize: 13, color: "#9c93b8" }}>{on ? "Strážcu zapnete pri každom partnerovi jedným klikom." : "Strážca je vypnutý – upozornenia neprídu."}</span>
+      </div>
+    </div>
+  );
+}

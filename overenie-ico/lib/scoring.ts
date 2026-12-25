@@ -95,3 +95,22 @@ export function computeVerdict(checks: CheckResult[], opts: { ignore?: string[] 
     pendingManual,
   };
 }
+
+/**
+ * „Čo ak“ pre výsledok preverenia: ako by vyzeralo skóre, keby sa vyriešilo najzávažnejšie upozornenie (napr. partner doloží chýbajúcu
+ * závierku). Pri kritickom náleze sa nepočíta – ten znamená „Neodporúčame“ vždy a rieši ho advokát, nie doplnenie dokladu.
+ * Vráti null, ak nie je čo zlepšiť alebo by sa skóre nezmenilo.
+ */
+export function scoreIfResolved(checks: CheckResult[], opts: { ignore?: string[] } = {}): { finding: string; score: number; level: Verdict["level"] } | null {
+  const all = checks.flatMap((c) => c.findings);
+  if (all.some((f) => f.severity === "critical")) return null;
+  const warns = all.filter((f) => f.severity === "warning");
+  if (!warns.length) return null;
+  // najprv zistenie so stropom (obmedzuje verdikt), potom najvyššia zrážka
+  const top = [...warns].sort((a, b) => (a.cap === b.cap ? b.penalty - a.penalty : a.cap ? -1 : 1))[0];
+  const without = checks.map((c) => (c.findings.includes(top) ? { ...c, findings: c.findings.filter((f) => f !== top) } : c));
+  const before = computeVerdict(checks, opts);
+  const after = computeVerdict(without, opts);
+  if (after.score <= before.score && after.level === before.level) return null;
+  return { finding: top.text, score: after.score, level: after.level };
+}

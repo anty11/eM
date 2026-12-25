@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PRODUCT, SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { CASES } from "../components/site/content";
+import { PageHero } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Právny základ – prečo si podnikateľ musí overiť dodávateľa a odberateľa",
@@ -10,24 +11,31 @@ export const metadata: Metadata = {
 
 export default function LawPage() {
   return (
-    <div className="site">
+    <div className="n-site">
       <SiteHeader active="law" />
-      <section className="s-band">
-        <div className="s-wrap">
-          <article className="s-article wide">
-            <span className="s-eyebrow">Právny základ</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Právny základ overenia obchodného partnera</h1>
-            <p className="s-lead" style={{ marginTop: 14 }}>
-              Zhrnutie pre podnikateľov, nie právne stanovisko. Konkrétny obchodný prípad vždy posúdi advokát alebo daňový poradca.
-            </p>
+      <PageHero eyebrow="Právny základ" title="Prečo si partnera" accent="overiť pred obchodom."
+        lead="Zhrnutie pre podnikateľov, nie právne stanovisko. Konkrétny obchodný prípad vždy posúdi advokát alebo daňový poradca." />
+      <section className="n-sec last" style={{ paddingTop: 64 }}>
+        <div className="n-wrap n-article-wrap">
+          <nav className="n-toc" aria-label="Obsah">
+            <span className="n-eyebrow">Obsah</span>
+            <div style={{ marginTop: 12 }}>
+              <a href="#odpocet">1. Právo na odpočet DPH a dobrá viera</a>
+              <a href="#rucenie">2. Ručenie za daň a zoznamy FS</a>
+              <a href="#sudy">3. Rozhodovacia prax slovenských súdov</a>
+              <a href="#rozhodnutia">4. Kľúčové rozhodnutia v skratke</a>
+              <a href="#prax">5. Čo z toho vyplýva pre prax</a>
+            </div>
+          </nav>
+          <article className="n-article">
 
-            <h2>1. Právo na odpočet DPH a dobrá viera podnikateľa</h2>
+            <h2 id="odpocet">1. Právo na odpočet DPH a dobrá viera podnikateľa</h2>
             <p>
               Odpočet DPH je základom neutrality dane a nemožno ho odoprieť len preto, že iný článok dodávateľského reťazca daň neodviedol.
               Súdny dvor EÚ však od rozhodnutia vo veciach <b>Kittel a Recolta Recycling (C‑439/04 a C‑440/04)</b> ustálene uvádza, že právo na odpočet
               stráca platiteľ, ktorý <b>vedel alebo mal vedieť</b>, že sa svojím nákupom zúčastňuje na plnení, ktoré je súčasťou podvodu na DPH.
             </p>
-            <blockquote className="s-quote">
+            <blockquote>
               Hospodárskym subjektom, ktoré prijmú všetky opatrenia, ktoré od nich možno rozumne požadovať, aby sa uistili, že ich plnenia nie sú súčasťou podvodu,
               musí byť umožnené spoľahnúť sa na zákonnosť týchto plnení.
               <small>Kittel, C‑439/04, bod 51; potvrdené v Mahagében a Dávid, C‑80/11 a C‑142/11, bod 53</small>
@@ -45,7 +53,7 @@ export default function LawPage() {
               starostlivosť presunúť na tretiu osobu a že správca dane môže skúmať, aké opatrenia platiteľ sám prijal.
             </p>
 
-            <h2>2. Slovenská úprava: ručenie za daň a zoznamy Finančnej správy</h2>
+            <h2 id="rucenie">2. Slovenská úprava: ručenie za daň a zoznamy Finančnej správy</h2>
             <p>
               Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty v <b>§ 69 ods. 13</b> ustanovuje, že platiteľ, ktorému je alebo má byť dodaný tovar alebo služba,
               <b> ručí za daň z predchádzajúceho stupňa</b>, ak dodávateľ daň nezaplatil a odberateľ v čase vzniku daňovej povinnosti <b>vedel alebo na základe
@@ -62,7 +70,7 @@ export default function LawPage() {
               kde sa skúma skutočné dodanie plnenia deklarovaným dodávateľom.
             </p>
 
-            <h2>3. Rozhodovacia prax slovenských súdov</h2>
+            <h2 id="sudy">3. Rozhodovacia prax slovenských súdov</h2>
             <p>
               Najvyšší súd SR a od roku 2021 Najvyšší správny súd SR uplatňujú kritériá Súdneho dvora EÚ v desiatkach rozhodnutí (napríklad sp. zn. 6Sžfk/52/2020 či
               10Sžfk/26/2021). Súdy opakovane konštatujú, že od podnikateľa sa očakáva <b>primeraná miera obozretnosti zodpovedajúca okolnostiam obchodu</b> – čím
@@ -71,13 +79,15 @@ export default function LawPage() {
             </p>
 
             <h2 id="rozhodnutia">4. Kľúčové rozhodnutia a ustanovenia v skratke</h2>
-            <ul className="s-cases" style={{ margin: "16px 0 8px" }}>
+            <div style={{ borderBottom: "1px solid var(--b-line)", marginBottom: 18 }}>
               {CASES.map((c) => (
-                <li key={c.title}><b>{c.title}</b><span>{c.text}</span></li>
+                <div key={c.title} style={{ padding: "16px 0", borderTop: "1px solid var(--b-line)", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <b style={{ fontSize: 17 }}>{c.title}</b><span style={{ fontSize: 15, lineHeight: 1.55, color: "var(--b-body)" }}>{c.text}</span>
+                </div>
               ))}
-            </ul>
+            </div>
 
-            <h2>5. Čo z toho vyplýva pre prax</h2>
+            <h2 id="prax">5. Čo z toho vyplýva pre prax</h2>
             <p>Náležitá starostlivosť má v praxi tri zložky, ktoré aplikácia {PRODUCT} pokrýva:</p>
             <ul>
               <li><b>Overenie v registroch pred obchodom</b> – obchodný register, registrácia pre DPH a zoznamy Finančnej správy (dlžníci, dôvody na zrušenie registrácie, index spoľahlivosti), Sociálna poisťovňa, konkurzy a likvidácie, účtovné závierky, register partnerov verejného sektora, médiá.</li>
@@ -90,11 +100,11 @@ export default function LawPage() {
               a nemožno ju delegovať. Rozsah overenia nastavili advokátske kancelárie poskytujúce projektu odbornú záštitu podľa toho, na čo sa pri kontrolách a v súdnych konaniach
               skutočne pýta.
             </p>
-            <div className="s-actions" style={{ marginTop: 28 }}>
-              <a className="s-btn gold" href="/objednavka">Objednať pre našu firmu</a>
-              <a className="s-btn ghost" href="/">Späť na úvod</a>
+            <div className="n-actions" style={{ marginTop: 28 }}>
+              <a className="n-btn" href="/objednavka">Cenník a objednávka</a>
+              <a className="n-btn ghost" href="/co-overujeme">Čo overujeme →</a>
             </div>
-            <p style={{ fontSize: 13, color: "var(--s-muted)", marginTop: 28 }}>
+            <p style={{ fontSize: 13, color: "var(--b-muted)", marginTop: 28, lineHeight: 1.55 }}>
               Zdroje: rozsudky Súdneho dvora EÚ C‑439/04 a C‑440/04 (Kittel a Recolta Recycling), C‑80/11 a C‑142/11 (Mahagében a Dávid), C‑277/14 (PPUH Stehcemp),
               C‑610/19 (Vikingo), C‑281/20 (Ferimet), C‑512/21 (Aquila Part Prod Com); zákon č. 222/2004 Z. z. o DPH, § 49 – 51, § 69 ods. 13, § 69b a § 69c (znenie účinné od 1. 1. 2026); rozhodnutia NS SR / NSS SR
               sp. zn. 6Sžfk/52/2020 a 10Sžfk/26/2021. Text je informatívny a zodpovedá stavu právnej úpravy k dátumu zverejnenia.

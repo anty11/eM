@@ -2,23 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { OPERATOR, SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { CompareTable } from "../components/site/content";
-import { ONE_OFF_PRICES, eur } from "../components/site/pricing";
+import { LAWYER_FEE_NOTE, ONE_OFF_PRICES, PACKAGES, eur } from "../components/site/pricing";
+import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
+import { ListsUpdated } from "../components/site/live";
 
-type Plan = "standard" | "rozsirene" | "aml" | "jednorazove";
+/** standard = základný balík, rozsirene = rozšírený balík, jednorazove = jedno overenie (kým nie je platba kartou, ide cez objednávku). */
+type Plan = "standard" | "rozsirene" | "jednorazove";
 
 export default function OrderPage() {
   const [plan, setPlan] = useState<Plan>("rozsirene");
-  const [f, setF] = useState({ company: "", ico: "", contactName: "", email: "", phone: "", users: "3", message: "", consent: false, website: "" });
-  const [oneOff, setOneOff] = useState<string>("aml");
+  const [f, setF] = useState({ company: "", ico: "", contactName: "", email: "", phone: "", users: "3", volume: "", message: "", consent: false, strazca: false, website: "" });
+  const [oneOff, setOneOff] = useState<string>("partner");
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState<string | null>(null);
 
   useEffect(() => {
-    const p = new URLSearchParams(location.search).get("plan");
-    if (p === "rozsirene" || p === "standard" || p === "aml" || p === "jednorazove") setPlan(p);
+    const q = new URLSearchParams(location.search);
+    const p = q.get("plan");
+    if (p === "rozsirene" || p === "standard" || p === "jednorazove") setPlan(p);
+    if (p === "aml") setPlan("jednorazove");
+    const d = q.get("druh");
+    if (d && ONE_OFF_PRICES.some((x) => x.key === d)) setOneOff(d);
+    if (p === "aml") setOneOff("aml");
+    const c = q.get("ciel");
+    if (c) setTarget(c.slice(0, 200));
+    if (p) setTimeout(() => document.getElementById("objednavka")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }, []);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -29,7 +39,8 @@ export default function OrderPage() {
     setErr("");
     setBusy(true);
     try {
-      const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, plan, message: plan === "jednorazove" ? `Jednorazové: ${ONE_OFF_PRICES.find((p) => p.key === oneOff)?.name} (${eur(ONE_OFF_PRICES.find((p) => p.key === oneOff)?.price || 0)} bez DPH) – preveriť: ${target || "–"}. ${f.message}`.trim() : f.message }) });
+      const body = { ...f, plan, ...(plan === "jednorazove" ? { oneOff, target, users: "1" } : {}) };
+      const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setDone(j.id);
@@ -40,116 +51,141 @@ export default function OrderPage() {
     }
   }
 
-  return (
-    <div className="site">
-      <SiteHeader active="order" />
-      <section className="s-band">
-        <div className="s-wrap s-center">
-          <div className="s-head">
-            <span className="s-eyebrow">Objednávka</span>
-            <h1 style={{ fontSize: "clamp(28px, 3.6vw, 40px)" }}>Objednávka pre vašu spoločnosť</h1>
-            <p>
-              Vyplňte údaje o spoločnosti a kontaktnej osobe. Do jedného pracovného dňa vám pošleme cenovú ponuku podľa počtu poverených zamestnancov,
-              zmluvu a po jej potvrdení prístupy do klientskej sekcie. Objednávka je do podpisu zmluvy nezáväzná.
-            </p>
-            <ol className="s-next">
-              <li><b>Odošlete objednávku</b><span>verzia, počet poverených zamestnancov, kontakt</span></li>
-              <li><b>Do jedného pracovného dňa</b><span>cenová ponuka a zmluva na e-mail</span></li>
-              <li><b>Po potvrdení zmluvy</b><span>prístupy do klientskej sekcie a úvodné školenie (Rozšírené)</span></li>
-            </ol>
-          </div>
+  const one = ONE_OFF_PRICES.find((p) => p.key === oneOff) || ONE_OFF_PRICES[1];
+  const planCard = (k: Plan, title: string, note: string) => (
+    <label className={plan === k ? "on" : undefined}>
+      <b><input type="radio" name="plan" checked={plan === k} onChange={() => setPlan(k)} /> {title}</b>
+      <small>{note}</small>
+    </label>
+  );
 
-          {done ? (
-            <div className="s-form">
-              <div className="s-ok-box">
-                <b>Ďakujeme, objednávku sme prijali.</b> Číslo objednávky <b>{done}</b>. Na uvedený e-mail vám napíšeme do jedného pracovného dňa.
-              </div>
-              <p style={{ color: "var(--s-muted)", margin: 0 }}>
-                Ak potrebujete niečo riešiť skôr, napíšte na <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> a uveďte číslo objednávky.
-              </p>
-              <div><a className="s-btn ghost" href="/">Späť na úvod</a></div>
-            </div>
-          ) : (
-            <form className="s-form" onSubmit={submit}>
-              <div>
-                <label style={{ marginBottom: 8 }}>Verzia</label>
-                <div className="s-plan-pick">
-                  <label className={plan === "rozsirene" ? "on" : ""}>
-                    <input type="radio" name="plan" checked={plan === "rozsirene"} onChange={() => setPlan("rozsirene")} style={{ display: "none" }} />
-                    <b>Rozšírené</b>
-                    <small>+ neverejné registre, spätné preverenie existujúcej spolupráce, školenie, komunikácia s advokátom obratom</small>
-                  </label>
-                  <label className={plan === "standard" ? "on" : ""}>
-                    <input type="radio" name="plan" checked={plan === "standard"} onChange={() => setPlan("standard")} style={{ display: "none" }} />
-                    <b>Štandard</b>
-                    <small>verejné registre, indikátory rizika, protokol s pečaťou, databáza preverení</small>
-                  </label>
-                  <label className={plan === "aml" ? "on" : ""}>
-                    <input type="radio" name="plan" checked={plan === "aml"} onChange={() => setPlan("aml")} style={{ display: "none" }} />
-                    <b>AML klientov</b>
-                    <small>pre povinné osoby: sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika, záznam na 5 rokov</small>
-                  </label>
-                  <label className={plan === "jednorazove" ? "on" : ""}>
-                    <input type="radio" name="plan" checked={plan === "jednorazove"} onChange={() => setPlan("jednorazove")} style={{ display: "none" }} />
-                    <b>Jednorazové overenie</b>
-                    <small>bez zmluvy, od {eur(ONE_OFF_PRICES[0].price)} bez DPH</small>
-                  </label>
-                </div>
-                {plan === "jednorazove" && (
-                  <div className="row" style={{ marginTop: 12 }}>
-                    <label>Druh overenia
-                      <select value={oneOff} onChange={(e) => setOneOff(e.target.value)}>
-                        {ONE_OFF_PRICES.map((p) => <option key={p.key} value={p.key}>{p.name} – {eur(p.price)}</option>)}
-                      </select>
-                    </label>
-                    <label>Koho preveriť (IČO alebo meno)<input required value={target} onChange={(e) => setTarget(e.target.value)} placeholder="IČO firmy alebo meno a dátum narodenia" /></label>
-                  </div>
-                )}
-                <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--s-muted)" }}><a href="#porovnanie">Úplné porovnanie verzií ↓</a></p>
-              </div>
-              <div className="row">
-                <label>Spoločnosť (objednávateľ)<input required value={f.company} onChange={set("company")} placeholder="Názov podľa obchodného registra" /></label>
-                <label>IČO<input inputMode="numeric" value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></label>
-              </div>
-              <div className="row">
-                <label>Kontaktná osoba<input required value={f.contactName} onChange={set("contactName")} placeholder="Meno a priezvisko" /></label>
-                <label style={plan === "jednorazove" ? { display: "none" } : undefined}>Počet poverených zamestnancov (používateľov)
-                  <select value={f.users} onChange={set("users")}>
-                    {["1", "2", "3", "5", "10", "20", "50"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "používateľ" : +n < 5 ? "používatelia" : "používateľov"}</option>)}
-                  </select>
-                </label>
-              </div>
-              <div className="row">
-                <label>E-mail<input required type="email" value={f.email} onChange={set("email")} placeholder="meno@firma.sk" /></label>
-                <label>Telefón<input type="tel" value={f.phone} onChange={set("phone")} placeholder="+421 …" /></label>
-              </div>
-              <label>Poznámka (nepovinné)<textarea value={f.message} onChange={set("message")} placeholder="Napr. odvetvie, počet dodávateľov, požiadavky na školenie…" /></label>
-              <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} aria-hidden />
-              <label className="check">
-                <input type="checkbox" required checked={f.consent} onChange={set("consent")} />
-                <span>Súhlasím so spracovaním uvedených údajov spoločnosťou {OPERATOR.name} na účel vybavenia objednávky a prípravy zmluvy.</span>
-              </label>
-              {err && <div className="s-err">{err}</div>}
-              <div className="s-actions">
-                <button className="s-btn gold" disabled={busy}>{busy ? "Odosielam…" : "Odoslať objednávku"}</button>
-                <span style={{ fontSize: 13, color: "var(--s-muted)" }}>Nezáväzné do podpisu zmluvy.</span>
-              </div>
-            </form>
-          )}
+  return (
+    <div className="n-site">
+      <SiteHeader active="order" />
+      <section className="n-hero">
+        <div className="n-wrap">
+          <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
+          <h1 className="n-h1 mid">Jedno overenie<br /><Acc>alebo celý tím.</Acc></h1>
+          <p className="n-lead" style={{ marginTop: 32 }}>Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní si vyberiete základný alebo rozšírený balík na zmluvu – cenu dohodneme podľa rozsahu.</p>
         </div>
       </section>
-      {!done && (
-        <section className="s-band alt" id="porovnanie">
-          <div className="s-wrap s-center">
-            <div className="s-head">
-              <span className="s-eyebrow">Porovnanie verzií</span>
-              <h2>Čo je v ktorej verzii</h2>
-              <p>Obe verzie overujú rovnaké registre a dávajú rovnaký protokol. Rozšírené pridáva neverejné registre, spätné preverenie existujúcej spolupráce, školenie a komunikáciu s advokátom.</p>
-            </div>
-            <CompareTable />
+
+      <section style={{ paddingTop: 64 }}>
+        <div className="n-wrap"><PriceCards cta /></div>
+      </section>
+
+      <section className="n-sec" id="balik">
+        <div className="n-wrap">
+          <SecHead title="Balíky" accent="na zmluvu." side="Pre firmy a kancelárie, ktoré overujú pravidelne. Vyberiete základný alebo rozšírený balík; počet overení, zamestnancov aj cenu dohodneme." />
+          <div className="n-pkgs">
+            {(["zakladny", "rozsirene"] as const).map((k) => {
+              const p = PACKAGES[k];
+              return (
+                <div key={k} className={k === "rozsirene" ? "ext" : undefined}>
+                  <div className="t"><h3>{p.name}</h3><span>cena po dohode</span></div>
+                  <p>{p.lead}</p>
+                  {p.items.map((t) => <div key={t} className={`n-check${k === "rozsirene" ? " plus" : ""}`}>{t}</div>)}
+                  {k === "rozsirene" && <div className="n-fee"><b>{LAWYER_FEE_NOTE.split(". ")[0]}.</b> {LAWYER_FEE_NOTE.split(". ").slice(1).join(". ")}</div>}
+                </div>
+              );
+            })}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
+
+      <section className="n-sec last" id="objednavka">
+        <div className="n-wrap">
+          <div className="n-formbox">
+            {done ? (
+              <div className="main">
+                <h2 className="n-h2 sm">Ďakujeme,<br /><Acc>objednávku sme prijali.</Acc></h2>
+                <p style={{ margin: 0, fontSize: 18 }}>Číslo objednávky <b>{done}</b>. Na uvedený e-mail vám napíšeme do jedného pracovného dňa.</p>
+                <p style={{ margin: 0, color: "var(--b-body)" }}>Ak potrebujete niečo riešiť skôr, napíšte na <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> a uveďte číslo objednávky.</p>
+                <div><a className="n-btn ghost" href="/">Späť na úvod</a></div>
+              </div>
+            ) : (
+              <form onSubmit={submit}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <h2 style={{ fontSize: 40, letterSpacing: "-0.045em", lineHeight: 1 }}>{plan === "jednorazove" ? <>Jednorazové <Acc>overenie.</Acc></> : <>Nezáväzná objednávka <Acc>balíka.</Acc></>}</h2>
+                  <span style={{ fontSize: 15, color: "var(--b-body)" }}>
+                    {plan === "jednorazove" ? "Kým spustíme platbu kartou, jednorazové overenie vybavíme cez túto objednávku – výsledok a faktúru pošleme na e-mail." : "Objednávka je nezáväzná. Do jedného pracovného dňa pošleme cenovú ponuku a zmluvu."}
+                  </span>
+                </div>
+                <div className="n-plans">
+                  {planCard("standard", "Základný balík", "preverenie partnerov, AML, protokol, databáza preverení")}
+                  {planCard("rozsirene", "Rozšírený balík", "+ neverejné registre, spätné preverenie, školenie; advokát podľa hodinovej sadzby")}
+                  {planCard("jednorazove", "Jednorazové overenie", `bez zmluvy, od ${eur(ONE_OFF_PRICES[0].price)} bez DPH`)}
+                </div>
+                {plan === "jednorazove" && (
+                  <div className="n-row">
+                    <div className="n-field" style={{ flex: "1 1 260px" }}>
+                      <label htmlFor="o-kind">Druh overenia</label>
+                      <select id="o-kind" value={oneOff} onChange={(e) => setOneOff(e.target.value)}>
+                        {ONE_OFF_PRICES.map((p) => <option key={p.key} value={p.key}>{p.name} – {eur(p.price)}</option>)}
+                      </select>
+                    </div>
+                    <div className="n-field" style={{ flex: "2 1 320px" }}>
+                      <label htmlFor="o-target">Koho preveriť (IČO alebo meno a dátum narodenia)</label>
+                      <input id="o-target" required value={target} onChange={(e) => setTarget(e.target.value)} placeholder="IČO firmy alebo meno a dátum narodenia" />
+                    </div>
+                  </div>
+                )}
+                <div className="n-row">
+                  <div className="n-field"><label htmlFor="o-company">{plan === "jednorazove" ? "Objednávateľ (firma alebo meno)" : "Spoločnosť (objednávateľ)"}</label><input id="o-company" required value={f.company} onChange={set("company")} placeholder="Názov podľa obchodného registra" /></div>
+                  <div className="n-field" style={{ flex: "0 1 200px" }}><label htmlFor="o-ico">IČO</label><input id="o-ico" inputMode="numeric" value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></div>
+                </div>
+                <div className="n-row">
+                  <div className="n-field"><label htmlFor="o-name">Kontaktná osoba</label><input id="o-name" required value={f.contactName} onChange={set("contactName")} placeholder="Meno a priezvisko" /></div>
+                  <div className="n-field"><label htmlFor="o-email">E-mail</label><input id="o-email" required type="email" value={f.email} onChange={set("email")} placeholder="meno@firma.sk" /></div>
+                  <div className="n-field" style={{ flex: "0 1 220px" }}><label htmlFor="o-phone">Telefón</label><input id="o-phone" type="tel" value={f.phone} onChange={set("phone")} placeholder="+421 …" /></div>
+                </div>
+                {plan !== "jednorazove" && (
+                  <>
+                    <div className="n-row">
+                      <div className="n-field" style={{ flex: "0 1 280px" }}>
+                        <label htmlFor="o-users">Počet poverených zamestnancov</label>
+                        <select id="o-users" value={f.users} onChange={set("users")}>
+                          {["1", "2", "3", "5", "10", "20", "50"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "používateľ" : +n < 5 ? "používatelia" : "používateľov"}</option>)}
+                        </select>
+                      </div>
+                      <div className="n-field" style={{ flex: "0 1 280px" }}><label htmlFor="o-vol">Odhad overení mesačne</label><input id="o-vol" value={f.volume} onChange={set("volume")} placeholder="napr. 20 – 50" /></div>
+                    </div>
+                    <label className="n-cb"><input type="checkbox" checked={f.strazca} onChange={set("strazca")} /> Mám záujem o Strážcu (opakovaná kontrola partnerov), keď bude dostupný</label>
+                  </>
+                )}
+                <div className="n-field"><label htmlFor="o-msg">Poznámka (nepovinné)</label><textarea id="o-msg" value={f.message} onChange={set("message")} placeholder={plan === "jednorazove" ? "Napr. fakturačné údaje, ak sa líšia" : "Napr. odvetvie, počet dodávateľov, požiadavky na školenie…"} /></div>
+                <div aria-hidden style={{ position: "absolute", left: -9999, width: 1, height: 1, overflow: "hidden" }}><input tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} /></div>
+                <label className="n-cb">
+                  <input type="checkbox" required checked={f.consent} onChange={set("consent")} />
+                  <span>Súhlasím so spracovaním uvedených údajov spoločnosťou {OPERATOR.name} na účel vybavenia objednávky{plan === "jednorazove" ? "" : " a prípravy zmluvy"}.</span>
+                </label>
+                {err && <div className="n-err">{err}</div>}
+                <div className="n-actions" style={{ alignItems: "center" }}>
+                  <button className="n-btn" disabled={busy}>{busy ? "Odosielam…" : plan === "jednorazove" ? `Objednať overenie · ${eur(one.price)}` : "Odoslať nezáväznú objednávku"}</button>
+                  <span style={{ fontSize: 13, color: "var(--b-muted)" }}>{plan === "jednorazove" ? "Cena bez DPH." : "Nezáväzné do podpisu zmluvy."}</span>
+                </div>
+              </form>
+            )}
+            <aside>
+              <span className="n-eyebrow">Čo bude ďalej</span>
+              {plan === "jednorazove" ? (
+                <div className="n-steps3">
+                  <b className="k">1</b><span><b>Odošlete objednávku</b><small>druh overenia a koho preveriť</small></span>
+                  <b className="k">2</b><span><b>Preveríme a pošleme výsledok</b><small>protokol s pečaťou a faktúru na e-mail</small></span>
+                  <b className="k">3</b><span><b>Čoskoro rýchlejšie</b><small>platba kartou priamo na webe, bez objednávky</small></span>
+                </div>
+              ) : (
+                <div className="n-steps3">
+                  <b className="k">1</b><span><b>Odošlete objednávku</b><small>balík, počet zamestnancov, kontakt</small></span>
+                  <b className="k">2</b><span><b>Do jedného pracovného dňa</b><small>cenová ponuka a zmluva na e-mail</small></span>
+                  <b className="k">3</b><span><b>Po potvrdení zmluvy</b><small>prístupy do klientskej sekcie</small></span>
+                </div>
+              )}
+              <p style={{ margin: "auto 0 0", fontSize: 14, color: "var(--b-body)", lineHeight: 1.5, paddingTop: 16, borderTop: "1px solid var(--b-line)" }}>Otázky: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a></p>
+            </aside>
+          </div>
+        </div>
+      </section>
       <SiteFooter />
     </div>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Header from "../components/Header";
+import { Wordmark } from "../components/Logo";
+import { FIRMS } from "../components/site/SiteShell";
+import { ListsUpdated } from "../components/site/live";
 
 type Mode = "login" | "code";
 
@@ -52,19 +54,32 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <Header />
-      <main className="wrap">
-        <div className="auth card">
-          <h1>{mode === "login" ? "Prihlásenie" : "Nastavenie hesla"}</h1>
-          <p className="lead">
-            {mode === "login"
-              ? "Prístup majú len používatelia pridaní administrátorom."
-              : "Zadajte jednorazový kód, ktorý ste dostali od administrátora, a zvoľte si heslo."}
-          </p>
-          <div className="tabs" role="tablist">
-            <button type="button" className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(null); }}>Prihlásenie</button>
-            <button type="button" className={mode === "code" ? "on" : ""} onClick={() => { setMode("code"); setError(null); }}>Prvé prihlásenie / nový kód</button>
+    <div className="auth-split">
+      <aside className="auth-brand">
+        <a href="/" aria-label="Obozretne – úvod" style={{ textDecoration: "none" }}><Wordmark size={30} onDark /></a>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <span className="auth-eyebrow">Klientska sekcia</span>
+          <h1>Vitajte<br /><span className="acc">späť.</span></h1>
+          <p>Preverenie partnera, AML záznam, databáza preverení a archív protokolov vašej firmy na jednom mieste.</p>
+        </div>
+        <div className="auth-foot">
+          <ListsUpdated />
+          <span>Odborná záštita: {FIRMS.urban.legal} a {FIRMS.lexnera.legal}</span>
+        </div>
+      </aside>
+      <main className="auth-main">
+        <div className="auth-box">
+          <div>
+            <h2>{mode === "login" ? "Prihlásenie" : "Nastavenie hesla"}</h2>
+            <p className="lead">
+              {mode === "login"
+                ? "Prístup majú len používatelia pridaní administrátorom vašej firmy."
+                : "Zadajte jednorazový kód, ktorý ste dostali od administrátora, a zvoľte si heslo."}
+            </p>
+          </div>
+          <div className="auth-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "on" : ""} onClick={() => { setMode("login"); setError(null); }}>Prihlásenie</button>
+            <button type="button" role="tab" aria-selected={mode === "code"} className={mode === "code" ? "on" : ""} onClick={() => { setMode("code"); setError(null); }}>Prvé prihlásenie / nový kód</button>
           </div>
           <form onSubmit={submit}>
             <div className="field">
@@ -87,19 +102,15 @@ export default function LoginPage() {
                 <input id="pw2" type="password" autoComplete="new-password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
               </div>
             )}
-            <button className="btn" style={{ width: "100%" }} disabled={busy}>
+            <button className="btn auth-submit" disabled={busy}>
               {busy ? "Prihlasujem…" : mode === "login" ? "Prihlásiť sa" : "Nastaviť heslo a prihlásiť"}
             </button>
             {error && <div className="err">{error}</div>}
           </form>
-          {mode === "login" && (
-            <p className="hint">Zabudli ste heslo? Požiadajte administrátora o nový jednorazový kód.</p>
-          )}
+          {mode === "login" && <p className="hint">Zabudli ste heslo? Požiadajte administrátora o nový jednorazový kód.</p>}
+          <div className="auth-verify"><span>Máte v ruke protokol a chcete overiť jeho pravosť?</span><a href="/overit">Overiť protokol →</a></div>
         </div>
-        <p className="hint" style={{ textAlign: "center", marginTop: 18 }}>
-          Máte v ruke protokol o preverení a chcete overiť jeho pravosť? <a href="/overit">Overiť protokol →</a>
-        </p>
       </main>
-    </>
+    </div>
   );
 }

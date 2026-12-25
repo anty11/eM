@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
+import "@fontsource/inter-tight/400.css";
+import "@fontsource/inter-tight/500.css";
+import "@fontsource/inter-tight/600.css";
+import "@fontsource/inter-tight/700.css";
+import "@fontsource/inter-tight/800.css";
+import "@fontsource/playfair-display/500.css";
+import "@fontsource/playfair-display/500-italic.css";
+import "@fontsource/playfair-display/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
+import "./brand.css";
 
 export const metadata: Metadata = {
   title: { default: "Obozretne – overenie dodávateľa a odberateľa podľa IČO", template: "%s · Obozretne" },
