@@ -5,6 +5,7 @@ import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
 import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
+import IntakePanel from "../../components/IntakePanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
@@ -66,6 +67,9 @@ export default function AmlPage() {
   // aktualizácia existujúceho záznamu (priebežné monitorovanie): predchádzajúci záznam a jeho odpovede
   const [prev, setPrev] = useState<any>(null);
   const prevRef = useRef<any>(null);
+  // dotazník klienta vopred: predvyplnenie preverenia a odpovedí
+  const intakeRef = useRef<{ token: string; answers: Partial<AmlAnswers>; label: string } | null>(null);
+  const [intakeInfo, setIntakeInfo] = useState<{ token: string; label: string } | null>(null);
   const filesOn = useFilesEnabled();
 
   useEffect(() => {
@@ -79,6 +83,34 @@ export default function AmlPage() {
   useEffect(() => {
     if (!me || (me.role === "admin" && !selectedOrg())) return;
     const q = new URLSearchParams(location.search);
+    const itk = q.get("intake");
+    if (itk) {
+      fetch(withOrg(`/api/aml/intake/${encodeURIComponent(itk)}`))
+        .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`); return j; })
+        .then((it) => {
+          if (!it.prefill) throw new Error("dotazník ešte nie je vyplnený");
+          const a = it.submitted.answer;
+          const lbl = `${a.clientType === "PO" ? a.company || `IČO ${a.ico}` : a.name} · vyplnené ${d(it.submitted.at)} (${a.signerName})`;
+          intakeRef.current = { token: it.token, answers: it.prefill.answers, label: lbl };
+          setIntakeInfo({ token: it.token, label: lbl });
+          const inp = it.prefill.input;
+          const act = it.prefill.answers.acting;
+          const px = act && (act.role === "proxy" || act.role === "legal_rep") && act.name ? { on: true, name: act.name, dob: act.dob || "", role: act.role as ActingRole } : { on: false, name: "", dob: "", role: "proxy" as ActingRole };
+          setProxyIn(px);
+          if (inp.type === "PO") {
+            setType("PO");
+            setIco(inp.ico);
+            screen(inp.ico, { type: "PO", proxy: px });
+          } else {
+            const f2 = { name: inp.name, dob: inp.dob, nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "" };
+            setType("FO");
+            setFo(f2);
+            screen("", { type: "FO", fo: f2, proxy: px });
+          }
+        })
+        .catch((e) => setErr(`Dotazník klienta sa nepodarilo načítať: ${(e as Error).message}`));
+      return;
+    }
     const upd = q.get("update");
     if (upd) {
       fetch(withOrg(`/api/aml/records/${encodeURIComponent(upd)}`))
@@ -175,6 +207,11 @@ export default function AmlPage() {
         setAuthor((x) => x || pr.author || "");
         return;
       }
+      const ik = intakeRef.current;
+      if (ik) {
+        setAns({ ...EMPTY, ...ik.answers, kuvVerified: false, country: type === "FO" && fo.nationality && !/sloven/i.test(fo.nationality) ? "eu" : "sk", acting: { ...(EMPTY.acting as NonNullable<AmlAnswers["acting"]>), ...ik.answers.acting } as AmlAnswers["acting"] });
+        return;
+      }
       setAns((a) => ({
         ...a,
         kuvVerified: false,
@@ -255,7 +292,7 @@ export default function AmlPage() {
     setSaving(true);
     setErr("");
     try {
-      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null, previousId: prev?.id || null }) });
+      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null, previousId: prev?.id || null, intakeToken: intakeRef.current?.token || null }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       location.href = `/app/aml/zaznam/${j.id}`;
@@ -299,6 +336,10 @@ export default function AmlPage() {
           <p style={{ marginTop: 6 }}><a href="/app/aml/program">Program vlastnej činnosti, školenia a interné hlásenia →</a></p>
         </section>
         {me?.role === "admin" && !selectedOrg() && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete.</div>}
+
+        {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <IntakePanel canCreate={me.orgRole !== "citatel"} />}
+
+        {intakeInfo && <div className="okmsg">Predvyplnené z dotazníka klienta: <b>{intakeInfo.label}</b>. Údaje skontrolujte – dotazník sa po uložení pripojí k záznamu.</div>}
 
         <div className="card">
           <h2>1. Klient</h2>

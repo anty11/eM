@@ -359,3 +359,4 @@
 .obl-duties span { font-size: 14px; color: var(--b-body); }
 .obl-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .obl > .n-btn { align-self: flex-start; }
+.intake-new { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }

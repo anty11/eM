@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.25.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.26.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -413,6 +413,14 @@ elements, tables, text), events[]`.
 
 ---
 
+### Dotazník klienta vopred (AML)
+
+`lib/aml/intake.ts`, verejná stránka `/dotaznik/{token}` (API `/api/dotaznik/{token}`, bez prihlásenia, 30 odoslaní / IP / hod.), v aplikácii karta
+na `/app/aml` (`/api/aml/intake`). Klient vyplní identifikáciu (PO: IČO; FO: meno, dátum narodenia, doklad), kto koná, KUV, účel, hotovosť,
+pôvod prostriedkov, PEP a konanie vo vlastnom mene a potvrdí (čas, IP, prehliadač, SHA-256). „Začať preverenie“ (`/app/aml?intake=…`)
+spustí AML preverenie s predvyplnenými odpoveďami; pri uložení záznamu (`intakeToken`) sa dotazník pripojí (`aml:intake-of:{org}:{id}`) a zobrazí
+v zázname. Odtlačok záznamu sa nemení. S nastaveným e-mailom sa odkaz pošle klientovi.
+
 ### Prihlásenie, roly a 2FA
 
 - **Účty** zakladá správca platformy (firma + prvý používateľ = *správca firmy*) a ďalej správca firmy v časti Môj účet → Tím (`/api/team`), vždy v rámci počtu miest balíka. Pozvánka = jednorazový kód (7 dní); s nastaveným e-mailom ho dostane používateľ e-mailom (`lib/auth/invites.ts`), inak ho správca odovzdá sám.
@@ -465,6 +473,7 @@ flowchart LR
 | `ailog.test.ts` | záznam behov a súhrn (recept, posledný neúspech) |
 | `ai.test.ts` | nastavenia AI, poskytovatelia, rýchlosť, šifrovanie kľúčov |
 | `loadtest` | Administrácia → Záťažová skúška: vlny súbežných preverení cez `/api/check?loadtest=1` (len správca; naostro, bez zápisu do zoznamu firiem a auditu; `start` vracia inštanciu, studený štart a región), samozastavenie pri odmietaní registrami |
+| `intake.test.ts` | dotazník klienta vopred (`lib/aml/intake.ts`): odkaz 14 dní, verejný pohľad bez internej poznámky a e-mailu, povinné polia (PO/FO, KUV, hotovosť, PEP, vlastné meno, potvrdenie, dátumy), jednorazové odoslanie s odtlačkom, expirácia, oddelenie firiem, pripojenie k AML záznamu len raz, predvyplnenie preverenia (`intakeToScreen`) |
 | `twofactor.test.ts` | dvojstupňové overenie (`lib/auth/totp.ts`: TOTP podľa RFC 6238/4226 – testovacie vektory, ±1 krok, zákaz opakovania kódu, šifrovanie tajomstva, záložné kódy ako odtlačok), lístok druhého kroku (nezameniteľný s reláciou), roly vo firme (prvý používateľ = správca firmy, vždy aspoň jeden správca, oprávnenia `check` / `team`), zabudnuté heslo (súčasné heslo platí do použitia kódu, 60 min, raz, limit žiadostí), e-maily cez Resend (bez nastavenia sa neposiela, hlavička, telo, odkaz) |
 | `auth`, `orgs`, `companies`, `orders`, `seal`, `deal` | prihlásenie, firmy, databáza preverení, objednávky, pečať protokolu (archív firmy, uložený obsah, prepočet odtlačku, doplnenie z auditu), indikátory obchodu |
 | `docs.test.ts` | tento dokument pokrýva všetky zdroje, zadania AI a premenné prostredia |

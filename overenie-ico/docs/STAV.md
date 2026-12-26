@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.26.0** – **Dotazník klienta vopred** (AML): odkaz pre klienta (14 dní, voliteľne e-mailom), klient sám vyplní identifikáciu, KUV,
+  účel, pôvod prostriedkov a vyhlásenia; zamestnanec jedným klikom spustí preverenie s predvyplnenými údajmi a dotazník sa pripojí k záznamu.
 - **v2.25.0** – Prihlásenie: **roly vo firme** (správca firmy / preverovateľ / len na čítanie; prvý používateľ firmy je správca, kolegov si
   pridáva sám v Môj účet → Tím), **voliteľné 2FA** (aplikácia v telefóne + 8 záložných kódov), **zabudnuté heslo e-mailom** a **pozvánky
   e-mailom** cez Resend (zapne sa nastavením `RESEND_API_KEY` a `MAIL_FROM`; dovtedy kódy ako doteraz). Nová verejná stránka

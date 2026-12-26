@@ -39,7 +39,9 @@ async function main() {
   const sealed = sealSecret(sec);
   assert.ok(!sealed.includes(sec));
   assert.equal(openSecret(sealed), sec);
-  assert.equal(openSecret(sealed.replace(/.$/, (c) => (c === "A" ? "B" : "A"))), null, "poškodené tajomstvo sa neotvorí");
+  const parts = sealed.split(".");
+  parts[3] = (parts[3][0] === "A" ? "B" : "A") + parts[3].slice(1);
+  assert.equal(openSecret(parts.join(".")), null, "poškodené tajomstvo sa neotvorí");
 
   // lístok na druhý krok: platný, nedá sa zameniť za reláciu ani naopak
   const t = await signTicket("jana@k.sk", 3);

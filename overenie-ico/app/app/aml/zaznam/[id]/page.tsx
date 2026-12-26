@@ -295,6 +295,30 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
           </section>
         )}
 
+        {r.intake?.submitted && (() => {
+          const ia = r.intake.submitted.answer;
+          return (
+            <section className="card">
+              <h2>Dotazník klienta vopred</h2>
+              <p style={{ fontSize: 14 }}>
+                <b>Vyplnené {dt(r.intake.submitted.at)}</b> · potvrdil {ia.signerName}{ia.signerRole ? ` (${ia.signerRole})` : ""}{ia.place ? `, ${ia.place}` : ""} · odtlačok {shortHash(r.intake.submitted.hash)} · IP {r.intake.submitted.ip} · odkaz vytvoril {r.intake.createdBy} {dt(r.intake.createdAt)}
+              </p>
+              <table className="mini"><tbody>
+                {ia.clientType === "PO" ? <tr><th>Klient</th><td>{ia.company || ""} IČO {ia.ico}</td></tr> : <tr><th>Klient</th><td>{ia.name}, nar. {d(ia.dob)}{ia.nationality ? `, ${ia.nationality}` : ""}{ia.address ? `, ${ia.address}` : ""} · doklad {ia.idDocument}{ia.idValidUntil ? ` (platný do ${d(ia.idValidUntil)})` : ""}</td></tr>}
+                <tr><th>Za klienta koná</th><td>{ia.actingName}{ia.actingDob ? `, nar. ${d(ia.actingDob)}` : ""} – {ia.actingRole === "statutory" ? "štatutárny orgán" : ia.actingRole === "proxy" ? "splnomocnenec" : ia.actingRole === "legal_rep" ? "zákonný zástupca" : "sám za seba"}</td></tr>
+                {ia.clientType === "PO" && <tr><th>Koneční užívatelia výhod</th><td>{ia.kuv.map((k: any) => [k.name, k.dob ? `nar. ${d(k.dob)}` : "", k.residence, k.nationality, k.share].filter(Boolean).join(", ")).join("; ")}</td></tr>}
+                <tr><th>Účel a povaha vzťahu</th><td>{ia.purpose} · {ia.relation === "occasional" ? "jednorazový obchod" : "dlhodobá spolupráca"}{typeof ia.value === "number" ? ` · cca ${ia.value.toLocaleString("sk-SK")} €` : ""}</td></tr>
+                <tr><th>Hotovosť 10 000 € a viac</th><td>{ia.cash === "yes" ? "áno" : "nie"}</td></tr>
+                <tr><th>Pôvod prostriedkov</th><td>{ia.sourceOfFunds}</td></tr>
+                <tr><th>Politicky exponovaná osoba</th><td>{PEP_DECL[ia.pepDeclared]}{ia.pepDetail ? ` – ${ia.pepDetail}` : ""}</td></tr>
+                <tr><th>Konanie vo vlastnom mene</th><td>{ia.ownBehalf === "yes" ? "koná vo vlastnom mene a na vlastný účet" : `koná v mene: ${ia.onBehalfOf}`}</td></tr>
+                {(ia.email || ia.phone) && <tr><th>Kontakt</th><td>{[ia.email, ia.phone].filter(Boolean).join(" · ")}</td></tr>}
+                {ia.note && <tr><th>Poznámka klienta</th><td>{ia.note}</td></tr>}
+              </tbody></table>
+            </section>
+          );
+        })()}
+
         {(r.declarations || []).length > 0 && (
           <section className="card">
             <h2>Online vyhlásenia klienta</h2>

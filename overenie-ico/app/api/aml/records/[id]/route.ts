@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { approveRecord, endRecord, getRecord } from "@/lib/aml/record";
 import { createDeclaration, listDeclarations } from "@/lib/aml/declaration";
+import { intakeOfRecord } from "@/lib/aml/intake";
 import { kv } from "@/lib/auth/kv";
 import type { AmlRecord } from "@/lib/aml/record";
 import { audit } from "@/lib/audit";
@@ -17,7 +18,8 @@ export const GET = handler(async (req, ctx: { params: Promise<{ id: string }> })
   const r = await getRecord(orgId, String(id).slice(0, 40));
   if (!r) return NextResponse.json({ error: "Záznam sa nenašiel." }, { status: 404 });
   const declarations = await listDeclarations(orgId, r.id).catch(() => []);
-  return NextResponse.json({ ...r, declarations }, { headers: { "Cache-Control": "no-store" } });
+  const intake = await intakeOfRecord(orgId, r.id).catch(() => null);
+  return NextResponse.json({ ...r, declarations, intake }, { headers: { "Cache-Control": "no-store" } });
 });
 
 /** Akcie nad záznamom (záznam sa nemení): { action: "end", date, reason } – ukončenie vzťahu; { action: "approve" } – súhlas štatutára. */
