@@ -1,5 +1,5 @@
 import { runCheck, type CheckMeta } from "../check";
-import { cached, fold, getJson, HttpError } from "../http";
+import { cached, errDetail, fold, getJson, HttpError } from "../http";
 import { sq } from "../searchlog";
 import type { CheckResult, Ctx, Finding, SearchLog, SearchQuery } from "../types";
 
@@ -269,9 +269,11 @@ async function search(slug: string, ctx: Ctx): Promise<SearchRows> {
         if (kind !== "name") return done([], kind);
         continue;
       }
-      trail.push({ column: col, kind, value: val, result: `chyba: ${(e as Error).message.slice(0, 160)}` });
-      queries.push(sq(BY[kind] || col, val, null, 0, undefined, `stĺpec ${col}; chyba: ${(e as Error).message.slice(0, 120)}`));
-      errors.push(`${col}: ${(e as Error).message}`);
+      // „fetch failed“ bez príčiny nič nepovie – errDetail pridá kód (ECONNRESET, ETIMEDOUT, ENOTFOUND, certifikát …)
+      const msg = errDetail(e);
+      trail.push({ column: col, kind, value: val, result: `chyba: ${msg.slice(0, 160)}` });
+      queries.push(sq(BY[kind] || col, val, null, 0, undefined, `stĺpec ${col}; chyba: ${msg.slice(0, 120)}`));
+      errors.push(`${col}: ${msg}`);
     }
   }
   if (!answered) {

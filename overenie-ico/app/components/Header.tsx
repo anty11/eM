@@ -59,7 +59,7 @@ export default function Header({ me, active }: { me?: Me | null; active?: "check
   return (
     <header className="top">
       <div className="wrap">
-        <a className="brand" href={me ? "/app" : "/"} style={{ textDecoration: "none", color: "inherit" }} aria-label="Obozretne – klientska sekcia">
+        <a className="brand" href="/" style={{ textDecoration: "none", color: "inherit" }} aria-label="Obozretne – úvodná stránka webu">
           <Wordmark size={24} />
         </a>
         {me ? (

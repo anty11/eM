@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.13.1** – logo v klientskej sekcii vedie na úvodnú stránku webu (nie do /app); „Klientska sekcia“ na webe vedie na /app
+  (prihlásený ide rovno do aplikácie, ostatní na prihlásenie); menšie písmo a odsadenia na webe (nadpisy, ceny, ukážka protokolu);
+  pri chybách API Finančnej správy sa do záznamu chýb zapisuje aj príčina spojenia (ECONNRESET, ETIMEDOUT, DNS, certifikát).
 - **v2.13.0** – spoločný protokol (kompletné preverenie – partner + AML v jednom dokumente):
   - V preverení partnera tlačidlo „Doplniť AML → spoločný protokol“: zapečatí protokol a otvorí AML preverenie toho istého IČO.
   - Pri AML klientovi – právnickej osobe sa dá pripojiť zapečatené preverenie partnera z archívu (predvolene to, z ktorého sa prišlo,

@@ -71,10 +71,10 @@ export function SiteHeader({ active }: { active?: NavKey }) {
         <summary aria-label="Menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" strokeWidth="2" /></svg></summary>
         <div className="n-menu-list">
           {NAV.map((n) => <a key={n.key} href={n.href}>{n.label}</a>)}
-          <a href="/login">Klientska sekcia →</a>
+          <a href="/app">Klientska sekcia →</a>
         </div>
       </details>
-      <a className="n-cta" href="/login">Klientska sekcia →</a>
+      <a className="n-cta" href="/app">Klientska sekcia →</a>
     </header>
   );
 }
