@@ -54,7 +54,7 @@ export const CASES: { title: string; text: string }[] = [
 export const STEPS: { title: string; text: string }[] = [
   { title: "Zadáte IČO", text: "Dodávateľa, odberateľa alebo iného partnera. Stačí IČO – názov, DIČ a IČ DPH si aplikácia doplní z registrov. Ak IČO v registri neexistuje, preverenie sa zastaví a aplikácia poradí, čo skontrolovať." },
   { title: "Registre odpovedajú priebežne", text: "Výsledky sa zobrazujú, ako jednotlivé registre odpovedajú. Celé preverenie trvá zvyčajne 10 – 30 sekúnd; zdroj, ktorý neodpovie, sa dá zopakovať jedným klikom." },
-  { title: "Dostanete prehľadný výsledok", text: "Odporúčame · S výhradou · Neodporúčame, so skóre a odpoveďami na kľúčové otázky: podaná závierka, likvidácia, nedoplatky, spoľahlivý platiteľ DPH, zmeny vlastníkov. Doplníte predmet obchodu a IBAN partnera a posúdite indikátory rizika podľa SKDP." },
+  { title: "Dostanete prehľadný výsledok", text: "Bez rizikových zistení · S výhradou · Rizikové zistenia, so skóre a odpoveďami na kľúčové otázky: podaná závierka, likvidácia, nedoplatky, spoľahlivý platiteľ DPH, zmeny vlastníkov. Doplníte predmet obchodu a IBAN partnera a posúdite indikátory rizika podľa SKDP." },
   { title: "Uložíte protokol", text: "Dvojstranový PDF protokol s časom preverenia, menom zamestnanca a odkazmi na zdroje, zapečatený odtlačkom, ktorý si ktokoľvek overí na verejnej stránke s kódom z protokolu. Spoločnosť sa uloží do databázy preverení s pripomienkou po 180 dňoch." },
 ];
 

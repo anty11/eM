@@ -51,7 +51,7 @@ function splitFinding(text: string): { title: string; detail?: string } {
   return { title: text };
 }
 
-const LEVEL_SHORT: Record<Verdict["level"], string> = { recommended: "Odporúčame", caution: "S výhradou", not_recommended: "Neodporúčame" };
+const LEVEL_SHORT: Record<Verdict["level"], string> = { recommended: "Bez rizikových zistení", caution: "S výhradou", not_recommended: "Rizikové zistenia" };
 
 function Icon({ severity }: { severity: Finding["severity"] }) {
   if (severity === "critical")
@@ -75,7 +75,7 @@ function Segments({ score }: { score: number }) {
   const s = Math.max(0, Math.min(100, Math.round(score)));
   const full = Math.floor(s / 5);
   return (
-    <div className="vp-seg" role="img" aria-label={`Skóre ${s} zo 100; hranica S výhradou ${T_CAUTION}, Odporúčame ${T_RECOMMENDED}`}>
+    <div className="vp-seg" role="img" aria-label={`Skóre ${s} zo 100; hranica S výhradou ${T_CAUTION}, Bez rizikových zistení ${T_RECOMMENDED}`}>
       {Array.from({ length: 20 }, (_, i) => <i key={i} className={i < full ? "on" : i === full && s % 5 ? "part" : undefined} style={i <= full ? { animationDelay: `${0.04 * (i + 1)}s` } : undefined} />)}
     </div>
   );
@@ -130,12 +130,12 @@ export default function VerdictPanel({
   const whatIf = scoreIfResolved(checks.filter((c) => !ignore.includes(c.id)), { ignore });
   const advice =
     verdict.level === "recommended"
-      ? `Spoluprácu odporúčame – v sledovaných registroch nie sú negatívne záznamy${nWarn ? "; upozornenia vpravo si overte" : ""}.`
+      ? `V dostupných záznamoch sledovaných registrov nie sú negatívne zistenia${nWarn ? "; upozornenia vpravo si overte" : ""}. O spolupráci rozhodujete vy.`
       : verdict.level === "caution"
-        ? `Spolupráca je možná – podmieňte ju vysvetlením zistení vpravo.${capFinding ? ` Verdikt obmedzuje: ${splitFinding(capFinding.text).title.toLowerCase()}.` : missing ? ` Do „Odporúčame“ ${plural(missing, "chýba", "chýbajú", "chýba")} ${missing} ${plural(missing, "bod", "body", "bodov")}.` : ""}`
+        ? `V záznamoch sú zistenia na posúdenie – vysvetlenie zistení vpravo si môžete vyžiadať od partnera.${capFinding ? ` Verdikt obmedzuje: ${splitFinding(capFinding.text).title.toLowerCase()}.` : missing ? ` Do „Bez rizikových zistení“ ${plural(missing, "chýba", "chýbajú", "chýba")} ${missing} ${plural(missing, "bod", "body", "bodov")}.` : ""}`
         : nCrit
-          ? "Spoluprácu neodporúčame – zistený závažný negatívny záznam. Pred obchodom sa poraďte s advokátom."
-          : "Spoluprácu neodporúčame – zistenia spolu prekročili hranicu rizika.";
+          ? "V dostupných záznamoch je závažný negatívny záznam. Pred rozhodnutím o obchode sa poraďte s advokátom."
+          : "Zistenia v dostupných záznamoch spolu prekročili hranicu rizika. O spolupráci rozhodujete vy.";
 
   return (
     <section className={`card vpanel ${verdict.level}`}>
@@ -180,7 +180,7 @@ export default function VerdictPanel({
             <div className="vp-ticks">
               <span>0</span>
               <span style={{ left: `${T_CAUTION}%` }}>{T_CAUTION} S výhradou</span>
-              <span style={{ left: `${T_RECOMMENDED}%` }}>{T_RECOMMENDED} Odporúčame</span>
+              <span style={{ left: `${T_RECOMMENDED}%` }}>{T_RECOMMENDED} Bez rizikových zistení</span>
             </div>
           </div>
           <div className="vp-verdict">

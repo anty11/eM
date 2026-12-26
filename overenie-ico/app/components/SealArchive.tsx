@@ -5,9 +5,9 @@ import { withOrg } from "./org";
 import type { ArchiveEntry } from "@/lib/seal";
 
 const VERDICT: Record<string, { short: string; cls: string }> = {
-  recommended: { short: "Odporúčame", cls: "s-ok" },
+  recommended: { short: "Bez rizikových zistení", cls: "s-ok" },
   caution: { short: "S výhradou", cls: "s-warning" },
-  not_recommended: { short: "Neodporúčame", cls: "s-critical" },
+  not_recommended: { short: "Rizikové zistenia", cls: "s-critical" },
 };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" });
 

@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.19.1** – hodnotenie bez odporúčaní (súlad s VOP): „Odporúčame“ → „Bez rizikových zistení“, „Neodporúčame“ →
+  „Rizikové zistenia“ (v protokole „… – v dostupných záznamoch“, „S VÝHRADOU – zistenia na posúdenie“); texty panelu výsledku
+  bez „spoluprácu (ne)odporúčame“ – „O spolupráci rozhodujete vy“; poznámka protokolu: hodnotenie nie je záväzné ani stanoviskom
+  prevádzkovateľa, o obchodnom vzťahu rozhoduje výlučne používateľ. Úroveň verdiktu (`recommended`…) a body sa nemenia; staré
+  zapečatené protokoly ostávajú s pôvodným textom.
 - **v2.19.0** – české firmy cez ARES (obchodný register ČR, MF ČR, bezplatne): AML – česká materská spoločnosť slovenského klienta
   → spoločníci o úroveň nižšie, návrh KUV a preverenie týchto osôb v sankciách a PEP (namiesto „vlastníkov zistite z dokladov“);
   AML klient – česká právnická osoba (prepínač „česká firma (ARES)“, alebo automaticky, keď IČO slovenský register nepozná):

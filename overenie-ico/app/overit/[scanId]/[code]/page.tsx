@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Overenie protokolu", robots: { index: false, follow: false } };
 
 const VERDICT: Record<string, string> = {
-  recommended: "ODPORÚČAME – bezpečný obchodný partner",
-  caution: "S VÝHRADOU – zvýšená opatrnosť",
-  not_recommended: "NEODPORÚČAME – rizikový subjekt",
+  recommended: "BEZ RIZIKOVÝCH ZISTENÍ – v dostupných záznamoch",
+  caution: "S VÝHRADOU – zistenia na posúdenie",
+  not_recommended: "RIZIKOVÉ ZISTENIA – v dostupných záznamoch",
 };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "long", timeStyle: "medium", timeZone: "Europe/Bratislava" });
 

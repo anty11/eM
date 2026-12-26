@@ -18,7 +18,7 @@ export default function IndicatorsCard({ deal, onChange }: { deal: DealInput; on
       <h2>Indikátory rizikovosti obchodu</h2>
       <p className="hint no-print" style={{ marginTop: 0 }}>
         Posúďte podľa priebehu rokovania – z registrov sa tieto okolnosti zistiť nedajú. Potvrdený indikátor znižuje skóre o uvedený počet bodov;
-        závažné indikátory (označené) znamenajú verdikt „Neodporúčame“. Posúdených {answered} z {INDICATORS.length}
+        závažné indikátory (označené) znamenajú hodnotenie „Rizikové zistenia“. Posúdených {answered} z {INDICATORS.length}
         {found.length ? `, potvrdených ${found.length} (vplyv na skóre −${impact} b.)` : ""}.
       </p>
       {/* tlač: jeden riadok na indikátor (bez nápovedy), pri žiadnom posúdení jedna veta – protokol ostane na 2 stranách */}

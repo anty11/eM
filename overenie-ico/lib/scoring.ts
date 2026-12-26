@@ -6,9 +6,9 @@ export type ManualAnswers = Record<string, ManualAnswer | undefined>;
 export type ManualNotes = Record<string, string | undefined>;
 
 export const LEVEL_LABEL = {
-  recommended: "ODPORÚČAME – bezpečný obchodný partner",
-  caution: "S VÝHRADOU – zvýšená opatrnosť",
-  not_recommended: "NEODPORÚČAME – rizikový subjekt",
+  recommended: "BEZ RIZIKOVÝCH ZISTENÍ – v dostupných záznamoch",
+  caution: "S VÝHRADOU – zistenia na posúdenie",
+  not_recommended: "RIZIKOVÉ ZISTENIA – v dostupných záznamoch",
 } as const;
 
 /**

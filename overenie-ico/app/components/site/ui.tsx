@@ -101,7 +101,7 @@ export function ProtocolPreview() {
       <div className="n-score">
         <div className="n-score-top">
           <div className="n-score-num"><b>84</b><span>zo 100</span></div>
-          <div className="n-score-lvl"><span className="n-pill caution">S výhradou</span><span className="n-gap">Do „Odporúčame“ chýba 1 bod.</span></div>
+          <div className="n-score-lvl"><span className="n-pill caution">S výhradou</span><span className="n-gap">Do „Bez rizikových zistení“ chýba 1 bod.</span></div>
         </div>
         <SegBar score={84} />
         <div className="n-ai"><small>✦ Zhrnutie</small><p>Spolupráca je možná. Pred podpisom si vyžiadajte závierku za rok 2025.</p></div>

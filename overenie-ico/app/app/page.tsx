@@ -605,7 +605,7 @@ export default function Page() {
           <p>
             {lawyer
               ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Čo nie je verejne dostupné, aplikácia ponúkne poverenému zamestnancovi na manuálne overenie s odkazom na register. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
-              : "Zadajte IČO a do pol minúty uvidíte, či je spoločnosť bezpečný partner: obchodný register, dane a DPH, poisťovne, konkurzy, závierky aj médiá. Výsledok si uložíte ako PDF."}
+              : "Zadajte IČO a do pol minúty uvidíte, čo o spoločnosti uvádzajú verejné registre: obchodný register, dane a DPH, poisťovne, konkurzy, závierky aj médiá. Výsledok si uložíte ako PDF."}
           </p>
           {me?.role === "admin" && !selectedOrg() && (
             <div className="err" style={{ marginBottom: 12 }}>Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete – preverenie sa zapíše do jej databázy a protokolu.</div>
@@ -957,7 +957,7 @@ export default function Page() {
                     )}
                     {c.findings.filter((f) => f.ask).map((f, i) => (
                       <div key={`ask-${i}`} className="ask-box no-print">
-                        <div><b>Odporúčame:</b> {f.ask}</div>
+                        <div><b>Otázka na partnera:</b> {f.ask}</div>
                         <input
                           className="manual-note"
                           value={replies[c.id] || ""}
@@ -1117,8 +1117,9 @@ export default function Page() {
               </section>
             )}
             <p className="disclaimer">
-              Hodnotenie je automatizovaný súhrn údajov z verejných registrov k uvedenému času preverenia a nenahrádza právne
-              posúdenie. Údaje v registroch môžu byť oneskorené{lawyer ? "; kontroly označené ako manuálne je potrebné overiť priamo v zdroji" : ""}.
+              Hodnotenie je automatizovaný súhrn záznamov dostupných vo verejných registroch k uvedenému času preverenia. Nie je
+              záväzné, nie je odporúčaním ani stanoviskom prevádzkovateľa a nenahrádza právne posúdenie – o obchodnom vzťahu rozhoduje
+              výlučne používateľ bez ohľadu na výsledok. Údaje v registroch môžu byť oneskorené{lawyer ? "; kontroly označené ako manuálne je potrebné overiť priamo v zdroji" : ""}.
               Zdroje: RPO (ŠÚ SR), RÚZ (MF SR), OpenData Finančnej správy SR, Sociálna poisťovňa, REPLIK a RPVS (MS SR), Google News.
             </p>
             {lawyer && showManual && openManual > 0 && (

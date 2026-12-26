@@ -45,7 +45,7 @@ interface Ev {
 }
 
 const STATUS = { active: "Aktívny", invited: "Čaká na nastavenie hesla", disabled: "Zablokovaný" };
-const VERDICT: Record<string, string> = { recommended: "Odporúčame", caution: "S výhradou", not_recommended: "Neodporúčame" };
+const VERDICT: Record<string, string> = { recommended: "Bez rizikových zistení", caution: "S výhradou", not_recommended: "Rizikové zistenia" };
 const VCLASS: Record<string, string> = { recommended: "s-ok", caution: "s-warning", not_recommended: "s-critical" };
 const TYPE: Record<string, string> = {
   scan: "Preverenie",

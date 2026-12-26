@@ -26,7 +26,7 @@ type Screening = {
 type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; docsMissing?: number; version?: number; previousId?: string; ended?: string; superseded?: boolean; partner?: { scanId: string; seq: number; score: number; verdict: string } };
 /** zapečatený protokol preverenia partnera z archívu firmy (na spoločný protokol) */
 type Sealed = { scanId: string; seq: number; sealedAt: string; ico: string; company?: string; verdict: string; score: number; stored: boolean };
-const VERDICT_SHORT: Record<string, string> = { recommended: "Odporúčame", caution: "S výhradou", not_recommended: "Neodporúčame" };
+const VERDICT_SHORT: Record<string, string> = { recommended: "Bez rizikových zistení", caution: "S výhradou", not_recommended: "Rizikové zistenia" };
 const sealedKey = (x: { scanId: string; seq: number }) => `${x.scanId}#${x.seq}`;
 type Sug = { ico: string; name: string; town?: string; address?: string; terminated?: string };
 
