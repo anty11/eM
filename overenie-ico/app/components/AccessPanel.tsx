@@ -69,11 +69,17 @@ export default function AccessPanel() {
       if (!j.diskv) throw new Error(j.error || `HTTP ${r.status}`);
       const exit = j.exitIp ? `výstupná IP ${j.exitIp}${j.exitCountry ? ` (${j.exitCountry}${j.exitOrg ? `, ${j.exitOrg}` : ""})` : ""}` : `výstupná IP neznáma${j.ipError ? ` – ${j.ipError}` : ""}`;
       const d = j.diskv.error ? `chyba ${j.diskv.error}` : `HTTP ${j.diskv.status} za ${j.diskv.ms} ms${j.diskv.title ? ` („${j.diskv.title}“)` : ""}`;
+      const tcpTxt = j.tcp ? (j.tcp.open ? `port proxy je otvorený (${j.tcp.ms} ms)` : `port proxy je nedostupný – ${j.tcp.error}`) : "";
+      const hint = j.tcp && !j.tcp.open
+        ? " Proxy na tejto adrese nebeží alebo je adresa či port nesprávny – skontrolujte zoznam proxy u poskytovateľa (adresa sa mohla zmeniť) a predplatné."
+        : j.tcp?.open && !j.exitIp
+          ? " Proxy prijíma spojenie, ale neprepúšťa požiadavky – najčastejšie nesprávne meno a heslo, overovanie cez povolené IP adresy namiesto mena a hesla, alebo vyčerpané predplatné či dátový limit."
+          : "";
       setTestMsg({
         ok: j.ok,
         text: j.ok
           ? `Proxy funguje – ${exit}; Register diskvalifikácií odpovedá: ${d}. Pri ďalšom preverení sa overí automaticky.`
-          : `Proxy ${j.proxy}: ${exit}; Register diskvalifikácií: ${d}${j.diskv.blocked ? " – stále blokované, skúste proxy so slovenskou rezidenčnou IP adresou" : ""}.`,
+          : `Proxy ${j.proxy}: ${tcpTxt ? `${tcpTxt}; ` : ""}${exit}; Register diskvalifikácií: ${d}${j.diskv.blocked ? " – stále blokované, skúste proxy so slovenskou rezidenčnou IP adresou" : ""}.${hint}`,
       });
     } catch (e) {
       setTestMsg({ ok: false, text: `Test zlyhal: ${(e as Error).message}` });

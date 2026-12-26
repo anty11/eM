@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.18.3** – test proxy v Administrácii overí aj, či je port proxy otvorený (TCP do 5 s), „Request was cancelled“ preloží na
+  „proxy neodpovedala do 15 s“ a podľa výsledku poradí: proxy nebeží / zlá adresa, alebo beží, ale neprepúšťa požiadavky
+  (meno a heslo, overovanie cez IP, predplatné).
 - **v2.18.2** – záloha FirmAPI podľa skutočnej odpovede (Diagnostika): pribudli exekúcie, konkurz / reštrukturalizácia /
   likvidácia a zrušenie registrácie DPH z úradnej moci; pri údajoch, ktoré FirmAPI označí ako staršie, upozornenie v súhrne.
 - **v2.18.1** – Dôvera a záloha FirmAPI zdieľajú jedno volanie (1 kredit na preverenie; záloha VšZP, Union, Sociálnej poisťovne,

@@ -24,9 +24,33 @@ export const POST = handler(async () => {
       const body = await r.text();
       return { status: r.status, ms: Date.now() - t0, body: body.slice(0, 4000) };
     } catch (e) {
-      return { status: 0, ms: Date.now() - t0, error: ((e as Error).cause as Error)?.message || (e as Error).message };
+      const msg = ((e as Error).cause as Error)?.message || (e as Error).message;
+      // „Request was cancelled“ = vypršal 15 s limit – proxy nič nevrátila
+      return { status: 0, ms: Date.now() - t0, error: /cancel|abort|timeout/i.test(msg) ? `proxy neodpovedala do ${Math.round((Date.now() - t0) / 1000)} s` : msg };
     }
   };
+  // je port proxy vôbec otvorený? (rozlíši „proxy nebeží / zlá adresa“ od „proxy beží, ale neprepúšťa požiadavky“)
+  const tcp = await new Promise<{ open: boolean; ms: number; error?: string }>((resolve) => {
+    const t0 = Date.now();
+    let host = "", port = 0;
+    try {
+      const u = new URL(px.url);
+      host = u.hostname;
+      port = Number(u.port) || (u.protocol === "https:" ? 443 : 80);
+    } catch {
+      return resolve({ open: false, ms: 0, error: "neplatná adresa proxy" });
+    }
+    import("node:net").then(({ connect }) => {
+      const sock = connect({ host, port });
+      const done = (r: { open: boolean; error?: string }) => {
+        sock.destroy();
+        resolve({ ...r, ms: Date.now() - t0 });
+      };
+      sock.setTimeout(5000, () => done({ open: false, error: "spojenie s proxy sa nenadviazalo do 5 s" }));
+      sock.once("connect", () => done({ open: true }));
+      sock.once("error", (e) => done({ open: false, error: (e as NodeJS.ErrnoException).code || e.message }));
+    });
+  });
   const ip = await timed("https://ipinfo.io/json");
   let exit: { ip?: string; country?: string; org?: string } = {};
   try {
@@ -44,6 +68,7 @@ export const POST = handler(async () => {
     exitCountry: exit.country,
     exitOrg: exit.org,
     ipError: ip.error,
+    tcp,
     diskv: { status: diskv.status, ms: diskv.ms, blocked, error: diskv.error, title: (diskv.body || "").match(/<title>([^<]*)/i)?.[1]?.trim() },
   });
 });
