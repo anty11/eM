@@ -20,7 +20,8 @@ export const COURTS_BASE = "https://obcan.justice.sk/pilot/api/ress-isu-service/
 export const COURTS_PAGE = "https://obcan.justice.sk/pilot/";
 const RES_KEY = "courts:res";
 const KINDS = [
-  { key: "hearings", label: "pojednávania", cands: ["pojednavanie", "pojednavania"] },
+  // overené 26. 12. 2026 z JS aplikácie Infosud (obcan.justice.sk/pilot/isu): pojednávania = `obcianPojednavania` (zoznam `obcianPojednavaniaList`)
+  { key: "hearings", label: "pojednávania", cands: ["obcianPojednavania", "pojednavanie", "pojednavania"] },
   { key: "decisions", label: "súdne rozhodnutia", cands: ["rozhodnutie", "rozhodnutia"] },
 ] as const;
 type Kind = (typeof KINDS)[number]["key"];
@@ -97,10 +98,19 @@ async function getRes(): Promise<Partial<Record<Kind, string>>> {
   return (await kv().get<Partial<Record<Kind, string>>>(RES_KEY).catch(() => null)) || {};
 }
 
+/** Obchodné meno bez právnej formy na fulltextové hľadanie („SLOVNAFT, a.s.“ → „SLOVNAFT“) – inak „a.s.“ nájde tisíce záznamov. */
+export function courtQueryName(name: string): string {
+  const core = name
+    .replace(/,?\s*(spol\.?\s*s\s*r\.?\s*o\.?|s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?|k\.?\s*s\.?|v\.?\s*o\.?\s*s\.?|š\.?\s*p\.?|družstvo|n\.?\s*o\.?|o\.?\s*z\.?)\s*$/i, "")
+    .replace(/[,\s]+$/, "")
+    .trim();
+  return core.length >= 3 ? core : name;
+}
+
 async function queryKind(kind: (typeof KINDS)[number], learned: string | undefined, name: string, ico: string) {
   const tried: string[] = [];
   for (const res of learned ? [learned, ...kind.cands.filter((c) => c !== learned)] : kind.cands) {
-    const url = `${COURTS_BASE}/${res}?query=${encodeURIComponent(name)}&page=1&size=50`;
+    const url = `${COURTS_BASE}/${res}?query=${encodeURIComponent(courtQueryName(name))}&page=1&size=50`;
     try {
       const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" }, timeoutMs: 12000 });
       const body = await r.text();

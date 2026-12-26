@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.29.4** – Súdne konania overené naostro: pojednávania sú v zdroji `obcianPojednavania` (predtým 404), rozhodnutia `rozhodnutie`
+  fungujú; hľadá sa menom bez právnej formy („SLOVNAFT“, nie „SLOVNAFT, a.s.“, ktoré našlo 1 911 záznamov). Preverenie českej firmy
+  overené naostro (Asseco Central Europe, a.s. – 7/7 zdrojov).
 - **v2.29.3** – Proxy Webshare (Frankfurt) funguje – register diskvalifikácií HTTP 200. Exekúcie: naučené API `rpve-be/poverenie/po?ico=…`
   vracia pri prázdnom výsledku **HTTP 204** – teraz sa to berie ako „bez poverenia“ (predtým zbytočne prehliadač ~13 s). Diagnostika
   „Súdne konania“: názvy zdrojov priamo z JS balíka aplikácie Infosud, pokusné dopyty a výsledok kontroly.

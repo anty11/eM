@@ -360,6 +360,11 @@ export const GET = handler(async (req) => {
           for (const src of scripts) {
             const js = await (await fetchWithTimeout(src, { timeoutMs: 15000 })).text().catch(() => "");
             for (const m of js.matchAll(/ress-isu-service\/v1\/([A-Za-z_-]+)/g)) found.add(m[1]);
+            // okolie volaní (parametre zoradenia a filtrov) – na doladenie dopytu
+            for (const kw of ["obcianPojednavania", "rozhodnutie?", "sortProperty", "sort="]) {
+              let i = js.indexOf(kw);
+              for (let n = 0; i >= 0 && n < 2; n++, i = js.indexOf(kw, i + kw.length)) ((result.jsSnippets ||= []) as string[]).push(js.slice(Math.max(0, i - 200), i + 300));
+            }
             for (const m of js.matchAll(/["'`]\/(pojednavani[ea]?|rozhodnuti[ea]?|[a-z]*[Pp]ojednav[A-Za-z]*|[a-z]*[Rr]ozhodnut[A-Za-z]*)["'`?]/g)) found.add(m[1]);
           }
         } catch (e) {

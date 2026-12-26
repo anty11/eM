@@ -1,7 +1,7 @@
 /** Súdne konania (Infosud: pojednávania, rozhodnutia), spôsob konania z ORSR a prechod API RPO na novú adresu. Spustenie: npm test */
 import assert from "node:assert/strict";
 import { kv, useMemoryKV } from "../lib/auth/kv";
-import { checkCourts, describeCourtItem, judgeCourtJson } from "../lib/sources/courts";
+import { checkCourts, courtQueryName, describeCourtItem, judgeCourtJson } from "../lib/sources/courts";
 import { actingText } from "../lib/sources/orsr";
 import { resetRpoHost, rpoBases, rpoJson, RPO_NEW, RPO_OLD } from "../lib/sources/rpoHost";
 import type { Ctx } from "../lib/types";
@@ -11,6 +11,9 @@ async function main() {
   process.env.BROWSER_DISABLED = "1";
 
   // 1) popis záznamu a vyhodnotenie odpovede
+  assert.equal(courtQueryName("SLOVNAFT, a.s."), "SLOVNAFT");
+  assert.equal(courtQueryName("URBAN & PARTNERS s.r.o."), "URBAN & PARTNERS");
+  assert.equal(courtQueryName("Ukážka, spol. s r. o."), "Ukážka");
   const it = describeCourtItem({ datumPojednavania: "2027-02-10T09:00:00", sud: { nazov: "Okresný súd Bratislava I" }, spisovaZnacka: "12Cb/45/2026", predmet: "o zaplatenie 12 000 €", forma: "Pojednávanie" });
   assert.equal(it.date, "2027-02-10");
   assert.match(it.text, /10\. 2\. 2027 – Okresný súd Bratislava I – sp\. zn\. 12Cb\/45\/2026 – Pojednávanie – predmet: o zaplatenie/);
@@ -42,7 +45,8 @@ async function main() {
   assert.equal(c.findings.reduce((s, f) => s + f.penalty, 0), 0, "účasť v konaní nemá body");
   assert.ok(c.findings.some((f) => /Vytýčené pojednávania \(1\)/.test(f.text) && f.ask), c.findings.map((f) => f.text).join(" | "));
   assert.deepEqual(await kv().get("courts:res"), { hearings: "pojednavania", decisions: "rozhodnutie" });
-  assert.ok(urls.some((u) => u.includes("query=URBAN%20%26%20PARTNERS%20s.r.o.")), "hľadá sa celým obchodným menom");
+  assert.ok(urls.some((u) => u.includes("query=URBAN%20%26%20PARTNERS&")), "hľadá sa obchodným menom bez právnej formy");
+  assert.ok(urls.some((u) => u.includes("/v1/obcianPojednavania?")), "najprv názov zdroja z aplikácie Infosud");
 
   // 3) zdroj nedostupný → manuálne s dôvodom
   globalThis.fetch = (async () => {
