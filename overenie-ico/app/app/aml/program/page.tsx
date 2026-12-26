@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Header, { useMe } from "../../../components/Header";
+import { withOrg } from "../../../components/org";
+import { NOO_FORMS, TRAINING_KIND, type NooReport, type ProgramSettings, type Training } from "@/lib/aml/program";
+
+const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
+const RISK: Record<string, string> = { low: "nízke", medium: "stredné", high: "vysoké" };
+const EXEC: Record<string, string> = { yes: "vykonaný", no: "nevykonaný", ongoing: "prebieha" };
+
+/**
+ * Program vlastnej činnosti (§ 20), odborná príprava zamestnancov a interné hlásenia neobvyklých obchodných operácií.
+ * Interné hlásenia vidí len oznamovateľ a určená osoba / zástupca.
+ */
+export default function AmlProgramPage() {
+  const me = useMe();
+  const [data, setData] = useState<{ program: ProgramSettings; trainings: Training[]; training: { last?: string; due: boolean; dueDate?: string }; noo: { items: NooReport[]; designated: boolean; total: number } } | null>(null);
+  const [err, setErr] = useState("");
+  const [msg, setMsg] = useState("");
+  const [p, setP] = useState<ProgramSettings>({});
+  const [tr, setTr] = useState({ date: new Date().toISOString().slice(0, 10), kind: "annual", lecturer: "", topics: "Osnova podľa programu, body 1 – 8", durationMin: "90", participants: "" });
+  const [noo, setNoo] = useState({ client: "", clientId: "", deal: "", forms: [] as number[], suspicion: "", executed: "ongoing", attachments: "", recordId: "" });
+  const [dec, setDec] = useState<Record<string, { verdict: string; reason: string; delayed: string; fsjSentAt: string; fsjRef: string; nextSteps: string }>>({});
+
+  const load = () =>
+    fetch(withOrg("/api/aml/program"))
+      .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setData(j); setP(j.program || {}); })
+      .catch((e) => setErr(e.message));
+  useEffect(() => { if (me) load(); }, [me]);
+
+  async function post(body: Record<string, unknown>, ok: string) {
+    setErr(""); setMsg("");
+    const x = await fetch(withOrg("/api/aml/program"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await x.json().catch(() => ({}));
+    if (!x.ok) { setErr(j.error || `Chyba ${x.status}`); return false; }
+    setMsg(ok); await load(); return true;
+  }
+  const setPerson = (k: "designated" | "deputy", f: "name" | "email" | "role", v: string) => setP((x) => ({ ...x, [k]: { ...(x[k] || { name: "" }), [f]: v } }));
+  const field = (label: string, k: keyof ProgramSettings, type = "text", ph = "") => (
+    <div className="field"><label>{label}</label><input type={type} value={(p[k] as string) || ""} placeholder={ph} onChange={(e) => setP({ ...p, [k]: e.target.value })} /></div>
+  );
+
+  if (!me || (!data && !err)) return (<><Header me={me} active="aml" /><main className="wrap"><p className="hint">Načítavam…</p></main></>);
+  return (
+    <>
+      <Header me={me} active="aml" />
+      <main className="wrap aml-prog">
+        <div className="no-print aml-doc-actions">
+          <a href="/app/aml" className="btn ghost">← AML preverenie</a>
+        </div>
+        <h1 style={{ margin: "8px 0 4px" }}>Program, školenia a hlásenia</h1>
+        <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny, ktorú pred použitím posúdi advokát.</p>
+        {err && <div className="err">{err}</div>}
+        {msg && <div className="ok-msg">{msg}</div>}
+
+        {data && (
+          <>
+            <section className="card">
+              <h2>1. Program vlastnej činnosti</h2>
+              <p className="hint">{data.program.updatedAt ? `Naposledy upravil ${data.program.updatedBy} ${d(data.program.updatedAt)}.` : "Program zatiaľ nie je vyplnený."} {data.program.reviewDate && data.program.reviewDate < new Date().toISOString().slice(0, 10) ? "Termín revízie hodnotenia rizík uplynul." : ""}</p>
+              <div className="aml-grid">
+                {field("Obchodné meno povinnej osoby", "orgName", "text", me.orgName || "")}
+                {field("IČO", "ico")}
+                {field("Sídlo", "address")}
+                {field("Štatutárny orgán (zodpovedá za program)", "statutory")}
+              </div>
+              <div className="field"><label>Činnosť, pri ktorej je firma povinnou osobou (§ 5)</label><textarea value={p.activity || ""} onChange={(e) => setP({ ...p, activity: e.target.value })} placeholder="napr. poskytovanie právnych služieb pri prevodoch nehnuteľností a obchodných podielov" /></div>
+              <div className="aml-grid">
+                <div className="field"><label>Určená osoba – meno</label><input value={p.designated?.name || ""} onChange={(e) => setPerson("designated", "name", e.target.value)} /></div>
+                <div className="field"><label>Určená osoba – e-mail (prihlásenie)</label><input type="email" value={p.designated?.email || ""} onChange={(e) => setPerson("designated", "email", e.target.value)} /></div>
+                <div className="field"><label>Určená osoba – funkcia a kontakt</label><input value={p.designated?.role || ""} onChange={(e) => setPerson("designated", "role", e.target.value)} /></div>
+                <div className="field"><label>Zástupca – meno</label><input value={p.deputy?.name || ""} onChange={(e) => setPerson("deputy", "name", e.target.value)} /></div>
+                <div className="field"><label>Zástupca – e-mail</label><input type="email" value={p.deputy?.email || ""} onChange={(e) => setPerson("deputy", "email", e.target.value)} /></div>
+                <div className="field"><label>Lektor odbornej prípravy</label><input value={p.trainer || ""} onChange={(e) => setP({ ...p, trainer: e.target.value })} /></div>
+              </div>
+              <div className="aml-grid">
+                <div className="field"><label>Celkové riziko činnosti (hodnotenie rizík § 20a)</label>
+                  <select value={p.riskLevel || ""} onChange={(e) => setP({ ...p, riskLevel: (e.target.value || undefined) as ProgramSettings["riskLevel"] })}>
+                    <option value="">– nevyplnené –</option><option value="low">nízke</option><option value="medium">stredné</option><option value="high">vysoké</option>
+                  </select>
+                </div>
+                {field("Ďalšia revízia hodnotenia rizík", "reviewDate", "date")}
+                {field("Verzia programu", "version", "text", "1.0")}
+                {field("Účinnosť od", "effectiveFrom", "date")}
+                {field("Schválil (meno, funkcia)", "approvedBy")}
+                {field("Dátum schválenia", "approvedAt", "date")}
+              </div>
+              <div className="field"><label>Odôvodnenie hodnotenia rizík</label><textarea value={p.riskNote || ""} onChange={(e) => setP({ ...p, riskNote: e.target.value })} /></div>
+              <div className="field"><label>Miesto a spôsob uchovávania údajov</label><input value={p.storage || ""} placeholder="aplikácia Obozretne (záznamy AML s prílohami a odtlačkom); listinné doklady v sídle" onChange={(e) => setP({ ...p, storage: e.target.value })} /></div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button className="btn" onClick={() => post({ action: "program", program: p }, "Program je uložený.")}>Uložiť program</button>
+                <a className="btn ghost" href="/app/aml/program/pvc">Vytlačiť program vlastnej činnosti</a>
+              </div>
+            </section>
+
+            <section className="card">
+              <h2>2. Odborná príprava zamestnancov</h2>
+              <p className={data.training.due ? "err" : "hint"}>
+                {data.training.last ? `Posledná odborná príprava ${d(data.training.last)}; ďalšia najneskôr ${d(data.training.dueDate)}.` : "Zatiaľ nie je zaznamenaná žiadna odborná príprava."}
+                {data.training.due ? " Ročná odborná príprava je po termíne – naplánujte ju." : ""} Zamestnanci v styku s klientmi ju absolvujú pred zaradením na prácu a najmenej raz za kalendárny rok.
+              </p>
+              {data.trainings.length > 0 && (
+                <table className="mini"><thead><tr><th>Dátum</th><th>Druh</th><th>Lektor</th><th>Účastníci</th><th /></tr></thead><tbody>
+                  {data.trainings.map((t) => <tr key={t.id}><td>{d(t.date)}</td><td>{TRAINING_KIND[t.kind]}</td><td>{t.lecturer}</td><td>{t.participants.length}</td><td><a href={`/app/aml/program/skolenie/${t.id}`}>Záznam na tlač</a></td></tr>)}
+                </tbody></table>
+              )}
+              <h3 style={{ marginTop: 16 }}>Zapísať odbornú prípravu</h3>
+              <div className="aml-grid">
+                <div className="field"><label>Dátum</label><input type="date" value={tr.date} onChange={(e) => setTr({ ...tr, date: e.target.value })} /></div>
+                <div className="field"><label>Druh</label><select value={tr.kind} onChange={(e) => setTr({ ...tr, kind: e.target.value })}>{Object.entries(TRAINING_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div className="field"><label>Lektor</label><input value={tr.lecturer} placeholder={p.trainer || ""} onChange={(e) => setTr({ ...tr, lecturer: e.target.value })} /></div>
+                <div className="field"><label>Trvanie (min)</label><input type="number" value={tr.durationMin} onChange={(e) => setTr({ ...tr, durationMin: e.target.value })} /></div>
+              </div>
+              <div className="field"><label>Obsah</label><input value={tr.topics} onChange={(e) => setTr({ ...tr, topics: e.target.value })} /></div>
+              <div className="field"><label>Účastníci – jeden na riadok: meno; funkcia; výsledok testu</label><textarea value={tr.participants} placeholder={"Mária Nováková; asistentka; 90 %\nPeter Malý; advokátsky koncipient; 85 %"} onChange={(e) => setTr({ ...tr, participants: e.target.value })} /></div>
+              <button className="btn" onClick={async () => {
+                const participants = tr.participants.split("\n").map((l) => l.split(";").map((x) => x.trim())).filter((x) => x[0]).map(([name, role, result]) => ({ name, role, result }));
+                if (await post({ action: "training", training: { ...tr, lecturer: tr.lecturer || p.trainer, participants } }, "Odborná príprava je zapísaná.")) setTr((x) => ({ ...x, participants: "" }));
+              }}>Zapísať</button>
+            </section>
+
+            <section className="card">
+              <h2>3. Interné hlásenia neobvyklých obchodných operácií</h2>
+              <p className="hint">
+                {data.program.designated ? <>Hlásenie dostane určená osoba <b>{data.program.designated.name}</b>{data.program.deputy ? <> (zástupca {data.program.deputy.name})</> : null}. </> : <><b>Najprv v programe nastavte určenú osobu</b> – inak hlásenie nikto neposúdi. </>}
+                Hlásenia vidí len oznamovateľ a určená osoba. Klienta ani tretie osoby o hlásení neinformujte (§ 18).
+                {data.noo.designated ? ` Ste určená osoba – vidíte všetky hlásenia (${data.noo.total}).` : ""}
+              </p>
+              {data.noo.items.length > 0 && (
+                <table className="mini"><thead><tr><th>Číslo</th><th>Podané</th><th>Klient</th><th>Oznamovateľ</th><th>Stav</th><th /></tr></thead><tbody>
+                  {data.noo.items.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.id}</td><td>{d(r.createdAt)}</td><td>{r.client}</td><td>{r.reporter.name}</td>
+                      <td>{r.decision ? (r.decision.verdict === "report" ? `nahlásiť FSJ (${d(r.decision.at)})` : `nenahlásiť (${d(r.decision.at)})`) : "čaká na určenú osobu"}</td>
+                      <td><a href={`/app/aml/program/noo/${r.id}`}>Detail / tlač</a></td>
+                    </tr>
+                  ))}
+                </tbody></table>
+              )}
+              {data.noo.designated && data.noo.items.filter((r) => !r.decision).map((r) => {
+                const v = dec[r.id] || { verdict: "", reason: "", delayed: "", fsjSentAt: "", fsjRef: "", nextSteps: "" };
+                const set = (k: keyof typeof v, val: string) => setDec((x) => ({ ...x, [r.id]: { ...v, [k]: val } }));
+                return (
+                  <div key={r.id} className="card inner">
+                    <h3>Rozhodnutie k {r.id} – {r.client}</h3>
+                    <p className="hint">{r.deal} · {EXEC[r.executed]} · {r.forms.map((i) => NOO_FORMS[i]).join("; ")}{r.suspicion ? ` · ${r.suspicion}` : ""}</p>
+                    <div className="aml-grid">
+                      <div className="field"><label>Rozhodnutie</label><select value={v.verdict} onChange={(e) => set("verdict", e.target.value)}><option value="">– vyberte –</option><option value="report">nahlásiť FSJ</option><option value="no_report">nenahlásiť</option></select></div>
+                      <div className="field"><label>Zdržanie operácie (od – do)</label><input value={v.delayed} onChange={(e) => set("delayed", e.target.value)} /></div>
+                      <div className="field"><label>Odoslané FSJ dňa</label><input type="date" value={v.fsjSentAt} onChange={(e) => set("fsjSentAt", e.target.value)} /></div>
+                      <div className="field"><label>Číslo podania</label><input value={v.fsjRef} onChange={(e) => set("fsjRef", e.target.value)} /></div>
+                    </div>
+                    <div className="field"><label>Odôvodnenie</label><textarea value={v.reason} onChange={(e) => set("reason", e.target.value)} /></div>
+                    <div className="field"><label>Ďalšie kroky</label><input value={v.nextSteps} placeholder="napr. ukončenie vzťahu, zvýšená starostlivosť" onChange={(e) => set("nextSteps", e.target.value)} /></div>
+                    <button className="btn" onClick={() => post({ action: "decide", id: r.id, decision: v }, "Rozhodnutie je zapísané.")}>Zapísať rozhodnutie</button>
+                  </div>
+                );
+              })}
+              <h3 style={{ marginTop: 16 }}>Podať interné hlásenie</h3>
+              <div className="aml-grid">
+                <div className="field"><label>Klient (meno / obchodné meno)</label><input value={noo.client} onChange={(e) => setNoo({ ...noo, client: e.target.value })} /></div>
+                <div className="field"><label>IČO alebo dátum narodenia</label><input value={noo.clientId} onChange={(e) => setNoo({ ...noo, clientId: e.target.value })} /></div>
+                <div className="field"><label>Obchod bol</label><select value={noo.executed} onChange={(e) => setNoo({ ...noo, executed: e.target.value })}>{Object.entries(EXEC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div className="field"><label>Číslo záznamu AML (nepovinné)</label><input value={noo.recordId} placeholder="AML-…" onChange={(e) => setNoo({ ...noo, recordId: e.target.value })} /></div>
+              </div>
+              <div className="field"><label>Obchod (predmet, hodnota, mena, spôsob platby, dátum)</label><textarea value={noo.deal} onChange={(e) => setNoo({ ...noo, deal: e.target.value })} /></div>
+              <div className="field"><label>Čo vzbudilo podozrenie</label>
+                <div className="noo-forms">{NOO_FORMS.map((f, i) => (
+                  <label key={i} className="check-row"><input type="checkbox" checked={noo.forms.includes(i)} onChange={(e) => setNoo({ ...noo, forms: e.target.checked ? [...noo.forms, i] : noo.forms.filter((x) => x !== i) })} /><span>{f}</span></label>
+                ))}</div>
+                <textarea value={noo.suspicion} placeholder="Okolnosti, ktoré vzbudili podozrenie" onChange={(e) => setNoo({ ...noo, suspicion: e.target.value })} />
+              </div>
+              <div className="field"><label>Prílohy (doklady, záznam AML, protokol preverenia)</label><input value={noo.attachments} onChange={(e) => setNoo({ ...noo, attachments: e.target.value })} /></div>
+              <button className="btn" onClick={async () => { if (await post({ action: "noo", noo }, "Hlásenie je podané určenej osobe.")) setNoo({ client: "", clientId: "", deal: "", forms: [], suspicion: "", executed: "ongoing", attachments: "", recordId: "" }); }}>Podať hlásenie určenej osobe</button>
+              <p className="hint">Rozhodnutie o nahlásení Finančnej spravodajskej jednotke robí určená osoba; hlásenie FSJ sa podáva bez zbytočného odkladu podľa jej aktuálnych pokynov.</p>
+            </section>
+            <p className="hint">Celkové riziko činnosti: {p.riskLevel ? RISK[p.riskLevel] : "nevyplnené"}.</p>
+          </>
+        )}
+      </main>
+    </>
+  );
+}

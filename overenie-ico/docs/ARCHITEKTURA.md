@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.23.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.24.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -186,7 +186,7 @@ záznamu). Ďalej v dotazníku: platnosť dokladu totožnosti, zjednodušená st
 
 **Prílohy AML (doklady do spisu)** – `lib/aml/files.ts`, Vercel Blob `e-m-blob` v režime **Private** (balík `@vercel/blob`, OIDC):
 `POST /api/aml/files` (multipart: `scope` = číslo preverenia / záznamu, `doc` = kľúč dokladu, `file`; PDF, JPG, PNG, WEBP, HEIC, ASiC, P7M,
-najviac 4 MB – limit tela funkcie Vercel 4,5 MB) uloží súbor pod `aml/<firma>/<číslo>/<doklad>/<sha256[0..16]>-<názov>` a do registra
+najviac 25 MB; nad 3,5 MB po častiach – limit tela funkcie Vercel 4,5 MB) uloží súbor pod `aml/<firma>/<číslo>/<doklad>/<sha256[0..16]>-<názov>` a do registra
 `aml:file:<cesta>` (firma, SHA-256). Pri uložení záznamu `sanitizeDocs` prijme len súbory, ktoré firma nahrala a sedí odtlačok
 (`verifyFile`) – odtlačky príloh sú v odtlačku záznamu. Po uložení sa doklady dopĺňajú ako **dodatočné prílohy** (`aml:extra:<firma>:<id>`,
 záznam sa nemení; počet chýbajúcich v zozname `aml:docsfix:<firma>`). `GET /api/aml/files?path=…` vydá súbor len firme, ktorej patrí
@@ -444,6 +444,7 @@ flowchart LR
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
 | `backup.test.ts` | záloha posledného úspešného výsledku registra (`lib/backup.ts`): čo sa ukladá, vek, doplnenie profilu, výnimky (sankcie, PEP, AML), vypnutie; platená záloha FirmAPI (`firmapiFallback.ts`): jedno volanie na preverenie, mapovanie dlžníkov / indexu / DPH / RPO, 403 → len stav dlžníka, mesačný strop, vypnutie; v `offline.test.ts` výpadok FS a RÚZ → výsledok zo zálohy, spätné preverenie bez zálohy |
+| `program.test.ts` | program vlastnej činnosti (`lib/aml/program.ts`: určená osoba s e-mailom, oddelenie firiem), odborná príprava (povinné polia, stav ročného školenia), interné hlásenia NOO (vidí len oznamovateľ a určená osoba / zástupca, rozhoduje len určená osoba, odôvodnenie) |
 | `courts.test.ts` | súdne konania: popis záznamu, zhoda podľa obchodného mena/IČO, skúšanie názvu zdroja a jeho zapamätanie, zlyhanie → manuálne; spôsob konania z ORSR (`actingText`); prechod API RPO na `rpoapi.minv.sk` k 1. 1. 2027 (`rpoHost.ts`: poradie adries, záloha pri chybe spojenia) |
 | `ares.test.ts` | ARES: parser odpovede VR (platné obchodné meno, bez vymazaných a zaniknutých členov, podiel v percentách aj zlomkom), česká matka vo vlastníckej štruktúre (nepriami spoločníci, návrh KUV), nenájdený subjekt (404) |
 | `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní), záloha DPH `vatFromIndex` pri výpadku API (len index nie starší ako 3 dni, vždy „Overiť manuálne“) |

@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.24.0** – „Program, školenia a hlásenia“ (`/app/aml/program`, odkaz z AML): nastavenia programu vlastnej činnosti (určená osoba
+  a zástupca s e-mailom, štatutár, činnosť, celkové riziko, revízia, verzia, schválenie) a tlač programu podľa šablóny s údajmi firmy;
+  záznamy o odbornej príprave (prezenčná listina na tlač, upozornenie, keď je ročná príprava po termíne); interné hlásenia NOO
+  (formy podľa šablóny, vidí ich len oznamovateľ a určená osoba / zástupca, rozhodnutie určenej osoby s odôvodnením, zdržaním a
+  odoslaním FSJ, tlač „DÔVERNÉ“). Audit bez obsahu hlásení. Text programu je návrh na posúdenie advokátom.
 - **v2.23.0** – prílohy AML do 25 MB: súbor nad 3,5 MB posiela prehliadač po častiach (limit tela požiadavky Vercelu 4,5 MB), časti sa
   dočasne uložia v Blob úložisku (`aml/<firma>/tmp/<id>/<n>`, stav `aml:upl:*` 1 h), po poslednej server súbor spojí, overí veľkosť,
   uloží s odtlačkom a dočasné časti zmaže. Typ súboru sa pri prázdnom MIME doplní podľa prípony (ASiC, P7M). Priebeh v tlačidle (%).

@@ -1,0 +1,48 @@
+/** Program vlastnej činnosti, odborná príprava a interné hlásenia NOO (dôvernosť, rozhodnutie určenej osoby). Spustenie: npm test */
+import assert from "node:assert/strict";
+import { useMemoryKV } from "../lib/auth/kv";
+import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "../lib/aml/program";
+
+async function main() {
+  useMemoryKV();
+  // program: určená osoba musí mať e-mail
+  await assert.rejects(saveProgram("org1", { designated: { name: "Eva Určená" } }, "Admin"), /e-mail/);
+  const p = await saveProgram("org1", { orgName: "Test s.r.o.", designated: { name: "Eva Určená", email: "Eva@Firma.sk" }, deputy: { name: "Ján Zástupca", email: "jan@firma.sk" }, riskLevel: "medium", reviewDate: "2027-12-31", version: "1.0", approvedAt: "neplatný" }, "Admin");
+  assert.equal(p.designated?.email, "eva@firma.sk", "e-mail malými písmenami");
+  assert.equal(p.approvedAt, undefined, "neplatný dátum sa neuloží");
+  assert.equal((await getProgram("org1")).riskLevel, "medium");
+  assert.deepEqual(await getProgram("org2"), {}, "iná firma");
+
+  // školenia: povinné polia, stav ročného školenia
+  await assert.rejects(addTraining("org1", { date: "2026-01-10", lecturer: "X", participants: [] }, "Admin"), /účastníka/);
+  assert.equal(trainingStatus([]).due, true);
+  await addTraining("org1", { date: "2025-11-01", kind: "annual", lecturer: "JUDr. Lektor", topics: "osnova", participants: [{ name: "Mária" }, { name: "" }] }, "Admin");
+  const list = await listTrainings("org1");
+  assert.equal(list[0].participants.length, 1);
+  assert.deepEqual(trainingStatus(list, new Date("2026-12-26")), { last: "2025-11-01", due: true, dueDate: "2026-11-01" });
+  assert.equal(trainingStatus(list, new Date("2026-06-01")).due, false);
+
+  // NOO: vidí oznamovateľ a určená osoba, nie iný zamestnanec; rozhoduje len určená osoba
+  await assert.rejects(createNoo("org1", { client: "Klient", deal: "" }, { email: "peter@firma.sk" }), /Opíšte obchod/);
+  const n = await createNoo("org1", { client: "Klient a.s.", deal: "kúpa nehnuteľnosti 400 000 € v hotovosti", forms: [5, 99], executed: "no" }, { email: "Peter@firma.sk", name: "Peter" });
+  assert.deepEqual(n.forms, [5], "neplatné formy sa vynechajú");
+  assert.equal((await listNoo("org1", "peter@firma.sk")).items.length, 1);
+  assert.equal((await listNoo("org1", "ina@firma.sk")).items.length, 0, "iný zamestnanec nevidí");
+  const des = await listNoo("org1", "eva@firma.sk");
+  assert.equal(des.designated, true);
+  assert.equal(des.items.length, 1);
+  assert.equal(await getNoo("org1", n.id, "ina@firma.sk"), null);
+  assert.equal(await getNoo("org2", n.id, "eva@firma.sk"), null, "iná firma");
+  await assert.rejects(decideNoo("org1", n.id, { verdict: "report", reason: "x" }, { email: "peter@firma.sk" }), /určená osoba/);
+  await assert.rejects(decideNoo("org1", n.id, { verdict: "report" }, { email: "jan@firma.sk" }), /odôvodnenie/);
+  const dd = await decideNoo("org1", n.id, { verdict: "report", reason: "hotovosť bez vysvetlenia pôvodu", fsjSentAt: "2026-12-27" }, { email: "jan@firma.sk", name: "Ján" });
+  assert.equal(dd.decision?.verdict, "report");
+  assert.equal((await getNoo("org1", n.id, "peter@firma.sk"))?.report.decision?.fsjSentAt, "2026-12-27");
+
+  console.log("OK – program vlastnej činnosti, odborná príprava, interné hlásenia NOO (dôvernosť, rozhodnutie určenej osoby).");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

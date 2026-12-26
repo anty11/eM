@@ -981,3 +981,10 @@ textarea { width: 100%; min-height: 80px; }
 @media print { .aml-verify { gap: 8px; } }
 .decl-item { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
 .decl-item:first-of-type { border-top: 0; margin-top: 0; }
+/* AML: program, školenia, interné hlásenia */
+.ok-msg { background: var(--ok-bg, #e6f4ec); color: var(--ok); border: 1px solid var(--ok); padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+.card.inner { border: 1px dashed var(--line); padding: 12px 14px; margin: 12px 0; box-shadow: none; }
+.noo-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 16px; margin-bottom: 8px; }
+.pvc-doc ol { margin: 4px 0 12px; padding-left: 20px; }
+.pvc-doc ol li { margin-bottom: 4px; }
+.pvc-doc h2 { margin-top: 14px; }
