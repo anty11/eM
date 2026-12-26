@@ -77,6 +77,26 @@ export default function LawPage() {
               väčší objem, neznámejší partner a neobvyklejšie podmienky, tým dôkladnejšie overenie. Zároveň platí, že obozretnosť treba vedieť <b>preukázať</b>:
               rozhoduje dokumentácia z času pred obchodom, nie dodatočné vysvetlenia pri kontrole.
             </p>
+            <p>
+              Najvyšší správny súd SR v rozsudku <b>sp. zn. 1Sfk/78/2023 z 22. 5. 2025</b> spresnil, že dôkazné bremeno daňového subjektu nie je absolútne:
+              požadovať možno doklady, ktoré sa uchovávajú povinne, alebo ktoré by si zadovážil a uchoval <b>primerane obozretný podnikateľ</b> – s prihliadnutím
+              na okolnosti obchodu, osobu dodávateľa, históriu vzťahu a obchodnú prax v odvetví. Osobitne sa skúma <b>totožnosť a oprávnenie osoby</b>, ktorá
+              obchod za dodávateľa uzavrela a realizovala: medzi dodávateľom na faktúre a skutočným dodávateľom musí byť preukázaná zhoda (pozri aj
+              Kemwater ProChemie, C‑154/20). Súd zároveň odlíšil túto obozretnosť od testu Kittel (či subjekt prijal všetky rozumné opatrenia proti účasti na
+              podvode) a uviedol, že § 265 a § 135a Obchodného zákonníka môžu daňové orgány použiť len ako výkladovú pomôcku.
+            </p>
+            <p>
+              V rozhodnutí <b>sp. zn. 1Sfk/5/2023 z 30. 1. 2025</b> (s odkazom na 3Sfk/131/2022, body 58 a 59) súd pomenoval dva aspekty, ktoré sú pri
+              nedbanlivostnej účasti na podvode rozhodujúce: <b>úkony vykonané pred obchodom</b>, ktoré možno očakávať od priemerného zodpovedného
+              podnikateľa, spolu s informáciami, ktoré z nich v tom čase vyplývali, a <b>vedomosť o okolnostiach obchodu</b>, ktoré mohli vyvolať podozrenie.
+              Do úvahy treba vziať aj preukázané <b>opatrenia, protiopatrenia a garancie</b>, ktoré podnikateľ prijal, aby sa do podvodného reťazca nezapojil –
+              preto je podstatný datovaný záznam o overení a o posúdení indikátorov rizika.
+            </p>
+            <p>
+              Rozsudok <b>sp. zn. 4Sfk/4/2023 z 27. 3. 2024</b> pripomína, že preverenie partnera vo verejných registroch je <b>len jednou zo zložiek</b>
+              primeranej obozretnosti, nie jedinou. Podozrenie nemusia vyvolať len záznamy v registroch, ale aj <b>mimoriadne neobvyklé obchodné podmienky
+              či okolnosti obchodu</b>. Overenie v registroch preto treba vždy doplniť posúdením samotného obchodu.
+            </p>
 
             <h2 id="rozhodnutia">4. Kľúčové rozhodnutia a ustanovenia v skratke</h2>
             <div style={{ borderBottom: "1px solid var(--b-line)", marginBottom: 18 }}>
@@ -90,6 +110,7 @@ export default function LawPage() {
             <h2 id="prax">5. Čo z toho vyplýva pre prax</h2>
             <p>Náležitá starostlivosť má v praxi tri zložky, ktoré aplikácia {PRODUCT} pokrýva:</p>
             <ul>
+              <li><b>Kto za partnera koná</b> – štatutári, spôsob konania a prokúra z obchodného registra; pri obchode si overte totožnosť osoby, ktorá rokuje a podpisuje, a jej oprávnenie (NSS SR 1Sfk/78/2023).</li>
               <li><b>Overenie v registroch pred obchodom</b> – obchodný register, registrácia pre DPH a zoznamy Finančnej správy (dlžníci, dôvody na zrušenie registrácie, index spoľahlivosti), Sociálna poisťovňa, konkurzy a likvidácie, účtovné závierky, register partnerov verejného sektora, médiá.</li>
               <li><b>Vyhodnotenie indícií</b> – záporné vlastné imanie, nepodaná závierka, čerstvá zmena konateľa či vlastníka, veľmi mladá spoločnosť, negatívne správy v médiách o spoločnosti alebo jej štatutároch.</li>
               <li><b>Posúdenie indikátorov rizika obchodu</b> podľa Bulletinu Slovenskej komory daňových poradcov 03/2024 – cena, platby v hotovosti, preprava, sprostredkovatelia, tlak na čas, zapojenie ďalších osôb; overenie účtu partnera v zozname bankových účtov Finančnej správy (§ 69 ods. 13 písm. c) ZDPH).</li>

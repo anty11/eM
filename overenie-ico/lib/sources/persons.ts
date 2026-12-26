@@ -3,7 +3,8 @@ import { fold, getJson } from "../http";
 import { kv } from "../auth/kv";
 import { isLegalEntity } from "../names";
 import { sq } from "../searchlog";
-import { classifyLegalFact, personIdent, RPO_BASE } from "./rpo";
+import { classifyLegalFact, personIdent } from "./rpo";
+import { rpoJson } from "./rpoHost";
 import { spDebtorByIco } from "./socpoist";
 import { taxDebtorQuick } from "./fs";
 import { vatHistory } from "./fsexports";
@@ -112,7 +113,7 @@ async function entityDetail(id: number, timeoutMs: number): Promise<Slim> {
   const key = `rpo:slim:${id}`;
   const hit = await kv().get<Slim>(key).catch(() => null);
   if (hit) return hit;
-  const e: any = await getJson(`${RPO_BASE}/entity/${id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs });
+  const e: any = await rpoJson(`/entity/${id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs });
   const cur = (a?: any[]): any[] => (a || []).filter((x) => !x?.validTo);
   const names = e.fullNames || [];
   const slim: Slim = {
@@ -237,9 +238,9 @@ export async function checkPersons(ctx: Ctx): Promise<CheckResult> {
       const searched = await Promise.all(
         persons.map(async (p) => {
           const np = nameParts(p)!;
-          const q = (what: string) => `${RPO_BASE}/search?${what}GivenName=${encodeURIComponent(np.given)}&${what}FamilyName=${encodeURIComponent(np.family)}`;
+          const q = (what: string) => `/search?${what}GivenName=${encodeURIComponent(np.given)}&${what}FamilyName=${encodeURIComponent(np.family)}`;
           const urls = [q("statutoryBody"), q("stakeholderPerson")];
-          const res = await Promise.all(urls.map((u) => getJson<{ results?: any[] }>(u, { timeoutMs: Math.max(3000, Math.min(12000, left())) }).then((r) => ({ u, rows: r.results || [] }), (e: Error) => ({ u, rows: null as any[] | null, error: e.message }))));
+          const res = await Promise.all(urls.map((u) => rpoJson<{ results?: any[] }>(u, { timeoutMs: Math.max(3000, Math.min(12000, left())) }).then((r) => ({ u, rows: r.results || [] }), (e: Error) => ({ u, rows: null as any[] | null, error: e.message }))));
           const byId = new Map<number, any>();
           for (const r of res) for (const row of r.rows || []) if (row?.id) byId.set(row.id, row);
           for (const r of res)

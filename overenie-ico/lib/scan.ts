@@ -9,6 +9,7 @@ import { checkInsolvency } from "./sources/insolvency";
 import { manualChecks } from "./sources/manual";
 import { checkOv } from "./sources/ov";
 import { checkExek } from "./sources/exek";
+import { checkCourts } from "./sources/courts";
 import { checkDoveraViaFirmapi } from "./sources/firmapi";
 import { getFirmapiKey } from "./access";
 import { logError } from "./errlog";
@@ -24,7 +25,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.19.1";
+export const APP_VERSION = "2.20.0";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -293,7 +294,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
 }
 
 /** Registre bez API, ktoré sa skúšajú automaticky (ostatné – CRE, Dôvera – sú vždy manuálne). */
-export const AUTO_MANUAL_IDS: readonly string[] = [...PUBLIC_QUERY_IDS, "ov", "exek", "dovera"];
+export const AUTO_MANUAL_IDS: readonly string[] = [...PUBLIC_QUERY_IDS, "ov", "exek", "courts", "dovera"];
 
 /** Manuálne registre: pokus o automatické overenie; neúspech = pôvodná manuálna kontrola. Výsledky sa hlásia priebežne. */
 export async function resolveManual(ctx: Ctx, onProgress?: (c: CheckResult) => void, fresh = false, sink?: Map<string, CheckResult>): Promise<CheckResult[]> {
@@ -341,8 +342,8 @@ export async function resolveManual(ctx: Ctx, onProgress?: (c: CheckResult) => v
             m.summary = r.summary;
             m.data = { ...(m.data || {}), ...(r.data || {}) };
           }
-        } else if (m.id === "exek") {
-          const r = await checkExek(ctx);
+        } else if (m.id === "exek" || m.id === "courts") {
+          const r = await (m.id === "exek" ? checkExek(ctx) : checkCourts(ctx));
           if (r.status !== "manual") auto = r;
           else {
             m.search = r.search;
@@ -416,6 +417,7 @@ const RUNNERS: Record<string, (c: Ctx) => Promise<CheckResult>> = {
   },
   ov: async (c) => (await checkOv(c)) || manualChecks(c).find((m) => m.id === "ov")!,
   exek: checkExek,
+  courts: checkCourts,
   dovera: async (c) => (await checkDoveraViaFirmapi(c)) || manualChecks(c).find((m) => m.id === "dovera")!,
   diskv: async (c) => (await queryPublicRegister("diskv", c)).check || manualChecks(c).find((m) => m.id === "diskv")!,
   uvo: async (c) => (await queryPublicRegister("uvo", c)).check || manualChecks(c).find((m) => m.id === "uvo")!,

@@ -69,7 +69,8 @@ export function computeVerdict(checks: CheckResult[], opts: { ignore?: string[] 
   const unverified = failed.some((c) => c.id === "rpo") || failed.length >= 3;
   const capped = !hasCritical && (findings.some((f) => f.cap === "caution") || unverified);
   if (capped) score = Math.min(score, 84);
-  const pendingManual = checks.filter((c) => (c.status === "manual" || c.status === "error") && !opts.ignore?.includes(c.id)).length;
+  // informatívne zdroje bez bodov (napr. súdne konania, penaltyIfFound 0) verdikt nedržia v stave „predbežný“
+  const pendingManual = checks.filter((c) => (c.status === "manual" || c.status === "error") && !opts.ignore?.includes(c.id) && (c.data as any)?.penaltyIfFound !== 0).length;
 
   let level: Verdict["level"] = score >= 85 ? "recommended" : score >= 60 ? "caution" : "not_recommended";
   if (hasCritical) level = "not_recommended";

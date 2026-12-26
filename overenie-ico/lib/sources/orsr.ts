@@ -18,6 +18,11 @@ export interface OrsrResult {
   registrationNumber?: string;
   /** Sekcia „Ďalšie právne skutočnosti“ aktuálneho výpisu – každý zápis s dátumom zápisu (od: …) */
   legalFacts: { text: string; since?: string }[];
+  /** „Konanie menom spoločnosti“ (spôsob konania) */
+  acting?: string;
+  /** sekcia „Prokúra“: prokuristi a text o spôsobe konania prokuristov */
+  procurators: { name: string; role: string; since?: string }[];
+  procuraActing?: string;
   url: string;
 }
 
@@ -151,6 +156,13 @@ export function orsrEntries(rows: string[] | undefined): { text: string; since?:
   return out;
 }
 
+/** Text o spôsobe konania: posledný platný zápis (zápisy sú oddelené značkou „od:“), spojený do jednej vety. */
+export function actingText(rows?: string[]): string | undefined {
+  const e = orsrEntries(rows).filter((x) => x.text.length > 10);
+  const t = e[e.length - 1]?.text.replace(/\s+/g, " ").trim();
+  return t ? t.slice(0, 600) : undefined;
+}
+
 const first = (rows?: string[]) => (rows || []).map((r) => r.replace(OD, "").trim()).find(Boolean);
 const firstOd = (rows?: string[]) => (rows || []).map((r) => r.match(OD)?.[1]).find(Boolean);
 
@@ -175,6 +187,9 @@ export function parseOrsrExtract(html: string, url: string): OrsrResult | null {
     owners: orsrPersons(sec["Spoločníci"] || sec["Akcionár"], sec["Akcionár"] ? "akcionár" : "spoločník"),
     registrationNumber: [first(sec["Oddiel"]), first(sec["Vložka číslo"] || sec["Vložka"])].filter(Boolean).join(", vložka ") || undefined,
     legalFacts: orsrEntries(sec["Ďalšie právne skutočnosti"]),
+    acting: actingText(sec["Konanie menom spoločnosti"] || sec["Konanie"]),
+    procurators: orsrPersons(sec["Prokúra"], "prokurista"),
+    procuraActing: actingText((sec["Prokúra"] || []).filter((r) => /kon[áa]|podpis/i.test(r) && r.replace(OD, "").trim().length > 40)),
     url,
   };
 }

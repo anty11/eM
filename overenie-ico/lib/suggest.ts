@@ -12,7 +12,7 @@ import { KEY_NAMES } from "./sources/fsexports";
  *    posledné slovo („urban partn“) sa hľadá bez neho a výsledky sa doplnkovo vyfiltrujú podľa začiatku slova.
  * Najprv existujúce subjekty, potom tie, ktorých meno sa začína hľadaným textom, kratšie mená skôr. Výsledok na 6 h v Redise.
  */
-const RPO = "https://api.statistics.sk/rpo/v1/search";
+import { rpoJson } from "./sources/rpoHost";
 
 export interface Suggestion {
   ico: string;
@@ -53,7 +53,7 @@ export function rankSuggestions(rows: Suggestion[], q: string, limit = 8): Sugge
 }
 
 async function rpoSearch(param: string, value: string): Promise<Suggestion[]> {
-  const j = await getJson<{ results?: any[] }>(`${RPO}?${param}=${encodeURIComponent(value)}`, { timeoutMs: 8000 });
+  const j = await rpoJson<{ results?: any[] }>(`/search?${param}=${encodeURIComponent(value)}`, { timeoutMs: 8000 });
   return (j.results || []).map(mapRpoRow).filter((x): x is Suggestion => Boolean(x));
 }
 

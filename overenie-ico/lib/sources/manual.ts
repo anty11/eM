@@ -48,6 +48,17 @@ export const MANUAL: ManualDef[] = [
     severityIfFound: "warning",
   },
   {
+    id: "courts",
+    category: "insolvency",
+    name: "Súdne konania – pojednávania a rozhodnutia",
+    source: "Ministerstvo spravodlivosti SR – pojednávania a súdne rozhodnutia (Infosud)",
+    sourceUrl: "https://obcan.justice.sk/pilot/",
+    verifyUrl: () => "https://obcan.justice.sk/pilot/",
+    note: "Automatický dopyt do zoznamu pojednávaní a súdnych rozhodnutí sa nepodaril – overte ručne podľa obchodného mena. Účasť v konaní sama osebe nie je negatívna (subjekt môže byť navrhovateľom); neverejné konania a staršie rozhodnutia zdroj neobsahuje.",
+    penaltyIfFound: 0,
+    severityIfFound: "warning",
+  },
+  {
     id: "vszp",
     category: "insurance",
     name: "Dlžníci Všeobecnej zdravotnej poisťovne",

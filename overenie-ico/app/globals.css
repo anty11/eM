@@ -970,3 +970,7 @@ textarea { width: 100%; min-height: 80px; }
 /* AML: prepínač „česká firma (ARES)“ pod poľom IČO */
 .search .cz-row { flex: 1 1 100%; font-size: 13px; color: var(--muted); margin: 0; }
 .search .cz-row input { flex: 0 0 auto; font-size: inherit; padding: 0; letter-spacing: 0; width: auto; }
+/* Identifikácia: kto za spoločnosť koná */
+.acting .src-note { color: var(--muted); font-size: 0.9em; }
+.acting .hint { margin-top: 4px; }
+@media print { .acting .hint { font-size: 7.5px; margin-top: 1px; } }

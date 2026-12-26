@@ -6,7 +6,7 @@ import { sq } from "../searchlog";
 import type { SearchLog } from "../types";
 import type { CheckResult, Ctx, Finding } from "../types";
 
-const BASE = "https://api.statistics.sk/rpo/v1";
+import { rpoBase, rpoJson } from "./rpoHost";
 
 type Valid = { validFrom?: string; validTo?: string; [k: string]: any };
 const current = <T extends Valid>(arr?: T[]): T[] => (arr || []).filter((x) => !x.validTo);
@@ -16,8 +16,8 @@ const validAt = <T extends Valid>(arr: T[] | undefined, day: string): T[] => (ar
  * Vyhľadanie v RPO so „zabezpečeným“ (hedged) opakovaním: ak prvá požiadavka neodpovie do 5 s, pošle sa druhá súbežne a použije sa
  * tá, ktorá odpovie skôr (API ŠÚ SR občas jednotlivé požiadavky zdrží). Celkový limit 18 s – predtým 2× 11 s za sebou.
  */
-async function hedgedSearch(url: string): Promise<{ results?: any[] }> {
-  const one = () => getJson<{ results?: any[] }>(url, { timeoutMs: 18000 });
+async function hedgedSearch(path: string): Promise<{ results?: any[] }> {
+  const one = () => rpoJson<{ results?: any[] }>(path, { timeoutMs: 18000 });
   return new Promise((resolve, reject) => {
     let pending = 1;
     let done = false;
@@ -55,6 +55,10 @@ function fromOrsr(ctx: Ctx, o: OrsrResult, rpoError: string) {
     registrationNumber: o.registrationNumber,
     statutory: o.statutory,
     owners: o.owners,
+    acting: o.acting,
+    actingSource: o.acting ? "ORSR" : undefined,
+    procurators: o.procurators.length ? o.procurators.map((x) => ({ name: x.name, since: x.since })) : undefined,
+    procuraActing: o.procuraActing,
   });
   const f: Finding[] = [];
   if (o.terminated) f.push({ severity: "critical", text: `Subjekt bol vymazaný z obchodného registra (${o.terminated})`, penalty: 100 });
@@ -134,7 +138,7 @@ export function personIdent(s: any): { given?: string; family?: string; residenc
   return { ...(given ? { given } : {}), ...(family ? { family } : {}), ...(residence ? { residence } : {}), ...(entity ? { entity: true } : {}) };
 }
 
-export const RPO_BASE = BASE;
+export { rpoBase, rpoJson };
 
 function fmtAddress(a: any): string {
   if (!a) return "";
@@ -171,7 +175,7 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
       let rpoSettled = false;
       let orsrP: Promise<OrsrResult | null> | null = null;
       const startOrsr = () => (orsrP ??= orsrIdentify(ctx.ico, Math.max(4000, Math.min(8000, 22000 - (Date.now() - t0)) / 2)).catch(() => null));
-      const searchP = hedgedSearch(`${BASE}/search?identifier=${ctx.ico}`).finally(() => (rpoSettled = true));
+      const searchP = hedgedSearch(`/search?identifier=${ctx.ico}`).finally(() => (rpoSettled = true));
       const timer = setTimeout(() => !rpoSettled && startOrsr(), 7000);
       let search: { results?: any[] };
       try {
@@ -212,8 +216,8 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
         {
           dataset: "Register právnických osôb (Štatistický úrad SR, API RPO)",
           queries: [
-            sq("IČO", ctx.ico, search.results?.length ?? 0, hit ? 1 : 0, `${BASE}/search?identifier=${ctx.ico}`),
-            ...(detail ? [sq("ID záznamu", String(hit?.id ?? ""), 1, 1, `${BASE}/entity/${hit?.id}?showHistoricalData=true`, detail)] : []),
+            sq("IČO", ctx.ico, search.results?.length ?? 0, hit ? 1 : 0, `${rpoBase()}/search?identifier=${ctx.ico}`),
+            ...(detail ? [sq("ID záznamu", String(hit?.id ?? ""), 1, 1, `${rpoBase()}/entity/${hit?.id}?showHistoricalData=true`, detail)] : []),
           ],
           rule: "subjekt s IČO v registri (identifikácia)",
         },
@@ -240,7 +244,7 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
       let e: any = hit;
       try {
         // výpis s históriou – v rámci zvyšku 23 s (limit kontroly je 25 s)
-        e = await getJson(`${BASE}/entity/${hit.id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs: Math.max(4000, Math.min(12000, 23000 - (Date.now() - t0))) });
+        e = await rpoJson(`/entity/${hit.id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs: Math.max(4000, Math.min(12000, 23000 - (Date.now() - t0))) });
       } catch {
         /* detail nie je nevyhnutný, pokračujeme s výsledkom vyhľadávania */
       }
@@ -317,7 +321,17 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
       const lastOwnershipChange = ownerChangeDates[ownerChangeDates.length - 1] || (ownerRows.length ? e.establishment : undefined);
       const lastStatutoryChange = statutoryChangeDates[statutoryChangeDates.length - 1] || ((e.statutoryBodies || []).length ? e.establishment : undefined);
 
+      // Konanie menom spoločnosti (RPO `authorizations`) a prokuristi (zainteresované osoby / štatutárne orgány typu „prokurista“)
+      const acting = current(e.authorizations || []).map((a: any) => String(a.value ?? "").replace(/\s+/g, " ").trim()).filter(Boolean).join(" ").slice(0, 600) || undefined;
+      const isProc = (s: any) => /prokur/.test(fold(s.stakeholderType?.value || s.statutoryBodyMember?.value || ""));
+      const procurators = [...current((e.stakeholders || []).filter(isProc)), ...current((e.statutoryBodies || []).filter(isProc))]
+        .map((s: any) => ({ name: personName(s), since: s.validFrom }))
+        .filter((x: any, i: number, arr: any[]) => x.name && arr.findIndex((y) => fold(y.name) === fold(x.name)) === i);
+
       Object.assign(ctx.profile, {
+        acting,
+        actingSource: acting ? "RPO" : undefined,
+        procurators: procurators.length ? procurators : undefined,
         name,
         formerNames: names.filter((n: any) => n.validTo).map((n: any) => n.value),
         address: fmtAddress(addr),
@@ -358,6 +372,13 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
           f.push(...extra);
           orsrNote = `${orsrFacts.length} zápisov, z toho rizikových ${extra.filter((x) => x.severity !== "info").length}`;
         } else orsrNote = "ORSR neodpovedal – sekcia sa neoverila";
+      }
+      // spôsob konania nie je v RPO → výpis ORSR (ten istý dopyt ako krížová kontrola; ak už prebehol, je okamžite)
+      if (!acting && !ctx.asOf && Date.now() - t0 < 20000) {
+        const o = await Promise.race([startOrsr(), new Promise<null>((res) => setTimeout(() => res(null), Math.max(1500, Math.min(5000, 22500 - (Date.now() - t0)))))]);
+        if (o?.acting) Object.assign(ctx.profile, { acting: o.acting, actingSource: "ORSR" });
+        if (o && !procurators.length && o.procurators.length) ctx.profile.procurators = o.procurators.map((x) => ({ name: x.name, since: x.since }));
+        if (o?.procuraActing) ctx.profile.procuraActing = o.procuraActing;
       }
       const dissolution = [...facts, ...(orsrFacts || [])].filter((t) => classifyLegalFact(t) === "dissolution");
 

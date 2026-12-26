@@ -840,6 +840,14 @@ export default function Page() {
                   <dt>Štatutárny orgán</dt>
                   <dd>{p.statutory?.length ? p.statutory.map((s) => `${s.name} (${s.role}${s.since ? `, od ${s.since}` : ""})`).join("; ") : "–"}</dd>
                 </div>
+                <div style={{ gridColumn: "1 / -1" }} className="acting">
+                  <dt>Kto za spoločnosť koná a podpisuje</dt>
+                  <dd>
+                    {p.acting ? <>{p.acting}<span className="src-note"> ({p.actingSource === "ORSR" ? "Obchodný register SR" : "Register právnických osôb"})</span></> : p.statutory?.length ? "Spôsob konania register neuvádza – overte vo výpise z obchodného registra." : "–"}
+                    {p.procurators && p.procurators.length > 0 && <div>Prokúra: {p.procurators.map((x) => `${x.name}${x.since ? ` (od ${x.since})` : ""}`).join("; ")}{p.procuraActing ? ` – ${p.procuraActing}` : ""}</div>}
+                    <div className="hint">Pri obchode si overte totožnosť osoby, ktorá rokuje a podpisuje, a jej oprávnenie konať za partnera (štatutár, prokurista alebo plná moc) – NSS SR 1Sfk/78/2023.</div>
+                  </dd>
+                </div>
                 {p.owners && p.owners.length > 0 && (
                   <div style={{ gridColumn: "1 / -1" }}>
                     <dt>Vlastníci (spoločníci) a návrh KUV</dt>

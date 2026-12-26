@@ -23,6 +23,8 @@ async function main() {
   assert.equal(o.statutory[1].since, "2020-06-20");
   assert.deepEqual(o.owners.map((s) => s.name), ["MOL Nyrt."]);
   assert.equal(o.owners[0].role, "akcionár");
+  assert.equal(o.acting, "Za spoločnosť konajú dvaja členovia predstavenstva spoločne.", "konanie menom spoločnosti");
+  assert.deepEqual(o.procurators, []);
   assert.deepEqual(orsrExtractLinks(hladaj), ["https://www.orsr.sk/vypis.asp?ID=1366&SID=2&P=0"]);
   console.log("OK – parsovanie výpisu z obchodného registra.");
 

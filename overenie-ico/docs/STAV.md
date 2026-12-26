@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.20.0** – „Kto za spoločnosť koná a podpisuje“ v identifikácii (spôsob konania z RPO, inak z výpisu ORSR; prokúra; pripomienka
+  overiť totožnosť a oprávnenie podpisujúceho podľa NSS SR 1Sfk/78/2023). Nový zdroj **Súdne konania** (`courts`): pojednávania a
+  zverejnené súdne rozhodnutia z Infosud (obcan.justice.sk, cez proxy), hľadá sa obchodným menom, bez bodov (informatívne, vytýčené
+  pojednávania s otázkou na partnera); kým proxy nefunguje, položka ostane „Overte manuálne“. Názov zdroja v API sa skúša
+  (`pojednavanie/…`) – po prvom úspešnom dopyte overiť v Diagnostike/protokole. **API RPO od 1. 1. 2027 na `rpoapi.minv.sk`**
+  (dokumentácia rpo.minv.sk): do konca roka stará adresa, potom nová, pri chybe spojenia druhá (`RPO_BASE_URL` prepíše).
+  Právny základ: doplnené NSS SR 1Sfk/78/2023, 1Sfk/5/2023, 4Sfk/4/2023, NS SR 5Sžf/97/2009 a C‑154/20 Kemwater ProChemie.
 - **v2.19.1** – hodnotenie bez odporúčaní (súlad s VOP): „Odporúčame“ → „Bez rizikových zistení“, „Neodporúčame“ →
   „Rizikové zistenia“ (v protokole „… – v dostupných záznamoch“, „S VÝHRADOU – zistenia na posúdenie“); texty panelu výsledku
   bez „spoluprácu (ne)odporúčame“ – „O spolupráci rozhodujete vy“; poznámka protokolu: hodnotenie nie je záväzné ani stanoviskom

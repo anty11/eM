@@ -156,6 +156,13 @@ export interface CompanyProfile {
   owners?: (Person & { country?: string; share?: number; ico?: string })[];
   lastOwnershipChange?: string;
   lastStatutoryChange?: string;
+  /** Konanie menom spoločnosti (spôsob konania štatutárov) – RPO `authorizations`, inak výpis ORSR „Konanie menom spoločnosti“ */
+  acting?: string;
+  /** prokuristi a spôsob konania prokuristov (RPO zainteresované osoby „prokurista“, inak ORSR „Prokúra“) */
+  procurators?: { name: string; since?: string }[];
+  procuraActing?: string;
+  /** odkiaľ je spôsob konania: "RPO" | "ORSR" */
+  actingSource?: string;
   /** IČO sa v Registri právnických osôb nenašlo – ostatné kontroly sa nevykonávajú. */
   notFound?: boolean;
 }

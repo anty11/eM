@@ -37,7 +37,7 @@ export const AI_SPECS: Record<string, AiSpec> = {
   rpo: {
     id: "rpo",
     kind: "data",
-    domains: ["orsr.sk", "www.orsr.sk", "rpo.statistics.sk", "statistics.sk", "api.statistics.sk"],
+    domains: ["orsr.sk", "www.orsr.sk", "rpo.statistics.sk", "statistics.sk", "api.statistics.sk", "rpoapi.minv.sk"],
     urls: (ico) => [`https://www.orsr.sk/hladaj_ico.asp?ICO=${ico}&SID=0`, `https://api.statistics.sk/rpo/v1/search?identifier=${ico}`],
     task: (ico) =>
       `Identifikuj subjekt s IČO ${ico} v Obchodnom registri SR (orsr.sk) alebo v Registri právnických osôb. Otvor výpis (aktuálny aj úplný), zisti údaje nižšie. Zisti, či je spoločnosť v likvidácii, v konkurze, zrušená alebo vymazaná, a či je v zápise uvedené konanie o zrušení / výmaze.`,
@@ -207,6 +207,15 @@ export const AI_SPECS: Record<string, AiSpec> = {
     jev: { register: "ÚVO register of persons banned from public procurement", negative: "the company is listed with a ban on participation in public procurement (Osoba so zákazom)" },
     browser: true,
     browserHint: (ico, p) => `Otvor prvý odkaz (globálne vyhľadávanie ÚVO so zvoleným typom „Osoba so zákazom“ a IČO v poli). Prečítaj hlásenie („Zadaný výraz nebol nájdený.“ alebo počet záznamov). Potom skús aj obchodné meno${p.name ? ` „${p.name}“` : ""} v tom istom poli s typom „Osoba so zákazom“, lebo register môže hľadať len podľa názvu.`,
+  },
+  courts: {
+    id: "courts",
+    kind: "data",
+    domains: ["obcan.justice.sk"],
+    urls: () => ["https://obcan.justice.sk/pilot/"],
+    task: () => "",
+    dataPoints: "",
+    disabled: "Súdne konania sú informatívny údaj bez bodov a overujú sa priamym dopytom do Infosud; AI ich neoveruje – pri výpadku overte ručne na obcan.justice.sk podľa obchodného mena.",
   },
   cre: {
     id: "cre",
