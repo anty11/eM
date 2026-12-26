@@ -22,7 +22,7 @@ export const GET = handler(async (req, ctx: { params: Promise<{ id: string }> })
 
 /** Akcie nad záznamom (záznam sa nemení): { action: "end", date, reason } – ukončenie vzťahu; { action: "approve" } – súhlas štatutára. */
 export const POST = handler(async (req, ctx: { params: Promise<{ id: string }> }) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const { id } = await ctx.params;
   const b = await req.json().catch(() => ({}));

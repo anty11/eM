@@ -14,7 +14,7 @@ export const maxDuration = 300;
 
 /** { ico, check, profile } → { check, profilePatch } – AI overenie jedného zdroja. */
 export const POST = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const cfg = await getAiConfig();
   if (!cfg) return NextResponse.json({ error: "AI nie je nastavená (Administrácia → Nastavenia AI)." }, { status: 409 });
   const body = await req.json();

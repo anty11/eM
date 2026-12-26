@@ -322,3 +322,40 @@
 /* Video „Ako to funguje“ na spodku úvodnej stránky */
 .n-video { background: var(--b-night); border-top: 3px solid var(--b-gold); box-shadow: 0 30px 60px rgba(29, 21, 48, .18); }
 .n-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--b-night); }
+
+/* Dvojstupňové overenie a tím (Môj účet) */
+.twofa-setup { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.twofa-qr { width: 168px; height: 168px; padding: 10px; background: #fff; border: 1px solid var(--line, #e4e2ec); flex: none; }
+.twofa-qr svg { width: 100%; height: 100%; display: block; }
+.twofa-secret { display: block; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 14px; margin: 4px 0 12px; word-break: break-all; }
+.twofa-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
+.twofa-codes code { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 15px; padding: 8px 10px; background: var(--soft, #efeaf9); text-align: center; }
+.team-codes { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line, #e4e2ec); display: flex; flex-direction: column; gap: 6px; }
+
+/* Test „Som povinná osoba?“ */
+.obl { display: flex; flex-direction: column; gap: 28px; max-width: 920px; }
+.obl-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 36px; counter-reset: obl; }
+.obl-steps > li { counter-increment: obl; border-top: 2px solid var(--b-ink); padding-top: 20px; }
+.obl-steps > li h3::before { content: counter(obl, decimal-leading-zero) "  "; color: var(--b-gold); font-size: 15px; letter-spacing: 0.1em; vertical-align: middle; }
+.obl-steps h3 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+.obl-sub { margin: 6px 0 16px; color: var(--b-body); }
+.obl-list { display: flex; flex-direction: column; gap: 8px; }
+.obl-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid #e4e2ec; background: #fff; cursor: pointer; }
+.obl-item.on { border-color: var(--b-purple, #4419a8); background: #f6f2ff; }
+.obl-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: #4419a8; flex: none; }
+.obl-item b { display: block; font-weight: 600; font-size: 16px; line-height: 1.4; }
+.obl-item small { display: block; color: var(--b-body); font-size: 14px; margin-top: 2px; }
+.obl-choice { display: flex; gap: 10px; flex-wrap: wrap; }
+.obl-choice button { padding: 12px 20px; border: 1px solid #d8d4e4; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.obl-choice button.on { border-color: #4419a8; background: #4419a8; color: #fff; }
+.obl-result { padding: 28px 30px; border-top: 3px solid var(--b-gold); background: #fff; box-shadow: 0 20px 50px rgba(29, 21, 48, .08); display: flex; flex-direction: column; gap: 12px; }
+.obl-result h3 { margin: 0; font-size: 34px; letter-spacing: -0.035em; line-height: 1.05; }
+.obl-result h3 em { font-family: var(--serif, Georgia, serif); font-style: italic; font-weight: 500; color: #4419a8; }
+.obl-result.no h3 em { color: #145c37; }
+.obl-result p { margin: 0; line-height: 1.6; }
+.obl-refs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.obl-duties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.obl-duties div { padding: 12px 14px; background: #f6f4fa; display: flex; flex-direction: column; gap: 4px; }
+.obl-duties span { font-size: 14px; color: var(--b-body); }
+.obl-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.obl > .n-btn { align-self: flex-start; }

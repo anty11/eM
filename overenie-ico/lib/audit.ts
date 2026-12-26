@@ -24,7 +24,12 @@ export type AuditType =
   | "org_created"
   | "org_updated"
   | "ov_import"
-  | "aml_record";
+  | "aml_record"
+  | "password_forgot"
+  | "twofa_on"
+  | "twofa_off"
+  | "twofa_recovery"
+  | "mail_failed";
 
 export interface AuditEvent {
   at: string;

@@ -16,7 +16,7 @@ export const GET = handler(async (req) => {
 
 /** AML preverenie – krok 2: uloženie záznamu o vykonaní starostlivosti. { screenId, answers, resolutions, author, partner?: { scanId, seq } } – partner = spoločný protokol s preverením partnera */
 export const POST = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const b = await req.json().catch(() => ({}));
   const r = await saveRecord({ orgId, orgName: me.org?.name || (await getOrg(orgId).catch(() => null))?.name, by: me.email, author: String(b.author || me.name || me.email), screenId: String(b.screenId || ""), answers: b.answers || {}, resolutions: b.resolutions || {}, partner: b.partner && typeof b.partner === "object" ? { scanId: String(b.partner.scanId || ""), seq: Number(b.partner.seq) } : null, previousId: b.previousId ? String(b.previousId) : null });

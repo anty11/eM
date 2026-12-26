@@ -21,6 +21,8 @@ interface U {
   orgId?: string;
   orgName?: string;
   status: "active" | "invited" | "disabled";
+  orgRole?: "spravca" | "preverovatel" | "citatel";
+  twoFactor?: boolean;
   createdAt: string;
   createdBy: string;
   lastLoginAt?: string;
@@ -69,6 +71,13 @@ const TYPE: Record<string, string> = {
   order_status: "Stav objednávky",
   org_created: "Založenie firmy",
   org_updated: "Úprava firmy",
+  password_forgot: "Žiadosť o obnovu hesla",
+  twofa_on: "Zapnutie 2FA",
+  twofa_off: "Vypnutie 2FA",
+  twofa_recovery: "Prihlásenie záložným kódom",
+  mail_failed: "Neodoslaný e-mail",
+  aml_record: "AML záznam",
+  ov_import: "Import OV",
 };
 const dt = (s?: string) => (s ? new Date(s).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" }) : "–");
 
@@ -86,6 +95,7 @@ export default function AdminPage() {
   const [users, setUsers] = useState<U[]>([]);
   const [admins, setAdmins] = useState<U[]>([]);
   const [emails, setEmails] = useState("");
+  const [newRole, setNewRole] = useState<"spravca" | "preverovatel" | "citatel">("preverovatel");
   const [added, setAdded] = useState<AddResult[] | null>(null);
   const [codeFor, setCodeFor] = useState<{ email: string; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +129,7 @@ export default function AdminPage() {
     e.preventDefault();
     setError(null);
     try {
-      const j = await api("/api/admin/users", "POST", { emails, org });
+      const j = await api("/api/admin/users", "POST", { emails, org, role: newRole });
       setAdded(j.results);
       setEmails("");
       loadUsers();
@@ -133,9 +143,13 @@ export default function AdminPage() {
     setError(null);
     if (action === "delete" && !confirm(`Naozaj zmazať používateľa ${email}?`)) return;
     if (action === "reset" && !confirm(`Vygenerovať nový kód pre ${email}? Súčasné heslo prestane platiť.`)) return;
+    if (action === "2fa_off" && !confirm(`Vypnúť dvojstupňové overenie pre ${email}?`)) return;
     try {
       const j = await api("/api/admin/users", "PATCH", { email, action, ...extra });
-      if (action === "reset") setCodeFor({ email, code: j.code });
+      if (action === "reset") {
+        if (j.mailed) alert(`Nový kód bol odoslaný e-mailom na ${email}.`);
+        else setCodeFor({ email, code: j.code });
+      }
       loadUsers();
       loadOrgs();
       loadLog();
@@ -177,6 +191,11 @@ export default function AdminPage() {
                   <textarea id="em" rows={5} placeholder={"jana.novakova@firma.sk\npeter.horvath@firma.sk"} value={emails} onChange={(e) => setEmails(e.target.value)} />
                 </div>
                 <div className="toolbar" style={{ marginTop: 0 }}>
+                  <select value={newRole} onChange={(e) => setNewRole(e.target.value as typeof newRole)} aria-label="Rola">
+                    <option value="preverovatel">Preverovateľ</option>
+                    <option value="spravca">Správca firmy</option>
+                    <option value="citatel">Len na čítanie</option>
+                  </select>
                   <button className="btn" disabled={!emails.trim()}>Pridať do firmy</button>
                 </div>
               </form>
@@ -187,7 +206,7 @@ export default function AdminPage() {
             <ol style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
               <li>Po podpise zmluvy založte firmu (z objednávky tlačidlom „Založiť firmu“) s balíkom a počtom miest.</li>
               <li>Zvoľte firmu, vložte e-maily jej poverených zamestnancov a kliknite na Pridať.</li>
-              <li>Kódy odovzdajte klientovi (telefonicky alebo e-mailom). Zobrazia sa iba raz.</li>
+              <li>Prvý pridaný používateľ firmy je <b>správca firmy</b> – ďalších kolegov si potom pridáva sám v časti Môj účet → Tím. S nastaveným e-mailom (<code>RESEND_API_KEY</code>, <code>MAIL_FROM</code>) odídu kódy pozvánkou automaticky, inak ich odovzdajte klientovi – zobrazia sa iba raz.</li>
               <li>Zamestnanec otvorí prihlásenie, zvolí „Prvé prihlásenie“ a nastaví si heslo. Pri zabudnutom hesle kliknite na „Nový kód“.</li>
             </ol>
           </section>
@@ -204,7 +223,7 @@ export default function AdminPage() {
                     <tr key={a.email}>
                       <td>{a.email}</td>
                       <td>{a.result === "created" ? (codeFor ? "Nový kód" : "Pridaný") : a.result === "exists" ? "Už existuje" : "Neplatná adresa"}</td>
-                      <td>{a.code ? <span className="code">{a.code}</span> : "–"}</td>
+                      <td>{a.code ? <span className="code">{a.code}</span> : (a as { mailed?: boolean }).mailed ? "odoslaný e-mailom" : "–"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,7 +243,7 @@ export default function AdminPage() {
           <div className="tbl-wrap">
             <table className="tbl">
               <thead>
-                <tr><th>Používateľ</th><th>Stav</th><th>Posledné prihlásenie</th><th>Pridal</th><th></th></tr>
+                <tr><th>Používateľ</th><th>Rola</th><th>Stav</th><th>Posledné prihlásenie</th><th>Pridal</th><th></th></tr>
               </thead>
               <tbody>
                 {users.map((u) => (
@@ -235,7 +254,15 @@ export default function AdminPage() {
                       <div><button className="linkbtn src" onClick={() => { const n = prompt(`Meno pre ${u.email}`, u.name || ""); if (n !== null) act(u.email, "name", { name: n }); }}>{u.name ? "upraviť meno" : "doplniť meno"}</button></div>
                     </td>
                     <td>
+                      <select value={u.orgRole || "preverovatel"} onChange={(e) => act(u.email, "role", { role: e.target.value })} aria-label={`Rola ${u.email}`}>
+                        <option value="spravca">Správca firmy</option>
+                        <option value="preverovatel">Preverovateľ</option>
+                        <option value="citatel">Len na čítanie</option>
+                      </select>
+                    </td>
+                    <td>
                       <span className={`pill ${u.status === "active" ? "s-ok" : u.status === "invited" ? "s-manual" : "s-critical"}`}>{STATUS[u.status]}</span>
+                      {u.twoFactor && <span className="pill s-info" style={{ marginLeft: 6 }}>2FA</span>}
                       {u.status === "invited" && u.inviteExpires && <div className="src">kód platí do {dt(u.inviteExpires)}</div>}
                     </td>
                     <td>{dt(u.lastLoginAt)}</td>
@@ -243,6 +270,7 @@ export default function AdminPage() {
                     <td>
                       <div className="row-actions">
                         <button className="mbtn" onClick={() => act(u.email, "reset")}>Nový kód</button>
+                        {u.twoFactor && <button className="mbtn" onClick={() => act(u.email, "2fa_off")}>Vypnúť 2FA</button>}
                         <button className="mbtn" onClick={() => act(u.email, u.status === "disabled" ? "enable" : "disable")}>
                           {u.status === "disabled" ? "Odblokovať" : "Zablokovať"}
                         </button>
@@ -251,7 +279,7 @@ export default function AdminPage() {
                     </td>
                   </tr>
                 ))}
-                {!users.length && <tr><td colSpan={5} className="src">Firma zatiaľ nemá používateľov.</td></tr>}
+                {!users.length && <tr><td colSpan={6} className="src">Firma zatiaľ nemá používateľov.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -270,9 +298,9 @@ export default function AdminPage() {
                     <td>{u.name && <div style={{ fontWeight: 600 }}>{u.name}</div>}{u.email}{me?.email === u.email && <span className="src"> (vy)</span>}
                       <div><button className="linkbtn src" onClick={() => { const n = prompt(`Meno pre ${u.email}`, u.name || ""); if (n !== null) act(u.email, "name", { name: n }); }}>{u.name ? "upraviť meno" : "doplniť meno"}</button></div>
                     </td>
-                    <td><span className={`pill ${u.status === "active" ? "s-ok" : "s-manual"}`}>{STATUS[u.status]}</span></td>
+                    <td><span className={`pill ${u.status === "active" ? "s-ok" : "s-manual"}`}>{STATUS[u.status]}</span>{u.twoFactor && <span className="pill s-info" style={{ marginLeft: 6 }}>2FA</span>}</td>
                     <td>{dt(u.lastLoginAt)}</td>
-                    <td><div className="row-actions"><button className="mbtn" onClick={() => act(u.email, "reset")}>Nový kód</button></div></td>
+                    <td><div className="row-actions"><button className="mbtn" onClick={() => act(u.email, "reset")}>Nový kód</button>{u.twoFactor && me?.email !== u.email && <button className="mbtn" onClick={() => act(u.email, "2fa_off")}>Vypnúť 2FA</button>}</div></td>
                   </tr>
                 ))}
               </tbody>

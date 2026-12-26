@@ -81,7 +81,7 @@ export default function Home() {
               <span className="n-eyebrow">§ Pre povinné osoby podľa zákona č. 297/2008 Z. z.</span>
               <h2 className="n-h2 sm">AML záznam<br /><Acc>bez tabuliek.</Acc></h2>
               <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
-              <div><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a></div>
+              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Som povinná osoba? Test za minútu →</a></div>
             </div>
             <div style={{ gap: 0 }}>
               <div className="n-kv"><span>Identifikácia a overenie klienta</span><b>§ 10 zák. č. 297/2008</b></div>

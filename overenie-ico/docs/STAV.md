@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.25.0** – Prihlásenie: **roly vo firme** (správca firmy / preverovateľ / len na čítanie; prvý používateľ firmy je správca, kolegov si
+  pridáva sám v Môj účet → Tím), **voliteľné 2FA** (aplikácia v telefóne + 8 záložných kódov), **zabudnuté heslo e-mailom** a **pozvánky
+  e-mailom** cez Resend (zapne sa nastavením `RESEND_API_KEY` a `MAIL_FROM`; dovtedy kódy ako doteraz). Nová verejná stránka
+  **„Som povinná osoba?“** (`/som-povinna-osoba`, test podľa § 5 zákona č. 297/2008 Z. z. v znení od 17. 8. 2026), odkaz z úvodu a z /aml.
 - **v2.24.2** – Video vložené (`public/video/obozretne-ako-to-funguje.mp4`, 0,9 MB bez zvuku, náhľad `.jpg`); `/video/` je verejná cesta v `proxy.ts`.
 - **v2.24.1** – Úvodná stránka: na spodku (pod cenníkom) sekcia „Pozrite sa, ako to funguje.“ s 15-sekundovým videom
   (`public/video/obozretne-ako-to-funguje.mp4`, bez zvuku, prehráva sa samo v slučke). Kým súbor v repozitári nie je, sekcia sa nezobrazí.

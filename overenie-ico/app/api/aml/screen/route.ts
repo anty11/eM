@@ -19,7 +19,7 @@ export const maxDuration = 60;
 
 /** AML preverenie klienta – krok 1: identifikácia, sankčné zoznamy a PEP. { type: "PO"|"FO", ico? | name, dob?, nationality?, address?, idDocument? } */
 export const POST = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   calls++;
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const b = await req.json().catch(() => ({}));

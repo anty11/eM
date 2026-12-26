@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { audit } from "../audit";
 import { kv } from "./kv";
 import { effectiveMode, ensureLegacyOrg, getOrg, type Org } from "../orgs";
+import { hashRecovery, newRecoveryCodes, newTotpSecret, openSecret, otpauthUrl, sealSecret, verifyTotp } from "./totp";
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
 
@@ -10,6 +11,12 @@ const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number, opt
 export type Role = "admin" | "user";
 /** Verzia rozhrania: „firma“ = Štandard (verejné registre) alebo „advokat“ = Rozšírené. Určuje ju balík firmy, nie používateľ. */
 export type Mode = "firma" | "advokat";
+/** Rola vo firme klienta: správca firmy (spravuje kolegov), preverovateľ, len na čítanie (bez spúšťania preverení). */
+export type OrgRole = "spravca" | "preverovatel" | "citatel";
+export const ORG_ROLES: OrgRole[] = ["spravca", "preverovatel", "citatel"];
+export const ORG_ROLE_LABEL: Record<OrgRole, string> = { spravca: "Správca firmy", preverovatel: "Preverovateľ", citatel: "Len na čítanie" };
+/** Účty bez uloženej roly (pred zavedením rolí) sú preverovatelia. */
+export const orgRoleOf = (u: Pick<User, "role" | "orgRole">): OrgRole | undefined => (u.role === "admin" ? undefined : u.orgRole || "preverovatel");
 export const defaultMode = (): Mode => (process.env.APP_MODE === "advokat" ? "advokat" : "firma");
 
 export interface User {
@@ -28,12 +35,19 @@ export interface User {
   createdBy: string;
   lastLoginAt?: string;
   invite?: { hash: string; exp: number };
+  /** Rola vo firme (len používatelia firmy) */
+  orgRole?: OrgRole;
+  /** Obnova zabudnutého hesla e-mailom – súčasné heslo platí, kým sa kód nepoužije */
+  reset?: { hash: string; exp: number };
+  /** Dvojstupňové overenie: šifrované tajomstvo, zapnuté až po potvrdení kódom; záložné kódy ako SHA-256; posledný použitý krok */
+  totp?: { sealed: string; on: boolean; rec: string[]; last?: number; since?: string };
 }
 
-export type PublicUser = Omit<User, "passwordHash" | "invite"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean };
+export type PublicUser = Omit<User, "passwordHash" | "invite" | "reset" | "totp"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean; twoFactor: boolean; recoveryLeft?: number };
 
 export const MIN_PASSWORD = 10;
 const INVITE_DAYS = 7;
+const RESET_MIN = 60;
 const USERS = "users";
 const DUMMY = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 const ukey = (e: string) => `user:${e}`;
@@ -98,9 +112,12 @@ async function save(u: User) {
 }
 
 export function toPublic(u: User, org?: Org | null): PublicUser {
-  const { passwordHash, invite, ...rest } = u;
+  const { passwordHash, invite, reset, totp, ...rest } = u;
   return {
     ...rest,
+    orgRole: orgRoleOf(u),
+    twoFactor: !!totp?.on,
+    recoveryLeft: totp?.on ? totp.rec.length : undefined,
     mode: effectiveMode(org, u.role === "admin"),
     orgName: org?.name,
     orgDisabled: org?.disabled || undefined,
@@ -157,7 +174,7 @@ export interface AddResult {
  * Hromadné pridanie používateľov do firmy. Vráti jednorazové kódy na nastavenie hesla (zobrazia sa len raz).
  * Správcov platformy takto pridať nemožno – vznikajú len cez ADMIN_EMAILS; počet miest firmy je obmedzený balíkom.
  */
-export async function addUsers(text: string, orgId: string, by: string): Promise<AddResult[]> {
+export async function addUsers(text: string, orgId: string, by: string, role: OrgRole = "preverovatel"): Promise<AddResult[]> {
   const org = await getOrg(orgId);
   if (!org) throw new AuthError("Firma neexistuje.", 404);
   if (org.disabled) throw new AuthError("Firma je pozastavená – najprv ju obnovte.", 409);
@@ -178,12 +195,14 @@ export async function addUsers(text: string, orgId: string, by: string): Promise
   if (used + fresh.length > org.seats) {
     throw new AuthError(`Firma ${org.name} má ${org.seats} ${org.seats === 1 ? "miesto" : org.seats < 5 ? "miesta" : "miest"}, obsadených ${used}. Pridať možno ešte ${Math.max(0, org.seats - used)} – rozšírte balík alebo zablokujte nepoužívané účty.`, 409);
   }
-  for (const email of fresh) {
+  const hasSpravca = (await allUsers()).some((u) => u.orgId === orgId && !u.disabled && orgRoleOf(u) === "spravca");
+  for (const [i, email] of fresh.entries()) {
     const code = newCode();
     await save({
       email,
       role: "user",
       orgId,
+      orgRole: !hasSpravca && i === 0 ? "spravca" : role,
       pwVer: 1,
       createdAt: new Date().toISOString(),
       createdBy: by,
@@ -269,6 +288,7 @@ export async function login(emailIn: string, password: string, ip: string): Prom
     }
   }
   await clearRate(email);
+  if (u.totp?.on) return u; // prihlásenie dokončí druhý krok (loginSecondFactor)
   u.lastLoginAt = new Date().toISOString();
   await save(u);
   await audit({ type: "login", by: email, detail: ip, orgId: u.orgId });
@@ -289,7 +309,8 @@ export async function setPasswordWithCode(emailIn: string, code: string, passwor
     u = { email, role: "admin", pwVer: 1, createdAt: new Date().toISOString(), createdBy: "ADMIN_EMAILS" };
     await audit({ type: "user_added", by: "system", target: email, detail: "admin (bootstrap)" });
   } else {
-    const valid = u && !u.disabled && u.invite && u.invite.exp > Date.now() && u.invite.hash === sha(normCode(code));
+    const h = sha(normCode(code));
+    const valid = u && !u.disabled && ((u.invite && u.invite.exp > Date.now() && u.invite.hash === h) || (u.reset && u.reset.exp > Date.now() && u.reset.hash === h));
     if (!u || !valid) {
       await audit({ type: "login_failed", by: email, detail: `neplatný kód, ${ip}`, orgId: u?.orgId });
       // Kým v aplikácii nie je žiadny používateľ, vysvetlíme presnú príčinu (pomoc pri prvom nastavení).
@@ -311,6 +332,7 @@ export async function setPasswordWithCode(emailIn: string, code: string, passwor
   }
   u.passwordHash = await hashPassword(password);
   u.invite = undefined;
+  u.reset = undefined;
   u.pwVer += 1;
   u.lastLoginAt = new Date().toISOString();
   await save(u);
@@ -327,5 +349,121 @@ export async function changePassword(emailIn: string, oldPw: string, newPw: stri
   u.pwVer += 1;
   await save(u);
   await audit({ type: "password_changed", by: u.email, orgId: u.orgId });
+  return u;
+}
+
+/** Zmena roly vo firme. Firma musí mať aspoň jedného aktívneho správcu. */
+export async function setOrgRole(email: string, role: OrgRole, by: string) {
+  if (!ORG_ROLES.includes(role)) throw new AuthError("Neznáma rola.");
+  const u = await getUser(email);
+  if (!u || !u.orgId) throw new AuthError("Používateľ neexistuje.", 404);
+  if (orgRoleOf(u) === "spravca" && role !== "spravca") {
+    const others = (await allUsers()).filter((x) => x.orgId === u.orgId && x.email !== u.email && !x.disabled && orgRoleOf(x) === "spravca");
+    if (!others.length) throw new AuthError("Firma musí mať aspoň jedného správcu – najprv určte iného.", 409);
+  }
+  const before = orgRoleOf(u);
+  u.orgRole = role;
+  await save(u);
+  await audit({ type: "role_changed", by, target: u.email, orgId: u.orgId, detail: `${ORG_ROLE_LABEL[before!]} → ${ORG_ROLE_LABEL[role]}` });
+  return toPublic(u, await getOrg(u.orgId));
+}
+
+/**
+ * Zabudnuté heslo: vytvorí kód platný 60 minút (súčasné heslo ostáva platné). Vráti kód len pre aktívny účet s heslom
+ * v nepozastavenej firme – inak null (volajúci odpovedá vždy rovnako, aby sa účty nedali zisťovať).
+ */
+export async function forgotPassword(emailIn: string, ip: string): Promise<{ code: string; user: User } | null> {
+  const email = normalizeEmail(emailIn);
+  const [a, b] = await Promise.all([kv().incr(`rl:fp:${email}`, 3600), kv().incr(`rl:fpip:${ip}`, 3600)]);
+  if (a > 3 || b > 20) throw new AuthError("Príliš veľa žiadostí. Skúste to znova o hodinu.", 429);
+  const u = await getUser(email);
+  if (!u || u.disabled || !u.passwordHash) return null;
+  if (u.orgId) {
+    const org = await getOrg(u.orgId);
+    if (!org || org.disabled) return null;
+  }
+  const code = newCode();
+  u.reset = { hash: sha(normCode(code)), exp: Date.now() + RESET_MIN * 60e3 };
+  await save(u);
+  await audit({ type: "password_forgot", by: email, detail: ip, orgId: u.orgId });
+  return { code, user: u };
+}
+
+/** Začiatok zapnutia 2FA: nové tajomstvo (ešte nezapnuté). Vráti tajomstvo a adresu pre QR kód. */
+export async function startTwoFactor(email: string): Promise<{ secret: string; url: string }> {
+  const u = await getUser(email);
+  if (!u) throw new AuthError("Používateľ neexistuje.", 404);
+  if (u.totp?.on) throw new AuthError("Dvojstupňové overenie je už zapnuté.", 409);
+  const secret = newTotpSecret();
+  u.totp = { sealed: sealSecret(secret), on: false, rec: [] };
+  await save(u);
+  return { secret, url: otpauthUrl(secret, u.email) };
+}
+
+/** Potvrdenie 2FA kódom z aplikácie – zapne ho a vráti záložné kódy (zobrazia sa len raz). */
+export async function confirmTwoFactor(email: string, code: string): Promise<string[]> {
+  const u = await getUser(email);
+  if (!u || !u.totp || u.totp.on) throw new AuthError("Najprv začnite nastavenie dvojstupňového overenia.", 409);
+  const secret = openSecret(u.totp.sealed);
+  const step = secret ? verifyTotp(secret, code) : null;
+  if (step === null) throw new AuthError("Kód nesedí. Skontrolujte čas v telefóne a zadajte aktuálny kód.", 401);
+  const rec = newRecoveryCodes();
+  u.totp = { sealed: u.totp.sealed, on: true, rec: rec.map(hashRecovery), last: step, since: new Date().toISOString() };
+  u.pwVer += 1; // ostatné relácie sa odhlásia
+  await save(u);
+  await audit({ type: "twofa_on", by: u.email, orgId: u.orgId });
+  return rec;
+}
+
+/** Vypnutie 2FA: používateľ heslom a kódom, správca platformy (alebo správca firmy) bez nich. */
+export async function disableTwoFactor(email: string, by: string, proof?: { password: string; code: string }) {
+  const u = await getUser(email);
+  if (!u) throw new AuthError("Používateľ neexistuje.", 404);
+  if (proof) {
+    if (!(await checkPassword(proof.password || "", u.passwordHash))) throw new AuthError("Heslo nie je správne.", 401);
+    if (u.totp?.on && !(await useSecondFactor(u, proof.code, false))) throw new AuthError("Kód nesedí.", 401);
+  }
+  u.totp = undefined;
+  u.pwVer += 1;
+  await save(u);
+  await audit({ type: "twofa_off", by, target: u.email, orgId: u.orgId });
+}
+
+/** Overí kód z aplikácie alebo záložný kód (ten sa spotrebuje). Uloží posledný krok – ten istý kód nejde použiť dvakrát. */
+async function useSecondFactor(u: User, code: string, persist = true): Promise<boolean> {
+  if (!u.totp?.on) return false;
+  const secret = openSecret(u.totp.sealed);
+  const step = secret ? verifyTotp(secret, code, Date.now(), u.totp.last ?? -1) : null;
+  if (step !== null) {
+    u.totp.last = step;
+    if (persist) await save(u);
+    return true;
+  }
+  const h = hashRecovery(code);
+  const i = (code || "").replace(/[^A-Za-z0-9]/g, "").length === 8 ? u.totp.rec.indexOf(h) : -1;
+  if (i >= 0) {
+    u.totp.rec.splice(i, 1);
+    if (persist) await save(u);
+    await audit({ type: "twofa_recovery", by: u.email, orgId: u.orgId, detail: `zostáva ${u.totp.rec.length}` });
+    return true;
+  }
+  return false;
+}
+
+/** Druhý krok prihlásenia: kód z aplikácie alebo záložný kód. */
+export async function loginSecondFactor(emailIn: string, ver: number, code: string, ip: string): Promise<User> {
+  const email = normalizeEmail(emailIn);
+  const n = await kv().incr(`rl:2fa:${email}`, 900);
+  if (n > 6) throw new AuthError("Príliš veľa pokusov. Skúste to znova o 15 minút.", 429);
+  const u = await getUser(email);
+  if (!u || u.disabled || u.pwVer !== ver || !u.totp?.on) throw new AuthError("Prihlásenie vypršalo. Začnite znova.", 401);
+  if (!(await useSecondFactor(u, code))) {
+    await audit({ type: "login_failed", by: email, detail: `nesprávny kód 2FA, ${ip}`, orgId: u.orgId });
+    throw new AuthError("Kód nesedí.", 401);
+  }
+  await kv().del(`rl:2fa:${email}`);
+  u.lastLoginAt = new Date().toISOString();
+  await save(u);
+  await audit({ type: "login", by: email, detail: `${ip} · 2FA`, orgId: u.orgId });
   return u;
 }

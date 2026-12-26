@@ -20,7 +20,7 @@ export const GET = handler(async (req) => {
 });
 
 export const PUT = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const ico = icoOf(req);
   try {

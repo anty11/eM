@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { COOKIE, cookieOptions, signSession, verifySession } from "./session";
-import { AuthError, ensureMigrated, getUser, type User } from "./users";
+import { COOKIE, cookieOptions, signSession, signTicket, verifySession } from "./session";
+import { AuthError, ensureMigrated, getUser, orgRoleOf, type User } from "./users";
 import { getOrg, type Org } from "../orgs";
 
 /** Prihlásený používateľ aj s jeho firmou (správca platformy firmu nemá – `org` je null). */
@@ -21,10 +21,21 @@ export async function currentUser(): Promise<Actor | null> {
   return { ...u, org };
 }
 
-export async function requireUser(opts: { admin?: boolean } = {}): Promise<Actor> {
+/** Oprávnenia podľa roly: „check“ = spúšťať preverenia a meniť záznamy, „team“ = spravovať kolegov vo firme. */
+export type Permission = "check" | "team";
+
+export function can(me: Pick<User, "role" | "orgRole">, p: Permission): boolean {
+  if (me.role === "admin") return true;
+  const r = orgRoleOf(me);
+  return p === "team" ? r === "spravca" : r !== "citatel";
+}
+
+export async function requireUser(opts: { admin?: boolean; can?: Permission } = {}): Promise<Actor> {
   const u = await currentUser();
   if (!u) throw new AuthError("Prihláste sa.", 401);
   if (opts.admin && u.role !== "admin") throw new AuthError("Len pre správcov platformy.", 403);
+  if (opts.can && !can(u, opts.can))
+    throw new AuthError(opts.can === "team" ? "Kolegov spravuje len správca firmy." : "Váš účet je len na čítanie – preverenia a zmeny robia preverovatelia a správca firmy.", 403);
   return u;
 }
 
@@ -45,6 +56,12 @@ export function orgScope(me: Actor, requested?: string | null): string {
 export async function startSession(res: NextResponse, u: User) {
   res.cookies.set(COOKIE, await signSession({ email: u.email, role: u.role, ver: u.pwVer }), cookieOptions());
   return res;
+}
+
+/** Po hesle: ak má účet 2FA, namiesto relácie vráti lístok na druhý krok. */
+export async function finishLogin(u: User, body: Record<string, unknown> = {}) {
+  if (u.totp?.on) return NextResponse.json({ ...body, twoFactor: true, ticket: await signTicket(u.email, u.pwVer) });
+  return startSession(NextResponse.json({ ok: true, role: u.role, ...body }), u);
 }
 
 export function endSession(res: NextResponse) {

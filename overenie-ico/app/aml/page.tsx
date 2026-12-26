@@ -27,6 +27,7 @@ export default function AmlPage() {
           <a className="n-btn" href="/objednavka?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
           <a className="n-btn ghost" href="/objednavka#balik">Balík na zmluvu pre kanceláriu</a>
         </div>
+        <p style={{ marginTop: 18 }}><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Neviete, či ste povinná osoba? Urobte si test za minútu →</a></p>
       </PageHero>
       <section className="n-sec">
         <div className="n-wrap">

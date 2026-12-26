@@ -18,7 +18,7 @@ let served = 0;
 let warmed = 0;
 
 export const GET = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   // Správca platformy preveruje v mene zvolenej firmy (?org=), používateľ vždy vo svojej
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   // zobudenie funkcie pred preverením (studený štart) – načíta indexy do pamäte, nič nezapisuje

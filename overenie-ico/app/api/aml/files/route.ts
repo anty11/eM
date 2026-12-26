@@ -27,7 +27,7 @@ export const GET = handler(async (req) => {
 });
 
 export const POST = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");

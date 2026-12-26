@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * server vypočíta SHA-256 z kanonického JSON, zapíše ho s časom a vráti. Rovnaký obsah dostane rovnakú pečať (idempotentné).
  */
 export const POST = handler(async (req) => {
-  const me = await requireUser();
+  const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const org = me.org && me.org.id === orgId ? me.org : await getOrg(orgId);
   if (!org) return NextResponse.json({ error: "Firma neexistuje." }, { status: 404 });

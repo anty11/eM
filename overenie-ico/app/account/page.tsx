@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Header, { useMe } from "../components/Header";
+import TeamPanel, { ROLE_LABEL } from "../components/TeamPanel";
+import TwoFactorCard from "../components/TwoFactorCard";
 import CompanyList from "../components/CompanyList";
 import SealArchive from "../components/SealArchive";
 
@@ -33,8 +35,10 @@ export default function AccountPage() {
       <main className="wrap">
         <section className="hero" style={{ paddingBottom: 0 }}>
           <h1>Môj účet</h1>
-          <p>{me ? `${me.name ? `${me.name} · ` : ""}${me.email} · ${me.role === "admin" ? "správca platformy" : `${me.orgName || "firma"} · používateľ`} · balík ${me.mode === "advokat" ? "Rozšírené" : "Štandard"}` : "…"}</p>
+          <p>{me ? `${me.name ? `${me.name} · ` : ""}${me.email} · ${me.role === "admin" ? "správca platformy" : `${me.orgName || "firma"} · ${ROLE_LABEL[me.orgRole || "preverovatel"].toLowerCase()}`} · balík ${me.mode === "advokat" ? "Rozšírené" : "Štandard"}` : "…"}</p>
         </section>
+
+        {me && me.role !== "admin" && <TeamPanel meEmail={me.email} manager={me.orgRole === "spravca"} />}
 
         <CompanyList me={me} />
 
@@ -59,6 +63,7 @@ export default function AccountPage() {
             {msg && <div className={msg.ok ? "okmsg" : "err"}>{msg.text}</div>}
           </form>
         </div>
+        {me && <TwoFactorCard on={me.twoFactor} recoveryLeft={me.recoveryLeft} onChange={() => location.reload()} />}
       </main>
     </>
   );

@@ -10,7 +10,7 @@ export const maxDuration = 60;
 
 /** Znovu spustí jeden zdroj: { ico, id, profile } → { check, profile } */
 export const POST = handler(async (req) => {
-  await requireUser();
+  await requireUser({ can: "check" });
   const body = await req.json();
   const ico = normalizeIco(String(body.ico || ""));
   if (!ico || typeof body.id !== "string") return NextResponse.json({ error: "Neplatná požiadavka." }, { status: 400 });

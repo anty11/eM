@@ -11,7 +11,7 @@ export const maxDuration = 30;
 
 /** { ico, iban, profile } → overenie účtu v zozname bankových účtov platiteľov DPH (Finančná správa). */
 export const POST = handler(async (req) => {
-  await requireUser();
+  await requireUser({ can: "check" });
   const body = await req.json().catch(() => ({}));
   const ico = normalizeIco(String(body.ico || ""));
   const iban = normalizeIban(String(body.iban || ""));

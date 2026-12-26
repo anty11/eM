@@ -96,6 +96,7 @@ export function SiteFooter() {
             <a href="/aml">AML overenie</a>
             <a href="/ako-to-funguje">Ako to funguje</a>
             <a href="/objednavka">Cenník a objednávka</a>
+            <a href="/som-povinna-osoba">Som povinná osoba?</a>
             <a href="/overit">Overiť protokol</a>
           </nav>
           <nav aria-label="Právne dokumenty">

@@ -11,6 +11,9 @@ export interface Me {
   name?: string;
   orgId?: string;
   orgName?: string;
+  orgRole?: "spravca" | "preverovatel" | "citatel";
+  twoFactor?: boolean;
+  recoveryLeft?: number;
 }
 
 interface OrgRow { id: string; name: string; mode: "firma" | "advokat"; disabled?: boolean; used: number; seats: number }

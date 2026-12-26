@@ -64,3 +64,23 @@ export function cookieOptions(maxAgeSec = SESSION_HOURS * 3600) {
     maxAge: maxAgeSec,
   };
 }
+
+/** Krátkodobý lístok medzi heslom a druhým krokom prihlásenia (2FA) – 5 minút, bez práv relácie. */
+export async function signTicket(email: string, ver: number): Promise<string> {
+  const payload = b64u(enc.encode(JSON.stringify({ t: "2fa", email, ver, exp: Date.now() + 5 * 60e3 })));
+  return `${payload}.${await hmac(`2fa:${payload}`)}`;
+}
+
+export async function verifyTicket(token?: string | null): Promise<{ email: string; ver: number } | null> {
+  if (!token) return null;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  try {
+    if (!safeEqual(sig, await hmac(`2fa:${payload}`))) return null;
+    const s = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (s.t !== "2fa" || !s.exp || s.exp < Date.now() || typeof s.email !== "string") return null;
+    return { email: s.email, ver: Number(s.ver) };
+  } catch {
+    return null;
+  }
+}

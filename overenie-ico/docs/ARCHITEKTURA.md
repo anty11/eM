@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.24.2** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.25.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -413,6 +413,13 @@ elements, tables, text), events[]`.
 
 ---
 
+### Prihlásenie, roly a 2FA
+
+- **Účty** zakladá správca platformy (firma + prvý používateľ = *správca firmy*) a ďalej správca firmy v časti Môj účet → Tím (`/api/team`), vždy v rámci počtu miest balíka. Pozvánka = jednorazový kód (7 dní); s nastaveným e-mailom ho dostane používateľ e-mailom (`lib/auth/invites.ts`), inak ho správca odovzdá sám.
+- **Roly vo firme** (`orgRole`): `spravca` (spravuje kolegov a roly, preveruje), `preverovatel` (preveruje, vedie AML záznamy), `citatel` (len prehľad – spúšťanie preverení, AML zápisy, prílohy, pečať, kontakty a AI overenie vrátia 403). Oprávnenie sa kontroluje na serveri: `requireUser({ can: "check" | "team" })` v `lib/auth/guard.ts`. Účet bez roly (pred v2.25.0) = preverovateľ. Interné hlásenia NOO môže podať každý používateľ.
+- **Zabudnuté heslo** (`/api/auth/forgot`): kód 60 min v poli `reset` – súčasné heslo platí, kým sa kód nepoužije; odpoveď nezávisí od existencie účtu; 3 žiadosti / e-mail / hod.
+- **2FA (voliteľné)**: TOTP (aplikácia v telefóne), tajomstvo šifrované AES-256-GCM kľúčom zo `SESSION_SECRET` (pri zmene `SESSION_SECRET` treba 2FA zapnúť znova), 8 záložných kódov (SHA-256). Po hesle (aj po nastavení hesla kódom) server pri zapnutom 2FA nevydá reláciu, ale 5-minútový lístok (`signTicket`) pre `/api/auth/2fa`; ten istý kód nejde použiť dvakrát. Vypnúť ho môže používateľ (heslo + kód), správca firmy kolegovi alebo správca platformy (stratený telefón).
+
 ## 8. Testovanie a diagnostika
 
 ```mermaid
@@ -458,6 +465,7 @@ flowchart LR
 | `ailog.test.ts` | záznam behov a súhrn (recept, posledný neúspech) |
 | `ai.test.ts` | nastavenia AI, poskytovatelia, rýchlosť, šifrovanie kľúčov |
 | `loadtest` | Administrácia → Záťažová skúška: vlny súbežných preverení cez `/api/check?loadtest=1` (len správca; naostro, bez zápisu do zoznamu firiem a auditu; `start` vracia inštanciu, studený štart a región), samozastavenie pri odmietaní registrami |
+| `twofactor.test.ts` | dvojstupňové overenie (`lib/auth/totp.ts`: TOTP podľa RFC 6238/4226 – testovacie vektory, ±1 krok, zákaz opakovania kódu, šifrovanie tajomstva, záložné kódy ako odtlačok), lístok druhého kroku (nezameniteľný s reláciou), roly vo firme (prvý používateľ = správca firmy, vždy aspoň jeden správca, oprávnenia `check` / `team`), zabudnuté heslo (súčasné heslo platí do použitia kódu, 60 min, raz, limit žiadostí), e-maily cez Resend (bez nastavenia sa neposiela, hlavička, telo, odkaz) |
 | `auth`, `orgs`, `companies`, `orders`, `seal`, `deal` | prihlásenie, firmy, databáza preverení, objednávky, pečať protokolu (archív firmy, uložený obsah, prepočet odtlačku, doplnenie z auditu), indikátory obchodu |
 | `docs.test.ts` | tento dokument pokrýva všetky zdroje, zadania AI a premenné prostredia |
 
@@ -491,6 +499,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 |---|---|---|
 | `SESSION_SECRET` | Vercel | relácie, šifrovanie kľúčov a hesiel v Redise |
 | `ADMIN_EMAILS`, `ADMIN_SETUP_CODE` | Vercel | správcovia platformy (nikdy cez objednávku) |
+| `RESEND_API_KEY`, `MAIL_FROM`, `RESEND_BASE_URL`, `APP_URL` | Vercel (voliteľné) | e-maily cez Resend (`lib/mail.ts`): pozvánky s kódom, nový kód od správcu, zabudnuté heslo. `MAIL_FROM` napr. `Obozretne <noreply@obozretne.sk>` (doména overená v Resende – SPF/DKIM). Bez nich sa kódy zobrazia správcovi ako doteraz a „Zabudli ste heslo?“ odkáže na správcu. `APP_URL` = verejná adresa pre odkazy v e-mailoch (inak podľa požiadavky), `RESEND_BASE_URL` len testy |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (alebo Upstash ekvivalent), `ALLOW_MEMORY_STORE` | Vercel | databáza; pamäťová len lokálne |
 | `APP_MODE` | Vercel | predvolená verzia rozhrania (`firma` = Štandard, `advokat` = Rozšírené) |
 | `FS_API_KEY` | Vercel | OpenData Finančnej správy |
