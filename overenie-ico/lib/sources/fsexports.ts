@@ -18,7 +18,10 @@ import { foldName } from "../aml/match";
  */
 export const FS_EXPORT = {
   vat: "https://report.financnasprava.sk/ds_dphs.zip",
+  /** Zoznam platiteľov DPH, u ktorých nastali dôvody na zrušenie registrácie (rovnaký zoznam ako OpenData `ds_dphz`) */
+  vatRisk: "https://report.financnasprava.sk/ds_dphz.zip",
 };
+const KEY_RISK = "fsx:vatrisk";
 const KEY_CUR = "fsx:vat:cur";
 const KEY_SET = "fsx:vat:set";
 const KEY_GONE = "fsx:vat:gone";
@@ -37,6 +40,11 @@ export interface FsxMeta {
   /** index názvov firiem na návrhy pri písaní (`fsx:names`) */
   namesCount?: number;
   namesError?: string;
+  /** zoznam s dôvodmi na zrušenie registrácie DPH (`fsx:vatrisk`) – kedy bol naposledy úspešne stiahnutý */
+  riskAt?: string;
+  riskDate?: string;
+  riskCount?: number;
+  riskError?: string;
 }
 
 /** Zoradená množina „názov bez diakritiky|IČO|názov|obec“ – návrhy firiem podľa začiatku názvu (`lib/suggest.ts`). */
@@ -187,6 +195,28 @@ export async function buildFsExports(): Promise<FsxMeta> {
     } catch (e) {
       meta.namesError = (e as Error).message.slice(0, 300);
     }
+    // 5) zoznam s dôvodmi na zrušenie registrácie (záloha pri výpadku API FS; chyba nezastaví index DPH)
+    try {
+      const r = await downloadExport(FS_EXPORT.vatRisk);
+      const pr = parseXmlRows(r.text);
+      const risk: [string, string][] = [];
+      for (const row of pr.rows) {
+        const ico = icoOf(row);
+        if (ico) risk.push([ico, [pick(row, /ic_?dph|icdph/) || "", isoDate(pick(row, /datum|dat_|od$/))].join("|")]);
+      }
+      if (pr.rows.length > 0 && !risk.length) throw new Error(`v zozname sa nenašlo IČO (značka „${pr.rowTag}“, polia: ${pr.fields.slice(0, 12).join(", ")})`);
+      const tmpR = `${KEY_RISK}:${Date.now()}`;
+      if (risk.length) {
+        await hsetChunked(tmpR, risk);
+        await kv().rename(tmpR, KEY_RISK);
+      } else await kv().del(KEY_RISK);
+      meta.riskAt = new Date().toISOString();
+      meta.riskDate = today;
+      meta.riskCount = risk.length;
+    } catch (e) {
+      meta.riskError = (e as Error).message.slice(0, 300);
+      if (prevMeta?.riskAt) Object.assign(meta, { riskAt: prevMeta.riskAt, riskDate: prevMeta.riskDate, riskCount: prevMeta.riskCount });
+    }
     await kv().set(KEY_META, meta);
     return meta;
   } finally {
@@ -211,6 +241,23 @@ export async function vatHistory(ico: string): Promise<{ meta: FsxMeta | null; c
   if (g) {
     const [lastSeen = "", firstMissing = "", icDph = "", kind = ""] = g.split("|");
     out.gone = { lastSeen, firstMissing, icDph, kind };
+  }
+  return out;
+}
+
+/**
+ * Zoznam platiteľov DPH s dôvodmi na zrušenie registrácie z dennej kópie exportu FS. Null, ak kópia nie je alebo je staršia ako
+ * 3 dni – vtedy sa zoznam overuje manuálne.
+ */
+export async function vatRiskFromIndex(ico: string): Promise<{ asOf: string; count: number; hit?: { icDph: string; since: string } } | null> {
+  const meta = await fsExportsMeta();
+  if (!meta?.riskAt || !meta.riskDate || Date.now() - +new Date(meta.riskAt) > 3 * 864e5) return null;
+  const v = await kv().hget(KEY_RISK, ico).catch(() => undefined);
+  if (v === undefined) return null;
+  const out: { asOf: string; count: number; hit?: { icDph: string; since: string } } = { asOf: meta.riskDate, count: meta.riskCount || 0 };
+  if (v) {
+    const [icDph = "", since = ""] = v.split("|");
+    out.hit = { icDph, since };
   }
   return out;
 }

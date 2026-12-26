@@ -38,6 +38,21 @@ const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "
 
 const EMPTY: AmlAnswers = { purpose: "", businessType: "standard", value: undefined, cash: false, country: "sk", faceToFace: true, pepDeclared: "no", sourceOfFunds: "", kuvVerified: false, kuvNote: "", relation: "business", idMethod: "physical", ownBehalf: "yes", acting: { role: "statutory" } };
 
+/** Rozpracované AML preverenie v tejto karte (sessionStorage) – po návrate z preverenia partnera sa obnoví namiesto nového preverenia. */
+const AML_DRAFT_KEY = "obozretne:amlDraft";
+/** Rozpracované preverenie partnera (zapisuje /app) – na odkaz „Späť na preverenie partnera“. */
+const SCAN_DRAFT_KEY = "obozretne:scanDraft";
+const DRAFT_MAX_AGE = 12 * 3600e3;
+function readDraft<T extends { savedAt: number }>(key: string): T | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(key) || "null") as T | null;
+    return d && Date.now() - d.savedAt < DRAFT_MAX_AGE ? d : null;
+  } catch {
+    return null;
+  }
+}
+type AmlDraft = { savedAt: number; ico: string; sc: Screening; res: Record<string, "cleared" | "confirmed">; ans: AmlAnswers; author: string; proxyIn: { on: boolean; name: string; dob: string; role: ActingRole } };
+
 export default function AmlPage() {
   const me = useMe();
   const [type, setType] = useState<"PO" | "FO">("PO");
@@ -72,6 +87,20 @@ export default function AmlPage() {
   const intakeRef = useRef<{ token: string; answers: Partial<AmlAnswers>; label: string } | null>(null);
   const [intakeInfo, setIntakeInfo] = useState<{ token: string; label: string } | null>(null);
   const filesOn = useFilesEnabled();
+  const [backTo, setBackTo] = useState<{ ico: string; name?: string } | null>(null);
+  const [amlRestored, setAmlRestored] = useState(false);
+  // priebežné uloženie rozpracovaného AML preverenia (len pri príchode z preverenia partnera – nie pri aktualizácii či dotazníku)
+  useEffect(() => {
+    if (!sc || !backTo || prev || intakeInfo || type !== "PO" || sc.profile?.ico !== backTo.ico) return;
+    const t = setTimeout(() => {
+      try {
+        sessionStorage.setItem(AML_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), ico: backTo.ico, sc, res, ans, author, proxyIn } satisfies AmlDraft));
+      } catch {
+        /* */
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [sc, res, ans, author, proxyIn, backTo, prev, intakeInfo, type]);
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
@@ -140,8 +169,22 @@ export default function AmlPage() {
     const i = (q.get("ico") || "").replace(/\D/g, "");
     if (!i) return;
     if (q.get("scan") && q.get("seq")) wanted.current = `${q.get("scan")}#${q.get("seq")}`;
+    const sd = readDraft<{ savedAt: number; report: { ico: string; profile?: { name?: string } } }>(SCAN_DRAFT_KEY);
+    if (sd?.report?.ico === i) setBackTo({ ico: i, name: sd.report.profile?.name });
     setType("PO");
     setIco(i);
+    // návrat z preverenia partnera: rozpracované AML preverenie toho istého IČO sa obnoví (odpovede ostanú)
+    const ad = readDraft<AmlDraft>(AML_DRAFT_KEY);
+    if (ad?.ico === i && ad.sc) {
+      skip.current = i;
+      setProxyIn(ad.proxyIn);
+      setSc(ad.sc);
+      setRes(ad.res || {});
+      setAns({ ...EMPTY, ...ad.ans });
+      if (ad.author) setAuthor(ad.author);
+      setAmlRestored(true);
+      return;
+    }
     screen(i);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
@@ -296,6 +339,11 @@ export default function AmlPage() {
       const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null, previousId: prev?.id || null, intakeToken: intakeRef.current?.token || null }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
+      try {
+        sessionStorage.removeItem(AML_DRAFT_KEY);
+      } catch {
+        /* */
+      }
       location.href = `/app/aml/zaznam/${j.id}`;
     } catch (e) {
       setErr((e as Error).message);
@@ -328,6 +376,11 @@ export default function AmlPage() {
       <Header me={me} active="aml" />
       <main className="wrap aml">
         <section className="hero" style={{ paddingBottom: 0 }}>
+          {backTo && (
+            <a className="back-link" href={`/app?ico=${backTo.ico}&resume=1`}>
+              ← Späť na preverenie partnera{backTo.name ? ` ${backTo.name}` : ""} (zadané údaje ostanú)
+            </a>
+          )}
           <h1>AML preverenie klienta</h1>
           <p>
             Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z. (§ 10 – § 12): identifikácia, koneční užívatelia výhod,
@@ -342,6 +395,7 @@ export default function AmlPage() {
 
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <RetentionPanel canEdit={me.orgRole !== "citatel"} />}
 
+        {amlRestored && sc && <div className="okmsg">Pokračujete v rozpracovanom AML preverení – odpovede, ktoré ste zadali, ostali zachované.</div>}
         {intakeInfo && <div className="okmsg">Predvyplnené z dotazníka klienta: <b>{intakeInfo.label}</b>. Údaje skontrolujte – dotazník sa po uložení pripojí k záznamu.</div>}
 
         <div className="card">

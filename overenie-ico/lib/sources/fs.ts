@@ -432,6 +432,30 @@ const skDate = (v: unknown) => {
 };
 
 /**
+ * Zoznam s dôvodmi na zrušenie registrácie DPH z dennej kópie exportu FS – pri výpadku API FS ho nahradí (riziko ručenia
+ * odberateľa za DPH). Null = kópia nie je čerstvá → zoznam ostáva na manuálne overenie.
+ */
+export async function vatRiskPart(ico: string): Promise<{ hit: boolean; text: string; finding?: Finding; log: SearchLog } | null> {
+  const r = await vatRiskFromIndex(ico).catch(() => null);
+  if (!r) return null;
+  const asOf = skDate(r.asOf);
+  return {
+    hit: Boolean(r.hit),
+    text: r.hit
+      ? `POZOR: v zozname platiteľov s dôvodmi na zrušenie registrácie${r.hit.since ? ` (od ${skDate(r.hit.since)})` : ""} – podľa dennej kópie zoznamu FS k ${asOf}.`
+      : `V zozname platiteľov s dôvodmi na zrušenie registrácie nie je (denná kópia zoznamu FS k ${asOf}).`,
+    finding: r.hit ? { severity: "critical", text: "Platiteľ DPH v zozname Finančnej správy „dôvody na zrušenie registrácie“ – varovný signál pre ručenie odberateľa za DPH (§ 69 ods. 13 ZDPH)", penalty: 35 } : undefined,
+    log: {
+      dataset: "ZÁLOHA – Finančná správa, export zoznamu platiteľov DPH s dôvodmi na zrušenie registrácie (denná kópia v Obozretne)",
+      total: r.count,
+      asOf,
+      queries: [sq("IČO", ico, r.hit ? 1 : 0, r.hit ? 1 : 0, FS_LIST_URL.vatRisk, r.hit ? "v zozname" : "v zozname nie je")],
+      rule: "použité, lebo API Finančnej správy neodpovedalo; kópia nie staršia ako 3 dni",
+    },
+  };
+}
+
+/**
  * Záloha DPH pri výpadku API Finančnej správy: denný index zo zoznamu platiteľov DPH (`lib/sources/fsexports.ts`, nočná úloha).
  * Výsledok je vždy „Overiť manuálne“ – registráciu a jej zánik index pozná (stav ku dňu snímky), zoznam platiteľov s dôvodmi na
  * zrušenie registrácie nie. Null, ak index nie je postavený alebo je starší ako 3 dni.
@@ -448,9 +472,14 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
     : gone
       ? [{ severity: "warning", text: `${gone[0].toUpperCase()}${gone.slice(1)} (záloha – denné snímky zoznamu FS)`, penalty: 6 }]
       : [];
+  const rp = await vatRiskPart(ctx.ico);
+  if (rp?.finding) {
+    f.unshift(rp.finding);
+    if (f[1]?.severity === "positive") f.splice(1, 1);
+  }
   return {
-    status: "manual",
-    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – ZÁLOHA: zoznam platiteľov DPH Finančnej správy k ${asOf} (naša denná kópia), lebo API Finančnej správy neodpovedalo (${reason.slice(0, 100)}). Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova.`,
+    status: rp ? (rp.hit ? "critical" : gone ? "warning" : cur ? "ok" : "info") : "manual",
+    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – ZÁLOHA: zoznamy Finančnej správy k ${asOf} (naša denná kópia), lebo API Finančnej správy neodpovedalo (${reason.slice(0, 100)}).${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
     findings: f,
     verifyUrl: FS_LIST_URL.vatRisk,
     data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },
@@ -460,8 +489,9 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
         total: hist.meta.vatCount,
         asOf,
         queries: [sq("IČO", ctx.ico, cur ? 1 : 0, cur ? 1 : 0, FS_LIST_URL.vat, cur ? `v zozname (registrovaný od ${skDate(cur.registeredFrom) || "?"})` : gone || "v zozname nie je")],
-        rule: "použité, lebo API Finančnej správy neodpovedalo; zoznam s dôvodmi na zrušenie registrácie záloha neobsahuje",
+        rule: "použité, lebo API Finančnej správy neodpovedalo",
       },
+      ...(rp ? [rp.log] : []),
     ],
   };
 }
@@ -509,12 +539,14 @@ export async function checkVat(ctx: Ctx): Promise<CheckResult> {
       const v = ctx.profile.dic ? await vies(ctx.profile.dic) : null;
       if (!v) throw e;
       if (v.valid) ctx.profile.icDph = `SK${ctx.profile.dic}`;
+      const rp = await vatRiskPart(ctx.ico);
       return {
-        status: "manual",
-        summary: `${v.valid ? `Registrovaný platiteľ DPH SK${ctx.profile.dic} (podľa EÚ VIES).` : "Nie je platiteľom DPH (podľa EÚ VIES)."} Zoznam platiteľov s dôvodmi na zrušenie registrácie Finančná správa nevrátila (${(e as Error).message.slice(0, 120)}) – overte manuálne alebo skúste znova.`,
-        findings: v.valid ? [{ severity: "positive", text: `Registrovaný platiteľ DPH SK${ctx.profile.dic} (VIES)`, penalty: -2 }] : [],
-        verifyUrl: FS_LIST_URL.vat,
+        status: rp ? (rp.hit ? "critical" : v.valid ? "ok" : "info") : "manual",
+        summary: `${v.valid ? `Registrovaný platiteľ DPH SK${ctx.profile.dic} (podľa EÚ VIES).` : "Nie je platiteľom DPH (podľa EÚ VIES)."} ${rp ? `API Finančnej správy neodpovedalo (${(e as Error).message.slice(0, 80)}). ${rp.text}` : `Zoznam platiteľov s dôvodmi na zrušenie registrácie Finančná správa nevrátila (${(e as Error).message.slice(0, 120)}) – overte manuálne alebo skúste znova.`}`,
+        findings: rp?.finding ? [rp.finding] : v.valid ? [{ severity: "positive", text: `Registrovaný platiteľ DPH SK${ctx.profile.dic} (VIES)`, penalty: -2 }] : [],
+        verifyUrl: rp?.hit ? FS_LIST_URL.vatRisk : FS_LIST_URL.vat,
         data: { icDph: v.valid ? `SK${ctx.profile.dic}` : undefined, vies: v },
+        search: rp ? [rp.log] : undefined,
       };
     }
     const f: Finding[] = [];
@@ -611,9 +643,23 @@ export async function checkIncomeTax(ctx: Ctx): Promise<CheckResult> {
   const m = meta("fs-dppo", "Daňové priznanie k dani z príjmov");
   if (!key()) return noKey(m, "Daňové priznanie");
   return runCheck(m, async () => {
-    const slug = await resolve("incomeTax");
-    if (!slug) return notPublished("Daň z príjmov PO");
-    const rows = await search(slug, ctx);
+    // API FS niekedy visí – po 12 s sa o podaní priznania rozhodne podľa Registra účtovných závierok (závierka sa podáva s priznaním)
+    let apiDown = "";
+    let slug: string | null = null;
+    let rows: SearchRows = [];
+    try {
+      [slug, rows] = await Promise.race([
+        (async (): Promise<[string | null, SearchRows]> => {
+          const sl = await resolve("incomeTax");
+          return [sl, sl ? await search(sl, ctx) : []];
+        })(),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("API Finančnej správy neodpovedalo do 12 s")), Number(process.env.FS_DPPO_API_MS) || 12000)),
+      ]);
+      if (!slug) return notPublished("Daň z príjmov PO");
+    } catch (e) {
+      apiDown = (e as Error).message.slice(0, 100);
+      rows = [];
+    }
     if (!rows.length) {
       // zoznam FS obsahuje len subjekty s nenulovou daňou → o podaní priznania hovorí Register účtovných závierok:
       // závierka sa ukladá spolu s daňovým priznaním a výkaz ziskov a strát má riadok „Daň z príjmov“
@@ -627,12 +673,14 @@ export async function checkIncomeTax(ctx: Ctx): Promise<CheckResult> {
           ? `Daň z príjmov za ${last.period} podľa účtovnej závierky${filedOn ? ` (uložená ${filedOn})` : ""}: ${taxTxt}.${d.expectedYear && d.lastFiledYear < d.expectedYear ? ` Závierka za rok ${d.expectedYear} v registri nie je.` : ""}`
           : `Závierka za rok ${d.lastFiledYear}${filedOn ? ` uložená ${filedOn}` : ""} (podáva sa s daňovým priznaním); výšku dane výkaz neuvádza.${d.expectedYear && d.lastFiledYear < d.expectedYear ? ` Závierka za rok ${d.expectedYear} v registri nie je.` : ""}`
         : ruz
-          ? "V zozname FS (nenulová daň) nie je a Register účtovných závierok neuvádza žiadnu uloženú závierku."
-          : "V zozname FS (nenulová daň) nie je; Register účtovných závierok neodpovedal – podanie overte v RÚZ.";
+          ? apiDown ? "Register účtovných závierok neuvádza žiadnu uloženú závierku." : "V zozname FS (nenulová daň) nie je a Register účtovných závierok neuvádza žiadnu uloženú závierku."
+          : apiDown ? "" : "V zozname FS (nenulová daň) nie je; Register účtovných závierok neodpovedal – podanie overte v RÚZ.";
+      // API FS zlyhalo a RÚZ neodpovedal (alebo je sám len zo zálohy) → chyba: prednosť má naša záloha tohto zdroja (presné údaje FS)
+      if (apiDown && (!ruz || ruz.backup)) throw new Error(apiDown);
       const filedExpected = Boolean(d.expectedYear && d.lastFiledYear && d.lastFiledYear >= d.expectedYear);
       return {
         status: d.lastFiledYear && d.expectedYear && d.lastFiledYear < d.expectedYear ? "warning" : "info",
-        summary: ruzLine,
+        summary: apiDown ? `${ruzLine} (Zoznam FS neodpovedal – údaj z Registra účtovných závierok.)` : ruzLine,
         findings: [],
         verifyUrl: FS_LIST_URL.incomeTax,
         data: { slug, filed: filedExpected ? true : undefined, year: d.lastFiledYear, tax: last?.incomeTax, via: d.lastFiledYear ? "ruz" : undefined, definitive: Boolean(ruz) },
@@ -662,7 +710,7 @@ export async function checkIncomeTax(ctx: Ctx): Promise<CheckResult> {
 }
 
 import { normalizeIban, type BankAccountResult } from "../deal";
-import { vatHistory } from "./fsexports";
+import { vatHistory, vatRiskFromIndex } from "./fsexports";
 
 /**
  * Overí, či je účet partnera v zozname bankových účtov platiteľov DPH oznámených Finančnej správe.

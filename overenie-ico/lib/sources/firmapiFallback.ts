@@ -172,16 +172,19 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
     const er = (c as any).erased_vat as { is_erased?: boolean; entries?: any[] } | undefined;
     const erased = Boolean(er?.is_erased);
     const vr = (c as any).vat_registration as { type?: string; vat_payer_since?: string; registered_at?: string } | undefined;
+    const { vatRiskPart } = await import("./fs");
+    const rp = await vatRiskPart(ctx.ico).catch(() => null);
     return {
       ...baseOf(id, ctx),
-      status: "manual",
-      summary: `${head} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}${vr?.vat_payer_since ? ` od ${skd(vr.vat_payer_since)}` : ""}${vr?.type ? ` (${vr.type})` : ""}.` : "Nie je platiteľom DPH."}${erased ? " Registrácia bola zrušená z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)." : ""} Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova.`,
+      status: rp ? (rp.hit ? "critical" : erased ? "warning" : payer ? "ok" : "info") : "manual",
+      summary: `${head} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}${vr?.vat_payer_since ? ` od ${skd(vr.vat_payer_since)}` : ""}${vr?.type ? ` (${vr.type})` : ""}.` : "Nie je platiteľom DPH."}${erased ? " Registrácia bola zrušená z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)." : ""} ${rp ? rp.text : "Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
       findings: [
-        ...(payer && !erased ? [{ severity: "positive" as const, text: `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""} (FirmAPI)`, penalty: -2 }] : []),
+        ...(rp?.finding ? [rp.finding] : []),
+        ...(payer && !erased && !rp?.hit ? [{ severity: "positive" as const, text: `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""} (FirmAPI)`, penalty: -2 }] : []),
         ...(erased ? [{ severity: "warning" as const, text: "Registrácia pre DPH zrušená z úradnej moci (FirmAPI)", penalty: 8 }] : []),
         info,
       ],
-      search: log("DPH (tax)", payer ? 1 : 0, `is_vat_payer = ${String(t.is_vat_payer)}, ic_dph = ${t.ic_dph || "–"}`),
+      search: [...log("DPH (tax)", payer ? 1 : 0, `is_vat_payer = ${String(t.is_vat_payer)}, ic_dph = ${t.ic_dph || "–"}`), ...(rp ? [rp.log] : [])],
       data: { icDph: t.ic_dph, via: "firmapi" },
       backup: tag,
       checkedAt: now,

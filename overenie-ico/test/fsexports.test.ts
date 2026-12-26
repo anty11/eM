@@ -27,8 +27,10 @@ async function main() {
   let vat = many;
   globalThis.fetch = (async (input: any) => {
     const u = String(input);
-    assert.ok(u.includes("ds_dphs"), `sťahuje sa len export DPH (${u})`);
-    const xml = vatXml(vat);
+    assert.ok(u.includes("ds_dphs") || u.includes("ds_dphz"), `sťahujú sa len exporty DPH (${u})`);
+    const xml = u.includes("ds_dphz")
+      ? `<?xml version="1.0"?><zoznam><zaznam><ic_dph>SK1000000700</ic_dph><nazov>Riziková</nazov><ico>10000007</ico><datum_zverejnenia>2026-09-01</datum_zverejnenia></zaznam></zoznam>`
+      : vatXml(vat);
     return new Response(zipSync({ "export.xml": enc(xml) }), { status: 200 });
   }) as typeof fetch;
   const m1 = await buildFsExports();
@@ -66,10 +68,22 @@ async function main() {
   assert.match(b2.summary, /zanikla medzi 27\. 10\. 2026 a 28\. 10\. 2026/);
   assert.equal(b2.findings[0].severity, "warning");
 
+  // zoznam s dôvodmi na zrušenie registrácie (ds_dphz.zip) – pri čerstvej kópii už záloha nie je „manuálne“
+  assert.equal(m2.riskCount, 1, m2.riskError);
+  const mr = await kv().get<any>("fsx:meta");
+  await kv().set("fsx:meta", { ...mr, at: new Date().toISOString(), riskAt: new Date().toISOString() });
+  const r1 = (await vatFromIndex(ctxOf("10000006"), "fetch failed"))!;
+  assert.equal(r1.status, "ok");
+  assert.match(r1.summary, /V zozname platiteľov s dôvodmi na zrušenie registrácie nie je/);
+  const r2 = (await vatFromIndex(ctxOf("10000007"), "fetch failed"))!;
+  assert.equal(r2.status, "critical");
+  assert.equal(r2.findings[0].penalty, 35);
+  assert.match(r2.summary, /POZOR.*od 1\. 9\. 2026/);
+
   // príliš malý zoznam = chyba (nie prázdny index)
   vat = ["12345678"];
   await assert.rejects(buildFsExports(), /neočakávane málo záznamov/);
-  console.log("OK – exporty FS: parser, denný index DPH, história zrušení, záloha DPH pri výpadku API.");
+  console.log("OK – exporty FS: parser, denný index DPH, história zrušení, záloha DPH pri výpadku API (aj zoznam s dôvodmi na zrušenie).");
 }
 
 main().catch((e) => {

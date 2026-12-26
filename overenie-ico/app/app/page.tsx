@@ -71,6 +71,37 @@ function safeSet(k: string, v: unknown) {
   }
 }
 
+/**
+ * Rozpracované preverenie v tejto karte prehliadača (sessionStorage) – po prechode do AML preverenia alebo inej sekcie sa dá
+ * vrátiť späť so všetkými zadanými údajmi (manuálne overenia, poznámky, obchod, indikátory). Pečať sa neobnovuje – pri ďalšom
+ * uložení sa vytvorí nová podľa aktuálneho obsahu.
+ */
+const SCAN_DRAFT_KEY = "obozretne:scanDraft";
+const DRAFT_MAX_AGE = 12 * 3600e3;
+type ScanDraft = {
+  savedAt: number;
+  report: ScanReport;
+  answers: ManualAnswers;
+  notes: ManualNotes;
+  replies: Record<string, string>;
+  note: string;
+  deal: DealInput;
+  bank: BankAccountResult | null;
+  aiResults: Record<string, CheckResult>;
+  profilePatch: Partial<CompanyProfile>;
+  coop: "new" | "existing";
+  coopDate: string;
+  showManual: boolean;
+};
+function readScanDraft(): ScanDraft | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(SCAN_DRAFT_KEY) || "null") as ScanDraft | null;
+    return d?.report?.ico && Date.now() - d.savedAt < DRAFT_MAX_AGE ? d : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Page() {
   const me = useMe();
   const [ico, setIco] = useState("");
@@ -123,10 +154,34 @@ export default function Page() {
   const lawyer = me?.mode === "advokat";
   const autoRan = useRef(false);
 
+  const [restored, setRestored] = useState<number | null>(null);
   useEffect(() => {
     setRecent(safeGet("recent", []));
     setAuthor(safeGet("author", ""));
-    const q = new URLSearchParams(location.search).get("ico");
+    const sp = new URLSearchParams(location.search);
+    const q = sp.get("ico");
+    // návrat z AML (?resume=1), tlačidlom Späť alebo z inej sekcie → rozpracované preverenie z tejto karty (to isté IČO alebo bez IČO
+    // v adrese); nové preverenie spustí „Preveriť znova“ alebo „Zavrieť a začať nové preverenie“
+    const dr = !autoRan.current ? readScanDraft() : null;
+    if (dr && (!q || dr.report.ico === q.replace(/\D/g, ""))) {
+      autoRan.current = true;
+      setIco(dr.report.ico);
+      setReport(dr.report);
+      setAnswers(dr.answers || {});
+      setNotes(dr.notes || {});
+      setReplies(dr.replies || {});
+      setNote(dr.note || "");
+      setDeal(dr.deal || EMPTY_DEAL);
+      setBank(dr.bank || null);
+      setAiResults(dr.aiResults || {});
+      setProfilePatch(dr.profilePatch || {});
+      setCoop(dr.coop || "new");
+      setCoopDate(dr.coopDate || "");
+      setShowManual(false);
+      setRestored(dr.savedAt);
+      if (sp.get("resume")) history.replaceState(null, "", `/app?ico=${dr.report.ico}`);
+      return;
+    }
     if (q && !autoRan.current) {
       autoRan.current = true; // vo vývoji React spúšťa efekt dvakrát – preverenie (a jeho záznam) má bežať raz
       setIco(q);
@@ -134,6 +189,41 @@ export default function Page() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // priebežné uloženie rozpracovaného preverenia (po dokončení preverenia; nie počas behu)
+  useEffect(() => {
+    if (!report || loading || report.notFound) return;
+    const t = setTimeout(() => {
+      const d: ScanDraft = { savedAt: Date.now(), report, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, showManual: false };
+      try {
+        sessionStorage.setItem(SCAN_DRAFT_KEY, JSON.stringify(d));
+      } catch {
+        /* plné alebo nedostupné úložisko */
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [report, loading, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate]);
+
+  function discardDraft() {
+    try {
+      sessionStorage.removeItem(SCAN_DRAFT_KEY);
+    } catch {
+      /* */
+    }
+    setRestored(null);
+    setReport(null);
+    setAnswers({});
+    setNotes({});
+    setReplies({});
+    setNote("");
+    setDeal(EMPTY_DEAL);
+    setBank(null);
+    setAiResults({});
+    setProfilePatch({});
+    setSeal(null);
+    setIco("");
+    history.replaceState(null, "", "/app");
+  }
 
   useEffect(() => {
     const q = ico.trim();
@@ -208,6 +298,7 @@ export default function Page() {
     setError(null);
     setReport(null);
     await warmer.ready();
+    setRestored(null);
     setAnswers({});
     setNotes({});
     setReplies({});
@@ -370,6 +461,11 @@ export default function Page() {
   async function sealAndAml() {
     if (!report || !profile || !verdict) return;
     const s = await doSeal();
+    try {
+      sessionStorage.setItem(SCAN_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), report, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, showManual: false } satisfies ScanDraft));
+    } catch {
+      /* */
+    }
     if (s) location.href = `/app/aml?ico=${encodeURIComponent(report.ico)}&scan=${encodeURIComponent(s.scanId)}&seq=${s.seq}`;
   }
 
@@ -607,6 +703,13 @@ export default function Page() {
               ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Čo nie je verejne dostupné, aplikácia ponúkne poverenému zamestnancovi na manuálne overenie s odkazom na register. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
               : "Zadajte IČO a do pol minúty uvidíte, čo o spoločnosti uvádzajú verejné registre: obchodný register, dane a DPH, poisťovne, konkurzy, závierky aj médiá. Výsledok si uložíte ako PDF."}
           </p>
+          {restored && report && (
+            <div className="okmsg restored-msg">
+              Pokračujete v rozpracovanom preverení <b>{report.profile?.name || `IČO ${report.ico}`}</b> – zadané údaje ostali zachované
+              (uložené {new Date(restored).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}).{" "}
+              <button type="button" className="linkbtn" onClick={discardDraft}>Zavrieť a začať nové preverenie</button>
+            </div>
+          )}
           {me?.role === "admin" && !selectedOrg() && (
             <div className="err" style={{ marginBottom: 12 }}>Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete – preverenie sa zapíše do jej databázy a protokolu.</div>
           )}

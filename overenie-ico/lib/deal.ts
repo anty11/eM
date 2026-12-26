@@ -17,22 +17,26 @@ export interface Indicator {
   id: string;
   /** Poradové číslo v zozname (1–9); číslovanie bulletinu SKDP je v komentári hore */
   no: string;
+  /** Krátky názov do protokolu */
   title: string;
+  /** Otázka pre používateľa (rozhranie) */
+  question: string;
+  /** Príklady, kedy odpovedať „Áno“ */
   hint: string;
   severity: "critical" | "warning";
   penalty: number;
 }
 
 export const INDICATORS: Indicator[] = [
-  { id: "docs", no: "1", title: "Neúplná, nejasná alebo chýbajúca zmluvná dokumentácia", hint: "Zmluva, objednávka, dodací list, preberací protokol – chýbajú alebo si odporujú.", severity: "warning", penalty: 8 },
-  { id: "price", no: "2", title: "Cenová politika mimo trhu", hint: "Cena výrazne pod alebo nad obvyklou úrovňou bez ekonomického zdôvodnenia (porovnajte s § 69 ods. 13 písm. a) ZDPH).", severity: "warning", penalty: 10 },
-  { id: "law", no: "3", title: "Porušovanie právnych predpisov alebo nabádanie naň", hint: "Návrh fakturovať inak než sa dodáva, obísť DPH, clo, licenciu, zamestnanecké predpisy.", severity: "critical", penalty: 40 },
-  { id: "cash", no: "4", title: "Platby v hotovosti namiesto bezhotovostnej úhrady", hint: "Partner požaduje alebo ponúka úhradu faktúr v hotovosti namiesto prevodu na účet – aj pod zákonným limitom (zákon č. 394/2012 Z. z. o obmedzení platieb v hotovosti), najmä opakovane alebo tesne pod limitom.", severity: "warning", penalty: 12 },
-  { id: "payment", no: "5", title: "Iné nezvyčajné platobné metódy", hint: "Platba tretej osobe alebo na účet v inom štáte, krypto, zápočty s neznámymi subjektmi, platba vopred bez zabezpečenia.", severity: "warning", penalty: 10 },
-  { id: "transport", no: "6", title: "Nezvyčajné podmienky prepravy", hint: "Zmena zaužívaného spôsobu prepravy, dodávateľ nevie preukázať prepravu, tovar sa fyzicky nikdy nepresunul.", severity: "warning", penalty: 6 },
-  { id: "chain", no: "7", title: "Umelé zapojenie ďalších osôb do obchodu", hint: "Návrh fakturovať cez inú spoločnosť alebo zapojiť subjekt, ktorý v obchode nemá žiadnu úlohu.", severity: "critical", penalty: 40 },
-  { id: "refs", no: "8", title: "Referencie len od sprostredkovateľa", hint: "Partnera poznáme len cez tretiu osobu bez právneho vzťahu k nám; priame referencie, prevádzka ani história nie sú známe.", severity: "warning", penalty: 8 },
-  { id: "time", no: "9", title: "Tlak na čas", hint: "Naliehanie na rýchle uzavretie, neprimerane krátke dodacie lehoty, „ponuka platí len dnes“.", severity: "warning", penalty: 6 },
+  { id: "docs", no: "1", title: "Neúplná, nejasná alebo chýbajúca zmluvná dokumentácia", question: "Chýbajú doklady k obchodu alebo si navzájom odporujú?", hint: "Partner nechce podpísať zmluvu, objednávka a faktúra sa líšia v množstve či cene, chýba dodací list alebo preberací protokol.", severity: "warning", penalty: 8 },
+  { id: "price", no: "2", title: "Cenová politika mimo trhu", question: "Je cena podozrivo nízka alebo vysoká?", hint: "Cena je výrazne pod alebo nad tým, za koľko sa tovar či služba bežne predáva, a partner to nevie rozumne vysvetliť (napr. výpredaj, tovar s chybou, odpredaj zásob).", severity: "warning", penalty: 10 },
+  { id: "law", no: "3", title: "Porušovanie právnych predpisov alebo nabádanie naň", question: "Navrhuje partner niečo, čím by sa obišiel zákon?", hint: "Fakturovať iný tovar alebo iné množstvo, než sa dodá; „ušetriť“ na DPH alebo na cle; dodávka bez potrebnej licencie; práca bez riadnej zmluvy.", severity: "critical", penalty: 40 },
+  { id: "cash", no: "4", title: "Platby v hotovosti namiesto bezhotovostnej úhrady", question: "Chce partner platiť alebo dostať zaplatené v hotovosti?", hint: "Úhrada faktúr v hotovosti namiesto prevodu na účet – aj pod zákonným limitom, najmä ak ide o opakované platby alebo sumy tesne pod limitom.", severity: "warning", penalty: 12 },
+  { id: "payment", no: "5", title: "Iné nezvyčajné platobné metódy", question: "Žiada partner nezvyčajný spôsob platby?", hint: "Platba na účet inej firmy či osoby alebo na účet v zahraničí, platba v kryptomenách, zápočet s neznámou firmou, celá suma vopred bez akejkoľvek záruky.", severity: "warning", penalty: 10 },
+  { id: "transport", no: "6", title: "Nezvyčajné podmienky prepravy", question: "Je niečo zvláštne na doprave tovaru?", hint: "Partner zrazu mení zaužívaný spôsob prepravy, nevie doložiť, kto tovar viezol, alebo sa tovar fyzicky nikam nepresunul.", severity: "warning", penalty: 6 },
+  { id: "chain", no: "7", title: "Umelé zapojenie ďalších osôb do obchodu", question: "Chce partner do obchodu zapojiť ďalšiu firmu bez zjavného dôvodu?", hint: "Faktúru má vystaviť iná spoločnosť než tá, s ktorou rokujete, alebo sa do obchodu pridáva firma, ktorá nič nedodáva, nevyrába ani nepreváža.", severity: "critical", penalty: 40 },
+  { id: "refs", no: "8", title: "Referencie len od sprostredkovateľa", question: "Poznáte partnera len cez sprostredkovateľa?", hint: "Partnera vám odporučil niekto tretí, s kým nemáte zmluvu, a nemáte priame referencie – nevideli ste jeho prevádzku a nepoznáte jeho históriu.", severity: "warning", penalty: 8 },
+  { id: "time", no: "9", title: "Tlak na čas", question: "Tlačí partner na rýchle uzavretie obchodu?", hint: "Naliehanie, že „ponuka platí len dnes“, neprimerane krátke lehoty, nechuť dať vám čas na preverenie.", severity: "warning", penalty: 6 },
 ];
 
 export type IndicatorAnswer = "none" | "found";

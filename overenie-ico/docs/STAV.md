@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.30.0** – (1) DPH pri výpadku API FS: nočná úloha `fs-exports` sťahuje aj `ds_dphz.zip` (zoznam platiteľov s dôvodmi na zrušenie
+  registrácie) do `fsx:vatrisk`; záloha z indexu, VIES aj FirmAPI ho použijú → pri čerstvej kópii (≤ 3 dni) už nie je „Overiť manuálne“.
+  (2) Daň z príjmov: API FS bez odpovede do 12 s (`FS_DPPO_API_MS`) → rozhodne sa podľa RÚZ (závierka sa podáva s priznaním), chyba len ak
+  zlyhá aj RÚZ. (3) Indikátory rizikovosti prepísané pre klienta: „Varovné signály v priebehu obchodu“ – prečo na tom záleží (ručenie za DPH),
+  ako vyplniť, vplyv na výsledok; otázky s príkladmi, tlačidlá Nie / Áno (protokol ostáva s pôvodnými názvami). (4) Návrat z AML na
+  preverenie partnera: rozpracované preverenie aj AML sa držia v sessionStorage karty (12 h) – odkaz „← Späť na preverenie partnera“,
+  obnovenie so všetkými zadanými údajmi, opätovný prechod do AML zachová odpovede; „Zavrieť a začať nové preverenie“.
 - **v2.29.6** – Proxy: adresa sa pri čítaní normalizuje (bez cesty, ? a # za portom, kódovanie mena a hesla, aj formát Webshare `IP:PORT:MENO:HESLO`) – vložená adresa s cestou spôsobovala „Test zlyhal: invalid url“. Platená proxy Webshare (Nemecko/Poľsko, 10 IP, Private, bez automatickej výmeny).
 - **v2.29.5** – RPO: pri veľkých firmách sa výpis s históriou nenačítal včas (SLOVNAFT – 0 štatutárov, chýbala právna forma) a
   pokračovalo sa len s výsledkom vyhľadávania. Teraz: výpis s históriou do ~10 s, inak aktuálny výpis bez histórie, a ak stále chýbajú
