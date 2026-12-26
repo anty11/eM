@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { scoreIfResolved, WARNING_CAP } from "@/lib/scoring";
+import { POSITIVE_CAP, scoreIfResolved, WARNING_CAP } from "@/lib/scoring";
 import type { CheckResult, CompanyProfile, Finding, Verdict } from "@/lib/types";
 
 /**
@@ -119,7 +119,15 @@ export default function VerdictPanel({
   const nWarn = rows.length - nCrit;
   const warnSum = rows.filter((r) => r.f.severity === "warning").reduce((s, r) => s + Math.max(0, r.f.penalty), 0);
   const positives = checks.flatMap((c) => c.findings.filter((f) => f.severity === "positive"));
+  // rozpis skóre: 100 − zistenia + pozitívne údaje (aby −10 a výsledok 95 nepôsobili ako chyba)
+  const critSum = rows.filter((r) => r.f.severity === "critical").reduce((s, r) => s + Math.max(0, r.f.penalty), 0);
+  const minus = critSum + Math.min(WARNING_CAP, warnSum);
+  const bonus = Math.min(POSITIVE_CAP, positives.reduce((s, f) => s + Math.max(0, -f.penalty), 0));
+  const raw = Math.max(0, Math.min(100, 100 - minus + bonus));
   const clean = counted.filter((c) => c.status === "ok").map(shortName);
+  // odkaz na závierky firmy – vždy (slovenské firmy; RÚZ kontrola je v preverení)
+  const ruzCheck = checks.find((c) => c.id === "ruz");
+  const ruzUrl = ruzCheck && profile.ico ? ruzCheck.verifyUrl || `https://www.registeruz.sk/cruz-public/domain/accountingentity/simplesearch?ico=${profile.ico}` : "";
   const capFinding = checks.flatMap((c) => c.findings).find((f) => f.cap === "caution");
   /** na obrazovke najprv 3 zistenia (celý výsledok bez posúvania), rozbaliť do 5; v tlači vždy 5 */
   const SHOWN = 5;
@@ -147,6 +155,12 @@ export default function VerdictPanel({
             {profile.address ? ` · ${profile.address}` : ""}
             {profile.established ? ` · v registri od ${String(profile.established).slice(0, 4)}` : ""}
           </span>
+          {ruzUrl && (
+            <span className="vp-links no-print">
+              <a href={ruzUrl} target="_blank" rel="noreferrer">Účtovné závierky (Register účtovných závierok) ↗</a>
+              <a href={`https://www.orsr.sk/hladaj_ico.asp?ICO=${profile.ico}&SID=0`} target="_blank" rel="noreferrer">Výpis z obchodného registra ↗</a>
+            </span>
+          )}
         </div>
         <div className="vp-pills">
           <span className="vp-pill">
@@ -244,6 +258,15 @@ export default function VerdictPanel({
           {whatIf && (
             <div className="vp-whatif">
               Po vyriešení zistenia „{splitFinding(whatIf.finding).title}“ by skóre bolo <b>{whatIf.score} – {LEVEL_SHORT[whatIf.level]}</b>.
+            </div>
+          )}
+          {(minus > 0 || bonus > 0) && (
+            <div className="vp-math">
+              Výpočet skóre: 100{minus > 0 ? ` − ${minus} za zistenia` : ""}
+              {bonus > 0 ? ` + ${bonus} za pozitívne údaje${positives.reduce((n, f) => n + Math.max(0, -f.penalty), 0) > POSITIVE_CAP ? " (najviac +" + POSITIVE_CAP + ")" : ""}, napr. ${positives.slice(0, 2).map((p) => splitFinding(p.text).title.split(/\s*\(|,|\s+od\s+\d/)[0].trim()).join(", ")}` : ""}
+              {" "}= <b>{verdict.score}</b>
+              {raw !== verdict.score ? ` (najviac ${verdict.score} – ${capFinding ? splitFinding(capFinding.text).title.toLowerCase() : "výsledok nie je úplný"})` : ""}
+              {raw === 100 && 100 - minus + bonus > 100 ? " (skóre má strop 100)" : ""}.
             </div>
           )}
           {warnSum > WARNING_CAP && <div className="vp-capnote">Upozornenia sa do skóre započítavajú spolu najviac −{WARNING_CAP} bodov.</div>}

@@ -1250,13 +1250,13 @@ export default function Page() {
                   </span>
                 )}
                 {sealErr && <span className="f-critical no-print">{sealErr}</span>}
-                <button className="btn ghost no-print" onClick={() => {
+                {me?.role === "admin" && <button className="btn ghost no-print" title="Strojovo čitateľné dáta preverenia (pre IT a ladenie)" onClick={() => {
                   const blob = new Blob([JSON.stringify({ ...report, profile, keyFacts: facts, checks, verdict, deal, bank, note, author }, null, 2)], { type: "application/json" });
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(blob);
                   a.download = `${report.scanId}.json`;
                   a.click();
-                }}>Stiahnuť dáta (JSON)</button>
+                }}>Stiahnuť dáta (JSON)</button>}
                 <button className="btn ghost no-print" title="Obíde uložené výsledky a položí všetky dopyty do registrov nanovo" onClick={() => run(report.ico, true)}>Preveriť znova</button>
               </div>
               <p className="hint no-print save-hint">

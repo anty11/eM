@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.31.1** – Rozpis skóre pod zisteniami („100 − 10 za zistenia + 5 za pozitívne údaje = 95“) – −10 a výsledok 95 už nepôsobia ako chyba.
+  V hlavičke preverenia vždy odkazy na Register účtovných závierok a výpis z obchodného registra. AML položka bez zmienky o kreditoch.
+  „Stiahnuť dáta (JSON)“ len pre správcu platformy.
 - **v2.31.0** – (1) **Koncepty** (`lib/drafts.ts`, `/api/drafts`, `DraftsPanel`): „Uložiť koncept“ pri preverení partnera aj v AML –
   rozpracovaný stav na serveri pre celú firmu (gzip, do 900 kB, zmaže sa po 30 dňoch bez úpravy), zoznam „Rozpracované koncepty“ na úvode
   preverenia a AML (Pokračovať / Zmazať), po uložení protokolu / AML záznamu sa koncept zmaže. AML koncept starší ako 20 h sa pri otvorení

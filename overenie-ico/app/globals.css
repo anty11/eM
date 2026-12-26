@@ -1010,3 +1010,7 @@ textarea { width: 100%; min-height: 80px; }
 .fsj-box h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 .fsj-box ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
 .fsj-box p { margin: 0; }
+.vp-math { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+@media print { .vpanel .vp-math { font-size: 8px; color: #444; margin-top: 3px; } }
+.vp-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 13px; font-weight: 600; }
+.vp-links a { color: var(--brand); }

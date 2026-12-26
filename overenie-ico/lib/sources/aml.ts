@@ -336,7 +336,7 @@ export async function amlOnDemand(ctx: Ctx): Promise<CheckResult> {
     return {
       status: "info",
       summary: n
-        ? `AML preverenie sa spúšťa na požiadanie – tlačidlom „Spustiť AML preverenie“. Preverí sa ${n} ${n === 1 ? "meno" : n <= 4 ? "mená" : "mien"} (${subjects.map((s) => s.name).join(", ")}); každé meno spotrebuje 1 kredit, ak nebolo preverené za posledných 24 hodín.`
+        ? `AML preverenie sa spúšťa na požiadanie – tlačidlom „Spustiť AML preverenie“. Preverí sa ${n} ${n === 1 ? "meno" : n <= 4 ? "mená" : "mien"} (${subjects.map((s) => s.name).join(", ")}) v sankčných zoznamoch a zoznamoch politicky exponovaných osôb.`
         : "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.",
       findings: [],
       data: { onDemand: n > 0, subjects: subjects.map((s) => ({ name: s.name, kind: s.kind, roles: s.roles })) },
