@@ -5,6 +5,8 @@ import { saveEntries } from "../lib/aml/lists";
 import { evaluateRisk, highRiskCountry, type AmlAnswers } from "../lib/aml/risk";
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
 import { sealProtocol } from "../lib/seal";
+import { missingDocs, requiredDocs } from "../lib/aml/docs";
+import { approveRecord, endRecord } from "../lib/aml/record";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
 
@@ -131,7 +133,42 @@ async function main() {
   await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: s4.id, answers: base, partner: { scanId: ps.scanId, seq: 7 } }), /nenašiel/);
   const foreign = await sealProtocol({ ...sealBase, scanId: `SK-${GOOD}-20261226111111`, orgId: "org2" } as any);
   await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: s4.id, answers: base, partner: { scanId: foreign.scanId, seq: foreign.seq } }), /nenašiel/, "pečať inej firmy sa pripojiť nedá");
-  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera.");
+  // doklady do spisu podľa odpovedí
+  const keys = (x: any) => requiredDocs(x).map((dd) => dd.key);
+  assert.deepEqual(keys({ clientType: "FO", answers: { ...base, idMethod: "physical" } }), ["id_copy", "pep_declaration"]);
+  assert.deepEqual(keys({ clientType: "PO", answers: { ...base, idMethod: "kep", acting: { role: "proxy", name: "P" }, fundsType: "loan", pepDeclared: "pep" }, resolutions: { "sanctions:0": "cleared" } }),
+    ["registry", "kep_doc", "power_of_attorney", "kuv_declaration", "pep_declaration", "funds_evidence", "approval", "match_assessment"]);
+  assert.ok(keys({ clientType: "PO", answers: base, summary: { complexOwnership: true } }).includes("structure_chart"));
+  assert.ok(keys({ clientType: "FO", answers: { ...base, idMethod: "remote" } }).includes("remote_proof"));
+  const lst = requiredDocs({ clientType: "FO", answers: { ...base, idMethod: "physical" } });
+  assert.equal(missingDocs(lst, {}).length, 2);
+  assert.equal(missingDocs(lst, { id_copy: { status: "on_file" }, pep_declaration: { status: "not_needed" } }).length, 1, "netreba bez dôvodu nestačí");
+  assert.equal(missingDocs(lst, { id_copy: { status: "on_file" }, pep_declaration: { status: "not_needed", note: "klient je štátny orgán" } }).length, 0);
+  // riziko: § 15, § 11, platnosť dokladu
+  assert.equal(evaluateRisk({ ...base, refusal: { reason: "nepredložil doklady" } }, clean).level, "forbidden");
+  assert.match(evaluateRisk({ ...base, simplified: { on: true, reason: "orgán verejnej moci" } }, clean).care, /Zjednodušená starostlivosť \(§ 11\)/);
+  assert.ok(evaluateRisk({ ...base, acting: { role: "client", idValidUntil: "2020-01-01" } }, clean).missing.some((m) => /platný doklad/.test(m)));
+  // záznam: doklady, aktualizácia (verzia), ukončenie, súhlas štatutára
+  const s5 = await screenClient("org1", { type: "PO", ico: GOOD });
+  const r5 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s5.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička" }, idMethod: "physical", docs: { id_copy: { status: "on_file", note: "spis 12" }, bogus: { status: "on_file" } } } as any });
+  assert.ok(r5.docs!.required.some((dd) => dd.key === "registry"));
+  assert.deepEqual(Object.keys(r5.answers.docs || {}), ["id_copy"], "neznáme doklady sa zahodia");
+  assert.ok(r5.docs!.missing.length >= 2, "chýba vyhlásenie o KUV a PEP");
+  const s6 = await screenClient("org1", { type: "PO", ico: GOOD });
+  const r6 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s6.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička" } }, previousId: r5.id });
+  assert.deepEqual([r6.previousId, r6.version], [r5.id, 2]);
+  const sFo = await screenClient("org1", { type: "FO", name: "Iná Osoba" });
+  await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: sFo.id, answers: base, previousId: r5.id }), /tomu istému klientovi/);
+  const lst2 = await listRecords("org1");
+  assert.equal(lst2.find((x) => x.id === r5.id)?.superseded, true, "staršia verzia je nahradená");
+  await endRecord("org1", r6.id, { date: "2026-12-31", reason: "koniec zmluvy", by: "Eva" });
+  assert.equal((await listRecords("org1")).find((x) => x.id === r6.id)?.ended, "2026-12-31");
+  assert.equal((await getRecord("org1", r6.id))!.intact, true, "ukončenie nemení záznam");
+  await assert.rejects(approveRecord("org1", r6.id, { name: "Eva", email: "a@b.sk" }), /iná osoba/);
+  const ap = await approveRecord("org1", r6.id, { name: "Konateľ", email: "k@b.sk" });
+  assert.equal(ap.recordHash, r6.hash);
+  assert.equal((await getRecord("org1", r6.id))!.approvalSigned?.name, "Konateľ");
+  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, aktualizácia, ukončenie, súhlas.");
 }
 
 main().catch((e) => {

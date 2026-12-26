@@ -29,7 +29,7 @@ export interface AmlAnswers {
   /** vzťah: obchodný vzťah alebo príležitostný obchod (pri príležitostnom obchode je starostlivosť povinná od 15 000 €) */
   relation?: "business" | "occasional";
   /** osoba, ktorá za klienta koná (štatutár, splnomocnenec, zákonný zástupca; pri FO aj sám klient) – identifikácia a oprávnenie */
-  acting?: { role: ActingRole; name?: string; dob?: string; idDocument?: string; authority?: string };
+  acting?: { role: ActingRole; name?: string; dob?: string; idDocument?: string; /** platnosť dokladu totožnosti (YYYY-MM-DD) */ idValidUntil?: string; authority?: string };
   /** spôsob overenia identifikácie (§ 8) – nahrádza `faceToFace`, ak je vyplnený */
   idMethod?: IdMethod;
   /** koná klient vo vlastnom mene? ak nie, v mene koho (tú osobu treba identifikovať a overiť tiež) */
@@ -41,6 +41,12 @@ export interface AmlAnswers {
   fundsVerified?: boolean;
   /** súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu pri zvýšenej starostlivosti (§ 12) */
   approval?: { name?: string; date?: string };
+  /** zjednodušená starostlivosť (§ 11) – len pri nízkom riziku a s odôvodnením */
+  simplified?: { on: boolean; reason?: string };
+  /** starostlivosť nemožno vykonať v požadovanom rozsahu (§ 15) – obchodný vzťah nevznikne / skončí; posúdenie neobvyklej obchodnej operácie */
+  refusal?: { reason: string; unusualAssessed?: boolean; unusualNote?: string };
+  /** stav dokladov do spisu (`lib/aml/docs.ts`) */
+  docs?: Record<string, { status: "on_file" | "uploaded" | "missing" | "not_needed"; note?: string }>;
 }
 
 export type ActingRole = "client" | "statutory" | "proxy" | "legal_rep";
@@ -224,6 +230,10 @@ export function evaluateRisk(a: AmlAnswers, s: ScreeningSummary, at = new Date()
   if (a.businessType === "trust_or_shell" || a.businessType === "crypto") f.push({ level: "high", text: `Rizikový predmet obchodu: ${BUSINESS_LABEL[a.businessType]}` });
   else if (a.businessType !== "standard") f.push({ level: "medium", text: `Rizikový predmet obchodu: ${BUSINESS_LABEL[a.businessType]}` });
   if (a.cash) f.push({ level: "medium", text: "Platba v hotovosti 10 000 € a viac (od 10. 7. 2027 limit hotovosti podľa AMLR)" });
+  if (a.refusal?.reason?.trim())
+    f.push({ level: "forbidden", text: `Starostlivosť nemožno vykonať v požadovanom rozsahu (${a.refusal.reason.trim()}) – obchodný vzťah neuzatvoriť alebo ukončiť, obchod nevykonať (§ 15); ${a.refusal.unusualAssessed ? "posúdenie neobvyklej obchodnej operácie zaznamenané" : "posúďte, či nejde o neobvyklú obchodnú operáciu"}` });
+  const today = at.slice(0, 10);
+  if (a.acting?.idValidUntil && a.acting.idValidUntil < today) missing.push(`platný doklad totožnosti (uvedený doklad platil do ${a.acting.idValidUntil.split("-").reverse().join(". ")})`);
   const method: IdMethod | undefined = a.idMethod;
   if (method === "none") missing.push("overenie totožnosti (§ 8)");
   else if (method === "remote" || (!method && !a.faceToFace)) f.push({ level: "medium", text: "Identifikácia bez fyzickej prítomnosti (na diaľku) – overte doklady inak (eID, kvalifikovaný podpis, prevod z účtu v banke v EÚ); samotná kópia dokladu e-mailom nestačí" });
@@ -257,7 +267,9 @@ export function evaluateRisk(a: AmlAnswers, s: ScreeningSummary, at = new Date()
         : level === "medium"
           ? "Základná starostlivosť (§ 10): identifikácia, overenie, KUV, účel obchodu, sledovanie vzťahu."
           : level === "low"
-            ? "Základná starostlivosť (§ 10); zjednodušenú (§ 11) možno uplatniť len pri splnení zákonných podmienok."
+            ? a.simplified?.on && a.simplified.reason?.trim()
+              ? `Zjednodušená starostlivosť (§ 11) – odôvodnenie nízkeho rizika: ${a.simplified.reason.trim()}`
+              : "Základná starostlivosť (§ 10); zjednodušenú (§ 11) možno uplatniť len pri splnení zákonných podmienok."
             : "Dokončite posúdenie zhôd a povinné údaje.";
   const decision =
     level === "forbidden" ? "Obchod NEUZATVÁRAŤ." : level === "pending" ? "Rozhodnutie zatiaľ nemožno urobiť." : level === "high" ? "Obchod možno uzavrieť len po splnení zvýšenej starostlivosti a so súhlasom štatutárneho orgánu." : "Obchod možno uzavrieť.";

@@ -5,6 +5,7 @@ import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
 import { amlMedia, type MediaResult } from "./media";
+import { missingDocs, requiredDocs, type RequiredDoc } from "./docs";
 import { ACTING_LABEL, evaluateRisk, FUNDS_LABEL, highRiskCountry, ID_METHOD_LABEL, type ActingRole, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
 import type { CheckResult, CompanyProfile, Ctx } from "../types";
 
@@ -102,7 +103,27 @@ export interface AmlRecord {
    * IČO. Je súčasťou obsahu, z ktorého sa počíta odtlačok – záznam AML tak viaže presne túto pečať partnera.
    */
   partner?: PartnerLink;
+  /** doklady do spisu podľa odpovedí (`lib/aml/docs.ts`) a chýbajúce povinné – súčasť odtlačku */
+  docs?: { required: RequiredDoc[]; missing: string[] };
+  /** aktualizácia (priebežné monitorovanie): predchádzajúca verzia záznamu toho istého klienta a poradie verzie */
+  previousId?: string;
+  version?: number;
   hash: string;
+}
+
+/** Ukončenie obchodného vzťahu (mimo odtlačku – záznam sa nemení): od tohto dňa beží 5-ročná lehota uchovávania (§ 19). */
+export interface RecordEnd {
+  date: string;
+  reason: string;
+  by: string;
+  at: string;
+}
+/** Súhlas štatutárneho orgánu potvrdený v aplikácii (zvýšená starostlivosť, § 12) – viaže sa na odtlačok záznamu. */
+export interface RecordApproval {
+  name: string;
+  email: string;
+  at: string;
+  recordHash: string;
 }
 
 export interface PartnerLink {
@@ -132,6 +153,8 @@ const rid = () => `AML-${new Date().toISOString().slice(0, 10).replace(/-/g, "")
 const screenKey = (id: string) => `aml:screen:${id}`;
 const recKey = (org: string, id: string) => `aml:rec:${org}:${id}`;
 const listKey = (org: string) => `aml:recs:${org}`;
+const endKey = (org: string, id: string) => `aml:end:${org}:${id}`;
+const approvalKey = (org: string, id: string) => `aml:approval:${org}:${id}`;
 
 export async function screenClient(orgId: string, input: AmlClientInput): Promise<AmlScreening> {
   const at = new Date().toISOString();
@@ -210,7 +233,7 @@ export function highRiskOwnersOf(sc: Pick<AmlScreening, "profile" | "ownership">
 /** Obsah, z ktorého sa počíta odtlačok (bez samotného odtlačku). */
 export const recordDigest = (r: Omit<AmlRecord, "hash">) => sha256(canonical(r));
 
-export async function saveRecord(p: { orgId: string; orgName?: string; by: string; author: string; screenId: string; answers: AmlAnswers; resolutions?: AmlRecord["resolutions"]; partner?: { scanId?: string; seq?: number | string } | null }): Promise<AmlRecord> {
+export async function saveRecord(p: { orgId: string; orgName?: string; by: string; author: string; screenId: string; answers: AmlAnswers; resolutions?: AmlRecord["resolutions"]; partner?: { scanId?: string; seq?: number | string } | null; previousId?: string | null }): Promise<AmlRecord> {
   const sc = await kv().get<AmlScreening>(screenKey(p.screenId));
   if (!sc || sc.orgId !== p.orgId) throw Object.assign(new Error("Preverenie vypršalo (24 h) alebo patrí inej firme – spustite ho znova."), { status: 404 });
   const resolutions = Object.fromEntries(Object.entries(p.resolutions || {}).filter(([k, v]) => /^(sanctions|pep|media):\d+$/.test(k) && (v === "cleared" || v === "confirmed")));
@@ -228,13 +251,27 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
     ...sanitizeExtra(p.answers || ({} as any)),
   };
   const partner = await linkPartner(p.orgId, sc, p.partner);
+  // aktualizácia: predchádzajúca verzia musí patriť tej istej firme a tomu istému klientovi
+  let previousId: string | undefined;
+  let version = 1;
+  if (p.previousId) {
+    const prev = await kv().get<AmlRecord>(recKey(p.orgId, String(p.previousId).slice(0, 40)));
+    if (!prev) throw Object.assign(new Error("Predchádzajúci záznam sa nenašiel."), { status: 400 });
+    const same = sc.input.type === prev.screening.input.type && (sc.profile?.ico ? sc.profile.ico === prev.screening.profile?.ico : (sc.input.name || "").toLowerCase() === (prev.screening.input.name || "").toLowerCase());
+    if (!same) throw Object.assign(new Error("Aktualizácia musí byť k tomu istému klientovi ako predchádzajúci záznam."), { status: 400 });
+    previousId = prev.id;
+    version = (prev.version || 1) + 1;
+  }
   const createdAt = new Date().toISOString();
   const summary = summarize(sc, resolutions);
+  const required = requiredDocs({ clientType: sc.input.type, answers, summary, resolutions });
+  answers.docs = sanitizeDocs(p.answers?.docs, required);
+  const docs = { required, missing: missingDocs(required, answers.docs).map((d) => d.label) };
   const risk = evaluateRisk(answers, summary, createdAt);
-  const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION, ...(partner ? { partner } : {}) };
+  const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION, ...(partner ? { partner } : {}), docs, ...(previousId ? { previousId, version } : {}) };
   const rec: AmlRecord = { ...base, hash: recordDigest(base) };
   await kv().set(recKey(p.orgId, rec.id), rec);
-  await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by, ...(partner ? { partner: { scanId: partner.scanId, seq: partner.seq, score: partner.score, verdict: partner.verdict } } : {}) }, 5000);
+  await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by, docsMissing: docs.missing.length, ...(previousId ? { previousId, version } : {}), ...(partner ? { partner: { scanId: partner.scanId, seq: partner.seq, score: partner.score, verdict: partner.verdict } } : {}) }, 5000);
   return rec;
 }
 
@@ -257,13 +294,52 @@ function sanitizeExtra(a: Partial<AmlAnswers>): Partial<AmlAnswers> {
   return out;
 }
 
-export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean }) | null> {
+export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean; ended?: RecordEnd | null; approvalSigned?: RecordApproval | null }) | null> {
   const r = await kv().get<AmlRecord>(recKey(orgId, id));
   if (!r) return null;
   const { hash, ...rest } = r;
-  return { ...r, intact: recordDigest(rest) === hash };
+  const [ended, approvalSigned] = await Promise.all([kv().get<RecordEnd>(endKey(orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(orgId, id)).catch(() => null)]);
+  return { ...r, intact: recordDigest(rest) === hash, ended, approvalSigned };
+}
+
+/** Stav dokladov: len známe kľúče, platné stavy, krátka poznámka. */
+function sanitizeDocs(input: unknown, required: RequiredDoc[]): AmlAnswers["docs"] {
+  const src = (input && typeof input === "object" ? input : {}) as Record<string, any>;
+  const out: NonNullable<AmlAnswers["docs"]> = {};
+  for (const d of required) {
+    const v = src[d.key];
+    if (!v || !["on_file", "uploaded", "missing", "not_needed"].includes(v.status)) continue;
+    out[d.key] = { status: v.status, note: v.note ? String(v.note).slice(0, 300) : undefined };
+  }
+  return out;
+}
+
+/** Ukončenie obchodného vzťahu (záznam sa nemení; od dátumu beží lehota uchovávania 5 rokov). */
+export async function endRecord(orgId: string, id: string, p: { date: string; reason: string; by: string }): Promise<RecordEnd> {
+  if (!(await kv().get<AmlRecord>(recKey(orgId, id)))) throw Object.assign(new Error("Záznam sa nenašiel."), { status: 404 });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) throw Object.assign(new Error("Zadajte dátum skončenia vzťahu."), { status: 400 });
+  const e: RecordEnd = { date: p.date, reason: String(p.reason || "").slice(0, 300), by: p.by.slice(0, 120), at: new Date().toISOString() };
+  await kv().set(endKey(orgId, id), e);
+  await kv().hset(`aml:ended:${orgId}`, { [id]: e.date });
+  return e;
+}
+
+/** Súhlas štatutárneho orgánu potvrdený prihláseným používateľom (meno, e-mail, čas, odtlačok záznamu). */
+export async function approveRecord(orgId: string, id: string, p: { name: string; email: string }): Promise<RecordApproval> {
+  const r = await kv().get<AmlRecord>(recKey(orgId, id));
+  if (!r) throw Object.assign(new Error("Záznam sa nenašiel."), { status: 404 });
+  if (r.createdBy === p.email) throw Object.assign(new Error("Súhlas musí potvrdiť iná osoba ako tá, ktorá záznam vypracovala (štatutárny orgán)."), { status: 400 });
+  const a: RecordApproval = { name: p.name.slice(0, 120), email: p.email, at: new Date().toISOString(), recordHash: r.hash };
+  await kv().set(approvalKey(orgId, id), a);
+  return a;
 }
 
 export async function listRecords(orgId: string, limit = 200) {
-  return kv().lrange<{ id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; partner?: { scanId: string; seq: number; score: number; verdict: string } }>(listKey(orgId), 0, limit - 1);
+  const [rows, ended] = await Promise.all([
+    kv().lrange<{ id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; docsMissing?: number; previousId?: string; version?: number; partner?: { scanId: string; seq: number; score: number; verdict: string } }>(listKey(orgId), 0, limit - 1),
+    kv().hgetall(`aml:ended:${orgId}`).catch(() => ({}) as Record<string, string>),
+  ]);
+  // nahradené verzie (existuje novšia aktualizácia) a ukončené vzťahy – pre prehľad „Na aktualizáciu“
+  const superseded = new Set(rows.map((r) => r.previousId).filter(Boolean) as string[]);
+  return rows.map((r) => ({ ...r, ended: (ended as Record<string, string>)[r.id] || undefined, superseded: superseded.has(r.id) || undefined }));
 }

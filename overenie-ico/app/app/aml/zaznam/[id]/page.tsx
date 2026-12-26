@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
+import { DOC_STATUS_LABEL } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FUNDS_LABEL, ID_METHOD_LABEL } from "@/lib/aml/risk";
 import { shortHash } from "@/lib/seal-shared";
 import SealedProtocolBody from "../../../../components/SealedProtocolBody";
@@ -15,6 +16,7 @@ type Match = { subject: string; roles: string[]; strength: string; type: string;
 const LEVEL_CLASS: Record<string, string> = { forbidden: "s-critical", pending: "s-manual", high: "s-critical", medium: "s-warning", low: "s-ok" };
 const PEP_DECL: Record<string, string> = { no: "nie je politicky exponovanou osobou", pep: "JE politicky exponovanou osobou", family: "JE rodinným príslušníkom PEP", associate: "JE blízkou osobou PEP" };
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
+const addYears = (iso: string, y: number) => { const x = new Date(iso); x.setFullYear(x.getFullYear() + y); return x.toISOString().slice(0, 10); };
 const dt = (iso?: string) => (iso ? new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
 
 /**
@@ -28,6 +30,16 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
   const [err, setErr] = useState("");
   const [pdoc, setPdoc] = useState<{ seal: any; doc: any; intact: boolean } | null>(null);
   const [perr, setPerr] = useState("");
+  const [endForm, setEndForm] = useState<{ open: boolean; date: string; reason: string }>({ open: false, date: new Date().toISOString().slice(0, 10), reason: "" });
+  const [actErr, setActErr] = useState("");
+  async function act(body: Record<string, unknown>) {
+    setActErr("");
+    const x = await fetch(withOrg(`/api/aml/records/${encodeURIComponent(id)}`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await x.json().catch(() => ({}));
+    if (!x.ok) return setActErr(j.error || `Chyba ${x.status}`);
+    setR((o: any) => ({ ...o, ...(body.action === "end" ? { ended: j } : { approvalSigned: j }) }));
+    setEndForm((f) => ({ ...f, open: false }));
+  }
   useEffect(() => {
     if (!r?.partner) return;
     fetch(withOrg(`/api/protocol/archive/doc?scanId=${encodeURIComponent(r.partner.scanId)}&seq=${r.partner.seq}`))
@@ -56,8 +68,26 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
       <main className="wrap aml-doc">
         <div className="no-print aml-doc-actions">
           <a href="/app/aml" className="btn ghost">← AML preverenie</a>
-          <button className="btn" onClick={() => window.print()}>{pt ? "Vytlačiť spoločný protokol / PDF" : "Vytlačiť / uložiť PDF"}</button>
+          <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {sc.input.type === "PO" && <a className="btn ghost" href={`/app/aml/zaznam/${id}/vypis`}>Výpis z registrov</a>}
+            <a className="btn ghost" href={`/app/aml/zaznam/${id}/vyhlasenie`}>Vyhlásenie klienta na podpis</a>
+            {!r.ended && <a className="btn ghost" href={`/app/aml?update=${id}`}>Aktualizovať</a>}
+            {!r.ended && <button className="btn ghost" onClick={() => setEndForm((f) => ({ ...f, open: !f.open }))}>Ukončiť vzťah</button>}
+            <button className="btn" onClick={() => window.print()}>{pt ? "Vytlačiť spoločný protokol / PDF" : "Vytlačiť / uložiť PDF"}</button>
+          </span>
         </div>
+        {endForm.open && (
+          <div className="card no-print">
+            <h2>Ukončenie obchodného vzťahu</h2>
+            <div className="aml-grid">
+              <div className="field"><label>Dátum skončenia vzťahu</label><input type="date" value={endForm.date} onChange={(e) => setEndForm({ ...endForm, date: e.target.value })} /></div>
+              <div className="field"><label>Dôvod (voliteľné)</label><input value={endForm.reason} onChange={(e) => setEndForm({ ...endForm, reason: e.target.value })} placeholder="napr. ukončenie zmluvy, § 15" /></div>
+            </div>
+            <p className="hint">Záznam sa nezmení. Od dátumu skončenia beží 5-ročná lehota uchovávania (§ 19) a záznam sa už nebude ponúkať na aktualizáciu.</p>
+            <button className="btn" onClick={() => act({ action: "end", ...endForm })}>Potvrdiť ukončenie</button>
+          </div>
+        )}
+        {actErr && <div className="err no-print">{actErr}</div>}
         <header className="aml-doc-head">
           <div>
             <div className="eyebrow">{pt ? "Spoločný protokol · preverenie partnera a starostlivosť podľa zákona č. 297/2008 Z. z." : "Záznam o vykonaní starostlivosti vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z."}</div>
@@ -69,6 +99,8 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             <div>Vyhotovené {dt(r.createdAt)}</div>
             <div>Povinná osoba: {r.orgName || "–"}</div>
             <div>Vypracoval: {r.author}</div>
+            {(r.version || 1) > 1 && <div>Verzia {r.version} · aktualizácia záznamu <a href={`/app/aml/zaznam/${r.previousId}`}>{r.previousId}</a></div>}
+            {r.ended && <div><b>Vzťah ukončený {d(r.ended.date)}</b>{r.ended.reason ? ` (${r.ended.reason})` : ""} · uchovávať do {d(addYears(r.ended.date, 5))}</div>}
           </div>
         </header>
 
@@ -140,7 +172,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             )}
             <tr><th>Overenie totožnosti (§ 8)</th><td>{r.answers.idMethod ? ID_METHOD_LABEL[r.answers.idMethod as keyof typeof ID_METHOD_LABEL] : r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>
             {r.answers.acting && (
-              <tr><th>Osoba konajúca za klienta</th><td>{ACTING_LABEL[r.answers.acting.role as keyof typeof ACTING_LABEL]}{r.answers.acting.name ? ` – ${r.answers.acting.name}` : ""}{r.answers.acting.dob ? `, nar. ${d(r.answers.acting.dob)}` : ""}{r.answers.acting.idDocument ? `, doklad ${r.answers.acting.idDocument}` : ""}{r.answers.acting.authority ? `; oprávnenie: ${r.answers.acting.authority}` : ""}</td></tr>
+              <tr><th>Osoba konajúca za klienta</th><td>{ACTING_LABEL[r.answers.acting.role as keyof typeof ACTING_LABEL]}{r.answers.acting.name ? ` – ${r.answers.acting.name}` : ""}{r.answers.acting.dob ? `, nar. ${d(r.answers.acting.dob)}` : ""}{r.answers.acting.idDocument ? `, doklad ${r.answers.acting.idDocument}` : ""}{r.answers.acting.idValidUntil ? ` (platný do ${d(r.answers.acting.idValidUntil)})` : ""}{r.answers.acting.authority ? `; oprávnenie: ${r.answers.acting.authority}` : ""}</td></tr>
             )}
             {r.answers.ownBehalf && <tr><th>Koná vo vlastnom mene</th><td>{r.answers.ownBehalf === "yes" ? "áno" : `NIE – koná v mene: ${r.answers.onBehalfOf || "neuvedené"}`}</td></tr>}
           </tbody></table>
@@ -209,9 +241,34 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             <tr><th>Krajina klienta</th><td>{COUNTRY_LABEL[r.answers.country as keyof typeof COUNTRY_LABEL]}</td></tr>
             {r.answers.relation && <tr><th>Druh vzťahu</th><td>{r.answers.relation === "occasional" ? "príležitostný obchod" : "obchodný vzťah"}</td></tr>}
             <tr><th>Pôvod prostriedkov</th><td>{[r.answers.fundsType ? FUNDS_LABEL[r.answers.fundsType as keyof typeof FUNDS_LABEL].label : "", r.answers.sourceOfFunds].filter(Boolean).join(" – ") || "–"}{r.answers.fundsEvidence ? `; doklad: ${r.answers.fundsEvidence}` : ""}{r.answers.fundsVerified ? " (doklad overený a založený)" : ""}</td></tr>
-            {r.answers.approval?.name && <tr><th>Súhlas štatutárneho orgánu (§ 12)</th><td>{r.answers.approval.name}{r.answers.approval.date ? `, ${d(r.answers.approval.date)}` : ""}</td></tr>}
+            {r.answers.approval?.name && <tr><th>Súhlas štatutárneho orgánu (§ 12)</th><td>{r.answers.approval.name}{r.answers.approval.date ? `, ${d(r.answers.approval.date)}` : ""}{r.approvalSigned ? ` · potvrdené v aplikácii: ${r.approvalSigned.name}, ${dt(r.approvalSigned.at)}` : ""}</td></tr>}
+            {r.answers.simplified?.on && r.answers.simplified.reason && <tr><th>Zjednodušená starostlivosť (§ 11)</th><td>{r.answers.simplified.reason}</td></tr>}
+            {r.answers.refusal && <tr><th>Starostlivosť nevykonaná (§ 15)</th><td>{r.answers.refusal.reason}{r.answers.refusal.unusualAssessed ? `; posúdenie NOO: ${r.answers.refusal.unusualNote || "vykonané"}` : "; posúdenie NOO nezaznamenané"}</td></tr>}
           </tbody></table>
+          {r.risk.level === "high" && !r.approvalSigned && (
+            <p className="no-print" style={{ marginTop: 8 }}>
+              <button className="btn ghost" onClick={() => act({ action: "approve" })}>Potvrdiť súhlas štatutárneho orgánu (prihlásený používateľ)</button>{" "}
+              <span className="hint">Potvrdiť musí iná osoba ako tá, ktorá záznam vypracovala. Zapíše sa meno, e-mail, čas a odtlačok záznamu.</span>
+            </p>
+          )}
         </section>
+
+        {r.docs?.required?.length > 0 && (
+          <section className="card">
+            <h2>7. Doklady do spisu klienta {r.docs.missing.length ? <span className="pill s-warning">dokumentácia neúplná – chýba {r.docs.missing.length}</span> : <span className="pill s-ok">kompletné</span>}</h2>
+            <table className="mini"><tbody>
+              {r.docs.required.map((dc: any) => {
+                const st = r.answers.docs?.[dc.key];
+                return (
+                  <tr key={dc.key}>
+                    <th>{dc.label}{dc.required ? "" : " (odporúčané)"}</th>
+                    <td>{st ? DOC_STATUS_LABEL[st.status as keyof typeof DOC_STATUS_LABEL] : "neoznačené"}{st?.note ? ` – ${st.note}` : ""}{dc.generated === "vypis" ? " · vytvorí aplikácia (Výpis z registrov)" : dc.generated === "vyhlasenie" ? " · formulár: Vyhlásenie klienta na podpis" : ""}</td>
+                  </tr>
+                );
+              })}
+            </tbody></table>
+          </section>
+        )}
 
         <section className="card aml-foot">
           <p>

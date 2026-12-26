@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.17.0** – AML záznam bez úložiska súborov:
+  - Doklady do spisu podľa odpovedí (kópia dokladu, KEP, eID, plná moc, výpis, vyhlásenia, doklad o pôvode prostriedkov, súhlas …)
+    so stavom v spise / chýba / netreba; „dokumentácia neúplná“ v zázname aj zozname. Nahrávanie súborov po zapojení úložiska.
+  - Výpis z registrov a vyhlásenie klienta na podpis (predvyplnené) na tlač.
+  - Aktualizácia záznamu s porovnaním zmien a verziami, prehľad „Na aktualizáciu“, ukončenie vzťahu (lehota 5 rokov), súhlas
+    štatutára potvrdený v aplikácii, platnosť dokladu, zjednodušená starostlivosť (§ 11), „starostlivosť nemožno vykonať“ (§ 15).
 - **v2.16.0** – výpadky, zoznamy a AML dotazník:
   - Tretia úroveň zálohy: keď register zlyhá a vlastná záloha nie je, jedno volanie platenej databázy FirmAPI.sk na preverenie
     (dlžníci FS, Sociálnej poisťovne, VšZP, Union, index daňovej spoľahlivosti, DPH, identifikácia); mesačný strop 300 volaní,

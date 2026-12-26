@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
+import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
 type Article = { title: string; link: string; source?: string; date?: string; snippet?: string; categories: string[]; about: string };
@@ -21,7 +22,7 @@ type Screening = {
   ownership?: { direct: { name: string; share?: number; entity?: boolean; country?: string }[]; indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean }[]; kuvProposal: { name: string; share?: number; basis: string }[]; unresolved: string[] };
   media?: { articles: Article[]; counts: Record<string, number>; queried: string[]; failed: number; queries: number };
 };
-type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; partner?: { scanId: string; seq: number; score: number; verdict: string } };
+type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; docsMissing?: number; version?: number; previousId?: string; ended?: string; superseded?: boolean; partner?: { scanId: string; seq: number; score: number; verdict: string } };
 /** zapečatený protokol preverenia partnera z archívu firmy (na spoločný protokol) */
 type Sealed = { scanId: string; seq: number; sealedAt: string; ico: string; company?: string; verdict: string; score: number; stored: boolean };
 const VERDICT_SHORT: Record<string, string> = { recommended: "Odporúčame", caution: "S výhradou", not_recommended: "Neodporúčame" };
@@ -41,6 +42,9 @@ export default function AmlPage() {
   const [fo, setFo] = useState({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "" });
   // splnomocnenec / zástupca známy pred preverením – preverí sa v sankciách a PEP spolu s ostatnými osobami
   const [proxyIn, setProxyIn] = useState({ on: false, name: "", dob: "", role: "proxy" as ActingRole });
+  const typeState = type;
+  const foState = fo;
+  const proxyState = proxyIn;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sc, setSc] = useState<Screening | null>(null);
@@ -57,6 +61,9 @@ export default function AmlPage() {
   const [sealed, setSealed] = useState<Sealed[]>([]);
   const [partnerKey, setPartnerKey] = useState("");
   const wanted = useRef("");
+  // aktualizácia existujúceho záznamu (priebežné monitorovanie): predchádzajúci záznam a jeho odpovede
+  const [prev, setPrev] = useState<any>(null);
+  const prevRef = useRef<any>(null);
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
@@ -69,6 +76,31 @@ export default function AmlPage() {
   useEffect(() => {
     if (!me || (me.role === "admin" && !selectedOrg())) return;
     const q = new URLSearchParams(location.search);
+    const upd = q.get("update");
+    if (upd) {
+      fetch(withOrg(`/api/aml/records/${encodeURIComponent(upd)}`))
+        .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`); return j; })
+        .then((rec) => {
+          prevRef.current = rec;
+          setPrev(rec);
+          const inp = rec.screening.input;
+          const act = rec.answers?.acting;
+          const px = act && (act.role === "proxy" || act.role === "legal_rep") && act.name ? { on: true, name: act.name, dob: act.dob || "", role: act.role as ActingRole } : { on: false, name: "", dob: "", role: "proxy" as ActingRole };
+          setProxyIn(px);
+          if (inp.type === "PO") {
+            setType("PO");
+            setIco(rec.screening.profile?.ico || inp.ico || "");
+            screen(rec.screening.profile?.ico || inp.ico || "", { type: "PO", proxy: px });
+          } else {
+            const f2 = { name: inp.name || "", dob: inp.dob || "", nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "" };
+            setType("FO");
+            setFo(f2);
+            screen("", { type: "FO", fo: f2, proxy: px });
+          }
+        })
+        .catch((e) => setErr(`Predchádzajúci záznam sa nepodarilo načítať: ${(e as Error).message}`));
+      return;
+    }
     const i = (q.get("ico") || "").replace(/\D/g, "");
     if (!i) return;
     if (q.get("scan") && q.get("seq")) wanted.current = `${q.get("scan")}#${q.get("seq")}`;
@@ -111,7 +143,10 @@ export default function AmlPage() {
 
   const warmer = useWarm("/api/aml/screen?warm=1", Boolean(me) && !(me?.role === "admin" && !selectedOrg()));
 
-  async function screen(icoValue = ico) {
+  async function screen(icoValue = ico, over?: { type?: "PO" | "FO"; fo?: typeof fo; proxy?: typeof proxyIn }) {
+    const type = over?.type ?? typeState;
+    const fo = over?.fo ?? foState;
+    const proxyIn = over?.proxy ?? proxyState;
     skip.current = icoValue.trim();
     setSugOpen(false);
     setErr("");
@@ -128,6 +163,15 @@ export default function AmlPage() {
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setSc(j);
       const st0 = (j.profile?.statutory || []).find((x: any) => !x.entity);
+      // aktualizácia: odpovede z predchádzajúceho záznamu (zamestnanec ich potvrdí alebo opraví); súhlas a odmietnutie sa nepreberajú
+      const pr = prevRef.current;
+      if (pr?.answers) {
+        const { approval: _a, refusal: _r, ...keep } = pr.answers;
+        void _a; void _r;
+        setAns({ ...EMPTY, ...keep });
+        setAuthor((x) => x || pr.author || "");
+        return;
+      }
       setAns((a) => ({
         ...a,
         kuvVerified: false,
@@ -179,6 +223,27 @@ export default function AmlPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sc, res]);
   const risk = summary ? evaluateRisk(ans, summary) : null;
+  const reqDocs = sc && summary ? requiredDocs({ clientType: sc.input.type, answers: ans, summary, resolutions: res }) : [];
+  const docsMissing = missingDocs(reqDocs, ans.docs);
+  const setDoc = (key: string, patch: { status?: DocStatus; note?: string }) =>
+    setAns((a) => ({ ...a, docs: { ...(a.docs || {}), [key]: { ...({ status: "missing" } as const), ...(a.docs || {})[key], ...patch } as NonNullable<AmlAnswers["docs"]>[string] } }));
+  // aktualizácia: čo sa zmenilo oproti predchádzajúcemu záznamu
+  const changes = useMemo(() => {
+    if (!prev || !sc) return [] as { label: string; before: string; after: string }[];
+    const ps = prev.screening;
+    const join = (xs: string[]) => xs.filter(Boolean).sort().join("; ") || "–";
+    const items: [string, string, string][] = [
+      ["Názov", ps.profile?.name || ps.input.name || "", sc.profile?.name || sc.input.name || ""],
+      ["Sídlo / adresa", ps.profile?.address || ps.input.address || "", sc.profile?.address || sc.input.address || ""],
+      ["Štatutári", join((ps.profile?.statutory || []).map((x: any) => x.name)), join((sc.profile?.statutory || []).map((x) => x.name))],
+      ["Spoločníci", join((ps.ownership?.direct || ps.profile?.owners || []).map((x: any) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""}`)), join(((sc.ownership?.direct || sc.profile?.owners || []) as any[]).map((x) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""}`))],
+      ["KUV podľa RPVS", join(ps.kuv || []), join(sc.kuv || [])],
+      ["Zhody so sankčnými zoznamami", String((ps.sanctions?.data?.matches || []).length), String((sc.sanctions.data?.matches || []).length)],
+      ["Zhody so zoznamom PEP", String((ps.pep?.data?.matches || []).length), String((sc.pep.data?.matches || []).length)],
+      ["Negatívne správy v médiách", String(ps.media?.articles?.length ?? "–"), String(sc.media?.articles.length ?? "–")],
+    ];
+    return items.map(([label, before, after]) => ({ label, before: before || "–", after: after || "–" }));
+  }, [prev, sc]);
   const highRisk = Boolean(risk?.factors.some((f) => f.level === "high"));
   const setActing = (patch: Partial<NonNullable<AmlAnswers["acting"]>>) => setAns((a) => ({ ...a, acting: { ...(a.acting || { role: "statutory" }), ...patch } as AmlAnswers["acting"] }));
 
@@ -187,7 +252,7 @@ export default function AmlPage() {
     setSaving(true);
     setErr("");
     try {
-      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null }) });
+      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null, previousId: prev?.id || null }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       location.href = `/app/aml/zaznam/${j.id}`;
@@ -286,6 +351,23 @@ export default function AmlPage() {
 
         {sc && (
           <>
+            {prev && (
+              <div className="card aml-update">
+                <h2>Aktualizácia záznamu z {d(prev.createdAt)} (verzia {prev.version || 1} → {(prev.version || 1) + 1})</h2>
+                <p className="hint" style={{ marginTop: 0 }}>Odpovede sú predvyplnené z predchádzajúceho záznamu – skontrolujte ich. Doklady treba doplniť len pri tom, čo sa zmenilo.</p>
+                <table className="mini">
+                  <thead><tr><th>Údaj</th><th>Predtým ({d(prev.screening.at)})</th><th>Teraz</th></tr></thead>
+                  <tbody>
+                    {changes.map((c) => (
+                      <tr key={c.label} className={c.before !== c.after ? "chg" : ""}>
+                        <th>{c.label}</th><td>{c.before}</td><td>{c.before !== c.after ? <b>{c.after}</b> : <span className="hint" style={{ margin: 0 }}>bez zmeny</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
             <div className="card">
               <h2>2. Identifikácia a koneční užívatelia výhod</h2>
               {sc.profile ? (
@@ -327,6 +409,7 @@ export default function AmlPage() {
                 )}
                 {ans.acting?.role !== "client" && <div className="field"><label>Dátum narodenia</label><input type="date" value={ans.acting?.dob || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setActing({ dob: e.target.value })} /></div>}
                 {ans.acting?.role !== "client" && <div className="field"><label>Doklad totožnosti (druh a číslo)</label><input value={ans.acting?.idDocument || ""} onChange={(e) => setActing({ idDocument: e.target.value })} placeholder="OP EA123456" /></div>}
+                <div className="field"><label>Doklad platný do</label><input type="date" value={ans.acting?.idValidUntil || ""} onChange={(e) => setActing({ idValidUntil: e.target.value })} /></div>
                 {ans.acting?.role !== "client" && (
                   <div className="field" style={{ gridColumn: "1 / -1" }}><label>Oprávnenie konať za klienta {ans.acting?.role === "statutory" ? "" : "*"}</label>
                     <input value={ans.acting?.authority || ""} onChange={(e) => setActing({ authority: e.target.value })} placeholder={ans.acting?.role === "proxy" ? "plná moc zo dňa …, rozsah …" : ans.acting?.role === "legal_rep" ? "rozhodnutie súdu / rodný list …" : "výpis z obchodného registra"} />
@@ -462,6 +545,47 @@ export default function AmlPage() {
                 <p><b>{risk.decision}</b> {risk.care}</p>
                 {risk.factors.length > 0 && <ul>{risk.factors.map((f, i) => <li key={i} className={`f-${f.level}`}>{f.text}</li>)}</ul>}
                 {risk.missing.length > 0 && <p className="err">Doplňte: {risk.missing.join(", ")}.</p>}
+                {risk.level === "low" && (
+                  <div style={{ marginTop: 10 }}>
+                    <label className="check-row"><input type="checkbox" checked={Boolean(ans.simplified?.on)} onChange={(e) => set("simplified", { ...(ans.simplified || {}), on: e.target.checked })} /><span>Uplatniť zjednodušenú starostlivosť (§ 11) – len pri preukázateľne nízkom riziku</span></label>
+                    {ans.simplified?.on && <div className="field" style={{ marginTop: 6 }}><label>Odôvodnenie nízkeho rizika *</label><input value={ans.simplified?.reason || ""} onChange={(e) => set("simplified", { on: true, reason: e.target.value })} placeholder="napr. orgán verejnej moci, kótovaná spoločnosť, nízka hodnota a overený pôvod" /></div>}
+                  </div>
+                )}
+
+                <h3 className="aml-sub">Doklady do spisu klienta {docsMissing.length ? <span className="pill s-warning" style={{ marginLeft: 6 }}>chýba {docsMissing.length}</span> : reqDocs.length ? <span className="pill s-ok" style={{ marginLeft: 6 }}>kompletné</span> : null}</h3>
+                <p className="hint" style={{ marginTop: 0 }}>Zoznam sa mení podľa odpovedí vyššie. Označte, ktoré doklady máte v spise; pri „netreba“ uveďte dôvod. Nahrávanie súborov priamo do záznamu bude doplnené po zapojení úložiska.</p>
+                <ul className="aml-docs">
+                  {reqDocs.map((dc) => {
+                    const st = ans.docs?.[dc.key];
+                    return (
+                      <li key={dc.key} className={missingDocs([dc], ans.docs).length ? "miss" : ""}>
+                        <div>
+                          <b>{dc.label}</b>{dc.required ? "" : " (odporúčané)"}
+                          <span className="aml-pct">{dc.why}{dc.generated ? " · vytvorí aplikácia po uložení záznamu" : ""}</span>
+                        </div>
+                        <select value={st?.status || ""} onChange={(e) => setDoc(dc.key, { status: (e.target.value || "missing") as DocStatus })} aria-label={`Stav: ${dc.label}`}>
+                          <option value="">– zvoľte –</option>
+                          {(["on_file", "missing", "not_needed"] as DocStatus[]).map((k) => <option key={k} value={k}>{DOC_STATUS_LABEL[k]}</option>)}
+                        </select>
+                        {(st?.status === "not_needed" || st?.status === "on_file") && <input className="aml-doc-note" value={st?.note || ""} onChange={(e) => setDoc(dc.key, { note: e.target.value })} placeholder={st?.status === "not_needed" ? "dôvod *" : "kde je uložený (voliteľné)"} />}
+                        <button type="button" className="mbtn" disabled title="Nahrávanie súborov bude dostupné po zapojení úložiska">Nahrať</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <details className="aml-refuse" open={Boolean(ans.refusal)}>
+                  <summary>Starostlivosť nemožno vykonať (§ 15)</summary>
+                  <label className="check-row" style={{ marginTop: 8 }}><input type="checkbox" checked={Boolean(ans.refusal)} onChange={(e) => set("refusal", e.target.checked ? { reason: "" } : undefined)} /><span>Klient neposkytol potrebné údaje alebo doklady – obchodný vzťah neuzatvoriť / ukončiť</span></label>
+                  {ans.refusal && (
+                    <div className="aml-grid" style={{ marginTop: 6 }}>
+                      <div className="field" style={{ gridColumn: "1 / -1" }}><label>Dôvod *</label><input value={ans.refusal.reason} onChange={(e) => set("refusal", { ...ans.refusal!, reason: e.target.value })} placeholder="napr. odmietol predložiť doklad o pôvode prostriedkov" /></div>
+                      <label className="check-row" style={{ gridColumn: "1 / -1" }}><input type="checkbox" checked={Boolean(ans.refusal.unusualAssessed)} onChange={(e) => set("refusal", { ...ans.refusal!, unusualAssessed: e.target.checked })} /><span>Posúdil(a) som, či nejde o neobvyklú obchodnú operáciu (§ 4)</span></label>
+                      {ans.refusal.unusualAssessed && <div className="field" style={{ gridColumn: "1 / -1" }}><label>Záver posúdenia (interne)</label><input value={ans.refusal.unusualNote || ""} onChange={(e) => set("refusal", { ...ans.refusal!, unusualNote: e.target.value })} placeholder="napr. nejde o NOO – klient len nechcel pokračovať; alebo: NOO nahlásená FSJ dňa …" /></div>}
+                    </div>
+                  )}
+                </details>
+
                 {(highRisk || risk.level === "high") && (
                   <div className="aml-grid" style={{ marginTop: 10 }}>
                     <div className="field"><label>Súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu (§ 12) – kto *</label><input value={ans.approval?.name || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), name: e.target.value })} placeholder="meno a funkcia" /></div>
@@ -492,12 +616,35 @@ export default function AmlPage() {
                 )}
                 <div className="aml-save">
                   <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca)</label><input value={author} onChange={(e) => setAuthor(e.target.value)} /></div>
-                  <button className="btn" disabled={saving || !author.trim()} onClick={save}>{saving ? "Ukladám…" : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
+                  <button className="btn" disabled={saving || !author.trim()} onClick={save}>{saving ? "Ukladám…" : prev ? `Uložiť aktualizáciu (verzia ${(prev.version || 1) + 1})` : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
                 </div>
               </div>
             )}
           </>
         )}
+
+        {(() => {
+          const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+          const due = rows.filter((r) => !r.superseded && !r.ended && r.nextReview && r.nextReview <= soon);
+          const incomplete = rows.filter((r) => !r.superseded && !r.ended && (r.docsMissing || 0) > 0);
+          if (!due.length && !incomplete.length) return null;
+          return (
+            <div className="card aml-due">
+              <h2>Na aktualizáciu a doplnenie</h2>
+              {due.length > 0 && (
+                <ul>
+                  {due.map((r) => (
+                    <li key={r.id}>
+                      <a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""} – ďalšie preverenie <b className={r.nextReview! < new Date().toISOString().slice(0, 10) ? "f-critical" : ""}>{d(r.nextReview)}</b>{" "}
+                      <a className="mbtn" href={`/app/aml?update=${r.id}`}>Aktualizovať</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {incomplete.length > 0 && <p className="hint">Neúplná dokumentácia: {incomplete.map((r) => <a key={r.id} href={`/app/aml/zaznam/${r.id}`} style={{ marginRight: 10 }}>{r.name} (chýba {r.docsMissing})</a>)}</p>}
+            </div>
+          );
+        })()}
 
         <div className="card">
           <h2>Záznamy AML</h2>
@@ -508,7 +655,7 @@ export default function AmlPage() {
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td>{d(r.at)}</td>
-                    <td><a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""}{r.partner ? <span className="pill s-info" style={{ marginLeft: 6 }} title={`spolu s preverením partnera (skóre ${r.partner.score})`}>+ partner</span> : null}</td>
+                    <td><a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""}{r.partner ? <span className="pill s-info" style={{ marginLeft: 6 }} title={`spolu s preverením partnera (skóre ${r.partner.score})`}>+ partner</span> : null}{(r.version || 1) > 1 ? <span className="pill" style={{ marginLeft: 6 }}>v{r.version}</span> : null}{r.superseded ? <span className="hint" style={{ margin: "0 0 0 6px" }}>nahradené novšou verziou</span> : null}{r.ended ? <span className="pill" style={{ marginLeft: 6 }}>vzťah ukončený {d(r.ended)}</span> : null}{(r.docsMissing || 0) > 0 && !r.superseded ? <span className="pill s-warning" style={{ marginLeft: 6 }}>chýba {r.docsMissing} dokl.</span> : null}</td>
                     <td><span className={`pill ${LEVEL_CLASS[r.level] || ""}`}>{LEVEL_SHORT[r.level] || r.level}</span></td>
                     <td className={r.nextReview && r.nextReview < new Date().toISOString().slice(0, 10) ? "f-critical" : ""}>{d(r.nextReview)}</td>
                     <td>{r.by}</td>

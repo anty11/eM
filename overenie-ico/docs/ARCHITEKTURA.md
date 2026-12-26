@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.16.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.17.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -169,6 +169,19 @@ zadaný pred preverením sa preverí v sankciách a PEP), spôsob overenia toto�
 druh pôvodu prostriedkov s podporným dokladom (`fundsType`, `fundsEvidence`, `fundsVerified`) a súhlas štatutárneho orgánu pri zvýšenej
 starostlivosti (`approval` – bez neho je záznam „nedokončený“). Spoločníci z vysokorizikovej krajiny podľa zoznamu EÚ (`highRiskCountry`,
 zoznam k 29. 1. 2026 – delegované nariadenia (EÚ) 2026/46 a 2026/83) zvyšujú riziko; zoznamy FATF (k 30. 10. 2026) sú v nápovede.
+
+**Doklady do spisu, aktualizácia a ukončenie AML záznamu** – `lib/aml/docs.ts` (`requiredDocs`, `missingDocs`): zoznam dokladov sa
+skladá z odpovedí (spôsob overenia § 8 → kópia dokladu / KEP / eID / náhradné overenie; firma → výpis z registra; splnomocnenec → plná moc;
+zložitá štruktúra → schéma; KUV a PEP → vyhlásenie klienta; pôvod prostriedkov → doklad podľa druhu; zvýšená starostlivosť → súhlas;
+posúdený menovec → podklad; potvrdená správa → článok). Stav v `answers.docs` (v spise / chýba / netreba s dôvodom; „nahraté“ po zapojení
+úložiska), v zázname `docs {required, missing}` (súčasť odtlačku, nemení riziko – „dokumentácia neúplná“). Aplikácia vytvorí na tlač
+**výpis z registrov** (`/app/aml/zaznam/<id>/vypis`) a **vyhlásenie klienta na podpis** (`/app/aml/zaznam/<id>/vyhlasenie`).
+Aktualizácia: `/app/aml?update=<id>` predvyplní odpovede, ukáže zmeny oproti predchádzajúcemu preverovaniu a uloží novú verziu
+(`previousId`, `version`; staršia verzia ostáva nezmenená, v zozname „nahradené“). Prehľad „Na aktualizáciu“ (termín do 30 dní, neúplné
+doklady). `POST /api/aml/records/<id>` – `action: "end"` (ukončenie vzťahu, `aml:end:*` + `aml:ended:<org>`, mimo odtlačku; lehota
+uchovávania 5 rokov) a `action: "approve"` (súhlas štatutára prihláseným používateľom inej osoby ako autor, `aml:approval:*` s odtlačkom
+záznamu). Ďalej v dotazníku: platnosť dokladu totožnosti, zjednodušená starostlivosť (§ 11, len nízke riziko s odôvodnením) a
+„Starostlivosť nemožno vykonať“ (§ 15 – zákaz, posúdenie neobvyklej obchodnej operácie).
 
 **Zobudenie servera pred preverením (studený štart)** – `lib/warm.ts`, `app/components/useWarm.tsx`: po otvorení `/app` (a pri kliknutí
 do vyhľadávania, ak od posledného zobudenia prešli 4 min) rozhranie zavolá `GET /api/check?warm=1`, na AML stránke `GET /api/aml/screen?warm=1`
@@ -415,7 +428,7 @@ flowchart LR
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |
 | `pep.test.ts` | vlastný zoznam PEP: dopyty SPARQL (SK aj obce/kraje, susedné krajiny, hranica 13 mesiacov), spracovanie výsledkov (osoba so všetkými funkciami), obnova (chyba SK ponechá predchádzajúci zoznam), vyhľadávanie, kontrola `pep` (zhoda 0 b., len osoby) |
-| `amlrecord.test.ts` | samostatné AML preverenie klienta – negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem, spoločný protokol – pripojenie pečate partnera (firma, IČO, neporušenosť, súčasť odtlačku) |
+| `amlrecord.test.ts` | samostatné AML preverenie klienta – doklady do spisu (`requiredDocs`, `missingDocs`), aktualizácia (verzie), ukončenie vzťahu, súhlas štatutára, § 11, § 15, platnosť dokladu; negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem, spoločný protokol – pripojenie pečate partnera (firma, IČO, neporušenosť, súčasť odtlačku) |
 | `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
