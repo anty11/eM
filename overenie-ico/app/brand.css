@@ -318,3 +318,7 @@
 .decl-x { min-height: 50px; }
 .decl-fs > .n-field { flex: none; }
 .decl-fs > .n-btn { align-self: flex-start; }
+
+/* Video „Ako to funguje“ na spodku úvodnej stránky */
+.n-video { background: var(--b-night); border-top: 3px solid var(--b-gold); box-shadow: 0 30px 60px rgba(29, 21, 48, .18); }
+.n-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--b-night); }

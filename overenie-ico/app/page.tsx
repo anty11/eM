@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
 import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
+import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
 
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
@@ -98,7 +99,7 @@ export default function Home() {
         <div className="n-wrap"><WatchDemo /></div>
       </section>
 
-      <section className="n-sec last">
+      <section className={hasHowVideo() ? "n-sec" : "n-sec last"}>
         <div className="n-wrap">
           <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
@@ -108,6 +109,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <HowVideo />
       <SiteFooter />
     </div>
   );
