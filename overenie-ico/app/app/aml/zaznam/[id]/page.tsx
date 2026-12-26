@@ -5,6 +5,10 @@ import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
 import { BUSINESS_LABEL, COUNTRY_LABEL } from "@/lib/aml/risk";
 import { shortHash } from "@/lib/seal-shared";
+import SealedProtocolBody from "../../../../components/SealedProtocolBody";
+import SealQr from "../../../../components/SealQr";
+import { DOMAIN } from "../../../../components/site/SiteShell";
+import { LEVEL_LABEL } from "@/lib/scoring";
 
 type Match = { subject: string; roles: string[]; strength: string; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; listedOn?: string };
 
@@ -13,12 +17,23 @@ const PEP_DECL: Record<string, string> = { no: "nie je politicky exponovanou oso
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
 const dt = (iso?: string) => (iso ? new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
 
-/** Záznam o vykonaní starostlivosti vo vzťahu ku klientovi (AML) – na tlač / PDF. */
+/**
+ * Záznam o vykonaní starostlivosti vo vzťahu ku klientovi (AML) – na tlač / PDF. Ak má záznam pripojený zapečatený protokol
+ * preverenia partnera (`partner`), je to spoločný protokol: súhrn, časť A – preverenie partnera (z archívu pečatí), časť B – AML.
+ */
 export default function AmlRecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const me = useMe();
   const [r, setR] = useState<any>(null);
   const [err, setErr] = useState("");
+  const [pdoc, setPdoc] = useState<{ seal: any; doc: any; intact: boolean } | null>(null);
+  const [perr, setPerr] = useState("");
+  useEffect(() => {
+    if (!r?.partner) return;
+    fetch(withOrg(`/api/protocol/archive/doc?scanId=${encodeURIComponent(r.partner.scanId)}&seq=${r.partner.seq}`))
+      .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setPdoc(j); })
+      .catch((e) => setPerr(e.message));
+  }, [r]);
   useEffect(() => {
     if (!me) return;
     fetch(withOrg(`/api/aml/records/${encodeURIComponent(id)}`))
@@ -32,6 +47,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
   const res = r.resolutions || {};
   const sm: Match[] = sc.sanctions?.data?.matches || [];
   const pm: Match[] = sc.pep?.data?.matches || [];
+  const pt = r.partner as undefined | { scanId: string; seq: number; code: string; hash: string; sealedAt: string; scannedAt: string; verdict: string; score: number };
   const resText = (k: string, strong?: boolean) => (strong ? "ZHODA" : res[k] === "cleared" ? "posúdené: iná osoba (menovec)" : res[k] === "confirmed" ? "POTVRDENÉ: tá istá osoba" : "neposúdené");
 
   return (
@@ -40,11 +56,11 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
       <main className="wrap aml-doc">
         <div className="no-print aml-doc-actions">
           <a href="/app/aml" className="btn ghost">← AML preverenie</a>
-          <button className="btn" onClick={() => window.print()}>Vytlačiť / uložiť PDF</button>
+          <button className="btn" onClick={() => window.print()}>{pt ? "Vytlačiť spoločný protokol / PDF" : "Vytlačiť / uložiť PDF"}</button>
         </div>
         <header className="aml-doc-head">
           <div>
-            <div className="eyebrow">Záznam o vykonaní starostlivosti vo vzťahu ku klientovi</div>
+            <div className="eyebrow">{pt ? "Spoločný protokol · preverenie partnera a starostlivosť AML" : "Záznam o vykonaní starostlivosti vo vzťahu ku klientovi"}</div>
             <h1>{sc.profile?.name || sc.input.name}</h1>
             <p>{sc.profile ? `IČO ${sc.profile.ico}${sc.profile.address ? ` · ${sc.profile.address}` : ""}` : [sc.input.dob ? `nar. ${d(sc.input.dob)}` : "", sc.input.nationality, sc.input.address].filter(Boolean).join(" · ")}</p>
           </div>
@@ -55,6 +71,42 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             <div>Vypracoval: {r.author}</div>
           </div>
         </header>
+
+        {pt && (
+          <>
+            <section className="card joint-sum">
+              <h2>Súhrn kompletného preverenia</h2>
+              <div className="joint-grid">
+                <div>
+                  <div className="joint-k">A · Obchodný partner</div>
+                  <div className="joint-v"><b>{pt.score}</b>/100</div>
+                  <div className={`pill s-${pt.verdict === "recommended" ? "ok" : pt.verdict === "caution" ? "warning" : "critical"}`}>{LEVEL_LABEL[pt.verdict as keyof typeof LEVEL_LABEL] || pt.verdict}</div>
+                  <p className="hint">Preverenie {dt(pt.scannedAt)} · pečať #{pt.seq} {dt(pt.sealedAt)}</p>
+                </div>
+                <div>
+                  <div className="joint-k">B · AML – riziko klienta</div>
+                  <div className="joint-v"><span className={`pill ${LEVEL_CLASS[r.risk.level]}`}>{r.risk.label}</span></div>
+                  <p style={{ margin: "6px 0 0" }}>{r.risk.decision}</p>
+                  {r.risk.nextReview && <p className="hint">Ďalšie preverenie najneskôr {d(r.risk.nextReview)}</p>}
+                </div>
+                <div className="joint-seal">
+                  <SealQr scanId={pt.scanId} code={pt.code} size={84} />
+                  <div className="hint" style={{ margin: 0 }}>
+                    Overenie pravosti protokolu partnera: {DOMAIN}/overit/{pt.scanId}/{pt.code}<br />
+                    Odtlačok pečate {shortHash(pt.hash)} · záznam AML {shortHash(r.hash)} (zahŕňa pečať partnera)
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <h2 className="joint-part">Časť A – Protokol o preverení obchodného partnera</h2>
+            {perr && <div className="err">Protokol partnera sa nepodarilo načítať: {perr}</div>}
+            {!pdoc && !perr && <p className="hint">Načítavam zapečatený protokol partnera…</p>}
+            {pdoc && !pdoc.intact && <div className="err">Obsah protokolu partnera sa nezhoduje s pečaťou.</div>}
+            {pdoc && <SealedProtocolBody seal={pdoc.seal} doc={pdoc.doc} printHead={false} />}
+            <h2 className="joint-part joint-break">Časť B – Záznam o vykonaní starostlivosti vo vzťahu ku klientovi (AML)</h2>
+          </>
+        )}
 
         <section className={`card aml-risk lvl-${r.risk.level}`}>
           <h2>Výsledok</h2>

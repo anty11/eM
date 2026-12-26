@@ -890,3 +890,23 @@ textarea { width: 100%; min-height: 80px; }
   .seal-box .seal-qr { width: 60px !important; height: 60px !important; }
   .own-tree, .own-note { display: none; }
 }
+
+/* spoločný protokol – preverenie partnera + AML (záznam AML s pripojenou pečaťou partnera) */
+.aml-joint { display: grid; gap: 6px; margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line, #dcd9e5); background: #faf9fc; }
+.aml-joint select { max-width: 100%; padding: 10px 12px; font: inherit; font-size: 14px; border: 1px solid #1d1a2b; background: #fff; }
+.joint-sum { border-top: 3px solid #4419a8; }
+.joint-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-items: start; }
+.joint-grid .pill { white-space: normal; }
+.joint-k { font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8a6420; margin-bottom: 4px; }
+.joint-v { font-size: 15px; margin-bottom: 4px; }
+.joint-v b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+.joint-seal { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--line, #dcd9e5); padding-top: 10px; overflow-wrap: anywhere; }
+.joint-part { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; margin: 26px 0 6px; padding-bottom: 6px; border-bottom: 2px solid #1d1a2b; }
+@media (max-width: 760px) { .joint-grid { grid-template-columns: 1fr; } }
+@media print {
+  .joint-sum { break-inside: avoid; }
+  .joint-v b { font-size: 24px; }
+  .joint-seal .seal-qr { width: 62px !important; height: 62px !important; }
+  .joint-part { font-size: 10px; margin: 10px 0 4px; padding-bottom: 3px; }
+  .joint-break { break-before: page; }
+}

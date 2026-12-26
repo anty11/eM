@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.13.0** – spoločný protokol (kompletné preverenie – partner + AML v jednom dokumente):
+  - V preverení partnera tlačidlo „Doplniť AML → spoločný protokol“: zapečatí protokol a otvorí AML preverenie toho istého IČO.
+  - Pri AML klientovi – právnickej osobe sa dá pripojiť zapečatené preverenie partnera z archívu (predvolene to, z ktorého sa prišlo,
+    inak najnovšie za 30 dní); server overí firmu, IČO a neporušenosť pečate, odkaz je súčasťou odtlačku záznamu AML.
+  - Tlač: súhrn (skóre partnera, riziko AML, QR overenia), časť A – protokol partnera, časť B – záznam AML; v zozname záznamov
+    značka „+ partner“. Hodinová sadzba advokáta ostáva neurčená („podľa hodinovej sadzby advokáta“).
 - **v2.12.0** – nový dizajn webu a aplikácie (fialová a zlatá, ostré hrany, Inter Tight) a 1. fáza noviniek:
   - Verejný web prerobený: úvod s meniacimi sa slovami (dlhy, exekúcie, sankcie, konkurzy, PEP), ukážka protokolu, odborná záštita
     URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o. (len názvy), Strážca (ukážka, pripravujeme), ceny jednorazových overení pred

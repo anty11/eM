@@ -4,6 +4,7 @@ import { kv, useMemoryKV } from "../lib/auth/kv";
 import { saveEntries } from "../lib/aml/lists";
 import { evaluateRisk, type AmlAnswers } from "../lib/aml/risk";
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
+import { sealProtocol } from "../lib/seal";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
 
@@ -93,7 +94,23 @@ async function main() {
   await assert.rejects(saveRecord({ orgId: "org2", by: "x", author: "x", screenId: s3.id, answers: base }), /inej firme/);
   const list = await listRecords("org1");
   assert.deepEqual(list.map((x) => x.level), ["medium", "high", "forbidden"]);
-  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom.");
+  // spoločný protokol: pripojená pečať preverenia partnera tej istej firmy a toho istého IČO
+  const sealBase = { scanId: `SK-${GOOD}-20261226101010`, ico: GOOD, scannedAt: "2026-12-26T10:10:10.000Z", profile: { name: "URBAN & PARTNERS s.r.o." }, checks: [{ id: "rpo", status: "ok" }], verdict: { level: "caution", score: 84 }, company: "URBAN & PARTNERS s.r.o.", verdictLevel: "caution", score: 84, by: "Eva", note: "", author: "Eva", orgId: "org1" };
+  const ps = await sealProtocol(sealBase as any);
+  const s4 = await screenClient("org1", { type: "PO", ico: GOOD });
+  const r4 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s4.id, answers: base, partner: { scanId: ps.scanId, seq: ps.seq } });
+  assert.deepEqual([r4.partner?.scanId, r4.partner?.seq, r4.partner?.score, r4.partner?.verdict, r4.partner?.hash], [ps.scanId, 1, 84, "caution", ps.hash]);
+  assert.equal((await getRecord("org1", r4.id))!.intact, true);
+  assert.equal((await listRecords("org1"))[0].partner?.score, 84, "v zozname záznamov je značka spoločného protokolu");
+  const g4 = (await getRecord("org1", r4.id))!;
+  await kv().set(`aml:rec:org1:${r4.id}`, { ...g4, partner: { ...g4.partner!, score: 99 } });
+  assert.equal((await getRecord("org1", r4.id))!.intact, false, "pečať partnera je súčasťou odtlačku záznamu");
+  const other = await sealProtocol({ ...sealBase, scanId: "SK-12345678-20261226101010", ico: "12345678" } as any);
+  await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: s4.id, answers: base, partner: { scanId: other.scanId, seq: other.seq } }), /inému IČO/);
+  await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: s4.id, answers: base, partner: { scanId: ps.scanId, seq: 7 } }), /nenašiel/);
+  const foreign = await sealProtocol({ ...sealBase, scanId: `SK-${GOOD}-20261226111111`, orgId: "org2" } as any);
+  await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: s4.id, answers: base, partner: { scanId: foreign.scanId, seq: foreign.seq } }), /nenašiel/, "pečať inej firmy sa pripojiť nedá");
+  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera.");
 }
 
 main().catch((e) => {

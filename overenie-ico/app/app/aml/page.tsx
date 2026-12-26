@@ -20,7 +20,11 @@ type Screening = {
   ownership?: { direct: { name: string; share?: number; entity?: boolean; country?: string }[]; indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean }[]; kuvProposal: { name: string; share?: number; basis: string }[]; unresolved: string[] };
   media?: { articles: Article[]; counts: Record<string, number>; queried: string[]; failed: number; queries: number };
 };
-type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string };
+type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; partner?: { scanId: string; seq: number; score: number; verdict: string } };
+/** zapečatený protokol preverenia partnera z archívu firmy (na spoločný protokol) */
+type Sealed = { scanId: string; seq: number; sealedAt: string; ico: string; company?: string; verdict: string; score: number; stored: boolean };
+const VERDICT_SHORT: Record<string, string> = { recommended: "Odporúčame", caution: "S výhradou", not_recommended: "Neodporúčame" };
+const sealedKey = (x: { scanId: string; seq: number }) => `${x.scanId}#${x.seq}`;
 type Sug = { ico: string; name: string; town?: string; address?: string; terminated?: string };
 
 const LEVEL_CLASS: Record<string, string> = { forbidden: "s-critical", pending: "s-manual", high: "s-critical", medium: "s-warning", low: "s-ok" };
@@ -46,6 +50,10 @@ export default function AmlPage() {
   const [sugs, setSugs] = useState<Sug[]>([]);
   const [sugOpen, setSugOpen] = useState(false);
   const skip = useRef("");
+  // spoločný protokol: zapečatené preverenia partnera k tomu istému IČO a zvolené na pripojenie („scanId#seq“ alebo "")
+  const [sealed, setSealed] = useState<Sealed[]>([]);
+  const [partnerKey, setPartnerKey] = useState("");
+  const wanted = useRef("");
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
@@ -54,6 +62,37 @@ export default function AmlPage() {
     if (!me || (me.role === "admin" && !selectedOrg())) return;
     fetch(withOrg("/api/aml/records")).then((r) => r.json()).then((j) => Array.isArray(j) && setRows(j)).catch(() => {});
   }, [me]);
+  // príchod z preverenia partnera: /app/aml?ico=…&scan=…&seq=… → AML preverenie toho istého IČO a pripojenie protokolu
+  useEffect(() => {
+    if (!me || (me.role === "admin" && !selectedOrg())) return;
+    const q = new URLSearchParams(location.search);
+    const i = (q.get("ico") || "").replace(/\D/g, "");
+    if (!i) return;
+    if (q.get("scan") && q.get("seq")) wanted.current = `${q.get("scan")}#${q.get("seq")}`;
+    setType("PO");
+    setIco(i);
+    screen(i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
+  useEffect(() => {
+    const i = sc?.profile?.ico;
+    setSealed([]);
+    setPartnerKey("");
+    if (!i) return;
+    fetch(withOrg("/api/protocol/archive?limit=500"))
+      .then((r) => r.json())
+      .then((list: Sealed[]) => {
+        if (!Array.isArray(list)) return;
+        const mine = list.filter((x) => x.ico === i && x.stored);
+        setSealed(mine);
+        const want = mine.find((x) => sealedKey(x) === wanted.current);
+        // inak najnovší protokol za posledných 30 dní
+        const recent = mine.find((x) => Date.now() - +new Date(x.sealedAt) < 30 * 864e5);
+        setPartnerKey(want ? sealedKey(want) : recent ? sealedKey(recent) : "");
+        wanted.current = "";
+      })
+      .catch(() => {});
+  }, [sc]);
   useEffect(() => {
     const q = ico.trim();
     if (type !== "PO" || !q || q === skip.current || (/^\d+$/.test(q) ? q.length < 6 : q.length < 2)) return setSugs([]);
@@ -121,7 +160,7 @@ export default function AmlPage() {
     setSaving(true);
     setErr("");
     try {
-      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author }) });
+      const r = await fetch(withOrg("/api/aml/records"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ screenId: sc.id, answers: ans, resolutions: res, author, partner: partnerKey ? { scanId: partnerKey.split("#")[0], seq: Number(partnerKey.split("#")[1]) } : null }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       location.href = `/app/aml/zaznam/${j.id}`;
@@ -334,9 +373,31 @@ export default function AmlPage() {
                 <p><b>{risk.decision}</b> {risk.care}</p>
                 {risk.factors.length > 0 && <ul>{risk.factors.map((f, i) => <li key={i} className={`f-${f.level}`}>{f.text}</li>)}</ul>}
                 {risk.missing.length > 0 && <p className="err">Doplňte: {risk.missing.join(", ")}.</p>}
+                {sc.profile && (
+                  <div className="aml-joint">
+                    <b>Spoločný protokol (kompletné preverenie)</b>
+                    {sealed.length ? (
+                      <>
+                        <select value={partnerKey} onChange={(e) => setPartnerKey(e.target.value)} aria-label="Pripojiť preverenie partnera">
+                          <option value="">Nepripájať – len AML záznam</option>
+                          {sealed.map((x) => (
+                            <option key={sealedKey(x)} value={sealedKey(x)}>
+                              Pripojiť preverenie partnera z {new Date(x.sealedAt).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })} · skóre {x.score} – {VERDICT_SHORT[x.verdict] || x.verdict} (pečať #{x.seq})
+                            </option>
+                          ))}
+                        </select>
+                        <span className="hint" style={{ margin: 0 }}>Záznam AML a zapečatený protokol partnera sa vytlačia ako jeden dokument; odtlačok záznamu zahŕňa aj pečať partnera.</span>
+                      </>
+                    ) : (
+                      <span className="hint" style={{ margin: 0 }}>
+                        K tomuto IČO zatiaľ nie je zapečatený protokol partnera. Pre spoločný protokol <a href={`/app?ico=${sc.profile.ico}`}>preverte partnera</a>, uložte PDF protokol a pokračujte tlačidlom „Doplniť AML → spoločný protokol“.
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="aml-save">
                   <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca)</label><input value={author} onChange={(e) => setAuthor(e.target.value)} /></div>
-                  <button className="btn" disabled={saving || !author.trim()} onClick={save}>{saving ? "Ukladám…" : "Uložiť záznam a vytlačiť"}</button>
+                  <button className="btn" disabled={saving || !author.trim()} onClick={save}>{saving ? "Ukladám…" : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
                 </div>
               </div>
             )}
@@ -352,7 +413,7 @@ export default function AmlPage() {
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td>{d(r.at)}</td>
-                    <td><a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""}</td>
+                    <td><a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""}{r.partner ? <span className="pill s-info" style={{ marginLeft: 6 }} title={`spolu s preverením partnera (skóre ${r.partner.score})`}>+ partner</span> : null}</td>
                     <td><span className={`pill ${LEVEL_CLASS[r.level] || ""}`}>{LEVEL_SHORT[r.level] || r.level}</span></td>
                     <td className={r.nextReview && r.nextReview < new Date().toISOString().slice(0, 10) ? "f-critical" : ""}>{d(r.nextReview)}</td>
                     <td>{r.by}</td>

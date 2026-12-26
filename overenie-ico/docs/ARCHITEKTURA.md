@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.12.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.13.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -127,6 +127,15 @@ Vlastníci v identifikácii: `app/components/OwnershipTree.tsx` (spoločníci s 
 zápis v RPVS“). Objednávka (`/objednavka`, `lib/orders.ts`): Základný balík (`standard`), Rozšírený balík (`rozsirene`, komunikácia
 s advokátom podľa jeho hodinovej sadzby) alebo jednorazové overenie (`jednorazove` + `oneOff` aml/partner/kompletne, `target`);
 pri balíkoch `volume` a záujem o Strážcu (`strazca`).
+
+**Spoločný protokol – kompletné preverenie (partner + AML)**: tlačidlo „Doplniť AML → spoločný protokol“ v `/app` zapečatí
+preverenie partnera (`POST /api/protocol/seal`) a otvorí `/app/aml?ico=…&scan=…&seq=…`; AML stránka spustí preverenie toho istého IČO
+a ponúkne pripojenie zapečatených protokolov k tomuto IČO z archívu firmy (`GET /api/protocol/archive`, predvolene zvolený z adresy,
+inak najnovší za 30 dní). Pri uložení (`POST /api/aml/records` s `partner {scanId, seq}`) server v `linkPartner` (`lib/aml/record.ts`)
+overí, že pečať patrí firme, obsah je uložený a zhodný s odtlačkom a IČO sedí s klientom; odkaz (`partner`: číslo, poradie, kód,
+odtlačok, verdikt, skóre) je súčasťou obsahu, z ktorého sa počíta odtlačok záznamu AML. Stránka `/app/aml/zaznam/<id>` potom
+vytlačí jeden dokument: súhrn (skóre partnera, riziko AML, QR overenia pečate partnera), časť A – protokol partnera vykreslený
+z archívu (`app/components/SealedProtocolBody.tsx`, ten istý komponent ako `/protokol/<číslo>/<poradie>`), časť B – záznam AML.
 
 Limity: zdroj s API 25 s (potom „Zdroj neodpovedal“), registre bez API 55 s, funkcia 120 s.
 Výsledky sa **neukladajú do pamäte** – každé preverenie číta registre nanovo (`CHECK_CACHE_MIN` len ako vedomá výnimka).
@@ -370,7 +379,7 @@ flowchart LR
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |
 | `pep.test.ts` | vlastný zoznam PEP: dopyty SPARQL (SK aj obce/kraje, susedné krajiny, hranica 13 mesiacov), spracovanie výsledkov (osoba so všetkými funkciami), obnova (chyba SK ponechá predchádzajúci zoznam), vyhľadávanie, kontrola `pep` (zhoda 0 b., len osoby) |
-| `amlrecord.test.ts` | samostatné AML preverenie klienta – negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem |
+| `amlrecord.test.ts` | samostatné AML preverenie klienta – negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem, spoločný protokol – pripojenie pečate partnera (firma, IČO, neporušenosť, súčasť odtlačku) |
 | `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |

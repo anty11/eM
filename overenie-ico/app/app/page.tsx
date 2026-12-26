@@ -344,6 +344,21 @@ export default function Page() {
   /** Pred tlačou zapečatí konečný obsah protokolu na serveri (odtlačok + čas) a potom otvorí tlač do PDF. */
   async function sealAndPrint() {
     if (!report || !profile || !verdict) return;
+    await doSeal();
+    // nech sa pečať stihne vykresliť do tlačovej hlavičky
+    setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
+  }
+
+  /** Spoločný protokol: zapečatí aktuálny stav preverenia partnera a otvorí AML preverenie toho istého IČO s pripojením pečate. */
+  async function sealAndAml() {
+    if (!report || !profile || !verdict) return;
+    const s = await doSeal();
+    if (s) location.href = `/app/aml?ico=${encodeURIComponent(report.ico)}&scan=${encodeURIComponent(s.scanId)}&seq=${s.seq}`;
+  }
+
+  async function doSeal(): Promise<{ scanId: string; seq: number } | null> {
+    if (!report || !profile || !verdict) return null;
+    let out: { scanId: string; seq: number } | null = null;
     setSealing(true);
     setSealErr("");
     try {
@@ -355,14 +370,14 @@ export default function Page() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setSeal(j);
+      out = j;
     } catch (e) {
       setSeal(null);
       setSealErr(`Pečať sa nepodarilo zapísať (${(e as Error).message}) – protokol sa vytlačí bez odtlačku.`);
     } finally {
       setSealing(false);
     }
-    // nech sa pečať stihne vykresliť do tlačovej hlavičky
-    setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
+    return out;
   }
 
   const retryButton = (c: CheckResult) => {
@@ -1019,6 +1034,7 @@ export default function Page() {
                   className="no-print author-input"
                 />
                 <button className="btn no-print" disabled={sealing} onClick={() => sealAndPrint()}>{sealing ? "Pečatím protokol…" : "Uložiť PDF protokol"}</button>
+                <button className="btn ghost no-print" disabled={sealing} title="Zapečatí preverenie partnera a otvorí AML preverenie toho istého IČO – výsledok sa vytlačí ako jeden protokol" onClick={() => sealAndAml()}>Doplniť AML → spoločný protokol</button>
                 {seal && (
                   <span className="src no-print">
                     Pečať #{seal.seq} · {new Date(seal.sealedAt).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "medium" })} · {shortHash(seal.hash)} ·{" "}

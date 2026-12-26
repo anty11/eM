@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { kv } from "../auth/kv";
-import { canonical, sha256 } from "../seal";
+import { canonical, getSealedDoc, sha256 } from "../seal";
 import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
@@ -95,7 +95,35 @@ export interface AmlRecord {
   summary: ScreeningSummary;
   risk: RiskResult;
   appVersion: string;
+  /**
+   * Spoločný protokol (kompletné preverenie): pripojený zapečatený protokol o preverení partnera tej istej firmy a toho istého
+   * IČO. Je súčasťou obsahu, z ktorého sa počíta odtlačok – záznam AML tak viaže presne túto pečať partnera.
+   */
+  partner?: PartnerLink;
   hash: string;
+}
+
+export interface PartnerLink {
+  scanId: string;
+  seq: number;
+  code: string;
+  hash: string;
+  sealedAt: string;
+  scannedAt: string;
+  verdict: string;
+  score: number;
+  company?: string;
+}
+
+/** Overí a pripraví odkaz na zapečatený protokol partnera: patrí firme, obsah je uložený a nezmenený, IČO sedí s klientom. */
+export async function linkPartner(orgId: string, sc: AmlScreening, ref?: { scanId?: string; seq?: number | string } | null): Promise<PartnerLink | undefined> {
+  if (!ref?.scanId) return undefined;
+  const doc = await getSealedDoc(orgId, String(ref.scanId), Number(ref.seq));
+  if (!doc) throw Object.assign(new Error("Zapečatený protokol partnera sa nenašiel – uložte najprv PDF protokol preverenia partnera."), { status: 400 });
+  if (!doc.intact) throw Object.assign(new Error("Obsah protokolu partnera sa nezhoduje s pečaťou – nedá sa pripojiť."), { status: 400 });
+  if (!sc.profile?.ico || doc.seal.ico !== sc.profile.ico) throw Object.assign(new Error("Protokol partnera je k inému IČO ako AML klient."), { status: 400 });
+  const s = doc.seal;
+  return { scanId: s.scanId, seq: s.seq, code: s.code, hash: s.hash, sealedAt: s.sealedAt, scannedAt: s.scannedAt, verdict: s.verdict, score: s.score, company: s.company };
 }
 
 const rid = () => `AML-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -168,7 +196,7 @@ export function summarize(sc: AmlScreening, resolutions: AmlRecord["resolutions"
 /** Obsah, z ktorého sa počíta odtlačok (bez samotného odtlačku). */
 export const recordDigest = (r: Omit<AmlRecord, "hash">) => sha256(canonical(r));
 
-export async function saveRecord(p: { orgId: string; orgName?: string; by: string; author: string; screenId: string; answers: AmlAnswers; resolutions?: AmlRecord["resolutions"] }): Promise<AmlRecord> {
+export async function saveRecord(p: { orgId: string; orgName?: string; by: string; author: string; screenId: string; answers: AmlAnswers; resolutions?: AmlRecord["resolutions"]; partner?: { scanId?: string; seq?: number | string } | null }): Promise<AmlRecord> {
   const sc = await kv().get<AmlScreening>(screenKey(p.screenId));
   if (!sc || sc.orgId !== p.orgId) throw Object.assign(new Error("Preverenie vypršalo (24 h) alebo patrí inej firme – spustite ho znova."), { status: 404 });
   const resolutions = Object.fromEntries(Object.entries(p.resolutions || {}).filter(([k, v]) => /^(sanctions|pep|media):\d+$/.test(k) && (v === "cleared" || v === "confirmed")));
@@ -184,13 +212,14 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
     kuvVerified: Boolean(p.answers?.kuvVerified),
     kuvNote: String(p.answers?.kuvNote || "").slice(0, 1000) || undefined,
   };
+  const partner = await linkPartner(p.orgId, sc, p.partner);
   const createdAt = new Date().toISOString();
   const summary = summarize(sc, resolutions);
   const risk = evaluateRisk(answers, summary, createdAt);
-  const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION };
+  const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION, ...(partner ? { partner } : {}) };
   const rec: AmlRecord = { ...base, hash: recordDigest(base) };
   await kv().set(recKey(p.orgId, rec.id), rec);
-  await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by }, 5000);
+  await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by, ...(partner ? { partner: { scanId: partner.scanId, seq: partner.seq, score: partner.score, verdict: partner.verdict } } : {}) }, 5000);
   return rec;
 }
 
@@ -202,5 +231,5 @@ export async function getRecord(orgId: string, id: string): Promise<(AmlRecord &
 }
 
 export async function listRecords(orgId: string, limit = 200) {
-  return kv().lrange<{ id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string }>(listKey(orgId), 0, limit - 1);
+  return kv().lrange<{ id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; partner?: { scanId: string; seq: number; score: number; verdict: string } }>(listKey(orgId), 0, limit - 1);
 }
