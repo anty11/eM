@@ -6,6 +6,10 @@
   ],
   "crons": [
     {
+      "path": "/api/cron/retention",
+      "schedule": "30 3 * * *"
+    },
+    {
       "path": "/api/cron/socpoist",
       "schedule": "20 4 * * *"
     },
@@ -32,6 +36,10 @@
     {
       "path": "/api/cron/pep?run=3",
       "schedule": "40 9 * * *"
+    },
+    {
+      "path": "/api/cron/watch",
+      "schedule": "20 6 * * *"
     }
   ]
 }

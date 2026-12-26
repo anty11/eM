@@ -6,6 +6,7 @@ import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
 import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
 import IntakePanel from "../../components/IntakePanel";
+import RetentionPanel from "../../components/RetentionPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
@@ -338,6 +339,8 @@ export default function AmlPage() {
         {me?.role === "admin" && !selectedOrg() && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete.</div>}
 
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <IntakePanel canCreate={me.orgRole !== "citatel"} />}
+
+        {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <RetentionPanel canEdit={me.orgRole !== "citatel"} />}
 
         {intakeInfo && <div className="okmsg">Predvyplnené z dotazníka klienta: <b>{intakeInfo.label}</b>. Údaje skontrolujte – dotazník sa po uložení pripojí k záznamu.</div>}
 

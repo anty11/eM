@@ -27,6 +27,7 @@ export default function CompanyList({ me }: { me?: Me | null }) {
   const [q, setQ] = useState("");
   const [onlyStale, setOnlyStale] = useState(false);
   const [people, setPeople] = useState<{ email: string; name?: string }[]>([]);
+  const [watched, setWatched] = useState<Set<string>>(new Set());
   const who = (e: string) => people.find((p) => p.email === e)?.name || e.split("@")[0];
 
   async function load() {
@@ -42,6 +43,7 @@ export default function CompanyList({ me }: { me?: Me | null }) {
   useEffect(() => {
     load();
     fetch(withOrg("/api/directory")).then((r) => r.json()).then((j) => Array.isArray(j) && setPeople(j)).catch(() => {});
+    fetch(withOrg("/api/watch")).then((r) => r.json()).then((j) => j.watched && setWatched(new Set(j.watched.map((w: { ico: string }) => w.ico)))).catch(() => {});
   }, []);
 
   const shown = useMemo(() => {
@@ -59,6 +61,14 @@ export default function CompanyList({ me }: { me?: Me | null }) {
     const r = await fetch(withOrg(`/api/companies?ico=${ico}`), { method: "DELETE" });
     if (r.ok) setRows((s) => (s || []).filter((x) => x.ico !== ico));
     else setErr("Odstránenie zlyhalo.");
+  }
+
+  async function toggleWatch(ico: string, name: string) {
+    const on = watched.has(ico);
+    const r = await fetch(withOrg(on ? `/api/watch?ico=${ico}` : "/api/watch"), { method: on ? "DELETE" : "POST", headers: { "Content-Type": "application/json" }, body: on ? undefined : JSON.stringify({ ico, name }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setErr(j.error || "Strážca: zmena zlyhala.");
+    setWatched((s) => { const n = new Set(s); if (on) n.delete(ico); else n.add(ico); return n; });
   }
 
   return (
@@ -110,6 +120,7 @@ export default function CompanyList({ me }: { me?: Me | null }) {
                     <td>
                       <div className="row-actions">
                         <a className={`mbtn ${r.stale ? "on-found" : ""}`} href={`/app?ico=${r.ico}`} title="Spustí nové preverenie vo verejných registroch">↻ Preveriť znova</a>
+                        {me?.orgRole !== "citatel" && <button className={`mbtn ${watched.has(r.ico) ? "on-clean" : ""}`} onClick={() => toggleWatch(r.ico, r.name)} title={watched.has(r.ico) ? "Strážca partnera sleduje – kliknutím vypnete" : "Strážca bude partnera sledovať (dlžníci a sankcie denne, register mesačne)"}>{watched.has(r.ico) ? "✓ Strážca" : "Strážca"}</button>}
                         {me?.role === "admin" && <button className="mbtn" onClick={() => remove(r.ico, r.name)} title="Odstrániť zo zoznamu">Odstrániť</button>}
                       </div>
                     </td>

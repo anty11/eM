@@ -31,7 +31,7 @@ export const PACKAGES = {
       "Neverejné registre so zápisom výsledku do skóre",
       "Spätné preverenie k dátumu začiatku spolupráce",
       "Úvodné školenie poverených zamestnancov",
-      "Strážca – opakovaná kontrola partnerov (čoskoro)",
+      "Strážca – opakovaná kontrola partnerov (dlžníci a sankcie denne, register mesačne)",
       "Prednostný kontakt na advokáta pri rizikovom náleze – podľa hodinovej sadzby",
     ],
   },

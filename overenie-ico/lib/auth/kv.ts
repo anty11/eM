@@ -13,6 +13,8 @@ export interface KV {
   smembers(key: string): Promise<string[]>;
   lpush(key: string, value: unknown, maxLen: number): Promise<void>;
   lrange<T>(key: string, start: number, stop: number): Promise<T[]>;
+  /** Nahradí celý zoznam (poradie ako v poli – prvý prvok = index 0). Prázdne pole kľúč zmaže. */
+  replaceList(key: string, values: unknown[]): Promise<void>;
   incr(key: string, ttlSec: number): Promise<number>;
   hset(key: string, values: Record<string, string>): Promise<void>;
   hget(key: string, field: string): Promise<string | null>;
@@ -55,6 +57,13 @@ class RedisKV implements KV {
   }
   async lrange<T>(key: string, start: number, stop: number) {
     return (await this.r.lrange<T>(key, start, stop)) as T[];
+  }
+  async replaceList(key: string, values: unknown[]) {
+    const tmp = `${key}:tmp`;
+    await this.r.del(tmp);
+    for (let i = 0; i < values.length; i += 500) await this.r.rpush(tmp, ...(values.slice(i, i + 500) as string[]));
+    if (values.length) await this.r.rename(tmp, key);
+    else await this.r.del(key);
   }
   async incr(key: string, ttlSec: number) {
     const n = await this.r.incr(key);
@@ -124,6 +133,10 @@ class MemoryKV implements KV {
   async lpush(key: string, value: unknown, maxLen: number) {
     const arr = [structuredClone(value), ...(this.live(key)?.v || [])].slice(0, maxLen);
     this.m.set(key, { v: arr });
+  }
+  async replaceList(key: string, values: unknown[]) {
+    if (values.length) this.m.set(key, { v: structuredClone(values) });
+    else this.m.delete(key);
   }
   async lrange<T>(key: string, start: number, stop: number) {
     const arr = this.live(key)?.v || [];

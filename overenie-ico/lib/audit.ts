@@ -29,7 +29,9 @@ export type AuditType =
   | "twofa_on"
   | "twofa_off"
   | "twofa_recovery"
-  | "mail_failed";
+  | "mail_failed"
+  | "retention"
+  | "watch";
 
 export interface AuditEvent {
   at: string;

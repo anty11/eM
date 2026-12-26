@@ -34,24 +34,24 @@ export function ListsUpdated({ prefix = "Zoznamy aktualizované" }: { prefix?: s
   return <span className="n-live">{at ? `${prefix} ${whenLabel(at)}` : "Sankčné zoznamy a PEP obnovujeme denne"}</span>;
 }
 
-/** Ukážka Strážcu s funkčným prepínačom (na webe len ukážka – služba sa pripravuje). */
+/** Ukážka Strážcu s funkčným prepínačom (na webe len ukážka; Strážca je v klientskej sekcii). */
 export function WatchDemo() {
   const [on, setOn] = useState(true);
   return (
     <div className="n-watch">
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <span className="n-eyebrow" style={{ color: "var(--b-gold-light)" }}>Strážca · pripravujeme</span>
+          <span className="n-eyebrow" style={{ color: "var(--b-gold-light)" }}>Strážca · v klientskej sekcii</span>
           <button type="button" className="n-switch" aria-pressed={on} onClick={() => setOn(!on)}>
             <span>{on ? "Zapnutý" : "Vypnutý"}</span><i aria-hidden />
           </button>
         </div>
         <h2>Upozorníme vás, keď sa u&nbsp;partnera <span className="n-acc light">niečo zmení.</span></h2>
-        <p>Raz mesačne preveríme vašich partnerov znova. Sankčné zoznamy a zoznamy dlžníkov kontrolujeme každý deň – pri zmene vám príde e&#8209;mail.</p>
-        <div className="n-tags"><span>Nový dlh</span><span>Exekúcia</span><span>Konkurz</span><span>Zmena konateľa</span><span>Sankčný zoznam</span></div>
+        <p>Zoznamy dlžníkov a sankčné zoznamy kontrolujeme pri sledovaných partneroch každý deň, obchodný register, DPH a konkurzy raz mesačne. Každú zmenu uvidíte v prehľade Strážcu.</p>
+        <div className="n-tags"><span>Nový dlh</span><span>Konkurz</span><span>Zmena konateľa</span><span>Zmena spoločníka</span><span>Sankčný zoznam</span><span>Zánik</span></div>
       </div>
       <div>
-        <span className="n-eyebrow" style={{ color: "#9c93b8" }}>Ukážka upozornenia</span>
+        <span className="n-eyebrow" style={{ color: "#9c93b8" }}>Ukážka zmeny</span>
         <div className={`n-mail${on ? "" : " off"}`}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--b-muted)" }}><span>Strážca · obozretne.sk</span><span>ukážka</span></div>
           <b style={{ fontSize: 17 }}>Vzorová spoločnosť s.r.o.: zmena konateľa</b>

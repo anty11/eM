@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.27.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.28.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -421,6 +421,19 @@ pôvod prostriedkov, PEP a konanie vo vlastnom mene a potvrdí (čas, IP, prehli
 spustí AML preverenie s predvyplnenými odpoveďami; pri uložení záznamu (`intakeToken`) sa dotazník pripojí (`aml:intake-of:{org}:{id}`) a zobrazí
 v zázname. Odtlačok záznamu sa nemení. S nastaveným e-mailom sa odkaz pošle klientovi.
 
+### Lehoty uchovávania (automatické mazanie)
+
+`lib/retention.ts`, denný cron `/api/cron/retention`. AML záznam (celá reťaz verzií cez `previousId`) sa vymaže 5 rokov od skončenia
+obchodného vzťahu (`aml:ended`), kým vzťah trvá, nemaže sa; zapečatený protokol 5 rokov od poslednej pečate; nepoužitý dotazník klienta po
+roku; audit starší ako 5 rokov. 30 dní vopred je položka v aplikácii (AML → „Lehoty uchovávania“, `/api/retention`), kde ju firma môže
+ponechať s dôvodom (`org:{id}:retention:hold`). Prílohy sa mažú aj z Vercel Blob. Každé mazanie je v audite firmy (bez osobných údajov).
+
+### Strážca (opakovaná kontrola partnerov)
+
+`lib/watch.ts`, stránka `/app/strazca`, prepínač v Databáze preverení, API `/api/watch`, denný cron `/api/cron/watch` (najviac 150
+partnerov za beh). Denne: `fs-debtors`, `socpoist`, `sanctions`; raz za 30 dní aj `rpo`, `fs-vat`, `insolvency` (cez `runOne`). Zmena
+oproti poslednej snímke = udalosť (`org:{id}:watch:events`) a záznam v audite; chyba zdroja sa ignoruje. E-mailové upozornenia zatiaľ nie.
+
 ### Prihlásenie, roly a 2FA
 
 - **Účty** zakladá správca platformy (firma + prvý používateľ = *správca firmy*) a ďalej správca firmy v časti Môj účet → Tím (`/api/team`), vždy v rámci počtu miest balíka. Pozvánka = jednorazový kód (7 dní); s nastaveným e-mailom ho dostane používateľ e-mailom (`lib/auth/invites.ts`), inak ho správca odovzdá sám.
@@ -473,6 +486,8 @@ flowchart LR
 | `ailog.test.ts` | záznam behov a súhrn (recept, posledný neúspech) |
 | `ai.test.ts` | nastavenia AI, poskytovatelia, rýchlosť, šifrovanie kľúčov |
 | `loadtest` | Administrácia → Záťažová skúška: vlny súbežných preverení cez `/api/check?loadtest=1` (len správca; naostro, bez zápisu do zoznamu firiem a auditu; `start` vracia inštanciu, studený štart a región), samozastavenie pri odmietaní registrami |
+| `retention.test.ts` | lehoty uchovávania (`lib/retention.ts`): AML 5 rokov od skončenia vzťahu pre všetky verzie klienta (prílohy, vyhlásenia, dotazník, verejné overenie, zoznam), protokoly 5 rokov od zapečatenia, upozornenie 30 dní vopred, ponechanie s dôvodom, audit starší ako 5 rokov, nepoužité dotazníky po roku |
+| `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
 | `intake.test.ts` | dotazník klienta vopred (`lib/aml/intake.ts`): odkaz 14 dní, verejný pohľad bez internej poznámky a e-mailu, povinné polia (PO/FO, KUV, hotovosť, PEP, vlastné meno, potvrdenie, dátumy), jednorazové odoslanie s odtlačkom, expirácia, oddelenie firiem, pripojenie k AML záznamu len raz, predvyplnenie preverenia (`intakeToScreen`) |
 | `twofactor.test.ts` | dvojstupňové overenie (`lib/auth/totp.ts`: TOTP podľa RFC 6238/4226 – testovacie vektory, ±1 krok, zákaz opakovania kódu, šifrovanie tajomstva, záložné kódy ako odtlačok), lístok druhého kroku (nezameniteľný s reláciou), roly vo firme (prvý používateľ = správca firmy, vždy aspoň jeden správca, oprávnenia `check` / `team`), zabudnuté heslo (súčasné heslo platí do použitia kódu, 60 min, raz, limit žiadostí), e-maily cez Resend (bez nastavenia sa neposiela, hlavička, telo, odkaz) |
@@ -537,7 +552,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
 | `SELF_ORIGIN`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL`, `VERCEL_REGION`, `AWS_LAMBDA_FUNCTION_NAME`, `NODE_ENV` | automaticky / lokálne | interné volania (/api/edgefetch, /api/browser/flow), detekcia prostredia, región v záťažovej skúške |
 
-Cron (vercel.json): `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40 (UTC).
+Cron (vercel.json): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca) (UTC).
 
 ### Externé služby (účty mimo kódu)
 

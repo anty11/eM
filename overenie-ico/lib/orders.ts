@@ -24,7 +24,7 @@ export interface Order {
   target?: string;
   /** odhad počtu overení mesačne (balíky) */
   volume?: string;
-  /** záujem o Strážcu (opakovaná kontrola partnerov), keď bude dostupný */
+  /** záujem o Strážcu (opakovaná kontrola partnerov) */
   strazca?: boolean;
   message: string;
   consent: true;

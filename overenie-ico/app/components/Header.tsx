@@ -55,7 +55,7 @@ export async function logout() {
   location.href = "/login";
 }
 
-export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" | "aml" }) {
+export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" | "aml" | "watch" }) {
   const item = (key: string, href: string, label: string) => (
     <a href={href} className={active === key ? "on" : undefined} aria-current={active === key ? "page" : undefined}>{label}</a>
   );
@@ -70,8 +70,8 @@ export default function Header({ me, active }: { me?: Me | null; active?: "check
             {item("check", "/app", "Preverenie")}
             {item("aml", "/app/aml", "AML")}
             {item("account", "/account", "Databáza preverení")}
+            {item("watch", "/app/strazca", "Strážca")}
             {me.role === "admin" && item("admin", "/admin", "Administrácia")}
-            <span className="nav-soon" title="Opakovaná kontrola partnerov – pripravujeme">Strážca <small>čoskoro</small></span>
             <span className="nav-end">
               {me.role === "admin" ? <OrgPicker /> : me.orgName && <span className="who org" title="Vaša spoločnosť">{me.orgName}</span>}
               <a href="/account" className="who" title="Môj účet">{me.name || me.email}</a>

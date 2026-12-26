@@ -150,7 +150,7 @@ export default function OrderPage() {
                       </div>
                       <div className="n-field" style={{ flex: "0 1 280px" }}><label htmlFor="o-vol">Odhad overení mesačne</label><input id="o-vol" value={f.volume} onChange={set("volume")} placeholder="napr. 20 – 50" /></div>
                     </div>
-                    <label className="n-cb"><input type="checkbox" checked={f.strazca} onChange={set("strazca")} /> Mám záujem o Strážcu (opakovaná kontrola partnerov), keď bude dostupný</label>
+                    <label className="n-cb"><input type="checkbox" checked={f.strazca} onChange={set("strazca")} /> Mám záujem o Strážcu (opakovaná kontrola partnerov)</label>
                   </>
                 )}
                 <div className="n-field"><label htmlFor="o-msg">Poznámka (nepovinné)</label><textarea id="o-msg" value={f.message} onChange={set("message")} placeholder={plan === "jednorazove" ? "Napr. fakturačné údaje, ak sa líšia" : "Napr. odvetvie, počet dodávateľov, požiadavky na školenie…"} /></div>

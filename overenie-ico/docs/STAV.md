@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.28.0** – **Strážca** (`/app/strazca`): sledovaní partneri – dlžníci a sankcie denne, register, DPH a konkurzy mesačne, prehľad
+  zmien; zapnutie aj v Databáze preverení. **Automatické mazanie** po lehotách uchovávania (AML 5 rokov od skončenia vzťahu, protokoly
+  5 rokov, audit 5 rokov, nepoužité dotazníky po roku) s upozornením 30 dní vopred a možnosťou ponechať s dôvodom. Nové cron úlohy
+  `/api/cron/retention` a `/api/cron/watch`.
 - **v2.27.0** – Web: úvod s nadpisom vľavo a celou ukážkou protokolu vpravo (viditeľná bez posúvania), menšie medzery a nadpisy na
   všetkých verejných stránkach, overenie protokolu v dvoch stĺpcoch. Test „Som povinná osoba?“ doplnený o **preverenie podľa IČO**
   (predmety podnikania z RPO). **Právne dokumenty zverejnené** v päte (VOP, ochrana osobných údajov, zmluva o spracúvaní, cookies,

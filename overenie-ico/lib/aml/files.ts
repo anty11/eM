@@ -100,6 +100,17 @@ export async function readFile(orgId: string, pathname: string): Promise<{ strea
   return (await store()).get(pathname);
 }
 
+/** Zmazanie prílohy (uplynutie lehoty uchovávania): súbor v úložisku aj jeho evidencia. Chyba úložiska sa nehlási ďalej. */
+export async function deleteStoredFile(pathname: string): Promise<boolean> {
+  try {
+    if (filesEnabled()) await (await store()).del(pathname);
+    await kv().del(regKey(pathname));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Dodatočné prílohy po uložení záznamu (záznam sa nemení) – zoznam `aml:extra:<firma>:<záznam>` s vlastnými odtlačkami. */
 const extraKey = (orgId: string, id: string) => `aml:extra:${orgId}:${id}`;
 export async function addExtra(orgId: string, recordId: string, docKey: string, meta: FileMeta): Promise<void> {

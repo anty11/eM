@@ -988,3 +988,9 @@ textarea { width: 100%; min-height: 80px; }
 .pvc-doc ol { margin: 4px 0 12px; padding-left: 20px; }
 .pvc-doc ol li { margin-bottom: 4px; }
 .pvc-doc h2 { margin-top: 14px; }
+
+/* Strážca */
+.watch-events { display: flex; flex-direction: column; gap: 16px; }
+.watch-ev { border-top: 1px solid var(--line, #e4e2ec); padding-top: 12px; }
+.watch-ev-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.watch-ev-h .mbtn { margin-left: auto; }
