@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
+import { useWarm, WarmBadge } from "../../components/useWarm";
 import { BUSINESS_LABEL, COUNTRY_LABEL, HIGH_RISK_COUNTRIES, evaluateRisk, type AmlAnswers, type BusinessType, type CountryRisk, type ScreeningSummary } from "@/lib/aml/risk";
 
 type Article = { title: string; link: string; source?: string; date?: string; snippet?: string; categories: string[]; about: string };
@@ -106,6 +107,8 @@ export default function AmlPage() {
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [ico, type]);
 
+  const warmer = useWarm("/api/aml/screen?warm=1", Boolean(me) && !(me?.role === "admin" && !selectedOrg()));
+
   async function screen(icoValue = ico) {
     skip.current = icoValue.trim();
     setSugOpen(false);
@@ -115,6 +118,7 @@ export default function AmlPage() {
     setRes({});
     setAns(EMPTY);
     try {
+      await warmer.ready();
       const body = type === "PO" ? { type, ico: icoValue.replace(/\s/g, "") } : { type, ...fo };
       const r = await fetch(withOrg("/api/aml/screen"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
@@ -242,6 +246,7 @@ export default function AmlPage() {
               <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
             </form>
           )}
+          <WarmBadge state={warmer.state} />
           {err && <div className="err">{err}</div>}
         </div>
 

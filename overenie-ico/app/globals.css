@@ -910,3 +910,13 @@ textarea { width: 100%; min-height: 80px; }
   .joint-part { font-size: 10px; margin: 10px 0 4px; padding-bottom: 3px; }
   .joint-break { break-before: page; }
 }
+
+/* štítok zobudenia servera pri vyhľadávaní (useWarm) */
+.warm-badge { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-family: var(--mono, monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6878; }
+.warm-badge i { width: 7px; height: 7px; background: #b8893a; display: inline-block; }
+.warm-badge.w-warming i { animation: warm-pulse 0.9s ease-in-out infinite alternate; }
+.warm-badge.w-ready i { background: #2e8b57; }
+.warm-badge.w-failed i { background: #c9c6d3; }
+@keyframes warm-pulse { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .warm-badge.w-warming i { animation: none; } }
+@media print { .warm-badge { display: none; } }

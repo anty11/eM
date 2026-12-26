@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.13.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.14.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -140,6 +140,12 @@ z archívu (`app/components/SealedProtocolBody.tsx`, ten istý komponent ako `/p
 Limity: zdroj s API 25 s (potom „Zdroj neodpovedal“), registre bez API 55 s, funkcia 120 s.
 Výsledky sa **neukladajú do pamäte** – každé preverenie číta registre nanovo (`CHECK_CACHE_MIN` len ako vedomá výnimka).
 
+**Zobudenie servera pred preverením (studený štart)** – `lib/warm.ts`, `app/components/useWarm.tsx`: po otvorení `/app` (a pri kliknutí
+do vyhľadávania, ak od posledného zobudenia prešli 4 min) rozhranie zavolá `GET /api/check?warm=1`, na AML stránke `GET /api/aml/screen?warm=1`
+– tá istá funkcia, ktorá potom preveruje, načíta do pamäte index sankčných zoznamov a PEP a stav indexu DPH; nič nezapisuje. Štítok
+„Pripravujem zdroje… / Zdroje pripravené“ pri vyhľadávaní; „Preveriť“ pred spustením počká na zobudenie (najviac 12 s). Väčšina chýb
+v zázname chýb zdrojov vznikala pri studenom štarte (načítanie indexov + súbežné dopyty → limit).
+
 ---
 
 ## 3. Registre bez API – rozhodovací strom
@@ -227,7 +233,7 @@ zdrojoch – nič neoverené nesmie vyzerať ako „bezpečný partner“.
 | `persons` | Prepojenia osôb (`lib/sources/persons.ts`) – **zaparkované od v2.11.33** (`PERSONS_ENABLED = false` v `lib/scan.ts`; kód, mock aj tabuľka ostávajú, do preverenia sa nezapája) | RPO `search?statutoryBodyGivenName/FamilyName` a `stakeholderPersonGivenName/FamilyName` (fulltext bez diakritiky, dokumentácia rpo.minv.sk/rpo-api-doc.html) pre aktuálnych štatutárov, FO spoločníkov a bývalých štatutárov (≤ 3 r.), najviac 6 osôb; výpis každej nájdenej firmy (`entity/{id}?showHistoricalData=true`, odľahčený v Redise `rpo:slim:{id}` na deň, najviac 8 na osobu / 16 spolu, rozpočet 17 s, 4 súbežne); osoba sa uzná, len ak je vo výpise s rovnakým menom, priezviskom **a obcou bydliska** (RPO `address` osoby – od v2.11.31 v profile ako `given, family, residence`); menovci s iným bydliskom sa vylúčia, bez bydliska na porovnanie = „zhoda len podľa mena“ (info, bez skóre). Pri každej firme: zánik, „v konkurze / v likvidácii“ v mene, `otherLegalFacts` (`classifyLegalFact`), index dlžníkov SP (`spDebtorByIco`), index DPH exportov (`vatHistory`), daňoví dlžníci jedným dopytom podľa názvu (`taxDebtorQuick`, len s kľúčom FS) | `profile.statutory[].given/family/residence`; `data.persons[] {name, role, returned, examined, excluded, companies[] {ico, name, role, since, until, currentRole, terminated, verified, flags[], risky}}` | konkurz / reštrukturalizácia inej firmy −12 (ďalšie −5), likvidácia / konanie o zrušení −8, dlh SP / daňový −10, zrušená DPH −8, exekúcia v zápise −6, ≥ 3 zaniknuté firmy za 5 r. −8; všetko upozornenia (indikátor rizika, nie nález o subjekte); limit zdroja 45 s (`DEADLINE_BY_ID`), kľúčová otázka „Majú štatutári a spoločníci ďalšie firmy s negatívnym záznamom?“ | offline |
 | `ruz` | Register účtovných závierok | REST `registeruz.sk/cruz-public/api` | `dic, ruzName, ruzAddress`; `data.metrics[] (revenue, profit, equity, liabilities), lastFiledYear, filedExpected, incomplete` | záporné VI −30; chýba závierka za minulý rok −15, verdikt najviac S VÝHRADOU + otázka na partnera (dôvod do protokolu); 2+ obdobia −40 | offline, scoring |
 | `fs-debtors` | Daňoví dlžníci | FS OpenData `ds_dsdd` – prehľadateľné len `nazov_subjektu`, `obec` (zoznam nemá IČO); hľadá sa **celým obchodným menom s právnou formou** (varianty zápisu „s.r.o./s. r. o./spol. s r. o.“, „a.s./a. s.“, nakoniec meno bez formy), číta až 10 strán; zhoda = `companyKey` celého mena (adresa sa neporovnáva – v zozname FS môže byť iná) | `data.slug, rows[], searchedBy, trail[]` (podľa čoho, čo API vrátilo) | dlžník −45; nenájdené celým menom vo všetkých zápisoch = bez záznamu s uvedenou metódou (od v2.11.23; bez mena → kontrola počká na RPO/RÚZ) | offline |
-| `fs-vat` | DPH a dôvody na zrušenie | FS OpenData (IČ DPH, `ds_dphz`, IBAN zoznam) | `icDph`; `data.row` | dôvody na zrušenie −35 | offline + denný index exportu `ds_dphs.zip` (`fsexports.ts`): dátum/druh registrácie a **história zrušení** – subjekt, ktorý v snímke z predchádzajúceho dňa bol a dnes nie je, dostane okno zániku registrácie (Redis `fsx:vat:gone`); FS archív zoznamu nevedie, história sa buduje od spustenia úlohy |
+| `fs-vat` | DPH a dôvody na zrušenie | FS OpenData (IČ DPH, `ds_dphz`, IBAN zoznam) | `icDph`; `data.row` | dôvody na zrušenie −35 | offline + denný index exportu `ds_dphs.zip` (`fsexports.ts`): dátum/druh registrácie a **história zrušení** – subjekt, ktorý v snímke z predchádzajúceho dňa bol a dnes nie je, dostane okno zániku registrácie (Redis `fsx:vat:gone`); FS archív zoznamu nevedie, história sa buduje od spustenia úlohy; **záloha pri výpadku API FS** (bez odpovede do `FS_VAT_API_MS`, predvolene 14 s, alebo chyba): `vatFromIndex` – registrácia a zánik z indexu (ak nie je starší ako 3 dni), stav „Overiť manuálne“, lebo zoznam s dôvodmi na zrušenie záloha nemá; až potom EÚ VIES |
 | `fs-ids` | Index daňovej spoľahlivosti | FS OpenData `ds_iz_ran` | `data.row.hodnotenie` | menej spoľahlivý −20 | offline |
 | `fs-dppo` | Daňové priznanie PO | FS OpenData `ds_dppos` (len subjekty s nenulovou daňou); keď subjekt v zozname nie je, podanie podľa Registra účtovných závierok (`ctx.ruzDone`: posledná uložená závierka – ukladá sa s priznaním; riadok „Daň z príjmov“ výkazu ziskov a strát = `metrics.incomeTax`) | `data.filed, year, tax, via (ruz)` | závierka za očakávaný rok chýba – upozornenie (bez postihu, postih dáva RÚZ) | offline |
 | `socpoist` | Dlžníci Sociálnej poisťovne | index v Redise z exportu (cron 04:20) | `data.row, amount, preparing` | dlžník −35 kritické | offline |
@@ -383,7 +389,7 @@ flowchart LR
 | `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
-| `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní) |
+| `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní), záloha DPH `vatFromIndex` pri výpadku API (len index nie starší ako 3 dni, vždy „Overiť manuálne“) |
 | `browserpool.test.ts` | prehliadače v jednej inštancii: limit súbežnosti, čakanie, uvoľnenie slotu |
 | `loadtest.test.ts` | záťažová skúška: percentily, štatistika zdrojov, rozpoznanie obmedzovania (403/429/časový limit) |
 | `diskv.test.ts` | Register diskvalifikácií cez API: tvar odpovede, zistenie parametra vyhľadávania, dopyt podľa IČO a priezvisk (bez sťahovania registra), mená s titulmi, bývalí štatutári a spoločníci, verdikty |
@@ -444,6 +450,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `AML_AUTO`, `AML_CACHE_HOURS`, `AML_MONTHLY_LIMIT` | Vercel | AML: `1` = v každom preverení (inak na požiadanie); pamäť výsledkov podľa mena v hodinách (predvolene 24); mesačný strop spoplatnených volaní (predvolene 90) |
 | `DILISENSE_API_KEY` | Vercel | AML poskytovateľ dilisense (sankcie, PEP, kriminálne zoznamy) – bez kľúča sa kontrola `aml` nespúšťa |
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
+| `FS_VAT_API_MS` | Vercel (voliteľné) | po koľkých ms bez odpovede API Finančnej správy prejde kontrola DPH na zálohu – denný index zoznamu platiteľov (predvolene 14000) |
 | `DISKV_API_URL` | testy | iná adresa API registra diskvalifikácií (len testy) |
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
 | `SELF_ORIGIN`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL`, `VERCEL_REGION`, `AWS_LAMBDA_FUNCTION_NAME`, `NODE_ENV` | automaticky / lokálne | interné volania (/api/edgefetch, /api/browser/flow), detekcia prostredia, región v záťažovej skúške |

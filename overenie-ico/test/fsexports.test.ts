@@ -4,6 +4,7 @@ import { zipSync } from "fflate";
 import { useMemoryKV } from "../lib/auth/kv";
 import { buildFsExports, parseXmlRows, vatHistory, KEY_NAMES } from "../lib/sources/fsexports";
 import { kv } from "../lib/auth/kv";
+import { vatFromIndex } from "../lib/sources/fs";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const vatXml = (icos: string[]) =>
@@ -52,10 +53,23 @@ async function main() {
   assert.equal((await vatHistory("10000006")).gone, undefined);
   Date.prototype.toISOString = realDate;
 
+  // záloha DPH pri výpadku API FS: denný index (len čerstvý – najviac 3 dni), vždy „Overiť manuálne“ pre zoznam s dôvodmi na zrušenie
+  const ctxOf = (ico: string) => ({ ico, profile: { ico } }) as any;
+  assert.equal(await vatFromIndex(ctxOf("10000006"), "test"), null, "starý index sa ako záloha nepoužije");
+  const mt = await kv().get<any>("fsx:meta");
+  await kv().set("fsx:meta", { ...mt, at: new Date().toISOString() });
+  const b1 = (await vatFromIndex(ctxOf("10000006"), "fetch failed"))!;
+  assert.equal(b1.status, "manual");
+  assert.match(b1.summary, /Registrovaný platiteľ DPH SK1000000600.*ZÁLOHA.*fetch failed/);
+  assert.equal(b1.findings[0].severity, "positive");
+  const b2 = (await vatFromIndex(ctxOf("10000005"), "x"))!;
+  assert.match(b2.summary, /zanikla medzi 27\. 10\. 2026 a 28\. 10\. 2026/);
+  assert.equal(b2.findings[0].severity, "warning");
+
   // príliš malý zoznam = chyba (nie prázdny index)
   vat = ["12345678"];
   await assert.rejects(buildFsExports(), /neočakávane málo záznamov/);
-  console.log("OK – exporty FS: parser, denný index DPH, história zrušení.");
+  console.log("OK – exporty FS: parser, denný index DPH, história zrušení, záloha DPH pri výpadku API.");
 }
 
 main().catch((e) => {

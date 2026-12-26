@@ -6,6 +6,7 @@ import { scan, scanIdFor } from "@/lib/scan";
 import { getAiConfig } from "@/lib/ai/config";
 import { recordScan } from "@/lib/companies";
 import { effectiveMode, getOrg } from "@/lib/orgs";
+import { warmUp } from "@/lib/warm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,11 +15,14 @@ export const maxDuration = 120;
 /** Identita inštancie funkcie (záťažová skúška: koľko inštancií Vercel spustil a ktoré boli „studené“). */
 const INSTANCE = Math.random().toString(36).slice(2, 8);
 let served = 0;
+let warmed = 0;
 
 export const GET = handler(async (req) => {
   const me = await requireUser();
   // Správca platformy preveruje v mene zvolenej firmy (?org=), používateľ vždy vo svojej
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
+  // zobudenie funkcie pred preverením (studený štart) – načíta indexy do pamäte, nič nezapisuje
+  if (new URL(req.url).searchParams.get("warm") === "1") return NextResponse.json(await warmUp(INSTANCE, served === 0 && !warmed++), { headers: { "Cache-Control": "no-store" } });
   const ico = normalizeIco(new URL(req.url).searchParams.get("ico") || "");
   if (!ico) return NextResponse.json({ error: "Zadajte platné IČO (6–8 číslic)." }, { status: 400 });
   // Do výsledku a protokolu ide len meno povereného zamestnanca – e-mail sa v zdieľaných výstupoch neuvádza (ostáva v audite).

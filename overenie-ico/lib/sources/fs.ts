@@ -1,4 +1,4 @@
-import { runCheck, type CheckMeta } from "../check";
+import { runCheck, type CheckBody, type CheckMeta } from "../check";
 import { cached, errDetail, fold, getJson, HttpError } from "../http";
 import { sq } from "../searchlog";
 import type { CheckResult, Ctx, Finding, SearchLog, SearchQuery } from "../types";
@@ -424,6 +424,48 @@ async function vies(dic: string): Promise<{ valid: boolean; name?: string; addre
   }
 }
 
+const VAT_API_MS = Number(process.env.FS_VAT_API_MS || 14000);
+const skDate = (v: unknown) => {
+  const t = String(v ?? "").trim();
+  const m1 = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m1 ? `${Number(m1[3])}. ${Number(m1[2])}. ${m1[1]}` : t;
+};
+
+/**
+ * Záloha DPH pri výpadku API Finančnej správy: denný index zo zoznamu platiteľov DPH (`lib/sources/fsexports.ts`, nočná úloha).
+ * Výsledok je vždy „Overiť manuálne“ – registráciu a jej zánik index pozná (stav ku dňu snímky), zoznam platiteľov s dôvodmi na
+ * zrušenie registrácie nie. Null, ak index nie je postavený alebo je starší ako 3 dni.
+ */
+export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody | null> {
+  const hist = await vatHistory(ctx.ico);
+  if (!hist.meta?.at || Date.now() - +new Date(hist.meta.at) > 3 * 864e5) return null;
+  const asOf = skDate(hist.meta.date);
+  const cur = hist.current;
+  const gone = !cur && hist.gone ? `registrácia pre DPH zanikla medzi ${skDate(hist.gone.lastSeen)} a ${skDate(hist.gone.firstMissing)}` : "";
+  if (cur?.icDph) ctx.profile.icDph = cur.icDph;
+  const f: Finding[] = cur
+    ? [{ severity: "positive", text: `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""} (záloha – zoznam FS k ${asOf})`, penalty: -2 }]
+    : gone
+      ? [{ severity: "warning", text: `${gone[0].toUpperCase()}${gone.slice(1)} (záloha – denné snímky zoznamu FS)`, penalty: 6 }]
+      : [];
+  return {
+    status: "manual",
+    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – ZÁLOHA: zoznam platiteľov DPH Finančnej správy k ${asOf} (naša denná kópia), lebo API Finančnej správy neodpovedalo (${reason.slice(0, 100)}). Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova.`,
+    findings: f,
+    verifyUrl: FS_LIST_URL.vatRisk,
+    data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },
+    search: [
+      {
+        dataset: "ZÁLOHA – Finančná správa, export zoznamu platiteľov DPH (denná kópia v Obozretne)",
+        total: hist.meta.vatCount,
+        asOf,
+        queries: [sq("IČO", ctx.ico, cur ? 1 : 0, cur ? 1 : 0, FS_LIST_URL.vat, cur ? `v zozname (registrovaný od ${skDate(cur.registeredFrom) || "?"})` : gone || "v zozname nie je")],
+        rule: "použité, lebo API Finančnej správy neodpovedalo; zoznam s dôvodmi na zrušenie registrácie záloha neobsahuje",
+      },
+    ],
+  };
+}
+
 export async function checkVat(ctx: Ctx): Promise<CheckResult> {
   const m = meta("fs-vat", "Registrácia DPH a dôvody na zrušenie");
   if (!key()) {
@@ -450,13 +492,20 @@ export async function checkVat(ctx: Ctx): Promise<CheckResult> {
     let del: SearchRows = [];
     let viesNote = "";
     try {
-      [vat, risk, del] = await Promise.all([
-        sVat ? search(sVat, ctx) : Promise.resolve([] as SearchRows),
-        sRisk ? search(sRisk, ctx) : Promise.resolve([] as SearchRows),
-        sDel ? search(sDel, ctx).catch(() => [] as SearchRows) : Promise.resolve([] as SearchRows),
+      // FS API niekedy visí – po 14 s prejdeme na zálohu, aby kontrola stihla limit preverenia (25 s)
+      [vat, risk, del] = await Promise.race([
+        Promise.all([
+          sVat ? search(sVat, ctx) : Promise.resolve([] as SearchRows),
+          sRisk ? search(sRisk, ctx) : Promise.resolve([] as SearchRows),
+          sDel ? search(sDel, ctx).catch(() => [] as SearchRows) : Promise.resolve([] as SearchRows),
+        ]),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("API Finančnej správy neodpovedalo do 14 s")), VAT_API_MS)),
       ]);
     } catch (e) {
-      // FS API zlyhalo – registráciu overíme cez EÚ VIES, zoznam rizikových platiteľov ostáva na manuálne overenie
+      // FS API zlyhalo – 1. záloha: náš denný index zo zoznamu platiteľov DPH (export FS), 2. záloha: EÚ VIES.
+      // Zoznam platiteľov s dôvodmi na zrušenie registrácie (riziko ručenia) v zálohe nie je – ostáva na manuálne overenie.
+      const fromIndex = await vatFromIndex(ctx, (e as Error).message).catch(() => null);
+      if (fromIndex) return fromIndex;
       const v = ctx.profile.dic ? await vies(ctx.profile.dic) : null;
       if (!v) throw e;
       if (v.valid) ctx.profile.icDph = `SK${ctx.profile.dic}`;

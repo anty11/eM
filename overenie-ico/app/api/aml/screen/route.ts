@@ -2,6 +2,16 @@ import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { screenClient } from "@/lib/aml/record";
+import { warmUp } from "@/lib/warm";
+
+const INSTANCE = Math.random().toString(36).slice(2, 8);
+let calls = 0;
+
+/** Zobudenie funkcie AML preverenia (?warm=1) – načíta indexy sankcií a PEP do pamäte, nič nezapisuje. */
+export const GET = handler(async () => {
+  await requireUser();
+  return NextResponse.json(await warmUp(INSTANCE, calls++ === 0), { headers: { "Cache-Control": "no-store" } });
+});
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +20,7 @@ export const maxDuration = 60;
 /** AML preverenie klienta – krok 1: identifikácia, sankčné zoznamy a PEP. { type: "PO"|"FO", ico? | name, dob?, nationality?, address?, idDocument? } */
 export const POST = handler(async (req) => {
   const me = await requireUser();
+  calls++;
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const b = await req.json().catch(() => ({}));
   const s = await screenClient(orgId, {

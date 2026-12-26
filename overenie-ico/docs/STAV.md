@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.14.0** – menej „Overte manuálne“:
+  - Zobudenie servera hneď po otvorení klientskej sekcie a AML (`?warm=1`): načíta indexy sankcií a PEP skôr, než používateľ zadá IČO;
+    štítok „Pripravujem zdroje… / Zdroje pripravené“, „Preveriť“ počká na zobudenie (najviac 12 s).
+  - DPH pri výpadku API Finančnej správy: po 14 s bez odpovede (alebo pri chybe) záloha z našej dennej kópie zoznamu platiteľov DPH
+    (stav ku dňu snímky, v protokole označené „ZÁLOHA“); zoznam s dôvodmi na zrušenie registrácie ostáva na manuálne overenie.
 - **v2.13.1** – logo v klientskej sekcii vedie na úvodnú stránku webu (nie do /app); „Klientska sekcia“ na webe vedie na /app
   (prihlásený ide rovno do aplikácie, ostatní na prihlásenie); menšie písmo a odsadenia na webe (nadpisy, ceny, ukážka protokolu);
   pri chybách API Finančnej správy sa do záznamu chýb zapisuje aj príčina spojenia (ECONNRESET, ETIMEDOUT, DNS, certifikát).

@@ -11,6 +11,7 @@ import SearchLogView from "../components/SearchLogView";
 import PersonsTable from "../components/PersonsTable";
 import OwnershipTree from "../components/OwnershipTree";
 import SealQr from "../components/SealQr";
+import { useWarm, WarmBadge } from "../components/useWarm";
 import { ListsUpdated } from "../components/site/live";
 import VerdictPanel from "../components/VerdictPanel";
 import VerifyLink from "../components/VerifyLink";
@@ -176,6 +177,9 @@ export default function Page() {
     run(s.ico);
   }
 
+  // zobudenie servera hneď po otvorení (studený štart) – preverenie potom nečaká na načítanie zoznamov
+  const warmer = useWarm("/api/check?warm=1", Boolean(me) && !(me?.role === "admin" && !selectedOrg()));
+
   async function run(value = ico, fresh = false) {
     const v = value.replace(/\s/g, "");
     if (!/^\d{6,8}$/.test(v)) {
@@ -191,6 +195,7 @@ export default function Page() {
     setScanSince(Date.now());
     setError(null);
     setReport(null);
+    await warmer.ready();
     setAnswers({});
     setNotes({});
     setReplies({});
@@ -609,7 +614,7 @@ export default function Page() {
                   setIco(e.target.value);
                   setError(null);
                 }}
-                onFocus={() => sugs.length && setSugOpen(true)}
+                onFocus={() => { void warmer.warm(); if (sugs.length) setSugOpen(true); }}
                 onBlur={() => setTimeout(() => setSugOpen(false), 150)}
                 onKeyDown={(e) => {
                   if (!sugOpen || !sugs.length) return;
@@ -650,6 +655,7 @@ export default function Page() {
             </div>
             <button className="btn" disabled={loading}>{loading ? "Preverujem…" : "Preveriť"}</button>
           </form>
+          <WarmBadge state={warmer.state} />
           <div className="hero-row">
           {lawyer && (
             <div className="coop">
