@@ -26,7 +26,10 @@ export const POST = handler(async () => {
     } catch (e) {
       const msg = ((e as Error).cause as Error)?.message || (e as Error).message;
       // „Request was cancelled“ = vypršal 15 s limit – proxy nič nevrátila
-      return { status: 0, ms: Date.now() - t0, error: /cancel|abort|timeout/i.test(msg) ? `proxy neodpovedala do ${Math.round((Date.now() - t0) / 1000)} s` : msg };
+      const ms = Date.now() - t0;
+      // zrušené hneď (nie po 15 s) = proxy spojenie ukončila / odmietla (napr. vymenená proxy alebo zlé prihlásenie)
+      const err = /cancel|abort|timeout/i.test(msg) ? (ms >= 14000 ? `proxy neodpovedala do ${Math.round(ms / 1000)} s` : `proxy spojenie hneď ukončila (${ms} ms) – odmietla požiadavku`) : /407/.test(msg) ? "proxy odmietla prihlásenie (HTTP 407 – nesprávne meno alebo heslo)" : msg;
+      return { status: 0, ms, error: err };
     }
   };
   // je port proxy vôbec otvorený? (rozlíši „proxy nebeží / zlá adresa“ od „proxy beží, ale neprepúšťa požiadavky“)

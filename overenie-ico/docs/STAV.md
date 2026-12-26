@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.29.2** – Test proxy: okamžité ukončenie spojenia proxy sa hlási ako „proxy spojenie hneď ukončila – odmietla požiadavku“ (nie „neodpovedala do 0 s“), HTTP 407 ako nesprávne prihlásenie.
 - **v2.29.1** – Prílohy AML do Blob storu vo Frankfurte (`FRANKFURT_STORE_ID`, prednosť pred pôvodným storom vo Washingtone);
   plánované úlohy presunuté z legacy `crons` na Vercel `schedules` (rovnaké cesty, časy a `CRON_SECRET`); v Zásadách ochrany osobných
   údajov doplnené regióny (Vercel a Blob Frankfurt, Upstash Dublin).
