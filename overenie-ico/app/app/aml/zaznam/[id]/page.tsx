@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
-import { BUSINESS_LABEL, COUNTRY_LABEL } from "@/lib/aml/risk";
+import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FUNDS_LABEL, ID_METHOD_LABEL } from "@/lib/aml/risk";
 import { shortHash } from "@/lib/seal-shared";
 import SealedProtocolBody from "../../../../components/SealedProtocolBody";
 import SealQr from "../../../../components/SealQr";
@@ -138,7 +138,11 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                 <tr><th>Doklad totožnosti</th><td>{sc.input.idDocument || "–"}</td></tr>
               </>
             )}
-            <tr><th>Fyzická prítomnosť</th><td>{r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>
+            <tr><th>Overenie totožnosti (§ 8)</th><td>{r.answers.idMethod ? ID_METHOD_LABEL[r.answers.idMethod as keyof typeof ID_METHOD_LABEL] : r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>
+            {r.answers.acting && (
+              <tr><th>Osoba konajúca za klienta</th><td>{ACTING_LABEL[r.answers.acting.role as keyof typeof ACTING_LABEL]}{r.answers.acting.name ? ` – ${r.answers.acting.name}` : ""}{r.answers.acting.dob ? `, nar. ${d(r.answers.acting.dob)}` : ""}{r.answers.acting.idDocument ? `, doklad ${r.answers.acting.idDocument}` : ""}{r.answers.acting.authority ? `; oprávnenie: ${r.answers.acting.authority}` : ""}</td></tr>
+            )}
+            {r.answers.ownBehalf && <tr><th>Koná vo vlastnom mene</th><td>{r.answers.ownBehalf === "yes" ? "áno" : `NIE – koná v mene: ${r.answers.onBehalfOf || "neuvedené"}`}</td></tr>}
           </tbody></table>
         </section>
 
@@ -203,7 +207,9 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             <tr><th>Hodnota / objem</th><td>{typeof r.answers.value === "number" ? `${r.answers.value.toLocaleString("sk-SK")} €` : "–"}</td></tr>
             <tr><th>Hotovosť ≥ 10 000 €</th><td>{r.answers.cash ? "áno" : "nie"}</td></tr>
             <tr><th>Krajina klienta</th><td>{COUNTRY_LABEL[r.answers.country as keyof typeof COUNTRY_LABEL]}</td></tr>
-            <tr><th>Pôvod prostriedkov</th><td>{r.answers.sourceOfFunds || "–"}</td></tr>
+            {r.answers.relation && <tr><th>Druh vzťahu</th><td>{r.answers.relation === "occasional" ? "príležitostný obchod" : "obchodný vzťah"}</td></tr>}
+            <tr><th>Pôvod prostriedkov</th><td>{[r.answers.fundsType ? FUNDS_LABEL[r.answers.fundsType as keyof typeof FUNDS_LABEL].label : "", r.answers.sourceOfFunds].filter(Boolean).join(" – ") || "–"}{r.answers.fundsEvidence ? `; doklad: ${r.answers.fundsEvidence}` : ""}{r.answers.fundsVerified ? " (doklad overený a založený)" : ""}</td></tr>
+            {r.answers.approval?.name && <tr><th>Súhlas štatutárneho orgánu (§ 12)</th><td>{r.answers.approval.name}{r.answers.approval.date ? `, ${d(r.answers.approval.date)}` : ""}</td></tr>}
           </tbody></table>
         </section>
 

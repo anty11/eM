@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { kv, useMemoryKV } from "../lib/auth/kv";
 import { backupMaxHours, isGood, loadBackup, saveGood } from "../lib/backup";
 import type { CheckResult } from "../lib/types";
+import { monthKey, paidFallback } from "../lib/sources/firmapiFallback";
 
 const base = (over: Partial<CheckResult> = {}): CheckResult => ({
   id: "fs-debtors",
@@ -65,7 +66,57 @@ async function main() {
   process.env.BACKUP_DISABLED = "1";
   assert.equal(await loadBackup("fs-debtors", "47244895", "x"), null, "vypnuté");
   delete process.env.BACKUP_DISABLED;
-  console.log("OK – záloha posledného úspešného výsledku registra: uloženie, vek, profil, výnimky.");
+
+  // 3. úroveň: platená databáza FirmAPI – jedno volanie na preverenie, mesačný strop, 403 → len stav dlžníka
+  const realFetch = globalThis.fetch;
+  const urls: string[] = [];
+  let forbid = false;
+  globalThis.fetch = (async (u: any) => {
+    const url = String(u);
+    urls.push(url);
+    if (forbid && /scope=debtor_status%2Ctax/.test(url)) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
+    return new Response(JSON.stringify({ data: { ico: "47244895", name: "URBAN & PARTNERS s.r.o.", address: { street: "Červeňova 15", postal_code: "811 03", city: "Bratislava" }, debtor_status: { is_debtor: true, sources: [{ source: "vszp", debt_amount: "120.50", listed_since: "2026-11-01" }] }, tax: { dic: "2023674466", ic_dph: "SK2023674466", is_vat_payer: true }, tax_reliability: { index: "menej spoľahlivý", is_reliable: false } }, meta: { enriched_at: "2026-12-20T08:00:00Z" } }), { status: 200 });
+  }) as typeof fetch;
+  delete process.env.FIRMAPI_KEY;
+  const ctx: any = { ico: "47244895", profile: { ico: "47244895", name: "URBAN & PARTNERS s.r.o." } };
+  assert.equal(await paidFallback("vszp", ctx, "x"), null, "bez kľúča nič");
+  process.env.FIRMAPI_KEY = "fa_test";
+  const ctx2: any = { ico: "47244895", profile: { ico: "47244895" } };
+  const v = (await paidFallback("vszp", ctx2, "HTTP 500"))!;
+  assert.equal(v.status, "critical");
+  assert.equal(v.backup?.source, "firmapi");
+  assert.match(v.summary, /^ZÁLOHA – platená databáza FirmAPI\.sk \(stav k 20\. 12\. 2026\).*JE dlžníkom – 120,50 €/);
+  assert.equal(isGood(v), false, "výsledok FirmAPI sa neukladá ako naša záloha");
+  const u = (await paidFallback("union", ctx2, "x"))!;
+  assert.equal(u.status, "ok");
+  assert.equal((await paidFallback("fs-ids", ctx2, "x"))!.status, "warning");
+  assert.equal((await paidFallback("fs-vat", ctx2, "x"))!.status, "manual", "DPH bez zoznamu dôvodov na zrušenie");
+  const rp = (await paidFallback("rpo", ctx2, "x"))!;
+  assert.equal(ctx2.profile.name, "URBAN & PARTNERS s.r.o.", "RPO doplní profil");
+  assert.equal(ctx2.profile.address, "Červeňova 15, 811 03 Bratislava");
+  assert.equal(rp.status, "ok");
+  assert.equal(urls.length, 1, "jedno volanie FirmAPI na preverenie pre všetky zdroje");
+  assert.match(urls[0], /scope=debtor_status%2Ctax%2Ctax_reliability%2Corsr/, "bez mena z RPO aj rozsah orsr");
+  assert.equal(await paidFallback("exek", ctx2, "x"), null, "exekúcie FirmAPI v zálohe nepokrýva");
+  assert.equal(await paidFallback("sanctions", ctx2, "x"), null);
+  assert.equal(await paidFallback("vszp", { ...ctx2, paidFallback: undefined, asOf: "2024-01-01" }, "x"), null, "spätné preverenie bez zálohy");
+  // 403 (rozsah mimo plánu) → druhý pokus len so stavom dlžníka
+  forbid = true;
+  urls.length = 0;
+  const ctx3: any = { ico: "47244895", profile: { ico: "47244895", name: "X" } };
+  assert.equal((await paidFallback("vszp", ctx3, "x"))!.status, "critical");
+  assert.equal(urls.length, 2);
+  assert.equal(await paidFallback("fs-ids", ctx3, "x"), null, "index spoľahlivosti mimo plánu");
+  // mesačný strop
+  await kv().set(monthKey(), 300);
+  assert.equal(await paidFallback("vszp", { ico: "47244895", profile: { ico: "47244895" } } as any, "x"), null, "strop vyčerpaný");
+  process.env.FIRMAPI_FALLBACK = "0";
+  await kv().set(monthKey(), 0);
+  assert.equal(await paidFallback("vszp", { ico: "47244895", profile: { ico: "47244895" } } as any, "x"), null, "vypnuté");
+  delete process.env.FIRMAPI_FALLBACK;
+  delete process.env.FIRMAPI_KEY;
+  globalThis.fetch = realFetch;
+  console.log("OK – záloha posledného úspešného výsledku registra: uloženie, vek, profil, výnimky; platená databáza FirmAPI (1 volanie, strop, 403).");
 }
 
 main().catch((e) => {

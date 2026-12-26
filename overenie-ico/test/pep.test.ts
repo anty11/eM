@@ -22,7 +22,7 @@ async function main() {
   useMemoryKV();
   // dopyty: SK aj miestne funkcie, susedné krajiny, hranica 13 mesiacov po skončení funkcie
   const qs = pepQueries();
-  assert.ok(["SK", "CZ", "HU", "PL", "AT", "UA", "EU", "HEADS"].every((k) => qs[k]));
+  assert.ok(["SK", "SK-DIPLO", "CZ", "HU", "PL", "AT", "UA", "EU", "HEADS"].every((k) => qs[k]));
   assert.match(qs.SK.sparql, /wd:Q214/);
   assert.match(qs["SK-LOCAL"].sparql, /\?j wdt:P17 wd:Q214/, "obce a kraje na Slovensku");
   const lim = qs.SK.sparql.match(/\?end >= "(\d{4}-\d{2}-\d{2})/)![1];
@@ -62,7 +62,7 @@ async function main() {
     } else assert.equal(u.host, "query.wikidata.org");
     assert.match(new Headers(init?.headers).get("user-agent") || "", /Obozretne/, "Wikidata vyžaduje vlastný User-Agent");
     const q = u.searchParams.get("query") || "";
-    if (q.includes("?j wdt:P17 wd:Q214")) return Response.json({ results: { bindings: [] } });
+    if (q.includes("?j wdt:P17 wd:Q214") || q.includes("wd:Q121998")) return Response.json({ results: { bindings: [] } });
     if (q.includes("wd:Q214")) {
       if (skFail) return new Response("timeout", { status: 500 });
       return Response.json({ results: { bindings: [row("Q100", "Ján Poslanec", "Jan Poslanec", "poslanec Národnej rady Slovenskej republiky", "2023", undefined, "1975-03-02"), row("Q102", "", "Anna Primátorka", "primátor mesta Žilina", "2022"), ...many("9", 150)] } });

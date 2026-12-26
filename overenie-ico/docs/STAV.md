@@ -642,6 +642,16 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.16.0** – výpadky, zoznamy a AML dotazník:
+  - Tretia úroveň zálohy: keď register zlyhá a vlastná záloha nie je, jedno volanie platenej databázy FirmAPI.sk na preverenie
+    (dlžníci FS, Sociálnej poisťovne, VšZP, Union, index daňovej spoľahlivosti, DPH, identifikácia); mesačný strop 300 volaní,
+    využitie a kredity v Administrácii → Prístupy. Opakovaný pokus pri krátkom výpadku spojenia (všetky registre).
+  - Zoznam vysokorizikových krajín EÚ aktualizovaný (od 29. 1. 2026: + Bolívia, Britské Panenské ostrovy, Rusko; − Burkina Faso, Mali,
+    Mozambik, Nigéria, Južná Afrika, Tanzánia); zoznamy FATF k 30. 10. 2026; spoločník z vysokorizikovej krajiny = vysoké riziko.
+    PEP: nová časť veľvyslanci SR.
+  - AML dotazník: osoba konajúca za klienta (a jej oprávnenie, preverenie splnomocnenca), spôsob overenia totožnosti (§ 8), konanie
+    vo vlastnom mene, druh vzťahu (príležitostný obchod od 15 000 €), druh pôvodu prostriedkov s dokladom, súhlas štatutára pri
+    zvýšenej starostlivosti; všetko aj v zázname.
 - **v2.15.0** – záloha posledného úspešného výsledku registra: keď register neodpovie (chyba, limit, zlyhaný automatický dopyt),
   zobrazí sa jeho posledný úspešný výsledok pre to isté IČO, najviac 7 dní starý (daňové priznanie a závierky 30 dní), označený
   „ZÁLOHA z <dátum>“ s dôvodom – v aplikácii, protokole aj archíve. Sankcie, PEP a AML sa zo zálohy neberú. Zlyhania exekúcií,

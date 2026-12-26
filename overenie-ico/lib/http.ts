@@ -9,10 +9,32 @@ export class HttpError extends Error {
   }
 }
 
-export async function fetchWithTimeout(
-  url: string,
-  init: RequestInit & { timeoutMs?: number } = {},
-): Promise<Response> {
+/** Prechodná chyba spojenia (nie časový limit, nie HTTP odpoveď) – oplatí sa jeden rýchly opakovaný pokus. */
+export function isTransientNetError(e: unknown): boolean {
+  const err = e as Error & { cause?: { code?: string } };
+  if (!err || err.name === "AbortError" || /Časový limit/.test(err.message || "")) return false;
+  const code = err.cause?.code || (err as any).code || "";
+  return /fetch failed|socket|other side closed|terminated/i.test(err.message || "") || /ECONNRESET|ECONNREFUSED|EPIPE|EAI_AGAIN|ENOTFOUND|ETIMEDOUT|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT|UND_ERR_CLOSED/.test(code);
+}
+
+/**
+ * fetch s časovým limitom; registre blokujúce dátové centrá idú cez proxy. Pri prechodnej chybe spojenia (ECONNRESET, DNS…), ktorá
+ * prišla rýchlo (do 4 s), jeden opakovaný pokus po 300 ms – väčšina „fetch failed“ z registrov je krátky výpadok spojenia.
+ */
+export async function fetchWithTimeout(url: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<Response> {
+  const { timeoutMs = 15000 } = init;
+  const t0 = Date.now();
+  try {
+    return await fetchOnceT(url, init);
+  } catch (e) {
+    const spent = Date.now() - t0;
+    if (!isTransientNetError(e) || spent > Math.min(4000, timeoutMs / 2) || (init as any).noRetry) throw e;
+    await new Promise((r) => setTimeout(r, 300));
+    return fetchOnceT(url, { ...init, timeoutMs: Math.max(2000, timeoutMs - spent - 300) });
+  }
+}
+
+async function fetchOnceT(url: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<Response> {
   const { timeoutMs = 15000, ...rest } = init;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);

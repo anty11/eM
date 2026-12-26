@@ -62,11 +62,11 @@ export function debtorRows(c: FirmapiCompany | null, re: RegExp): DebtorSource[]
   return (c?.debtor_status?.sources || []).filter((s) => re.test(String(s.source || "").toLowerCase()));
 }
 
-const skd = (v?: string) => {
+export const skd = (v?: string) => {
   const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${Number(m[3])}. ${Number(m[2])}. ${m[1]}` : v || "";
 };
-const eur = (v: unknown) => {
+export const eur = (v: unknown) => {
   const n = Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) ? `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[  ]/g, " ")} €` : String(v ?? "");
 };
@@ -116,4 +116,18 @@ export async function checkDoveraViaFirmapi(ctx: Ctx): Promise<CheckResult | nul
     durationMs: Date.now() - t0,
     automated: true,
   };
+}
+
+/** Zostávajúca kvóta kreditov FirmAPI (`GET /v1/account/quota`, volanie je bezplatné). Polia API nedokumentuje – vracia sa surová odpoveď. */
+export async function firmapiQuota(): Promise<{ ok: boolean; data?: unknown; error?: string }> {
+  const k = await getFirmapiKey().catch(() => null);
+  if (!k) return { ok: false, error: "kľúč FirmAPI nie je nastavený" };
+  try {
+    const r = await fetchWithTimeout(`${FIRMAPI_BASE}/account/quota`, { headers: { "X-API-Key": k.key, Accept: "application/json" }, timeoutMs: 8000 });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) return { ok: false, error: `${ERR[r.status] || `HTTP ${r.status}`}` };
+    return { ok: true, data: j && typeof j === "object" && "data" in j ? (j as any).data : j };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message.slice(0, 160) };
+  }
 }

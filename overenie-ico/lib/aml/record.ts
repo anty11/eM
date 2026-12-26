@@ -5,7 +5,7 @@ import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
 import { amlMedia, type MediaResult } from "./media";
-import { evaluateRisk, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
+import { ACTING_LABEL, evaluateRisk, FUNDS_LABEL, highRiskCountry, ID_METHOD_LABEL, type ActingRole, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
 import type { CheckResult, CompanyProfile, Ctx } from "../types";
 
 /**
@@ -25,6 +25,8 @@ export interface AmlClientInput {
   address?: string;
   /** FO: druh a číslo dokladu totožnosti (do záznamu) */
   idDocument?: string;
+  /** osoba, ktorá za klienta koná (ak ju poznáme pred preverením) – preverí sa v sankciách a PEP spolu s ostatnými */
+  acting?: { name?: string; role?: ActingRole; dob?: string };
 }
 
 export interface Ownership {
@@ -155,6 +157,10 @@ export async function screenClient(orgId: string, input: AmlClientInput): Promis
     if (name.split(" ").length < 2) throw Object.assign(new Error("Zadajte meno a priezvisko fyzickej osoby."), { status: 400 });
     subjects = [{ name, kind: "P", roles: ["klient"], dob: input.dob && /^\d{4}-\d{2}-\d{2}$/.test(input.dob) ? input.dob : undefined }];
   }
+  // osoba konajúca za klienta (splnomocnenec, zástupca) – preverí sa tiež, ak už nie je medzi osobami z registra
+  const an = String(input.acting?.name || "").replace(/\s+/g, " ").trim();
+  if (an.split(" ").length >= 2 && input.acting?.role !== "client" && !subjects.some((x) => x.name.toLowerCase() === an.toLowerCase()))
+    subjects.push({ name: an, kind: "P", roles: [`osoba konajúca za klienta – ${ACTING_LABEL[input.acting?.role || "proxy"] || "zástupca"}`], dob: input.acting?.dob && /^\d{4}-\d{2}-\d{2}$/.test(input.acting.dob) ? input.acting.dob : undefined });
   const ctx: Ctx = { ico: profile?.ico || "00000000", profile: profile || { ico: "00000000", name: input.name }, rpoDone: Promise.resolve(), rpvsDone: Promise.resolve(undefined), amlSubjects: subjects };
   const [sanctions, pep, media] = await Promise.all([
     checkSanctions(ctx),
@@ -190,7 +196,15 @@ export function summarize(sc: AmlScreening, resolutions: AmlRecord["resolutions"
     mediaHits: sc.media?.articles.length || 0,
     mediaCleared: (sc.media?.articles || []).filter((_, i) => resolutions[`media:${i}`] === "cleared").length,
     mediaConfirmed: (sc.media?.articles || []).filter((_, i) => resolutions[`media:${i}`] === "confirmed").length,
+    highRiskOwners: highRiskOwnersOf(sc),
+    clientType: sc.input.type,
   };
+}
+
+/** Krajiny zo zoznamu EÚ vysokorizikových, z ktorých sú spoločníci (priami aj nepriami) podľa registra. */
+export function highRiskOwnersOf(sc: Pick<AmlScreening, "profile" | "ownership">): string[] {
+  const countries = [...(sc.ownership?.direct || sc.profile?.owners || []).map((o: any) => o.country), ...(sc.ownership?.indirect || []).map((o) => o.country)];
+  return [...new Set(countries.map((c) => highRiskCountry(c)).filter(Boolean) as string[])];
 }
 
 /** Obsah, z ktorého sa počíta odtlačok (bez samotného odtlačku). */
@@ -211,6 +225,7 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
     sourceOfFunds: String(p.answers?.sourceOfFunds || "").slice(0, 1000) || undefined,
     kuvVerified: Boolean(p.answers?.kuvVerified),
     kuvNote: String(p.answers?.kuvNote || "").slice(0, 1000) || undefined,
+    ...sanitizeExtra(p.answers || ({} as any)),
   };
   const partner = await linkPartner(p.orgId, sc, p.partner);
   const createdAt = new Date().toISOString();
@@ -221,6 +236,25 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
   await kv().set(recKey(p.orgId, rec.id), rec);
   await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by, ...(partner ? { partner: { scanId: partner.scanId, seq: partner.seq, score: partner.score, verdict: partner.verdict } } : {}) }, 5000);
   return rec;
+}
+
+const str = (v: unknown, n = 300) => (v === undefined || v === null ? undefined : String(v).slice(0, n).trim() || undefined);
+/** Nové polia dotazníka (osoba konajúca za klienta, spôsob overenia, konanie vo vlastnom mene, pôvod prostriedkov, súhlas). */
+function sanitizeExtra(a: Partial<AmlAnswers>): Partial<AmlAnswers> {
+  const out: Partial<AmlAnswers> = {};
+  if (a.relation === "business" || a.relation === "occasional") out.relation = a.relation;
+  if (a.acting && (a.acting.role as string) in ACTING_LABEL)
+    out.acting = { role: a.acting.role, name: str(a.acting.name, 160), dob: a.acting.dob && /^\d{4}-\d{2}-\d{2}$/.test(a.acting.dob) ? a.acting.dob : undefined, idDocument: str(a.acting.idDocument, 80), authority: str(a.acting.authority, 300) };
+  if (a.idMethod && a.idMethod in ID_METHOD_LABEL) out.idMethod = a.idMethod;
+  if (a.ownBehalf === "yes" || a.ownBehalf === "no") out.ownBehalf = a.ownBehalf;
+  if (out.ownBehalf === "no") out.onBehalfOf = str(a.onBehalfOf, 300);
+  if (a.fundsType && a.fundsType in FUNDS_LABEL) out.fundsType = a.fundsType;
+  out.fundsEvidence = str(a.fundsEvidence, 500);
+  if (a.fundsVerified) out.fundsVerified = true;
+  if (a.approval && (a.approval.name || a.approval.date)) out.approval = { name: str(a.approval.name, 160), date: a.approval.date && /^\d{4}-\d{2}-\d{2}$/.test(a.approval.date) ? a.approval.date : undefined };
+  // spôsob overenia určuje aj „fyzickú prítomnosť“ (KEP a eID sa za ňu považujú)
+  if (out.idMethod) (out as AmlAnswers).faceToFace = ["physical", "kep", "eid"].includes(out.idMethod);
+  return out;
 }
 
 export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean }) | null> {

@@ -71,7 +71,7 @@ export interface CheckResult {
   /** Výsledok z vyrovnávacej pamäte servera (čas uloženia) – registre sa menia nanajvýš denne, opakované preverenia ich nezaťažujú. */
   cachedAt?: string;
   /** Výsledok je ZÁLOHA – posledný úspešný výsledok registra (čas, za ktorý ručí, a prečo register teraz neodpovedal), `lib/backup.ts`. */
-  backup?: { at: string; reason: string };
+  backup?: { at: string; reason: string; /** „firmapi“ = platená databáza (FirmAPI.sk), inak náš posledný úspešný výsledok */ source?: string };
   /** Vyplnené, ak výsledok pochádza zo záložného AI vyhľadávania. */
   ai?: {
     provider: string;
@@ -222,4 +222,6 @@ export interface Ctx {
   resolveDic?: () => void;
   /** Rozhodný dátum existujúcej spolupráce (YYYY-MM-DD) – zdroje doplnia, čo bolo k tomuto dňu zistiteľné (spätné preverenie, len verzia Rozšírené). */
   asOf?: string;
+  /** Interné: jedno záložné volanie platenej databázy (FirmAPI) na preverenie – zdieľajú ho všetky zlyhané zdroje. */
+  paidFallback?: Promise<unknown>;
 }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
-import { BUSINESS_LABEL, COUNTRY_LABEL, HIGH_RISK_COUNTRIES, evaluateRisk, type AmlAnswers, type BusinessType, type CountryRisk, type ScreeningSummary } from "@/lib/aml/risk";
+import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
 type Article = { title: string; link: string; source?: string; date?: string; snippet?: string; categories: string[]; about: string };
 type Match = { subject: string; roles: string[]; strength: "strong" | "possible"; score?: number; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; pepType?: string; listedOn?: string };
@@ -32,13 +32,15 @@ const LEVEL_CLASS: Record<string, string> = { forbidden: "s-critical", pending: 
 const LEVEL_SHORT: Record<string, string> = { forbidden: "zákaz", pending: "nedokončené", high: "vysoké riziko", medium: "stredné riziko", low: "nízke riziko" };
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "");
 
-const EMPTY: AmlAnswers = { purpose: "", businessType: "standard", value: undefined, cash: false, country: "sk", faceToFace: true, pepDeclared: "no", sourceOfFunds: "", kuvVerified: false, kuvNote: "" };
+const EMPTY: AmlAnswers = { purpose: "", businessType: "standard", value: undefined, cash: false, country: "sk", faceToFace: true, pepDeclared: "no", sourceOfFunds: "", kuvVerified: false, kuvNote: "", relation: "business", idMethod: "physical", ownBehalf: "yes", acting: { role: "statutory" } };
 
 export default function AmlPage() {
   const me = useMe();
   const [type, setType] = useState<"PO" | "FO">("PO");
   const [ico, setIco] = useState("");
   const [fo, setFo] = useState({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "" });
+  // splnomocnenec / zástupca známy pred preverením – preverí sa v sankciách a PEP spolu s ostatnými osobami
+  const [proxyIn, setProxyIn] = useState({ on: false, name: "", dob: "", role: "proxy" as ActingRole });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sc, setSc] = useState<Screening | null>(null);
@@ -119,12 +121,23 @@ export default function AmlPage() {
     setAns(EMPTY);
     try {
       await warmer.ready();
-      const body = type === "PO" ? { type, ico: icoValue.replace(/\s/g, "") } : { type, ...fo };
+      const acting = proxyIn.on && proxyIn.name.trim() ? { name: proxyIn.name.trim(), dob: proxyIn.dob || undefined, role: proxyIn.role } : undefined;
+      const body = type === "PO" ? { type, ico: icoValue.replace(/\s/g, ""), acting } : { type, ...fo, acting };
       const r = await fetch(withOrg("/api/aml/screen"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setSc(j);
-      setAns((a) => ({ ...a, kuvVerified: false, country: type === "FO" && fo.nationality && !/sloven/i.test(fo.nationality) ? "eu" : "sk" }));
+      const st0 = (j.profile?.statutory || []).find((x: any) => !x.entity);
+      setAns((a) => ({
+        ...a,
+        kuvVerified: false,
+        country: type === "FO" && fo.nationality && !/sloven/i.test(fo.nationality) ? "eu" : "sk",
+        acting: acting
+          ? { role: acting.role, name: acting.name, dob: acting.dob }
+          : type === "PO"
+            ? { role: "statutory", name: st0?.name || "", authority: st0 ? "výpis z obchodného registra (oprávnenie konať za spoločnosť)" : "" }
+            : { role: "client", name: fo.name, dob: fo.dob, idDocument: fo.idDocument },
+      }));
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -135,6 +148,12 @@ export default function AmlPage() {
   const sanctionMatches = (sc?.sanctions.data?.matches || []).map((m, i) => ({ ...m, key: `sanctions:${i}` }));
   const pepMatches = (sc?.pep.data?.matches || []).map((m, i) => ({ ...m, key: `pep:${i}` }));
 
+  // spoločníci z vysokorizikových krajín (rovnako ako highRiskOwnersOf na serveri)
+  const highRiskOwners = useMemo(() => {
+    if (!sc) return [] as string[];
+    const cs = [...((sc.ownership?.direct || sc.profile?.owners || []) as any[]).map((o) => o.country), ...((sc.ownership?.indirect || []) as any[]).map((o) => o.country)];
+    return [...new Set(cs.map((c) => highRiskCountry(c)).filter(Boolean) as string[])];
+  }, [sc]);
   // rovnaký výpočet ako na serveri (lib/aml/record.ts summarize) – náhľad pred uložením
   const summary: ScreeningSummary | null = useMemo(() => {
     if (!sc) return null;
@@ -154,10 +173,14 @@ export default function AmlPage() {
       mediaHits: sc.media?.articles.length || 0,
       mediaCleared: (sc.media?.articles || []).filter((_, i) => res[`media:${i}`] === "cleared").length,
       mediaConfirmed: (sc.media?.articles || []).filter((_, i) => res[`media:${i}`] === "confirmed").length,
+      highRiskOwners,
+      clientType: sc.input.type,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sc, res]);
   const risk = summary ? evaluateRisk(ans, summary) : null;
+  const highRisk = Boolean(risk?.factors.some((f) => f.level === "high"));
+  const setActing = (patch: Partial<NonNullable<AmlAnswers["acting"]>>) => setAns((a) => ({ ...a, acting: { ...(a.acting || { role: "statutory" }), ...patch } as AmlAnswers["acting"] }));
 
   async function save() {
     if (!sc) return;
@@ -246,6 +269,17 @@ export default function AmlPage() {
               <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
             </form>
           )}
+          <label className="check-row" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={proxyIn.on} onChange={(e) => setProxyIn({ ...proxyIn, on: e.target.checked })} />
+            <span>Za klienta koná splnomocnenec alebo zákonný zástupca (preverí sa aj v sankciách a PEP)</span>
+          </label>
+          {proxyIn.on && (
+            <div className="aml-grid" style={{ marginTop: 6 }}>
+              <div className="field"><label>Meno a priezvisko zástupcu</label><input value={proxyIn.name} onChange={(e) => setProxyIn({ ...proxyIn, name: e.target.value })} placeholder="Peter Horváth" /></div>
+              <div className="field"><label>Dátum narodenia</label><input type="date" value={proxyIn.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setProxyIn({ ...proxyIn, dob: e.target.value })} /></div>
+              <div className="field"><label>Vzťah ku klientovi</label><select value={proxyIn.role} onChange={(e) => setProxyIn({ ...proxyIn, role: e.target.value as ActingRole })}><option value="proxy">{ACTING_LABEL.proxy}</option><option value="legal_rep">{ACTING_LABEL.legal_rep}</option></select></div>
+            </div>
+          )}
           <WarmBadge state={warmer.state} />
           {err && <div className="err">{err}</div>}
         </div>
@@ -273,9 +307,46 @@ export default function AmlPage() {
               )}
               <label className="check-row big" style={{ marginTop: 10 }}>
                 <input type="checkbox" checked={ans.kuvVerified} onChange={(e) => set("kuvVerified", e.target.checked)} />
-                <span>{sc.profile ? "Koneční užívatelia výhod sú zistení a overení (vyhlásenie klienta porovnané s registrom / dokladmi)" : "Totožnosť overená z dokladu; klient koná vo vlastnom mene (je konečným užívateľom výhod)"}</span>
+                <span>{sc.profile ? "Koneční užívatelia výhod sú zistení a overení (vyhlásenie klienta porovnané s registrom / dokladmi)" : "Klient je konečným užívateľom výhod (koná sám za seba a pre seba)"}</span>
               </label>
               <div className="field" style={{ marginTop: 8 }}><label>KUV – mená a spôsob overenia (do záznamu)</label><input value={ans.kuvNote} onChange={(e) => set("kuvNote", e.target.value)} placeholder="napr. Ján Novák, 100 % podiel – výpis z OR a vyhlásenie klienta z 21. 12. 2026" /></div>
+              {highRiskOwners.length > 0 && <p className="err" style={{ marginTop: 8 }}>Spoločník z vysokorizikovej tretej krajiny podľa zoznamu EÚ: {highRiskOwners.join(", ")} – zvýšená starostlivosť.</p>}
+
+              <h3 className="aml-sub">Osoba, ktorá za klienta koná</h3>
+              <div className="aml-grid">
+                <div className="field"><label>Kto koná</label>
+                  <select value={ans.acting?.role || "statutory"} onChange={(e) => setActing({ role: e.target.value as ActingRole })}>
+                    {(sc.profile ? (["statutory", "proxy", "legal_rep"] as ActingRole[]) : (["client", "proxy", "legal_rep"] as ActingRole[])).map((r) => <option key={r} value={r}>{ACTING_LABEL[r]}</option>)}
+                  </select>
+                </div>
+                {ans.acting?.role !== "client" && (
+                  <div className="field"><label>Meno a priezvisko *</label>
+                    <input list="aml-statutory" value={ans.acting?.name || ""} onChange={(e) => setActing({ name: e.target.value })} placeholder={ans.acting?.role === "statutory" ? "vyberte štatutára" : "meno zástupcu"} />
+                    <datalist id="aml-statutory">{(sc.profile?.statutory || []).filter((x) => !x.entity).map((x) => <option key={x.name} value={x.name}>{x.role}</option>)}</datalist>
+                  </div>
+                )}
+                {ans.acting?.role !== "client" && <div className="field"><label>Dátum narodenia</label><input type="date" value={ans.acting?.dob || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setActing({ dob: e.target.value })} /></div>}
+                {ans.acting?.role !== "client" && <div className="field"><label>Doklad totožnosti (druh a číslo)</label><input value={ans.acting?.idDocument || ""} onChange={(e) => setActing({ idDocument: e.target.value })} placeholder="OP EA123456" /></div>}
+                {ans.acting?.role !== "client" && (
+                  <div className="field" style={{ gridColumn: "1 / -1" }}><label>Oprávnenie konať za klienta {ans.acting?.role === "statutory" ? "" : "*"}</label>
+                    <input value={ans.acting?.authority || ""} onChange={(e) => setActing({ authority: e.target.value })} placeholder={ans.acting?.role === "proxy" ? "plná moc zo dňa …, rozsah …" : ans.acting?.role === "legal_rep" ? "rozhodnutie súdu / rodný list …" : "výpis z obchodného registra"} />
+                  </div>
+                )}
+              </div>
+              {ans.acting?.role && ans.acting.role !== "client" && ans.acting.name && !sc.subjects.some((x) => x.name.toLowerCase() === ans.acting!.name!.trim().toLowerCase()) && (
+                <p className="hint">Táto osoba nebola v sankciách a PEP preverená – zaškrtnite v kroku 1 „Za klienta koná splnomocnenec“ a spustite preverenie znova.</p>
+              )}
+
+              <div className="aml-grid" style={{ marginTop: 8 }}>
+                <div className="field"><label>Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)</label>
+                  <select value={ans.idMethod || "physical"} onChange={(e) => set("idMethod", e.target.value as IdMethod)}>{Object.entries(ID_METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                </div>
+                <div className="field"><label>Koná klient vo vlastnom mene a na vlastný účet?</label>
+                  <select value={ans.ownBehalf || "yes"} onChange={(e) => set("ownBehalf", e.target.value as "yes" | "no")}><option value="yes">áno – koná vo vlastnom mene</option><option value="no">nie – koná v mene alebo na účet inej osoby</option></select>
+                </div>
+                {ans.ownBehalf === "no" && <div className="field" style={{ gridColumn: "1 / -1" }}><label>V mene koho koná (meno / názov, IČO alebo dátum narodenia) *</label><input value={ans.onBehalfOf || ""} onChange={(e) => set("onBehalfOf", e.target.value)} /></div>}
+              </div>
+              {ans.idMethod === "remote" && <p className="hint">Samotná kópia dokladu poslaná e-mailom nestačí – použite kvalifikovaný elektronický podpis, eID alebo prvú platbu z účtu klienta v banke v EÚ.</p>}
             </div>
 
             <div className="aml-counters">
@@ -361,14 +432,27 @@ export default function AmlPage() {
               <h2>6. Obchodný vzťah</h2>
               <div className="aml-grid">
                 <div className="field" style={{ gridColumn: "1 / -1" }}><label>Účel a zamýšľaná povaha obchodného vzťahu *</label><textarea rows={2} value={ans.purpose} onChange={(e) => set("purpose", e.target.value)} placeholder="napr. vedenie účtovníctva od 1/2027, mesačná odmena, platby prevodom z účtu klienta" /></div>
+                <div className="field"><label>Druh vzťahu</label><select value={ans.relation || "business"} onChange={(e) => set("relation", e.target.value as "business" | "occasional")}><option value="business">obchodný vzťah (trvalejší)</option><option value="occasional">príležitostný obchod (jednorazový)</option></select></div>
                 <div className="field"><label>Predmet obchodu</label><select value={ans.businessType} onChange={(e) => set("businessType", e.target.value as BusinessType)}>{Object.entries(BUSINESS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
                 <div className="field"><label>Predpokladaná hodnota / ročný objem (€)</label><input type="number" min={0} value={ans.value ?? ""} onChange={(e) => set("value", e.target.value === "" ? undefined : Number(e.target.value))} /></div>
                 <div className="field"><label>Krajina sídla / pobytu klienta</label><select value={ans.country} onChange={(e) => set("country", e.target.value as CountryRisk)}>{Object.entries(COUNTRY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-                <div className="field"><label>Pôvod finančných prostriedkov {risk?.factors.some((f) => f.level === "high") ? "*" : "(pri zvýšenej starostlivosti povinné)"}</label><input value={ans.sourceOfFunds} onChange={(e) => set("sourceOfFunds", e.target.value)} placeholder="napr. príjmy z podnikania, predaj nehnuteľnosti" /></div>
               </div>
+              <h3 className="aml-sub">Pôvod finančných prostriedkov alebo majetku {highRisk ? "*" : "(pri zvýšenej starostlivosti povinný)"}</h3>
+              <div className="aml-grid">
+                <div className="field"><label>Druh pôvodu</label>
+                  <select value={ans.fundsType || ""} onChange={(e) => set("fundsType", (e.target.value || undefined) as FundsType | undefined)}><option value="">– nevyplnené –</option>{Object.entries(FUNDS_LABEL).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
+                </div>
+                <div className="field"><label>Podporný doklad {highRisk && ans.fundsType ? "*" : ""}</label><input value={ans.fundsEvidence || ""} onChange={(e) => set("fundsEvidence", e.target.value)} placeholder={ans.fundsType ? FUNDS_LABEL[ans.fundsType].evidence : "napr. účtovná závierka, kúpna zmluva"} /></div>
+                <div className="field" style={{ gridColumn: "1 / -1" }}><label>Popis (napr. pri pôžičke: kto požičal a či výška zodpovedá jeho pomerom)</label><input value={ans.sourceOfFunds} onChange={(e) => set("sourceOfFunds", e.target.value)} placeholder="napr. príjmy z podnikania za roky 2024 – 2025" /></div>
+              </div>
+              {ans.fundsType === "loan" && <p className="hint">Zmluva o pôžičke vysvetľuje právny dôvod, nie pôvod peňazí – posúďte aj, či výška zodpovedá známym pomerom veriteľa.</p>}
+              <label className="check-row"><input type="checkbox" checked={Boolean(ans.fundsVerified)} onChange={(e) => set("fundsVerified", e.target.checked)} /><span>Podporný doklad o pôvode prostriedkov som videl(a) a založil(a) do spisu klienta</span></label>
               <label className="check-row"><input type="checkbox" checked={ans.cash} onChange={(e) => set("cash", e.target.checked)} /><span>Platba v hotovosti 10 000 € a viac</span></label>
-              <label className="check-row" style={{ marginTop: 6 }}><input type="checkbox" checked={ans.faceToFace} onChange={(e) => set("faceToFace", e.target.checked)} /><span>Klient (jeho zástupca) bol pri identifikácii fyzicky prítomný, alebo sa identifikoval eID / kvalifikovaným podpisom</span></label>
-              {ans.country === "high" || ans.country === "third" ? <p className="hint">Vysokorizikové tretie krajiny (zoznam EÚ, overte aktuálne znenie): {HIGH_RISK_COUNTRIES.join(", ")}.</p> : null}
+              {ans.country === "high" || ans.country === "third" ? (
+                <p className="hint">
+                  Vysokorizikové tretie krajiny podľa zoznamu EÚ (stav k {HIGH_RISK_AS_OF}): {HIGH_RISK_COUNTRIES.join(", ")}. FATF k {FATF_AS_OF} – výzva na opatrenia: {FATF_BLACK.join(", ")}; zvýšené monitorovanie: {FATF_GREY.join(", ")}.
+                </p>
+              ) : null}
             </div>
 
             {risk && (
@@ -378,6 +462,12 @@ export default function AmlPage() {
                 <p><b>{risk.decision}</b> {risk.care}</p>
                 {risk.factors.length > 0 && <ul>{risk.factors.map((f, i) => <li key={i} className={`f-${f.level}`}>{f.text}</li>)}</ul>}
                 {risk.missing.length > 0 && <p className="err">Doplňte: {risk.missing.join(", ")}.</p>}
+                {(highRisk || risk.level === "high") && (
+                  <div className="aml-grid" style={{ marginTop: 10 }}>
+                    <div className="field"><label>Súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu (§ 12) – kto *</label><input value={ans.approval?.name || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), name: e.target.value })} placeholder="meno a funkcia" /></div>
+                    <div className="field"><label>Dátum súhlasu</label><input type="date" value={ans.approval?.date || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), date: e.target.value })} /></div>
+                  </div>
+                )}
                 {sc.profile && (
                   <div className="aml-joint">
                     <b>Spoločný protokol (kompletné preverenie)</b>

@@ -14,6 +14,7 @@ import { setExekApi } from "../lib/sources/exek";
 async function main() {
   installMock();
   process.env.FIRMAPI_KEY = "TEST"; // Dôvera cez FirmAPI (mock)
+  process.env.FIRMAPI_FALLBACK = "0"; // platená záloha FirmAPI má vlastný test (backup.test.ts) – tu by „zachránila“ manuálne registre
   // exekúcie: naučená adresa API (ako po prvom behu prehliadača) – mock odpovedá na …/v1/poverenia?query=IČO
   await setExekApi({ url: "https://obcan.justice.sk/pilot/api/ress-isu-service/v1/poverenia?query={ico}&page=1&size=50", method: "GET" });
   // IČO

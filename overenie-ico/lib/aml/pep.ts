@@ -70,6 +70,14 @@ export function pepQueries(): Record<string, { label: string; sparql: string }> 
   ?j wdt:P17 wd:Q214 . ?pos wdt:P1001 ?j .
   ?p p:P39 ?st . ?st ps:P39 ?pos .${TAIL("sk,en")}`,
     },
+    // veľvyslanci SR (FSJ pri kontrolách upozorňuje, že ich povinné osoby prehliadajú) – funkcie „veľvyslanec Slovenska v …“
+    "SK-DIPLO": {
+      label: "Slovensko – veľvyslanci a vedúci zastupiteľských úradov",
+      sparql: `${SELECT}
+  ?pos wdt:P279+ wd:Q121998 .
+  { ?pos wdt:P1001 wd:Q214 } UNION { ?pos wdt:P17 wd:Q214 } UNION { ?pos wdt:P642 wd:Q214 } UNION { ?pos wdt:P137 wd:Q214 }
+  ?p p:P39 ?st . ?st ps:P39 ?pos .${TAIL("sk,en")}`,
+    },
     CZ: { label: "Česko", sparql: country("Q213", "cs,sk,en") },
     HU: { label: "Maďarsko", sparql: country("Q28", "hu,en") },
     PL: { label: "Poľsko", sparql: country("Q36", "pl,en") },

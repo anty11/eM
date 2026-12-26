@@ -31,6 +31,7 @@ export const POST = handler(async (req) => {
     nationality: b.nationality ? String(b.nationality).slice(0, 80) : undefined,
     address: b.address ? String(b.address).slice(0, 200) : undefined,
     idDocument: b.idDocument ? String(b.idDocument).slice(0, 80) : undefined,
+    acting: b.acting && typeof b.acting === "object" ? { name: String(b.acting.name || "").slice(0, 160), role: b.acting.role, dob: b.acting.dob ? String(b.acting.dob).slice(0, 10) : undefined } : undefined,
   });
   await audit({ type: "aml_record", by: me.email, orgId, ico: s.profile?.ico, detail: `AML preverenie ${s.id}: ${s.profile?.name || s.input.name} (sankcie: ${s.sanctions.status}, PEP: ${s.pep.status})` });
   return NextResponse.json(s);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { kv, useMemoryKV } from "../lib/auth/kv";
 import { saveEntries } from "../lib/aml/lists";
-import { evaluateRisk, type AmlAnswers } from "../lib/aml/risk";
+import { evaluateRisk, highRiskCountry, type AmlAnswers } from "../lib/aml/risk";
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
 import { sealProtocol } from "../lib/seal";
 import { GOOD, installMock } from "./mock";
@@ -23,12 +23,30 @@ async function main() {
   const pep = evaluateRisk({ ...base, pepDeclared: "family" }, clean);
   assert.equal(pep.level, "pending", "PEP bez pôvodu prostriedkov");
   assert.ok(pep.missing.some((m) => /pôvod/.test(m)));
-  const pep2 = evaluateRisk({ ...base, pepDeclared: "family", sourceOfFunds: "mzda" }, clean, "2026-12-21T10:00:00Z");
+  const pep1 = evaluateRisk({ ...base, pepDeclared: "family", sourceOfFunds: "mzda" }, clean);
+  assert.ok(pep1.missing.some((m) => /súhlas štatutárneho orgánu/.test(m)), "zvýšená starostlivosť bez súhlasu štatutára = nedokončené");
+  const pep2 = evaluateRisk({ ...base, pepDeclared: "family", sourceOfFunds: "mzda", approval: { name: "Eva Konateľka" } }, clean, "2026-12-21T10:00:00Z");
   assert.equal(pep2.level, "high");
   assert.equal(pep2.nextReview, "2027-12-21", "vysoké riziko – každý rok");
-  assert.equal(evaluateRisk({ ...base, kuvVerified: false, sourceOfFunds: "x" }, clean).level, "high");
+  assert.equal(evaluateRisk({ ...base, kuvVerified: false, sourceOfFunds: "x", approval: { name: "E" } }, clean).level, "high");
   assert.equal(evaluateRisk({ ...base, cash: true }, clean).level, "medium");
-  assert.equal(evaluateRisk({ ...base, country: "high", sourceOfFunds: "x" }, clean).level, "high");
+  assert.equal(evaluateRisk({ ...base, country: "high", sourceOfFunds: "x", approval: { name: "E" } }, clean).level, "high");
+  // nové povinnosti dotazníka: osoba konajúca za klienta, spôsob overenia, konanie vo vlastnom mene, pôvod prostriedkov, krajina spoločníka
+  const po = { ...clean, clientType: "PO" as const };
+  assert.ok(evaluateRisk(base, po).missing.includes("osoba, ktorá za klienta koná"), "firma bez osoby, ktorá za ňu koná");
+  assert.equal(evaluateRisk({ ...base, acting: { role: "statutory", name: "Janko Mrkvička" } }, po).level, "low");
+  const px = evaluateRisk({ ...base, acting: { role: "proxy", name: "Peter Horváth" } }, po);
+  assert.ok(px.missing.some((m) => /plná moc/.test(m)) && px.factors.some((f) => /splnomocnenec/.test(f.text)), "splnomocnenec bez plnej moci");
+  assert.equal(evaluateRisk({ ...base, idMethod: "remote" }, clean).level, "medium", "na diaľku");
+  assert.equal(evaluateRisk({ ...base, idMethod: "kep", faceToFace: false }, clean).level, "low", "KEP = fyzická prítomnosť");
+  assert.ok(evaluateRisk({ ...base, idMethod: "none" }, clean).missing.some((m) => /overenie totožnosti/.test(m)));
+  const ob = evaluateRisk({ ...base, ownBehalf: "no" }, clean);
+  assert.ok(ob.missing.includes("v mene koho klient koná") && ob.factors.some((f) => f.level === "high"), "nekoná vo vlastnom mene");
+  assert.ok(evaluateRisk({ ...base, country: "high", fundsType: "loan", approval: { name: "E" } }, clean).missing.some((m) => /zmluva o pôžičke/.test(m)), "doklad k pôvodu prostriedkov");
+  assert.equal(evaluateRisk({ ...base, country: "high", fundsType: "loan", fundsEvidence: "zmluva", approval: { name: "E" } }, clean).level, "high");
+  assert.equal(evaluateRisk({ ...base, relation: "occasional", value: 20000 }, clean).level, "medium", "príležitostný obchod od 15 000 €");
+  assert.ok(evaluateRisk(base, { ...clean, highRiskOwners: ["Rusko"] }).factors.some((f) => /Rusko/.test(f.text) && f.level === "high"));
+  assert.deepEqual(["Ruská federácia", "RU", "Slovenská republika", "Cyprus", "Iran", "Nigéria"].map((c) => highRiskCountry(c)), ["Rusko", "Rusko", null, null, "Irán", null], "zoznam EÚ od 29. 1. 2026");
 
   // negatívne správy v médiách: celé meno v titulku/perexe, kategórie, menovci s iným menom vylúčení
   assert.equal(mediaName("Ing. Ján Novák, PhD.", "P"), "Ján Novák");
@@ -52,7 +70,7 @@ async function main() {
   const med = evaluateRisk(base, { ...clean, mediaHits: 2, mediaCleared: 1 });
   assert.equal(med.level, "medium", "neposúdená správa = stredné riziko");
   assert.equal(evaluateRisk(base, { ...clean, mediaHits: 2, mediaCleared: 2 }).level, "low", "netýka sa klienta");
-  assert.equal(evaluateRisk({ ...base, sourceOfFunds: "x" }, { ...clean, mediaHits: 1, mediaConfirmed: 1 }).level, "high", "potvrdená správa");
+  assert.equal(evaluateRisk({ ...base, sourceOfFunds: "x", approval: { name: "E" } }, { ...clean, mediaHits: 1, mediaConfirmed: 1 }).level, "high", "potvrdená správa");
 
   // preverenie a záznam (registre z mocku, zoznamy priamo v úložisku)
   useMemoryKV();
@@ -71,7 +89,8 @@ async function main() {
   // FO menovec PEP bez dátumu: upozornenie; zamestnanec potvrdí → vysoké riziko (s pôvodom prostriedkov)
   const s2 = await screenClient("org1", { type: "FO", name: "Mária Poslankyňa" });
   assert.equal(s2.pep.status, "warning", s2.pep.summary);
-  const r2 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s2.id, answers: { ...base, sourceOfFunds: "mzda" }, resolutions: { "pep:0": "confirmed", "bad:1": "confirmed" as any } });
+  const r2 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s2.id, answers: { ...base, sourceOfFunds: "mzda", approval: { name: "Eva Konateľka", date: "2026-12-26" } }, resolutions: { "pep:0": "confirmed", "bad:1": "confirmed" as any } });
+  assert.deepEqual(r2.answers.approval, { name: "Eva Konateľka", date: "2026-12-26" });
   assert.equal(r2.risk.level, "high");
   assert.deepEqual(Object.keys(r2.resolutions), ["pep:0"], "neplatné kľúče posúdenia sa zahodia");
   // PO z registra: identifikácia, osoby z RPO, KUV z RPVS
@@ -81,7 +100,9 @@ async function main() {
   assert.equal(s3.ownership?.direct[0]?.share, 100, "podiel z vkladu a základného imania");
   assert.deepEqual(s3.ownership?.kuvProposal.map((k) => [k.share, k.basis]), [[100, "podiel 25 % a viac"]]);
   assert.match(s3.sanctions.summary, /Nenačítané: EU/, "chýbajúci zoznam EÚ sa uvedie");
-  const r3 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s3.id, answers: base });
+  const r3 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s3.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička", authority: "výpis z OR" }, idMethod: "kep", fundsType: "business", approval: { name: "x" } } as any });
+  assert.equal(r3.answers.acting?.name, "Janko Mrkvička");
+  assert.equal(r3.answers.faceToFace, true, "KEP = fyzická prítomnosť");
   assert.equal(r3.summary.incomplete, true);
   assert.equal(r3.risk.level, "medium", "neúplné zoznamy = aspoň stredné riziko");
   // záznam: odtlačok, cudzia firma, zoznam

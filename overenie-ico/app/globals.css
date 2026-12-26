@@ -921,3 +921,4 @@ textarea { width: 100%; min-height: 80px; }
 @media (prefers-reduced-motion: reduce) { .warm-badge.w-warming i { animation: none; } }
 @media print { .warm-badge { display: none; } }
 .bk-tag { color: #8a6420; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.92em; }
+.aml-sub { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; margin: 18px 0 6px; color: #4419a8; }

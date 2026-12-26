@@ -18,6 +18,7 @@ export default function AccessPanel() {
   const [st, setSt] = useState<Status | null>(null);
   const [proxyUrl, setProxyUrl] = useState("");
   const [firmapiKey, setFirmapiKey] = useState("");
+  const [fa, setFa] = useState<{ usage?: { month: string; used: number; cap: number; enabled: boolean }; quota?: { ok: boolean; data?: unknown; error?: string } } | null>(null);
   const [domains, setDomains] = useState("");
   const [enabled, setEnabled] = useState(true);
   const [ovUrl, setOvUrl] = useState("");
@@ -35,6 +36,7 @@ export default function AccessPanel() {
   };
   useEffect(() => {
     fetch("/api/admin/access").then((r) => r.json()).then(apply).catch(() => {});
+    fetch("/api/admin/firmapi").then((r) => r.json()).then(setFa).catch(() => {});
   }, []);
 
   async function save(body: object, okText: string) {
@@ -169,7 +171,13 @@ export default function AccessPanel() {
           </div>
         </>
       )}
-      <h3 style={{ margin: "16px 0 4px" }}>FirmAPI.sk – dlžníci Dôvery (licencovaný agregátor)</h3>
+      <h3 style={{ margin: "16px 0 4px" }}>FirmAPI.sk – dlžníci Dôvery a záloha pri výpadku registrov (licencovaný agregátor)</h3>
+      {fa && (
+        <p className="hint" style={{ margin: "4px 0 8px" }}>
+          Záloha pri výpadku registra (po našej vlastnej zálohe; najviac 1 kredit na preverenie): {fa.usage?.enabled === false ? "vypnutá (FIRMAPI_FALLBACK=0)" : `tento mesiac ${fa.usage?.used ?? 0} z ${fa.usage?.cap ?? "–"} povolených volaní`}
+          {" · "}Kredity na účte FirmAPI: {fa.quota?.ok ? flatQuota(fa.quota.data) : `nedostupné (${fa.quota?.error || "–"})`}
+        </p>
+      )}
       <p>
         Stav:{" "}
         {st.firmapi?.configured ? (
@@ -201,4 +209,14 @@ export default function AccessPanel() {
       {msg && <div className={msg.ok ? "okmsg" : "err"}>{msg.text}</div>}
     </section>
   );
+}
+
+/** Kvóta FirmAPI (polia API nedokumentuje) – číselné a textové hodnoty prvej úrovne ako „kľúč: hodnota“. */
+function flatQuota(d: unknown): string {
+  if (!d || typeof d !== "object") return String(d ?? "–");
+  const parts = Object.entries(d as Record<string, unknown>)
+    .filter(([, v]) => ["number", "string", "boolean"].includes(typeof v))
+    .slice(0, 6)
+    .map(([k, v]) => `${k}: ${String(v)}`);
+  return parts.join(", ") || "–";
 }
