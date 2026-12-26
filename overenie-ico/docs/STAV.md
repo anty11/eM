@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.29.6** – Proxy: adresa sa pri čítaní normalizuje (bez cesty, ? a # za portom, kódovanie mena a hesla, aj formát Webshare `IP:PORT:MENO:HESLO`) – vložená adresa s cestou spôsobovala „Test zlyhal: invalid url“. Platená proxy Webshare (Nemecko/Poľsko, 10 IP, Private, bez automatickej výmeny).
 - **v2.29.5** – RPO: pri veľkých firmách sa výpis s históriou nenačítal včas (SLOVNAFT – 0 štatutárov, chýbala právna forma) a
   pokračovalo sa len s výsledkom vyhľadávania. Teraz: výpis s históriou do ~10 s, inak aktuálny výpis bez histórie, a ak stále chýbajú
   štatutári, doplnia sa osoby, spoločníci, právna forma a spôsob konania z orsr.sk. Dôvod je v zázname vyhľadávania pri RPO. **RPO: nová adresa `rpoapi.minv.sk` je už hlavná** – stará `api.statistics.sk`

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { createServer, request as httpRequest } from "node:http";
 import { connect } from "node:net";
 import type { AddressInfo } from "node:net";
-import { accessStatus, getOvAccess, proxyFor, saveAccess } from "../lib/access";
+import { accessStatus, getOvAccess, parseProxy, proxyFor, saveAccess } from "../lib/access";
 import { useMemoryKV } from "../lib/auth/kv";
 import { fetchWithTimeout } from "../lib/http";
 
@@ -95,6 +95,13 @@ async function main() {
   assert.equal(st2.ov.configured, true);
   assert.equal(st2.ov.hasPassword, true);
   assert.ok(!JSON.stringify(st2).includes("Heslo-OV-1"));
+  // tvary adresy proxy (26. 12. 2026: cesta za portom → undici „invalid url“)
+  assert.equal(parseProxy("http://user:pass@154.22.133.167:5493/x?y#z")!.url, "http://user:pass@154.22.133.167:5493");
+  assert.equal(parseProxy("154.22.133.167:5493:user:pass")!.url, "http://user:pass@154.22.133.167:5493", "formát Webshare IP:PORT:MENO:HESLO");
+  assert.equal(parseProxy("user:p/a#s@1.2.3.4:80")!.password, "p/a#s");
+  assert.equal(parseProxy("user:p/a#s@1.2.3.4:80")!.url, "http://user:p%2Fa%23s@1.2.3.4:80");
+  assert.equal(parseProxy("ftp://1.2.3.4:21"), null);
+  assert.equal(parseProxy("nonsense"), null);
   console.log("OK – testy prístupov k registrom prešli.");
   target.close();
   proxy.close();

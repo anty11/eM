@@ -54,14 +54,52 @@ const stored = async (): Promise<AccessSettings> => (await kv().get<AccessSettin
 const normDomains = (list: unknown): string[] =>
   [...new Set((Array.isArray(list) ? list : String(list || "").split(/[\s,;]+/)).map((d) => String(d).trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))].slice(0, 20);
 
-function parseProxy(url: string): Omit<ProxyConfig, "domains" | "origin"> | null {
+/**
+ * Adresa proxy v akomkoľvek bežnom tvare → normalizovaná `protokol://meno:heslo@host:port` (bez cesty, ? a #, s kódovaním znakov
+ * v mene a hesle). Prijme aj formát zoznamu Webshare `IP:PORT:MENO:HESLO` a `meno:heslo@IP:port` bez protokolu.
+ * (26. 12. 2026: vložená adresa s cestou za portom → undici „invalid url“.)
+ */
+export function parseProxy(raw: string): Omit<ProxyConfig, "domains" | "origin"> | null {
+  let s = String(raw || "").trim().replace(/\s+/g, "");
+  if (!s) return null;
+  // IP:PORT:MENO:HESLO (Webshare „Download“)
+  const ws = s.match(/^(?:(https?|socks5):\/\/)?([A-Za-z0-9.-]+):(\d{2,5}):([^:@\/]+):(.+)$/);
+  if (ws && !s.includes("@")) {
+    const [, proto = "http", host, port, user, pass] = ws;
+    return build(proto, host, port, user, pass);
+  }
+  if (!/^[a-z0-9]+:\/\//i.test(s)) s = `http://${s}`;
   try {
-    const u = new URL(url);
-    if (!/^(https?|socks5):$/.test(u.protocol) || !u.hostname || !u.port) return null;
-    return { url, server: `${u.protocol}//${u.hostname}:${u.port}`, username: u.username ? decodeURIComponent(u.username) : undefined, password: u.password ? decodeURIComponent(u.password) : undefined };
+    // heslo môže obsahovať / # ? – rozdelíme podľa posledného @ pred host:port
+    const m = s.match(/^([a-z0-9]+):\/\/(?:(.*)@)?([A-Za-z0-9.-]+):(\d{2,5})(?:[/?#].*)?$/i);
+    if (m) {
+      const [, proto, cred, host, port] = m;
+      let user: string | undefined, pass: string | undefined;
+      if (cred) {
+        const i = cred.indexOf(":");
+        user = i >= 0 ? cred.slice(0, i) : cred;
+        pass = i >= 0 ? cred.slice(i + 1) : undefined;
+        try {
+          user = decodeURIComponent(user);
+          if (pass !== undefined) pass = decodeURIComponent(pass);
+        } catch {
+          /* nekódované znaky – ponecháme */
+        }
+      }
+      return build(proto.toLowerCase(), host, port, user, pass);
+    }
+    const u = new URL(s);
+    if (!u.hostname || !u.port) return null;
+    return build(u.protocol.replace(":", ""), u.hostname, u.port, u.username ? decodeURIComponent(u.username) : undefined, u.password ? decodeURIComponent(u.password) : undefined);
   } catch {
     return null;
   }
+}
+
+function build(proto: string, host: string, port: string, user?: string, pass?: string): Omit<ProxyConfig, "domains" | "origin"> | null {
+  if (!/^(https?|socks5)$/.test(proto)) return null;
+  const cred = user ? `${encodeURIComponent(user)}${pass !== undefined ? `:${encodeURIComponent(pass)}` : ""}@` : "";
+  return { url: `${proto}://${cred}${host}:${port}`, server: `${proto}://${host}:${port}`, username: user || undefined, password: pass };
 }
 
 // krátka pamäť v rámci inštancie – každý dopyt by inak čítal databázu
