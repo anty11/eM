@@ -25,7 +25,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.29.4";
+export const APP_VERSION = "2.29.5";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -112,7 +112,8 @@ async function withBackup(ctx: Ctx, id: string, fn: () => Promise<CheckResult>):
     if (!ctx.profile.notFound) void saveGood(id, ctx.ico, r, profilePatch(before, ctx.profile));
     return r;
   }
-  if (r.status === "error") {
+  // aj „manuálne“ pri automatických zdrojoch (napr. API Finančnej správy neodpovedalo / ECONNRESET) – záloha alebo FirmAPI
+  if (r.status === "error" || (r.status === "manual" && META[id])) {
     const b = await fallbackFor(id, ctx, r.summary.replace(/^Zdroj sa nepodarilo overiť:\s*/, "").replace(/\.?\s*Overte manuálne\.?$/, ""));
     if (b) return { ...b, durationMs: r.durationMs };
   }

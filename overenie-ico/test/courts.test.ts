@@ -60,21 +60,21 @@ async function main() {
   assert.equal(actingText(["Za spoločnosť koná konateľ samostatne.", "(od: 01.01.2015)", "Konatelia konajú spoločne.", "(od: 02.02.2022)"]), "Konatelia konajú spoločne.");
   assert.equal(actingText(undefined), undefined);
 
-  // 5) RPO: do 31. 12. 2026 stará adresa, od 1. 1. 2027 nová; pri 404 / chybe spojenia druhá
+  // 5) RPO: od 26. 12. 2026 najprv nová adresa (stará vracala zastarané údaje); pri 404 / chybe spojenia druhá
   resetRpoHost();
-  assert.deepEqual(rpoBases(Date.parse("2026-12-30T12:00:00Z")), [RPO_OLD, RPO_NEW]);
-  assert.deepEqual(rpoBases(Date.parse("2027-01-01T08:00:00Z")), [RPO_NEW, RPO_OLD]);
+  assert.deepEqual(rpoBases(Date.parse("2026-12-20T12:00:00Z")), [RPO_OLD, RPO_NEW]);
+  assert.deepEqual(rpoBases(Date.parse("2026-12-27T08:00:00Z")), [RPO_NEW, RPO_OLD]);
   const seen: string[] = [];
   globalThis.fetch = (async (input: any) => {
     const u = String(input);
     seen.push(new URL(u).host);
-    if (u.startsWith(RPO_OLD)) throw Object.assign(new Error("getaddrinfo ENOTFOUND api.statistics.sk"), { code: "ENOTFOUND" });
+    if (u.startsWith(RPO_NEW)) throw Object.assign(new Error("getaddrinfo ENOTFOUND rpoapi.minv.sk"), { code: "ENOTFOUND" });
     return new Response(JSON.stringify({ results: [{ id: 1 }] }), { headers: { "content-type": "application/json" } });
   }) as typeof fetch;
   const r = await rpoJson<{ results: any[] }>("/search?identifier=47244895", { timeoutMs: 3000 });
   assert.equal(r.results[0].id, 1);
-  assert.ok(seen.includes("rpoapi.minv.sk"), seen.join(","));
-  assert.equal(rpoBases()[0], RPO_NEW, "úspešná adresa sa zapamätá");
+  assert.ok(seen.includes("api.statistics.sk"), seen.join(","));
+  assert.equal(rpoBases()[0], RPO_OLD, "úspešná adresa sa zapamätá");
   resetRpoHost();
 
   console.log("OK – súdne konania (pojednávania, rozhodnutia), spôsob konania, prechod API RPO na rpoapi.minv.sk.");

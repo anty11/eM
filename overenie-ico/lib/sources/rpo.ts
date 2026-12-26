@@ -242,11 +242,19 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
         };
       }
       let e: any = hit;
+      let detailNote = "výpis s históriou zmien";
+      const left = () => 23000 - (Date.now() - t0);
       try {
-        // výpis s históriou – v rámci zvyšku 23 s (limit kontroly je 25 s)
-        e = await rpoJson(`/entity/${hit.id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs: Math.max(4000, Math.min(12000, 23000 - (Date.now() - t0))) });
-      } catch {
-        /* detail nie je nevyhnutný, pokračujeme s výsledkom vyhľadávania */
+        // výpis s históriou – pri veľkých firmách (stovky zápisov) býva pomalý; necháme rezervu na aktuálny výpis
+        e = await rpoJson(`/entity/${hit.id}?showHistoricalData=true&showOrganizationUnits=false`, { timeoutMs: Math.max(4000, Math.min(10000, left() - 7000)) });
+      } catch (err1) {
+        // aktuálny výpis bez histórie je oveľa menší – aspoň štatutári, spoločníci, právna forma (26. 12. 2026: SLOVNAFT bez štatutárov)
+        try {
+          e = await rpoJson(`/entity/${hit.id}?showHistoricalData=false&showOrganizationUnits=false`, { timeoutMs: Math.max(3000, Math.min(8000, left())) });
+          detailNote = `výpis s históriou sa nenačítal (${(err1 as Error).message.slice(0, 80)}) – použitý aktuálny výpis`;
+        } catch (err2) {
+          detailNote = `výpis sa nenačítal (${(err2 as Error).message.slice(0, 80)}) – použitý výsledok vyhľadávania`;
+        }
       }
 
       const names = e.fullNames || [];
@@ -328,6 +336,13 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
         .map((s: any) => ({ name: personName(s), since: s.validFrom }))
         .filter((x: any, i: number, arr: any[]) => x.name && arr.findIndex((y) => fold(y.name) === fold(x.name)) === i);
 
+      // bez výpisu z RPO (alebo bez štatutárov) – osoby a právna forma z Obchodného registra (orsr.sk), aby sa preverili v ďalších kontrolách
+      let orsrPersons: OrsrResult | null = null;
+      if (!statutory.length && (e === hit || !current(e.statutoryBodies).length) && left() > 2500) {
+        orsrPersons = await Promise.race([startOrsr(), new Promise<null>((res) => setTimeout(() => res(null), Math.min(8000, left())))]);
+        if (orsrPersons?.statutory?.length) detailNote += "; štatutári a spoločníci z Obchodného registra (orsr.sk)";
+      }
+
       Object.assign(ctx.profile, {
         acting,
         actingSource: acting ? "RPO" : undefined,
@@ -341,10 +356,12 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
         registrationOffice: current(e.sourceRegister?.registrationOffices)[0]?.value || e.sourceRegister?.registrationOffices?.[0]?.value,
         registrationNumber: current(e.sourceRegister?.registrationNumbers)[0]?.value || e.sourceRegister?.registrationNumbers?.[0]?.value,
         mainActivity: e.statisticalCodes?.mainActivity?.value,
-        statutory,
+        statutory: statutory.length ? statutory : orsrPersons?.statutory || statutory,
         equity,
         activities,
-        owners,
+        owners: owners.length ? owners : orsrPersons?.owners || owners,
+        ...(legalForm ? {} : orsrPersons?.legalForm ? { legalForm: orsrPersons.legalForm } : {}),
+        ...(acting || !orsrPersons?.acting ? {} : { acting: orsrPersons.acting, actingSource: "ORSR" }),
         formerStatutory,
         lastOwnershipChange,
         lastStatutoryChange,
@@ -446,7 +463,7 @@ async function checkRpoInner(ctx: Ctx): Promise<CheckResult> {
       const status = statusFromFindings(f);
       return {
         search: [
-          ...searchLog(e === hit ? "výpis s históriou sa nenačítal – použitý výsledok vyhľadávania" : "výpis s históriou zmien"),
+          ...searchLog(detailNote),
           ...(orsrNote
             ? [{ dataset: "Obchodný register SR (orsr.sk) – sekcia „Ďalšie právne skutočnosti“ (krížová kontrola, RPO žiadnu neuvádza)", queries: [sq("IČO", ctx.ico, orsrFacts ? orsrFacts.length : null, orsrFacts ? orsrFacts.filter((t) => classifyLegalFact(t)).length : 0, `https://www.orsr.sk/hladaj_ico.asp?ICO=${ctx.ico}&SID=0`, orsrNote)], rule: "zápis o konaní o zrušení, výmaze, likvidácii (kritické), konkurze / exekúcii / reštrukturalizácii (upozornenie), zlúčení alebo záložnom práve (informácia)" }]
             : []),

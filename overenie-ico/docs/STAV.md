@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.29.5** – RPO: pri veľkých firmách sa výpis s históriou nenačítal včas (SLOVNAFT – 0 štatutárov, chýbala právna forma) a
+  pokračovalo sa len s výsledkom vyhľadávania. Teraz: výpis s históriou do ~10 s, inak aktuálny výpis bez histórie, a ak stále chýbajú
+  štatutári, doplnia sa osoby, spoločníci, právna forma a spôsob konania z orsr.sk. Dôvod je v zázname vyhľadávania pri RPO. **RPO: nová adresa `rpoapi.minv.sk` je už hlavná** – stará `api.statistics.sk`
+  vracala údaje k 9. 7. 2026 (nová k 23. 12. 2026) a odpovedala za 5 s namiesto 0,2 s. Záloha (posledný výsledok, FirmAPI) sa použije aj pri „manuálnom“ výsledku automatického
+  zdroja (API FS neodpovedalo, ECONNRESET). Oprava prehľadu DPH: „registrácia bola zrušená“ sa už neodvodzuje zo slova „zrušenie“ v texte
+  výpadku – pri nedostupných zoznamoch FS ostane „podľa VIES …, overte manuálne“.
 - **v2.29.4** – Súdne konania overené naostro: pojednávania sú v zdroji `obcianPojednavania` (predtým 404), rozhodnutia `rozhodnutie`
   fungujú; hľadá sa menom bez právnej formy („SLOVNAFT“, nie „SLOVNAFT, a.s.“, ktoré našlo 1 911 záznamov). Preverenie českej firmy
   overené naostro (Asseco Central Europe, a.s. – 7/7 zdrojov).

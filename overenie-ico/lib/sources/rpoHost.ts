@@ -2,13 +2,14 @@ import { getJson, HttpError } from "../http";
 
 /**
  * Adresa API Registra právnických osôb. Podľa dokumentácie (rpo.minv.sk/rpo-api-doc.html, zmena k 1. 1. 2027) sa REST rozhranie
- * presúva z `api.statistics.sk/rpo/v1` na `rpoapi.minv.sk/rpo/v1`. Do 31. 12. 2026 sa skúša najprv stará adresa, od 1. 1. 2027 nová;
+ * presúva z `api.statistics.sk/rpo/v1` na `rpoapi.minv.sk/rpo/v1`. Od 26. 12. 2026 najprv nová adresa (overené: aktuálne údaje k 23. 12. 2026
+ * za 0,2 s, stará vracala stav zo 7/2026 za 5 s), stará len ako záloha;
  * pri rýchlej chybe (DNS, spojenie, 404/410, presmerovanie, do 6 s) sa skúsi druhá a úspešná sa zapamätá v inštancii.
  * Prepísať: `RPO_BASE_URL` (jediná adresa, bez záložnej).
  */
 export const RPO_OLD = "https://api.statistics.sk/rpo/v1";
 export const RPO_NEW = "https://rpoapi.minv.sk/rpo/v1";
-const SWITCH = Date.parse("2027-01-01T00:00:00+01:00");
+const SWITCH = Date.parse("2026-12-26T00:00:00+01:00");
 let preferred: string | null = null;
 
 export function rpoBases(now = Date.now()): string[] {

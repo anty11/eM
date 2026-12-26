@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.29.4** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.29.5** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -553,7 +553,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
 | `FRANKFURT_STORE_ID`, `AML_BLOB_STORE_ID` | Vercel (Storage → Blob, store vo Frankfurte pripojený s predponou `FRANKFURT`) | úložisko príloh AML vo `fra1` – má prednosť pred `BLOB_STORE_ID` (pôvodný store `e-m-blob` vo Washingtone); `AML_BLOB_STORE_ID` = ručne zadané ID storu |
 | `BLOB_STORE_ID`, `BLOB_READ_WRITE_TOKEN` | Vercel (Storage → Blob, nastaví sa pripojením úložiska) | súkromné úložisko príloh AML (`lib/aml/files.ts`); prihlásenie cez Vercel OIDC (`BLOB_STORE_ID`), statický token len mimo Vercelu |
-| `RPO_BASE_URL` | voliteľné | pevná adresa API RPO (bez zálohy); predvolene do 31. 12. 2026 `api.statistics.sk/rpo/v1`, od 1. 1. 2027 `rpoapi.minv.sk/rpo/v1` (zmena podľa rpo.minv.sk/rpo-api-doc.html), pri chybe spojenia / 404 sa skúsi druhá (`lib/sources/rpoHost.ts`) |
+| `RPO_BASE_URL` | voliteľné | pevná adresa API RPO (bez zálohy); od 26. 12. 2026 najprv `rpoapi.minv.sk/rpo/v1` (stará `api.statistics.sk/rpo/v1` vracala údaje zo 7/2026), stará len ako záloha (zmena podľa rpo.minv.sk/rpo-api-doc.html), pri chybe spojenia / 404 sa skúsi druhá (`lib/sources/rpoHost.ts`) |
 | `CZ_VAT_URL`, `CZ_ISIR_URL` | testy / voliteľné | adresy SOAP rozhraní MF ČR (registr plátců DPH – `rozhraniCRPDPH`) a ISIR (`IsirWsCuzkService`) pre preverenie českej firmy (`lib/sources/cz.ts`) |
 | `ARES_BASE_URL` | voliteľné | adresa REST rozhrania ARES (predvolene `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest`; testy ju prepíšu) |
 | `FIRMAPI_FALLBACK`, `FIRMAPI_FALLBACK_MAX_MONTH` | Vercel (voliteľné) | tretia úroveň zálohy cez FirmAPI: `FIRMAPI_FALLBACK=0` vypne, strop záložných volaní za mesiac (predvolene 300) |

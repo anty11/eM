@@ -164,8 +164,9 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
     let f: KeyFact;
     const idsVal = String(((ids?.data as any)?.row && Object.values((ids!.data as any).row).find((v) => /spo[lľ]ahliv/i.test(String(v)))) || "");
     if (unavailable(vat)) f = { id: "vat", question: "Je spoľahlivý platiteľ DPH?", answer: "Automaticky neoverené – skontrolujte v zoznamoch Finančnej správy.", tone: "unknown" };
+    else if (vat!.status === "manual" && !(vat!.data as any)?.cancelledOn) f = { id: "vat", question: "Je spoľahlivý platiteľ DPH?", answer: `Zoznamy Finančnej správy neodpovedali – podľa EÚ VIES ${p.icDph ? `je registrovaný platiteľ ${p.icDph}` : "nie je platiteľom DPH"}; dôvody na zrušenie registrácie overte manuálne.`, tone: "unknown" };
     else if (vat!.status === "critical") f = { id: "vat", question: "Je spoľahlivý platiteľ DPH?", answer: "NIE – u platiteľa nastali dôvody na zrušenie registrácie DPH (riziko ručenia za DPH).", tone: "bad" };
-    else if ((vat!.data as any)?.cancelledOn || (/zrušen|vymazan/i.test(vat!.summary) && !p.icDph)) {
+    else if ((vat!.data as any)?.cancelledOn || (/bola zrušená|zrušená dňa|registrácia zanikla|vymazan/i.test(vat!.summary) && !p.icDph)) {
       const vd = (vat!.data as any) || {};
       const when = vd.cancelledOn ? String(vd.cancelledOn).replace(/^(\d{4})-(\d{2})-(\d{2}).*/, (_, y, mo, d) => `${Number(d)}. ${Number(mo)}. ${y}`) : "";
       f = { id: "vat", question: "Je spoľahlivý platiteľ DPH?", answer: `NIE – registrácia pre DPH bola zrušená${when ? ` dňa ${when}` : ""}${vd.deletedExOfficio ? " z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)" : ""}${/menej/i.test(idsVal) ? `; index daňovej spoľahlivosti: ${idsVal}` : ""}.`, tone: "bad" };
