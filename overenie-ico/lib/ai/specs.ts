@@ -38,7 +38,7 @@ export const AI_SPECS: Record<string, AiSpec> = {
     id: "rpo",
     kind: "data",
     domains: ["orsr.sk", "www.orsr.sk", "rpo.statistics.sk", "statistics.sk", "api.statistics.sk", "rpoapi.minv.sk"],
-    urls: (ico) => [`https://www.orsr.sk/hladaj_ico.asp?ICO=${ico}&SID=0`, `https://api.statistics.sk/rpo/v1/search?identifier=${ico}`],
+    urls: (ico) => [`https://www.orsr.sk/hladaj_ico.asp?ICO=${ico}&SID=0`, `https://api.statistics.sk/rpo/v1/search?identifier=${ico}`, `https://rpoapi.minv.sk/rpo/v1/search?identifier=${ico}`],
     task: (ico) =>
       `Identifikuj subjekt s IČO ${ico} v Obchodnom registri SR (orsr.sk) alebo v Registri právnických osôb. Otvor výpis (aktuálny aj úplný), zisti údaje nižšie. Zisti, či je spoločnosť v likvidácii, v konkurze, zrušená alebo vymazaná, a či je v zápise uvedené konanie o zrušení / výmaze.`,
     dataPoints: `"name", "legalForm", "established" (YYYY-MM-DD), "terminated" (YYYY-MM-DD alebo null), "address", "statutory": [{"name","role","since"}], "owners": [{"name","since"}], "activities": [text], "lastStatutoryChange" (YYYY-MM-DD), "lastOwnershipChange" (YYYY-MM-DD), "inLiquidation" (bool), "dissolutionProceedings" (bool), "registrationNumber"`,

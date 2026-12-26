@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.20.1** – Diagnostika testuje obe adresy API RPO (`rpo` = api.statistics.sk, `rpo-new` = rpoapi.minv.sk) a surový dopyt RPO
+  skúša najprv novú; AI zadanie pre RPO pozná obe adresy. Po 1. 1. 2027 skontrolovať v Diagnostike, že `rpo-new` odpovedá.
 - **v2.20.0** – „Kto za spoločnosť koná a podpisuje“ v identifikácii (spôsob konania z RPO, inak z výpisu ORSR; prokúra; pripomienka
   overiť totožnosť a oprávnenie podpisujúceho podľa NSS SR 1Sfk/78/2023). Nový zdroj **Súdne konania** (`courts`): pojednávania a
   zverejnené súdne rozhodnutia z Infosud (obcan.justice.sk, cez proxy), hľadá sa obchodným menom, bez bodov (informatívne, vytýčené

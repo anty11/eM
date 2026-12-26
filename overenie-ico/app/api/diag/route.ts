@@ -17,7 +17,9 @@ export const maxDuration = 300;
 
 /** Diagnostika po nasadení: overí dostupnosť každého zdroja zo servera. */
 const TARGETS: Record<string, string> = {
+  // RPO: obe adresy (od 1. 1. 2027 platí rpoapi.minv.sk, lib/sources/rpoHost.ts) – diagnostika ukáže, ktorá odpovedá
   rpo: "https://api.statistics.sk/rpo/v1/search?identifier=35757442",
+  "rpo-new": "https://rpoapi.minv.sk/rpo/v1/search?identifier=35757442",
   ruz: "https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2000-01-01&ico=35757442",
   fs: "https://iz.opendata.financnasprava.sk/api/lists",
   "fs-list-detail": "https://iz.opendata.financnasprava.sk/api/lists/ds_dsdd",
@@ -39,7 +41,7 @@ const TARGETS: Record<string, string> = {
 
 /** Kľúčové adresy jednotlivých zdrojov – surová odpoveď pre dané IČO (na doladenie parserov bez prístupu k registru). */
 const RAW_URLS: Record<string, (ico: string) => string[]> = {
-  rpo: (ico) => [`https://api.statistics.sk/rpo/v1/search?identifier=${ico}`],
+  rpo: (ico) => [`https://rpoapi.minv.sk/rpo/v1/search?identifier=${ico}`, `https://api.statistics.sk/rpo/v1/search?identifier=${ico}`],
   ruz: (ico) => [`https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2000-01-01&ico=${ico}`],
   fs: () => ["https://iz.opendata.financnasprava.sk/api/lists", "https://iz.opendata.financnasprava.sk/api/lists/ds_dsdd", "https://iz.opendata.financnasprava.sk/api/lists/ds_dphs"],
   "fs-debtors": (ico) => [`https://iz.opendata.financnasprava.sk/api/lists/ds_dsdd`, `https://iz.opendata.financnasprava.sk/api/data/ds_dsdd/search?page=1&column=ico&search=${ico}`],
