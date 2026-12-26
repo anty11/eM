@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.18.1** – Dôvera a záloha FirmAPI zdieľajú jedno volanie (1 kredit na preverenie; záloha VšZP, Union, Sociálnej poisťovne,
+  daňových dlžníkov a indexu spoľahlivosti bez ďalšieho kreditu); počet všetkých volaní FirmAPI v Administrácii. Test proxy ukazuje
+  priebeh („Testujem… do 30 s“) a výsledok hneď pod tlačidlom (predtým sa zobrazoval na konci stránky).
 - **v2.18.0** – prílohy AML: nahrávanie dokladov do súkromného úložiska Vercel Blob (`e-m-blob`, Private) priamo pri doklade
   vo formulári aj dodatočne v uloženom zázname; každý súbor s odtlačkom SHA-256 (súčasť odtlačku záznamu), otvorenie len pre firmu,
   ktorej patrí, so zápisom do auditu; PDF, obrázky, súbory s el. podpisom do 4 MB.

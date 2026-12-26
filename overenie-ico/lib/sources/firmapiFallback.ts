@@ -20,31 +20,46 @@ export const monthKey = (d = new Date()) => `firmapi:fallback:${d.toISOString().
 export const paidEnabled = () => process.env.FIRMAPI_FALLBACK !== "0";
 export const paidMonthCap = () => Number(process.env.FIRMAPI_FALLBACK_MAX_MONTH || 300);
 
-interface PaidData {
+export interface PaidData {
   data: FirmapiCompany | null;
   url: string;
   scopes: string;
+  status: number;
   error?: string;
 }
+/** Všetky volania FirmAPI za mesiac (Dôvera + záloha) – na prehľad kreditov v Administrácii. */
+export const callsKey = (d = new Date()) => `firmapi:calls:${d.toISOString().slice(0, 7)}`;
 
-/** Jedno volanie FirmAPI na preverenie (memo v ctx); pri 403 (scope mimo plánu) ešte raz len so stavom dlžníka. */
-async function fetchOnce(ctx: Ctx): Promise<PaidData> {
-  if (!ctx.paidFallback)
-    ctx.paidFallback = (async (): Promise<PaidData> => {
-      const scopes = SCOPES + (ctx.profile.name ? "" : ",orsr");
-      if (!(await getFirmapiKey().catch(() => null))) return { data: null, url: "", scopes, error: "kľúč FirmAPI nie je nastavený" };
-      const used = Number((await kv().get<number>(monthKey()).catch(() => 0)) || 0);
-      if (used >= paidMonthCap()) return { data: null, url: "", scopes, error: `mesačný strop záložných volaní FirmAPI (${paidMonthCap()}) je vyčerpaný` };
-      await kv().incr(monthKey(), 40 * 86400).catch(() => 0);
-      let r = await firmapiCompany(ctx.ico, scopes).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
-      let used2 = scopes;
-      if (r.status === 403) {
-        used2 = "debtor_status";
-        await kv().incr(monthKey(), 40 * 86400).catch(() => 0);
-        r = await firmapiCompany(ctx.ico, used2).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
-      }
-      return { data: r.data, url: r.url, scopes: used2, error: r.error };
-    })();
+/**
+ * Jedno volanie FirmAPI na preverenie (memo v ctx), zdieľané Dôverou a zálohou: rozsah `debtor_status,tax,tax_reliability`
+ * (+ `orsr`, ak chýba meno) – jedno volanie = 1 kredit bez ohľadu na rozsah, takže záloha pre VšZP, Union, Sociálnu poisťovňu,
+ * daňových dlžníkov a index spoľahlivosti potom nestojí nič navyše. Pri 403 (rozsah mimo plánu) ešte raz len `debtor_status`.
+ * Mesačný strop platí len pre volania vyvolané zálohou (Dôvera ide vždy).
+ */
+export async function firmapiShared(ctx: Ctx, purpose: "fallback" | "dovera"): Promise<PaidData> {
+  if (ctx.paidFallback) return ctx.paidFallback as Promise<PaidData>;
+  const scopes = SCOPES + (ctx.profile.name ? "" : ",orsr");
+  if (!(await getFirmapiKey().catch(() => null))) return { data: null, url: "", scopes, status: 0, error: "kľúč FirmAPI nie je nastavený" };
+  if (purpose === "fallback") {
+    const used = Number((await kv().get<number>(monthKey()).catch(() => 0)) || 0);
+    // strop sa nezapamätá do ctx – Dôvera môže v tom istom preverení ešte zavolať
+    if (used >= paidMonthCap()) return { data: null, url: "", scopes, status: 0, error: `mesačný strop záložných volaní FirmAPI (${paidMonthCap()}) je vyčerpaný` };
+  }
+  ctx.paidFallback = (async (): Promise<PaidData> => {
+    const count = async () => {
+      await kv().incr(callsKey(), 40 * 86400).catch(() => 0);
+      if (purpose === "fallback") await kv().incr(monthKey(), 40 * 86400).catch(() => 0);
+    };
+    await count();
+    let r = await firmapiCompany(ctx.ico, scopes).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
+    let used2 = scopes;
+    if (r.status === 403) {
+      used2 = "debtor_status";
+      await count();
+      r = await firmapiCompany(ctx.ico, used2).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
+    }
+    return { data: r.data, url: r.url, scopes: used2, status: r.status, error: r.error };
+  })();
   return ctx.paidFallback as Promise<PaidData>;
 }
 
@@ -68,7 +83,7 @@ const baseOf = (id: string, ctx: Ctx) => {
  */
 export async function paidFallback(id: string, ctx: Ctx, reason: string): Promise<CheckResult | null> {
   if (!paidEnabled() || ctx.asOf || !PAID_IDS.includes(id)) return null;
-  const r = await fetchOnce(ctx);
+  const r = await firmapiShared(ctx, "fallback");
   if (!r.data) return null;
   const c = r.data;
   const asOfIso = c.meta?.enriched_at || c.meta?.rpo_updated_at || new Date().toISOString();
@@ -153,7 +168,8 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
 }
 
 /** Počet záložných volaní FirmAPI v tomto mesiaci (Administrácia). */
-export async function paidUsage(): Promise<{ month: string; used: number; cap: number; enabled: boolean }> {
+export async function paidUsage(): Promise<{ month: string; used: number; cap: number; enabled: boolean; calls: number }> {
   const used = Number((await kv().get<number>(monthKey()).catch(() => 0)) || 0);
-  return { month: new Date().toISOString().slice(0, 7), used, cap: paidMonthCap(), enabled: paidEnabled() };
+  const calls = Number((await kv().get<number>(callsKey()).catch(() => 0)) || 0);
+  return { month: new Date().toISOString().slice(0, 7), used, cap: paidMonthCap(), enabled: paidEnabled(), calls };
 }

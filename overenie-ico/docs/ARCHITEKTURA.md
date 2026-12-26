@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.18.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.18.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -149,6 +149,8 @@ súhrn začína „ZÁLOHA z <dátum> – register teraz neodpovedal (<dôvod>)�
 hodnotenie ostáva podľa zálohy. Doplnia sa len chýbajúce údaje profilu (napr. RPO: názov, štatutári). Bez zálohy: sankcie, PEP, AML
 (vždy aktuálne), CRE; spätné preverenie k dátumu zálohu nepoužíva ani neukladá. Platí aj pre „Skúsiť znova“ (`runOne`). Zlyhaný
 automatický dopyt registrov bez API (exekúcie, diskvalifikácie, VšZP, Union, ÚVO, OV, Dôvera s kľúčom) sa zapisuje do záznamu chýb.
+
+**Jedno volanie FirmAPI na preverenie, zdieľané Dôverou a zálohou** (`firmapiShared`): Dôvera sa pýta s rozsahom `debtor_status,tax,tax_reliability`, takže záloha ostatných zoznamov dlžníkov a indexu spoľahlivosti z toho istého volania nestojí ďalší kredit; všetky volania za mesiac `firmapi:calls:<YYYY-MM>` (Administrácia), strop platí len pre volania vyvolané zálohou.
 
 **Tretia úroveň zálohy – platená databáza FirmAPI.sk** (`lib/sources/firmapiFallback.ts`): ak register zlyhá a vlastná záloha nie je
 (alebo je príliš stará), `fallbackFor` v `lib/scan.ts` zavolá FirmAPI – najviac **jedno volanie na preverenie** (`ctx.paidFallback`,

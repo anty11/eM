@@ -18,7 +18,10 @@ export default function AccessPanel() {
   const [st, setSt] = useState<Status | null>(null);
   const [proxyUrl, setProxyUrl] = useState("");
   const [firmapiKey, setFirmapiKey] = useState("");
-  const [fa, setFa] = useState<{ usage?: { month: string; used: number; cap: number; enabled: boolean }; quota?: { ok: boolean; data?: unknown; error?: string } } | null>(null);
+  // výsledok testu proxy sa zobrazuje hneď pod tlačidlom (test trvá až 30 s)
+  const [testing, setTesting] = useState(false);
+  const [testMsg, setTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [fa, setFa] = useState<{ usage?: { month: string; used: number; cap: number; enabled: boolean; calls?: number }; quota?: { ok: boolean; data?: unknown; error?: string } } | null>(null);
   const [domains, setDomains] = useState("");
   const [enabled, setEnabled] = useState(true);
   const [ovUrl, setOvUrl] = useState("");
@@ -58,23 +61,25 @@ export default function AccessPanel() {
   }
   async function test() {
     setBusy(true);
-    setMsg(null);
+    setTesting(true);
+    setTestMsg(null);
     try {
       const r = await fetch("/api/admin/access/test", { method: "POST" });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({ error: `server neodpovedal včas (HTTP ${r.status})` }));
       if (!j.diskv) throw new Error(j.error || `HTTP ${r.status}`);
       const exit = j.exitIp ? `výstupná IP ${j.exitIp}${j.exitCountry ? ` (${j.exitCountry}${j.exitOrg ? `, ${j.exitOrg}` : ""})` : ""}` : `výstupná IP neznáma${j.ipError ? ` – ${j.ipError}` : ""}`;
       const d = j.diskv.error ? `chyba ${j.diskv.error}` : `HTTP ${j.diskv.status} za ${j.diskv.ms} ms${j.diskv.title ? ` („${j.diskv.title}“)` : ""}`;
-      setMsg({
+      setTestMsg({
         ok: j.ok,
         text: j.ok
           ? `Proxy funguje – ${exit}; Register diskvalifikácií odpovedá: ${d}. Pri ďalšom preverení sa overí automaticky.`
           : `Proxy ${j.proxy}: ${exit}; Register diskvalifikácií: ${d}${j.diskv.blocked ? " – stále blokované, skúste proxy so slovenskou rezidenčnou IP adresou" : ""}.`,
       });
     } catch (e) {
-      setMsg({ ok: false, text: `Test zlyhal: ${(e as Error).message}` });
+      setTestMsg({ ok: false, text: `Test zlyhal: ${(e as Error).message}` });
     } finally {
       setBusy(false);
+      setTesting(false);
     }
   }
 
@@ -127,9 +132,11 @@ export default function AccessPanel() {
           <label className="check-row"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /><span>Používať proxy</span></label>
           <div className="toolbar">
             <button className="btn" disabled={busy} onClick={() => save({ proxy: { url: proxyUrl, domains, enabled } }, "Proxy uložená.")}>Uložiť proxy</button>
-            <button className="btn ghost" disabled={busy || !st.proxy.active} onClick={test}>Otestovať proxy</button>
+            <button className="btn ghost" disabled={busy || !st.proxy.active} onClick={test}>{testing ? "Testujem… (do 30 s)" : "Otestovať proxy"}</button>
             {st.proxy.origin === "admin" && <button className="btn ghost" disabled={busy} onClick={() => confirm("Zmazať uloženú proxy?") && save({ proxy: { clear: true } }, "Proxy zmazaná.")}>Zmazať</button>}
           </div>
+          {testing && <p className="hint">Overujem výstupnú IP adresu proxy a dopyt do Registra diskvalifikácií…</p>}
+          {testMsg && <div className={testMsg.ok ? "okmsg" : "err"} role="status">{testMsg.text}</div>}
         </>
       )}
       <p className="hint">
@@ -174,7 +181,7 @@ export default function AccessPanel() {
       <h3 style={{ margin: "16px 0 4px" }}>FirmAPI.sk – dlžníci Dôvery a záloha pri výpadku registrov (licencovaný agregátor)</h3>
       {fa && (
         <p className="hint" style={{ margin: "4px 0 8px" }}>
-          Záloha pri výpadku registra (po našej vlastnej zálohe; najviac 1 kredit na preverenie): {fa.usage?.enabled === false ? "vypnutá (FIRMAPI_FALLBACK=0)" : `tento mesiac ${fa.usage?.used ?? 0} z ${fa.usage?.cap ?? "–"} povolených volaní`}
+          Záloha pri výpadku registra (po našej vlastnej zálohe; najviac 1 kredit na preverenie): {fa.usage?.enabled === false ? "vypnutá (FIRMAPI_FALLBACK=0)" : `tento mesiac ${fa.usage?.used ?? 0} z ${fa.usage?.cap ?? "–"} povolených volaní`} · všetky volania FirmAPI tento mesiac (Dôvera + záloha, 1 kredit na preverenie): {fa.usage?.calls ?? 0}
           {" · "}Kredity na účte FirmAPI: {fa.quota?.ok ? flatQuota(fa.quota.data) : `nedostupné (${fa.quota?.error || "–"})`}
         </p>
       )}

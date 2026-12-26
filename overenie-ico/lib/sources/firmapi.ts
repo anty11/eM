@@ -77,9 +77,12 @@ export async function checkDoveraViaFirmapi(ctx: Ctx): Promise<CheckResult | nul
   const t0 = Date.now();
   const base = { id: def.id, category: def.category, name: def.name, source: "Dôvera – zoznam dlžníkov (cez FirmAPI.sk)", sourceUrl: def.sourceUrl, verifyUrl: def.verifyUrl(ctx.ico, ctx.profile.name), checkedAt: new Date().toISOString() };
   const dataset = "FirmAPI.sk – stav dlžníka (debtor_status), zdroj Dôvera (zoznam dlžníkov zverejňovaný Dôverou, mesačne)";
-  let r: Awaited<ReturnType<typeof firmapiCompany>>;
+  // to isté volanie (1 kredit) poslúži aj ako záloha ostatných zoznamov dlžníkov a indexu spoľahlivosti (firmapiFallback.ts)
+  const { firmapiShared } = await import("./firmapiFallback");
+  let r: { data: FirmapiCompany | null; status: number; url: string; error?: string };
   try {
-    r = await firmapiCompany(ctx.ico, "debtor_status");
+    r = await firmapiShared(ctx, "dovera");
+    if (!r.url) r = { ...r, url: `${FIRMAPI_BASE}/company/ico/${ctx.ico}?scope=debtor_status` };
   } catch (e) {
     r = { data: null, status: 0, url: `${FIRMAPI_BASE}/company/ico/${ctx.ico}?scope=debtor_status`, error: (e as Error).message.slice(0, 160) };
   }
