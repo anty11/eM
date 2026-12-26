@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.15.0** – záloha posledného úspešného výsledku registra: keď register neodpovie (chyba, limit, zlyhaný automatický dopyt),
+  zobrazí sa jeho posledný úspešný výsledok pre to isté IČO, najviac 7 dní starý (daňové priznanie a závierky 30 dní), označený
+  „ZÁLOHA z <dátum>“ s dôvodom – v aplikácii, protokole aj archíve. Sankcie, PEP a AML sa zo zálohy neberú. Zlyhania exekúcií,
+  diskvalifikácií, VšZP, Union, ÚVO a OV sa zapisujú do záznamu chýb zdrojov. Na webe a v AML zázname doplnený zákon
+  č. 297/2008 Z. z. pri odkazoch na paragrafy (§ 10 – § 12, § 19, § 20).
 - **v2.14.0** – menej „Overte manuálne“:
   - Zobudenie servera hneď po otvorení klientskej sekcie a AML (`?warm=1`): načíta indexy sankcií a PEP skôr, než používateľ zadá IČO;
     štítok „Pripravujem zdroje… / Zdroje pripravené“, „Preveriť“ počká na zobudenie (najviac 12 s).

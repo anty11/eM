@@ -72,7 +72,7 @@ export default function SealedProtocolBody({ seal, doc, printHead = true }: { se
             <article className={`check st-${c.status}`} key={c.id}>
               <div className="head">
                 <div className="name">{c.name}</div>
-                <div className="src">{c.source} · {c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
+                <div className="src">{c.source} · {c.backup ? <b className="bk-tag">záloha z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b> : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
               </div>
               <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status] || c.status}</span>
               <div className="sum">{c.summary}</div>

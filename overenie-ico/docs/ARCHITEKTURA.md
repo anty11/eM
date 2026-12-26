@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.14.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.15.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -139,6 +139,16 @@ z archívu (`app/components/SealedProtocolBody.tsx`, ten istý komponent ako `/p
 
 Limity: zdroj s API 25 s (potom „Zdroj neodpovedal“), registre bez API 55 s, funkcia 120 s.
 Výsledky sa **neukladajú do pamäte** – každé preverenie číta registre nanovo (`CHECK_CACHE_MIN` len ako vedomá výnimka).
+
+**Záloha posledného úspešného výsledku registra** – `lib/backup.ts`, Redis `lastgood:<zdroj>:<IČO>` (40 dní): každý jednoznačný
+výsledok registra (ok / upozornenie / negatívny, pri „info“ len `data.definitive`; nie výsledok z pamäte, AI ani záloha) sa uloží spolu
+s údajmi profilu, ktoré zdroj doplnil. Keď register pri ďalšom preverení zlyhá (`status: error`), nestihne limit preverenia (`capRaw`),
+alebo sa pri registri bez API nepodarí automatický dopyt (`resolveManual`, aj po limite registrov bez API), použije sa posledný úspešný
+výsledok, ak nie je starší ako `BACKUP_MAX_HOURS` (predvolene 7 dní; `fs-dppo` a `ruz` 30 dní). Výsledok má pole `backup {at, reason}`,
+súhrn začína „ZÁLOHA z <dátum> – register teraz neodpovedal (<dôvod>)“, pribudne informácia (0 b.) a záznam vyhľadávania „ZÁLOHA“;
+hodnotenie ostáva podľa zálohy. Doplnia sa len chýbajúce údaje profilu (napr. RPO: názov, štatutári). Bez zálohy: sankcie, PEP, AML
+(vždy aktuálne), CRE; spätné preverenie k dátumu zálohu nepoužíva ani neukladá. Platí aj pre „Skúsiť znova“ (`runOne`). Zlyhaný
+automatický dopyt registrov bez API (exekúcie, diskvalifikácie, VšZP, Union, ÚVO, OV, Dôvera s kľúčom) sa zapisuje do záznamu chýb.
 
 **Zobudenie servera pred preverením (studený štart)** – `lib/warm.ts`, `app/components/useWarm.tsx`: po otvorení `/app` (a pri kliknutí
 do vyhľadávania, ak od posledného zobudenia prešli 4 min) rozhranie zavolá `GET /api/check?warm=1`, na AML stránke `GET /api/aml/screen?warm=1`
@@ -389,6 +399,7 @@ flowchart LR
 | `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
+| `backup.test.ts` | záloha posledného úspešného výsledku registra (`lib/backup.ts`): čo sa ukladá, vek, doplnenie profilu, výnimky (sankcie, PEP, AML), vypnutie; v `offline.test.ts` výpadok FS a RÚZ → výsledok zo zálohy, spätné preverenie bez zálohy |
 | `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní), záloha DPH `vatFromIndex` pri výpadku API (len index nie starší ako 3 dni, vždy „Overiť manuálne“) |
 | `browserpool.test.ts` | prehliadače v jednej inštancii: limit súbežnosti, čakanie, uvoľnenie slotu |
 | `loadtest.test.ts` | záťažová skúška: percentily, štatistika zdrojov, rozpoznanie obmedzovania (403/429/časový limit) |
@@ -450,6 +461,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `AML_AUTO`, `AML_CACHE_HOURS`, `AML_MONTHLY_LIMIT` | Vercel | AML: `1` = v každom preverení (inak na požiadanie); pamäť výsledkov podľa mena v hodinách (predvolene 24); mesačný strop spoplatnených volaní (predvolene 90) |
 | `DILISENSE_API_KEY` | Vercel | AML poskytovateľ dilisense (sankcie, PEP, kriminálne zoznamy) – bez kľúča sa kontrola `aml` nespúšťa |
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
+| `BACKUP_DISABLED`, `BACKUP_MAX_HOURS` | Vercel (voliteľné) | záloha posledného úspešného výsledku registra: `BACKUP_DISABLED=1` vypne, `BACKUP_MAX_HOURS` = najvyšší vek použiteľnej zálohy (predvolene 168 h, daňové priznanie a závierky 720 h) |
 | `FS_VAT_API_MS` | Vercel (voliteľné) | po koľkých ms bez odpovede API Finančnej správy prejde kontrola DPH na zálohu – denný index zoznamu platiteľov (predvolene 14000) |
 | `DISKV_API_URL` | testy | iná adresa API registra diskvalifikácií (len testy) |
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |

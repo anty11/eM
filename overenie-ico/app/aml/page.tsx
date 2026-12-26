@@ -13,8 +13,8 @@ const CHECKS = [
   ["Koneční užívatelia výhod", "Z Registra partnerov verejného sektora a z vlastníckej štruktúry v registri; overenie vyhlásenia klienta podľa novely č. 73/2026 Z. z. – nie len z jedného výpisu."],
   ["Sankčné zoznamy", "EÚ, OSN, USA (OFAC SDN) a Spojené kráľovstvo – vlastný denne obnovovaný index oficiálnych zoznamov. Porovnáva sa firma, štatutári, spoločníci aj koneční užívatelia výhod."],
   ["Politicky exponované osoby", "Slovensko vrátane primátorov a starostov, susedné krajiny, inštitúcie EÚ a hlavy štátov a vlád sveta; k tomu čestné vyhlásenie klienta (aj rodinní príslušníci a blízke osoby)."],
-  ["Hodnotenie rizika", "Krajina, predmet obchodu, hotovosť, identifikácia na diaľku, zložitá štruktúra, PEP – výsledok nízke / stredné / vysoké riziko, typ starostlivosti (§ 10 – § 12) a termín ďalšieho preverenia."],
-  ["Záznam na 5 rokov", "Záznam o vykonaní starostlivosti s odtlačkom SHA-256, archív s termínmi ďalšieho preverenia – na preukázanie pri kontrole Finančnej spravodajskej jednotky (§ 19)."],
+  ["Hodnotenie rizika", "Krajina, predmet obchodu, hotovosť, identifikácia na diaľku, zložitá štruktúra, PEP – výsledok nízke / stredné / vysoké riziko, typ starostlivosti (§ 10 – § 12 zákona č. 297/2008 Z. z.) a termín ďalšieho preverenia."],
+  ["Záznam na 5 rokov", "Záznam o vykonaní starostlivosti s odtlačkom SHA-256, archív s termínmi ďalšieho preverenia – na preukázanie pri kontrole Finančnej spravodajskej jednotky (§ 19 zákona č. 297/2008 Z. z.)."],
 ];
 
 export default function AmlPage() {
@@ -51,7 +51,7 @@ export default function AmlPage() {
             </div>
             <div>
               <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Čo aplikácia nerobí</span>
-              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nenahrádza program vlastnej činnosti (§ 20), hlásenie neobvyklej obchodnej operácie ani rozhodnutie povinnej osoby. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
+              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nenahrádza program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.), hlásenie neobvyklej obchodnej operácie ani rozhodnutie povinnej osoby. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
             </div>
           </div>
         </div>

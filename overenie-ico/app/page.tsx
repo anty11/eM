@@ -56,7 +56,7 @@ export default function Home() {
           <h2 className="n-h2" style={{ fontSize: "clamp(48px, 6.6vw, 104px)", marginBottom: 56 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
           <div className="n-cols3">
             <div><span className="no">01</span><h3>Partner</h3><p>Dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
-            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12.</p></div>
+            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti.</p></div>
             <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function Home() {
               <div><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a></div>
             </div>
             <div style={{ gap: 0 }}>
-              <div className="n-kv"><span>Identifikácia a overenie klienta</span><b>§ 10</b></div>
+              <div className="n-kv"><span>Identifikácia a overenie klienta</span><b>§ 10 zák. č. 297/2008</b></div>
               <div className="n-kv"><span>Koneční užívatelia výhod a vlastnícka štruktúra</span><b>RPVS · ORSR</b></div>
               <div className="n-kv"><span>Sankčné zoznamy</span><b>EÚ · OSN · OFAC · UK</b></div>
               <div className="n-kv"><span>Politicky exponované osoby</span><b>denne obnovované</b></div>

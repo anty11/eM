@@ -1,4 +1,5 @@
 import { icoChecksumValid } from "./ico";
+import { isGood, loadBackup, saveGood } from "./backup";
 import { icoStore } from "./check";
 import { computeVerdict } from "./scoring";
 import { keyFacts } from "./keyfacts";
@@ -22,7 +23,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.14.0";
+export const APP_VERSION = "2.15.0";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -83,6 +84,33 @@ async function cachedRun(ctx: Ctx, id: string, fn: () => Promise<CheckResult>, f
   return check;
 }
 
+/** Údaje profilu, ktoré zdroj doplnil (rozdiel pred a po). */
+function profilePatch(before: string, profile: Partial<CompanyProfile>): Partial<CompanyProfile> {
+  const prev = JSON.parse(before) as Record<string, unknown>;
+  const patch: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(profile)) if (JSON.stringify(v) !== JSON.stringify(prev[k])) patch[k] = v;
+  return patch as Partial<CompanyProfile>;
+}
+
+/**
+ * Úspešný výsledok uloží ako zálohu (`lib/backup.ts`), pri chybe registra vráti posledný úspešný výsledok (označený „ZÁLOHA“).
+ * Spätné preverenie k dátumu zálohu nepoužíva ani neukladá.
+ */
+async function withBackup(ctx: Ctx, id: string, fn: () => Promise<CheckResult>): Promise<CheckResult> {
+  const before = JSON.stringify(ctx.profile);
+  const r = await fn();
+  if (ctx.asOf) return r;
+  if (isGood(r)) {
+    if (!ctx.profile.notFound) void saveGood(id, ctx.ico, r, profilePatch(before, ctx.profile));
+    return r;
+  }
+  if (r.status === "error") {
+    const b = await loadBackup(id, ctx.ico, r.summary.replace(/^Zdroj sa nepodarilo overiť:\s*/, "").replace(/\.?\s*Overte manuálne\.?$/, ""), ctx.profile).catch(() => null);
+    if (b) return { ...b, durationMs: r.durationMs };
+  }
+  return r;
+}
+
 /** Zmaže uložené výsledky pre IČO (po „Skúsiť znova“ pri jednom zdroji sa obnoví len ten). */
 export async function invalidateCache(ico: string, id?: string) {
   const ids = id ? [id] : Object.keys(META);
@@ -103,7 +131,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const scannedAt = opts.scannedAt || new Date().toISOString();
   const ctx: Ctx = { ico, profile: { ico }, asOf: opts.asOf };
   const fresh = Boolean(opts.fresh);
-  const run = (id: string, fn: (c: Ctx) => Promise<CheckResult>) => cachedRun(ctx, id, () => fn(ctx), fresh);
+  const run = (id: string, fn: (c: Ctx) => Promise<CheckResult>) => withBackup(ctx, id, () => cachedRun(ctx, id, () => fn(ctx), fresh));
   let resolveDic!: () => void;
   ctx.dicReady = new Promise<void>((r) => (resolveDic = r));
   ctx.resolveDic = resolveDic;
@@ -124,8 +152,11 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     const limit = DEADLINE_BY_ID[id] || DEADLINE_MS;
     return Promise.race([
       p,
-      sleep(Math.max(1000, limit - (Date.now() - t0))).then((): CheckResult => {
+      sleep(Math.max(1000, limit - (Date.now() - t0))).then(async (): Promise<CheckResult> => {
         if (!settled) void logError({ kind: "deadline", source: id, ico, message: `zdroj neodpovedal do ${Math.round(limit / 1000)} s (limit preverenia)`, ms: limit, where: "scan" });
+        // záloha: posledný úspešný výsledok registra (označený dátumom), ak je
+        const b = ctx.asOf ? null : await loadBackup(id, ico, `neodpovedal do ${Math.round(limit / 1000)} s`, ctx.profile).catch(() => null);
+        if (b) return { ...b, durationMs: Date.now() - t0 };
         return {
         id,
         ...META[id],
@@ -226,8 +257,13 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const manual = await Promise.race([
     manualP,
     sleep(Math.max(1000, manualDeadlineMs() - (Date.now() - t0))).then(() =>
-      manualChecks(ctx).map(
-        (m) => manualDone.get(m.id) || { ...m, durationMs: Date.now() - t0, data: { ...(m.data || {}), autoNote: `register neodpovedal do ${Math.round(manualDeadlineMs() / 1000)} s (časový limit preverenia)` } },
+      Promise.all(
+        manualChecks(ctx).map(
+          async (m) =>
+            manualDone.get(m.id) ||
+            (AUTO_MANUAL_IDS.includes(m.id) && !ctx.asOf ? await loadBackup(m.id, ico, `neodpovedal do ${Math.round(manualDeadlineMs() / 1000)} s`).catch(() => null) : null) ||
+            { ...m, durationMs: Date.now() - t0, data: { ...(m.data || {}), autoNote: `register neodpovedal do ${Math.round(manualDeadlineMs() / 1000)} s (časový limit preverenia)` } },
+        ),
       ),
     ),
   ]);
@@ -319,13 +355,28 @@ export async function resolveManual(ctx: Ctx, onProgress?: (c: CheckResult) => v
         if (auto) {
           if (ttl && !ctx.asOf && ["ok", "warning", "critical"].includes(auto.status))
             await kv().set(cacheKey(m.id, ctx.ico), { check: auto, profile: {}, at: new Date().toISOString() } satisfies CachedCheck, ttl).catch(() => undefined);
+          if (!ctx.asOf) void saveGood(m.id, ctx.ico, auto);
           onProgress?.(auto);
           return auto;
         }
+        // automatický dopyt sa nepodaril → do záznamu chýb (aby bolo vidno, prečo register padá) – Dôvera bez kľúča FirmAPI a CRE
+        // sú manuálne zámerne, tie sa nezapisujú
+        if (AUTO_MANUAL_IDS.includes(m.id) && !(m.id === "dovera" && !m.search))
+          void logError({ kind: "error", source: m.id, ico: ctx.ico, message: String((m.data as any)?.autoNote || m.summary).slice(0, 300), ms: Date.now() - t0, where: "manual" });
       } catch (e) {
         // ostáva manuálne; dôvod si zapamätáme pre diagnostiku a do záznamu chýb
         m.data = { ...(m.data || {}), autoError: (e as Error).message.slice(0, 300) };
         void logError({ kind: "error", source: m.id, ico: ctx.ico, message: (e as Error).message, ms: Date.now() - t0, where: "manual" });
+      }
+      // záloha: posledný úspešný výsledok registra (ak je a nie je príliš starý)
+      if (AUTO_MANUAL_IDS.includes(m.id) && !ctx.asOf) {
+        const why = String((m.data as any)?.autoError || (m.data as any)?.autoNote || "automatický dopyt sa nepodaril");
+        const b = await loadBackup(m.id, ctx.ico, why).catch(() => null);
+        if (b) {
+          const r = { ...b, durationMs: Date.now() - t0 };
+          onProgress?.(r);
+          return r;
+        }
       }
       // čas automatického pokusu aj pri neúspechu (záťažová skúška, diagnostika – ktorý register zdržuje)
       return { ...m, durationMs: Date.now() - t0 };
@@ -372,7 +423,13 @@ export async function runOne(ico: string, id: string, profile: Partial<CompanyPr
   await invalidateCache(ico, id);
   const ctx: Ctx = { ico, profile: { ...profile, ico } as CompanyProfile, rpoDone: Promise.resolve(), dicReady: Promise.resolve(), resolveDic: () => undefined };
   const t0 = Date.now();
-  const check = await icoStore.run(ico, () => fn(ctx));
+  const before = JSON.stringify(ctx.profile);
+  let check = await icoStore.run(ico, () => fn(ctx));
+  if (isGood(check)) void saveGood(id, ico, check, profilePatch(before, ctx.profile));
+  else if (check.status === "error" || (check.status === "manual" && AUTO_MANUAL_IDS.includes(id))) {
+    const b = await loadBackup(id, ico, String((check.data as any)?.autoNote || check.summary), ctx.profile).catch(() => null);
+    if (b) check = { ...b, durationMs: Date.now() - t0 };
+  }
   // opakovanie zo stránky („Skúsiť znova“): výsledok do záznamu chýb – ukáže, ktoré chyby sú prechodné
   if (opts.retry) void logError({ kind: check.status === "error" ? "retry-fail" : "retry-ok", source: id, ico, message: check.status === "error" ? check.summary.slice(0, 300) : `opakovanie uspelo: ${check.status}`, ms: Date.now() - t0, where: "retry" });
   return { check, profile: ctx.profile };

@@ -175,6 +175,25 @@ async function main() {
   assert.ok(apiCalls(before).length > 5, "fresh volá registre");
   delete process.env.CHECK_CACHE_MIN;
 
+  // 5b) Záloha: register vypadne → posledný úspešný výsledok (označený „ZÁLOHA“ s dátumom), hodnotenie ostáva
+  {
+    const okFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      if (/financnasprava|registeruz/.test(String(input))) throw new TypeError("fetch failed");
+      return okFetch(input, init);
+    }) as typeof fetch;
+    const rb = await scan(GOOD, undefined, { fresh: true });
+    globalThis.fetch = okFetch;
+    const deb = rb.checks.find((c) => c.id === "fs-dppo")!;
+    assert.ok(deb.backup, `daňové priznanie zo zálohy (${deb.status}: ${deb.summary.slice(0, 120)})`);
+    assert.equal(deb.status, "ok");
+    assert.match(deb.summary, /^ZÁLOHA z /);
+    const ruzB = rb.checks.find((c) => c.id === "ruz")!;
+    assert.ok(ruzB.backup, "závierky zo zálohy");
+    const rs = await scan(GOOD, undefined, { asOf: "2024-01-01" }).catch(() => null);
+    if (rs) assert.ok(!rs.checks.some((c) => c.backup), "spätné preverenie zálohu nepoužíva");
+  }
+
   // 6) Pomalé RPO: ostatné zdroje podľa IČO prídu skôr, nečakajú na RPO
   process.env.MOCK_RPO_DELAY_MS = "3000";
   const order: string[] = [];

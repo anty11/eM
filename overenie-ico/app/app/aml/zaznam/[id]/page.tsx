@@ -60,7 +60,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
         </div>
         <header className="aml-doc-head">
           <div>
-            <div className="eyebrow">{pt ? "Spoločný protokol · preverenie partnera a starostlivosť AML" : "Záznam o vykonaní starostlivosti vo vzťahu ku klientovi"}</div>
+            <div className="eyebrow">{pt ? "Spoločný protokol · preverenie partnera a starostlivosť podľa zákona č. 297/2008 Z. z." : "Záznam o vykonaní starostlivosti vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z."}</div>
             <h1>{sc.profile?.name || sc.input.name}</h1>
             <p>{sc.profile ? `IČO ${sc.profile.ico}${sc.profile.address ? ` · ${sc.profile.address}` : ""}` : [sc.input.dob ? `nar. ${d(sc.input.dob)}` : "", sc.input.nationality, sc.input.address].filter(Boolean).join(" · ")}</p>
           </div>

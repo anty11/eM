@@ -70,6 +70,8 @@ export interface CheckResult {
   automated: boolean;
   /** Výsledok z vyrovnávacej pamäte servera (čas uloženia) – registre sa menia nanajvýš denne, opakované preverenia ich nezaťažujú. */
   cachedAt?: string;
+  /** Výsledok je ZÁLOHA – posledný úspešný výsledok registra (čas, za ktorý ručí, a prečo register teraz neodpovedal), `lib/backup.ts`. */
+  backup?: { at: string; reason: string };
   /** Vyplnené, ak výsledok pochádza zo záložného AI vyhľadávania. */
   ai?: {
     provider: string;
