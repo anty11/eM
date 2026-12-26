@@ -559,7 +559,7 @@ export default function AmlPage() {
                 )}
 
                 <h3 className="aml-sub">Doklady do spisu klienta {docsMissing.length ? <span className="pill s-warning" style={{ marginLeft: 6 }}>chýba {docsMissing.length}</span> : reqDocs.length ? <span className="pill s-ok" style={{ marginLeft: 6 }}>kompletné</span> : null}</h3>
-                <p className="hint" style={{ marginTop: 0 }}>Zoznam sa mení podľa odpovedí vyššie. Nahrajte doklad (PDF, obrázok alebo súbor s el. podpisom do 4 MB – uloží sa súkromne s odtlačkom SHA-256), alebo označte, že ho máte v spise; pri „netreba“ uveďte dôvod.{filesOn === false ? " Úložisko príloh zatiaľ nie je nastavené – nahrávanie je vypnuté." : ""}</p>
+                <p className="hint" style={{ marginTop: 0 }}>Zoznam sa mení podľa odpovedí vyššie. Nahrajte doklad (PDF, obrázok alebo súbor s el. podpisom do 25 MB – uloží sa súkromne s odtlačkom SHA-256), alebo označte, že ho máte v spise; pri „netreba“ uveďte dôvod.{filesOn === false ? " Úložisko príloh zatiaľ nie je nastavené – nahrávanie je vypnuté." : ""}</p>
                 <ul className="aml-docs">
                   {reqDocs.map((dc) => {
                     const st = ans.docs?.[dc.key];

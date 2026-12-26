@@ -6,7 +6,9 @@ import { kv } from "../auth/kv";
  * (`BLOB_STORE_ID` + token funkcie; alebo `BLOB_READ_WRITE_TOKEN`). Súbor nikdy nemá verejnú adresu: vydá ho len
  * `GET /api/aml/files` prihlásenému používateľovi firmy, ktorej patrí (každé otvorenie sa zapíše do auditu).
  * Každý súbor má odtlačok SHA-256; register `aml:file:<cesta>` (firma, odtlačok, veľkosť) overí pri uložení záznamu, že príloha naozaj
- * bola nahraná touto firmou – odtlačky príloh sú súčasťou odtlačku záznamu. Limit 4 MB (telo požiadavky funkcie Vercel je max. 4,5 MB).
+ * bola nahraná touto firmou – odtlačky príloh sú súčasťou odtlačku záznamu. Limit 25 MB: telo požiadavky funkcie Vercel je max. 4,5 MB,
+ * preto prehliadač väčší súbor posiela po častiach (`uploadChunk`, 3,5 MB) – časti sa dočasne uložia v úložisku
+ * (`aml/<firma>/tmp/<id>/<n>`), po poslednej sa server spojí, overí veľkosť a uloží ako jeden súbor; dočasné časti zmaže.
  */
 export interface FileMeta {
   name: string;
@@ -24,7 +26,9 @@ export interface FileStore {
   del(pathname: string): Promise<void>;
 }
 
-export const MAX_FILE_BYTES = 4 * 1024 * 1024;
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+/** veľkosť jednej časti pri nahrávaní po častiach (pod limitom tela požiadavky 4,5 MB) */
+export const CHUNK_BYTES = 3.5 * 1024 * 1024;
 export const ALLOWED_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
@@ -72,7 +76,7 @@ export async function uploadFile(p: { orgId: string; scopeId: string; docKey: st
   if (!/^[A-Za-z0-9_-]{2,40}$/.test(p.scopeId) || !/^[a-z_]{2,40}$/.test(p.docKey)) throw Object.assign(new Error("Neplatný doklad."), { status: 400 });
   if (!ALLOWED_TYPES[p.type]) throw Object.assign(new Error("Povolené sú PDF, obrázky (JPG, PNG, WEBP, HEIC) a súbory s elektronickým podpisom (ASiC, P7M)."), { status: 415 });
   if (!p.bytes.length) throw Object.assign(new Error("Súbor je prázdny."), { status: 400 });
-  if (p.bytes.length > MAX_FILE_BYTES) throw Object.assign(new Error("Súbor je väčší ako 4 MB – zmenšite ho (napr. sken v nižšom rozlíšení)."), { status: 413 });
+  if (p.bytes.length > MAX_FILE_BYTES) throw Object.assign(new Error("Súbor je väčší ako 25 MB – zmenšite ho (napr. sken v nižšom rozlíšení) alebo ho rozdeľte."), { status: 413 });
   const sha256 = createHash("sha256").update(p.bytes).digest("hex");
   const pathname = `aml/${p.orgId}/${p.scopeId}/${p.docKey}/${sha256.slice(0, 16)}-${safeName(p.name)}`;
   await (await store()).put(pathname, p.bytes, p.type);
@@ -103,4 +107,69 @@ export async function addExtra(orgId: string, recordId: string, docKey: string, 
 }
 export async function listExtra(orgId: string, recordId: string): Promise<(FileMeta & { docKey: string })[]> {
   return kv().lrange<FileMeta & { docKey: string }>(extraKey(orgId, recordId), 0, 499).catch(() => []);
+}
+
+/** Nahrávanie po častiach (súbory nad 3,5 MB): stav `aml:upl:<firma>:<id>` (1 h), časti v úložisku. */
+interface UploadState {
+  scopeId: string;
+  docKey: string;
+  name: string;
+  type: string;
+  size: number;
+  total: number;
+  got: number[];
+}
+const uplKey = (orgId: string, id: string) => `aml:upl:${orgId}:${id}`;
+const partPath = (orgId: string, id: string, i: number) => `aml/${orgId}/tmp/${id}/${i}`;
+
+async function streamToBuffer(st: ReadableStream): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  const reader = st.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
+
+/**
+ * Jedna časť súboru. Vráti `{ done: false }`, kým neprídu všetky; po poslednej spojí časti a vráti metadáta uloženého súboru.
+ * Prvá časť (index 0) zakladá nahrávanie a nesie údaje o súbore.
+ */
+export async function uploadChunk(p: { orgId: string; uploadId: string; index: number; total: number; scopeId: string; docKey: string; name: string; type: string; size: number; bytes: Buffer; by: string }): Promise<{ done: false; got: number } | ({ done: true } & FileMeta)> {
+  if (!filesEnabled()) throw Object.assign(new Error("Úložisko príloh nie je nastavené."), { status: 503 });
+  const bad = (m: string, status = 400) => Object.assign(new Error(m), { status });
+  if (!/^[a-f0-9]{16,32}$/.test(p.uploadId)) throw bad("Neplatné nahrávanie.");
+  if (!/^[A-Za-z0-9_-]{2,40}$/.test(p.scopeId) || !/^[a-z_]{2,40}$/.test(p.docKey)) throw bad("Neplatný doklad.");
+  if (!ALLOWED_TYPES[p.type]) throw bad("Povolené sú PDF, obrázky (JPG, PNG, WEBP, HEIC) a súbory s elektronickým podpisom (ASiC, P7M).", 415);
+  if (!(p.size > 0) || p.size > MAX_FILE_BYTES) throw bad("Súbor je väčší ako 25 MB – zmenšite ho (napr. sken v nižšom rozlíšení) alebo ho rozdeľte.", 413);
+  const expected = Math.ceil(p.size / CHUNK_BYTES);
+  if (p.total !== expected || !Number.isInteger(p.index) || p.index < 0 || p.index >= p.total) throw bad("Neplatná časť súboru.");
+  if (!p.bytes.length || p.bytes.length > CHUNK_BYTES + 1024) throw bad("Neplatná veľkosť časti.", 413);
+  const k = uplKey(p.orgId, p.uploadId);
+  let st = await kv().get<UploadState>(k);
+  if (!st) {
+    st = { scopeId: p.scopeId, docKey: p.docKey, name: p.name.slice(0, 160), type: p.type, size: p.size, total: p.total, got: [] };
+  } else if (st.scopeId !== p.scopeId || st.docKey !== p.docKey || st.size !== p.size || st.total !== p.total || st.type !== p.type) {
+    throw bad("Časť nepatrí k tomuto nahrávaniu.");
+  }
+  const s = await store();
+  await s.put(partPath(p.orgId, p.uploadId, p.index), p.bytes, "application/octet-stream");
+  if (!st.got.includes(p.index)) st.got.push(p.index);
+  await kv().set(k, st, 3600);
+  if (st.got.length < st.total) return { done: false, got: st.got.length };
+  // všetky časti: spojiť, overiť veľkosť, uložiť ako jeden súbor, dočasné časti zmazať
+  const parts: Buffer[] = [];
+  for (let i = 0; i < st.total; i++) {
+    const g = await s.get(partPath(p.orgId, p.uploadId, i));
+    if (!g) throw bad(`Chýba časť ${i + 1} z ${st.total} – nahrajte súbor znova.`, 409);
+    parts.push(await streamToBuffer(g.stream));
+  }
+  const bytes = Buffer.concat(parts);
+  if (bytes.length !== st.size) throw bad("Veľkosť spojeného súboru nesedí – nahrajte ho znova.", 409);
+  const meta = await uploadFile({ orgId: p.orgId, scopeId: st.scopeId, docKey: st.docKey, name: st.name, type: st.type, bytes, by: p.by });
+  await Promise.all(Array.from({ length: st.total }, (_, i) => s.del(partPath(p.orgId, p.uploadId, i)).catch(() => undefined)));
+  await kv().del(k).catch(() => undefined);
+  return { done: true, ...meta };
 }

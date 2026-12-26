@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
-import { addExtra, filesEnabled, readFile, uploadFile } from "@/lib/aml/files";
+import { addExtra, filesEnabled, readFile, uploadChunk, uploadFile, type FileMeta } from "@/lib/aml/files";
 import { refreshDocsMissing, scopeKind } from "@/lib/aml/record";
 
 export const runtime = "nodejs";
@@ -36,12 +36,23 @@ export const POST = handler(async (req) => {
   if (!file || typeof file === "string") return NextResponse.json({ error: "Vyberte súbor." }, { status: 400 });
   const kind = await scopeKind(orgId, scope);
   if (!kind) return NextResponse.json({ error: "Preverenie vypršalo alebo patrí inej firme – spustite ho znova." }, { status: 404 });
-  const meta = await uploadFile({ orgId, scopeId: scope, docKey: doc, name: (file as File).name || "subor", type: (file as File).type || "application/octet-stream", bytes: Buffer.from(await (file as File).arrayBuffer()), by: me.name || me.email });
+  let meta: FileMeta;
+  const uploadId = String(form?.get("uploadId") || "");
+  if (uploadId) {
+    // väčší súbor po častiach (3,5 MB): kým nie sú všetky, vráti priebeh
+    const r = await uploadChunk({ orgId, uploadId, index: Number(form?.get("index")), total: Number(form?.get("total")), scopeId: scope, docKey: doc, name: String(form?.get("name") || "subor"), type: String(form?.get("type") || ""), size: Number(form?.get("size")), bytes: Buffer.from(await (file as File).arrayBuffer()), by: me.name || me.email });
+    if (!r.done) return NextResponse.json({ done: false, got: r.got });
+    const { done: _d, ...m } = r;
+    void _d;
+    meta = m;
+  } else {
+    meta = await uploadFile({ orgId, scopeId: scope, docKey: doc, name: (file as File).name || "subor", type: (file as File).type || "application/octet-stream", bytes: Buffer.from(await (file as File).arrayBuffer()), by: me.name || me.email });
+  }
   let left: number | undefined;
   if (kind === "record") {
     await addExtra(orgId, scope, doc, meta);
     left = await refreshDocsMissing(orgId, scope);
   }
   await audit({ type: "aml_record", by: me.email, orgId, detail: `AML príloha nahratá: ${scope} / ${doc} (${meta.name}, ${Math.round(meta.size / 1024)} kB, SHA-256 ${meta.sha256.slice(0, 12)}…)${kind === "record" ? " – dodatočne k uloženému záznamu" : ""}` });
-  return NextResponse.json({ ...meta, extra: kind === "record", docsMissing: left });
+  return NextResponse.json({ ...meta, done: true, extra: kind === "record", docsMissing: left });
 });

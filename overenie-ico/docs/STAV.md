@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.23.0** – prílohy AML do 25 MB: súbor nad 3,5 MB posiela prehliadač po častiach (limit tela požiadavky Vercelu 4,5 MB), časti sa
+  dočasne uložia v Blob úložisku (`aml/<firma>/tmp/<id>/<n>`, stav `aml:upl:*` 1 h), po poslednej server súbor spojí, overí veľkosť,
+  uloží s odtlačkom a dočasné časti zmaže. Typ súboru sa pri prázdnom MIME doplní podľa prípony (ASiC, P7M). Priebeh v tlačidle (%).
 - **v2.22.0** – online vyhlásenie klienta (AML): na zázname tlačidlo „Online vyhlásenie klienta“ vytvorí jednorazový odkaz
   `/vyhlasenie/{token}` (14 dní, skopíruje sa do schránky). Klient bez prihlásenia skontroluje a doplní KUV, PEP, konanie vo vlastnom
   mene, pôvod prostriedkov a účel a potvrdí menom; uloží sa čas, IP, prehliadač a odtlačok (`aml:decl:{token}`). Na zázname sa

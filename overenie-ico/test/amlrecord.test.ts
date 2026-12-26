@@ -8,7 +8,7 @@ import { sealProtocol } from "../lib/seal";
 import { missingDocs, requiredDocs } from "../lib/aml/docs";
 import { approveRecord, endRecord, refreshDocsMissing, scopeKind, verifyAmlPublic } from "../lib/aml/record";
 import { createDeclaration, listDeclarations, publicDeclaration, submitDeclaration } from "../lib/aml/declaration";
-import { addExtra, filesEnabled, readFile, setFileStore, uploadFile } from "../lib/aml/files";
+import { addExtra, CHUNK_BYTES, filesEnabled, readFile, setFileStore, uploadChunk, uploadFile } from "../lib/aml/files";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
 
@@ -193,7 +193,24 @@ async function main() {
   assert.equal(await scopeKind("org1", s7.id), "screen");
   assert.equal(await scopeKind("org2", s7.id), null, "cudzia firma");
   await assert.rejects(uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "x.exe", type: "application/x-msdownload", bytes: Buffer.from("MZ"), by: "Eva" }), /Povolené sú PDF/);
-  await assert.rejects(uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "big.pdf", type: "application/pdf", bytes: Buffer.alloc(5 * 1024 * 1024), by: "Eva" }), /4 MB/);
+  await assert.rejects(uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "big.pdf", type: "application/pdf", bytes: Buffer.alloc(26 * 1024 * 1024), by: "Eva" }), /25 MB/);
+  // väčší súbor po častiach: 9 MB = 3 časti po 3,5 MB; spojený súbor sedí, dočasné časti zmazané
+  const big = Buffer.alloc(9 * 1024 * 1024, 7);
+  big.write("%PDF-1.7", 0);
+  const total = Math.ceil(big.length / CHUNK_BYTES);
+  assert.equal(total, 3);
+  const upl = "0123456789abcdef";
+  const part = (i: number) => big.subarray(i * CHUNK_BYTES, Math.min(big.length, (i + 1) * CHUNK_BYTES));
+  const common = { orgId: "org1", uploadId: upl, total, scopeId: s7.id, docKey: "funds_evidence", name: "Výpis z účtu.pdf", type: "application/pdf", size: big.length, by: "Eva" };
+  assert.deepEqual(await uploadChunk({ ...common, index: 2, bytes: part(2) }), { done: false, got: 1 }, "poradie častí nie je dôležité");
+  await assert.rejects(uploadChunk({ ...common, index: 0, size: big.length + 1, bytes: part(0) }), /nepatrí|Neplatná/);
+  assert.equal((await uploadChunk({ ...common, index: 0, bytes: part(0) })).done, false);
+  const fin = await uploadChunk({ ...common, index: 1, bytes: part(1) });
+  assert.equal(fin.done, true);
+  assert.equal((fin as any).size, big.length);
+  assert.equal((fin as any).sha256, (await import("node:crypto")).createHash("sha256").update(big).digest("hex"));
+  assert.ok(![...mem.keys()].some((k) => k.includes("/tmp/")), "dočasné časti sa zmazali");
+  await assert.rejects(uploadChunk({ ...common, uploadId: "zz", index: 0, bytes: part(0) }), /Neplatné nahrávanie/);
   const f1 = await uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "Občiansky preukaz.pdf", type: "application/pdf", bytes: Buffer.from("%PDF-1.4 test"), by: "Eva" });
   assert.match(f1.pathname, new RegExp(`^aml/org1/${s7.id}/id_copy/[0-9a-f]{16}-Obciansky-preukaz\\.pdf$`));
   assert.equal(f1.sha256.length, 64);
