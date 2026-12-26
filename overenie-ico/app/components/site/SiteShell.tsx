@@ -107,7 +107,7 @@ export function SiteFooter() {
             {LEGAL_DOCS.map((d) => <a key={d.href} href={d.href}>{d.label}</a>)}
           </nav>
           <div>
-            <h4>Záštita</h4>
+            <h4>Právni partneri</h4>
             <a href={u.web} target="_blank" rel="noreferrer">{u.legal}</a>
             <a href={l.web} target="_blank" rel="noreferrer">{l.legal}</a>
             <h4 style={{ marginTop: 8 }}>Kontakt</h4>
