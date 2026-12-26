@@ -66,11 +66,11 @@ export default function OrderPage() {
         <div className="n-wrap">
           <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
           <h1 className="n-h1 mid">Jedno overenie<br /><Acc>alebo celý tím.</Acc></h1>
-          <p className="n-lead" style={{ marginTop: 32 }}>Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní si vyberiete základný alebo rozšírený balík na zmluvu – cenu dohodneme podľa rozsahu.</p>
+          <p className="n-lead" style={{ marginTop: 20 }}>Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní si vyberiete základný alebo rozšírený balík na zmluvu – cenu pošleme na vyžiadanie podľa rozsahu.</p>
         </div>
       </section>
 
-      <section style={{ paddingTop: 64 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap"><PriceCards cta /></div>
       </section>
 
@@ -82,7 +82,7 @@ export default function OrderPage() {
               const p = PACKAGES[k];
               return (
                 <div key={k} className={k === "rozsirene" ? "ext" : undefined}>
-                  <div className="t"><h3>{p.name}</h3><span>cena po dohode</span></div>
+                  <div className="t"><h3>{p.name}</h3><span>cena na vyžiadanie</span></div>
                   <p>{p.lead}</p>
                   {p.items.map((t) => <div key={t} className={`n-check${k === "rozsirene" ? " plus" : ""}`}>{t}</div>)}
                   {k === "rozsirene" && <div className="n-fee"><b>{LAWYER_FEE_NOTE.split(". ")[0]}.</b> {LAWYER_FEE_NOTE.split(". ").slice(1).join(". ")}</div>}

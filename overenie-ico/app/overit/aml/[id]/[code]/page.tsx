@@ -25,7 +25,7 @@ export default async function AmlVerifyPage({ params }: { params: Promise<{ id: 
   return (
     <div className="n-site">
       <SiteHeader />
-      <section className="n-sec last" style={{ paddingTop: 64 }}>
+      <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-article">
             <span className="n-eyebrow">Overenie záznamu AML</span>

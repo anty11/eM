@@ -16,7 +16,7 @@ export default function ObligedPage() {
       <SiteHeader />
       <PageHero eyebrow="§ 5 zákona č. 297/2008 Z. z." title="Som povinná" accent="osoba?"
         lead="Zakliknite, čomu sa vaša firma venuje. Za minútu uvidíte, či sa na vás pravdepodobne vzťahuje zákon o ochrane pred legalizáciou príjmov z trestnej činnosti a čo z toho vyplýva." />
-      <section className="n-sec last" style={{ paddingTop: 56 }}>
+      <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <ObligedTest />
         </div>

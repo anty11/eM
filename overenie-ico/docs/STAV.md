@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.27.0** – Web: úvod s nadpisom vľavo a celou ukážkou protokolu vpravo (viditeľná bez posúvania), menšie medzery a nadpisy na
+  všetkých verejných stránkach, overenie protokolu v dvoch stĺpcoch. Test „Som povinná osoba?“ doplnený o **preverenie podľa IČO**
+  (predmety podnikania z RPO). **Právne dokumenty zverejnené** v päte (VOP, ochrana osobných údajov, zmluva o spracúvaní, cookies,
+  právne upozornenie) zo schváleného návrhu – miesta na doplnenie (údaje prevádzkovateľa, dátum účinnosti, DPH, regióny) sú zvýraznené.
+  Ceny balíkov „na vyžiadanie“; odborná záštita „v spolupráci“.
 - **v2.26.0** – **Dotazník klienta vopred** (AML): odkaz pre klienta (14 dní, voliteľne e-mailom), klient sám vyplní identifikáciu, KUV,
   účel, pôvod prostriedkov a vyhlásenia; zamestnanec jedným klikom spustí preverenie s predvyplnenými údajmi a dotazník sa pripojí k záznamu.
 - **v2.25.0** – Prihlásenie: **roly vo firme** (správca firmy / preverovateľ / len na čítanie; prvý používateľ firmy je správca, kolegov si

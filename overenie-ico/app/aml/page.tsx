@@ -37,7 +37,7 @@ export default function AmlPage() {
           </div>
         </div>
       </section>
-      <section style={{ paddingTop: 72 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-split">
             <div>
@@ -62,7 +62,7 @@ export default function AmlPage() {
           <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní základný alebo rozšírený balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta highlight="aml" />
           <div className="n-strip">
-            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML overovanie je súčasťou oboch balíkov – <Acc>cenu dohodneme podľa rozsahu.</Acc></b></div>
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML overovanie je súčasťou oboch balíkov – <Acc>cena na vyžiadanie.</Acc></b></div>
             <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
           </div>
         </div>

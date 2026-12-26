@@ -17,7 +17,7 @@ export default function WhoPage() {
       <SiteHeader active="who" />
       <PageHero eyebrow="Pre koho" title="Pre každú firmu, ktorá" accent="nakupuje alebo predáva."
         lead="Od prvej objednávky u nového dodávateľa po pravidelnú kontrolu stálych partnerov – a pre deň, keď príde správca dane s otázkou, čo ste o partnerovi vedeli." />
-      <section style={{ paddingTop: 72 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           {list.map((a, i) => (
             <div key={a.title} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "16px 48px", padding: "36px 0", borderTop: "2px solid var(--b-ink)" }}>

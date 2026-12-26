@@ -22,7 +22,7 @@ export function PageHero({ eyebrow, title, accent, lead, right, children }: { ey
       <div className="n-wrap">
         <Kicker left={eyebrow} right={right ?? <ListsUpdated />} />
         <h1 className="n-h1 mid">{title}<br /><Acc>{accent}</Acc></h1>
-        {lead && <p className="n-lead" style={{ marginTop: 32 }}>{lead}</p>}
+        {lead && <p className="n-lead" style={{ marginTop: 20 }}>{lead}</p>}
         {children}
       </div>
     </section>

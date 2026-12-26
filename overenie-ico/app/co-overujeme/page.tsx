@@ -18,7 +18,7 @@ export default function WhatPage() {
       <SiteHeader active="what" />
       <PageHero eyebrow="Čo overujeme" title="Sedemnásť registrov," accent="jeden výsledok."
         lead="Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť." />
-      <section style={{ paddingTop: 64 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap n-list2">
           <div>{REGISTERS.slice(0, half).map((r, i) => item(r, i))}</div>
           <div>{REGISTERS.slice(half).map((r, i) => item(r, i + half))}</div>

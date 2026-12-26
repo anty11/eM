@@ -24,6 +24,66 @@ const DUTIES = [
   ["Uchovávanie záznamov", "5 rokov od skončenia vzťahu alebo obchodu (§ 19)"],
 ];
 
+type IcoRes = { ico: string; name: string; terminated?: string; activities: number; matches: { id: string; ref: string; label: string; activity: string }[]; cash: string[] };
+
+function IcoCheck() {
+  const [ico, setIco] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [r, setR] = useState<IcoRes | null>(null);
+  async function go(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    setR(null);
+    try {
+      const res = await fetch(`/api/povinna-osoba?ico=${encodeURIComponent(ico)}`);
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || `Chyba ${res.status}`);
+      setR(j);
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const refs = r ? [...new Map(r.matches.map((m) => [m.id, m])).values()] : [];
+  return (
+    <div className="obl-ico">
+      <h3>Stále si nie ste istí?</h3>
+      <p className="obl-sub">Zadajte IČO – pozrieme sa na predmety podnikania vašej firmy v Registri právnických osôb a povieme vám, ktoré z nich zákon spomína.</p>
+      <form className="n-search" onSubmit={go}>
+        <label className="n-sr" htmlFor="obl-ico">IČO</label>
+        <input id="obl-ico" value={ico} onChange={(e) => setIco(e.target.value)} placeholder="IČO vašej firmy" inputMode="numeric" autoComplete="off" required />
+        <button disabled={busy}>{busy ? "Hľadám…" : "Preveriť IČO"}</button>
+      </form>
+      {err && <div className="n-err">{err}</div>}
+      {r && (
+        <div className={`obl-result ${refs.length ? "yes" : "no"}`} role="status">
+          <span className="n-eyebrow">{r.name} · IČO {r.ico}</span>
+          {refs.length ? (
+            <>
+              <h3>Predmety podnikania <em>naznačujú povinnú osobu.</em></h3>
+              <ul className="obl-refs">
+                {refs.map((m) => <li key={m.id}><b>{m.ref}</b> – {m.label}<br /><small>zapísané: „{r.matches.filter((x) => x.id === m.id).map((x) => x.activity).slice(0, 3).join("“, „")}“</small></li>)}
+              </ul>
+              <p>Rozhoduje, či tieto činnosti naozaj vykonávate – samotný zápis v registri povinnosť nezakladá. Ak áno, povinnosti podľa zákona sa vás týkajú.</p>
+              <div className="obl-cta"><a className="n-btn" href="/aml">AML preverenie klienta – od 9,90 €</a></div>
+            </>
+          ) : (
+            <>
+              <h3>V predmetoch podnikania <em>sme nič nenašli.</em></h3>
+              <p>Z {r.activities} zapísaných predmetov podnikania žiadny nezodpovedá činnostiam podľa § 5 ods. 1. Povinnosti však vzniknú pri každom obchode v hotovosti od 10 000 € (§ 5 ods. 3).</p>
+            </>
+          )}
+          {r.cash.length > 0 && <p className="obl-cash">Pozor na hotovosť: pri činnostiach ako „{r.cash[0]}“ bývajú platby v hotovosti od 10 000 € – vtedy ste povinnou osobou pre daný obchod.</p>}
+          {r.terminated && <p className="n-err">Subjekt je podľa registra zaniknutý ({r.terminated}).</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ObligedTest() {
   const [on, setOn] = useState<Record<string, boolean>>({});
   const [cash, setCash] = useState<"" | "ano" | "nie">("");
@@ -87,6 +147,7 @@ export default function ObligedTest() {
           )}
         </div>
       )}
+      <IcoCheck />
       <p className="n-note">Test je orientačný a zjednodušuje § 5 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti v znení účinnom od 17. 8. 2026. Nie je právnym posúdením – pri pochybnostiach sa obráťte na advokáta. Od 10. 7. 2027 sa začne uplatňovať nariadenie EÚ 2024/1624 (AMLR), ktoré okruh povinných osôb a ich povinnosti upraví.</p>
     </div>
   );

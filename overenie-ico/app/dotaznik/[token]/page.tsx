@@ -74,7 +74,7 @@ export default function ClientIntake({ params }: { params: Promise<{ token: stri
   return (
     <div className="n-site">
       <SiteHeader />
-      <section className="n-sec last" style={{ paddingTop: 56 }}>
+      <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-formbox decl-box">
             <div className="main">

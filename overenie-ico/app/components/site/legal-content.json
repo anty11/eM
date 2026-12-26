@@ -1,0 +1,1947 @@
+{
+ "/obchodne-podmienky": {
+  "title": "Všeobecné obchodné podmienky",
+  "subtitle": "Všeobecné obchodné podmienky služby Obozretne (účinné od [dátum zverejnenia])",
+  "blocks": [
+   {
+    "t": "p",
+    "r": [
+     {
+      "b": true,
+      "t": "Poskytovateľ:"
+     },
+     {
+      "t": " [údaje doplníme], e-mail info@obozretne.sk (ďalej len ako „Poskytovateľ“)."
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 1 Úvodné ustanovenia a vymedzenie pojmov"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Tieto všeobecné obchodné podmienky (ďalej „VOP“) upravujú práva a povinnosti Poskytovateľa a objednávateľa pri poskytovaní služby Obozretne prostredníctvom webu obozretne.sk a webovej aplikácie (ďalej „Služba“)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Služba je určená "
+       },
+       {
+        "b": true,
+        "t": "výlučne podnikateľom"
+       },
+       {
+        "t": " podľa § 2 Obchodného zákonníka, právnickým osobám a orgánom verejnej moci (ďalej „Objednávateľ“). Objednávateľ objednaním potvrdzuje, že Službu nadobúda v rámci svojej podnikateľskej alebo inej profesijnej činnosti a nie je spotrebiteľom. Ustanovenia o ochrane spotrebiteľa sa preto nepoužijú."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pojmy:"
+       }
+      ],
+      "sub": {
+       "t": "ol",
+       "items": [
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Preverenie"
+          },
+          {
+           "t": " – automatizované vyhľadanie údajov o subjekte vo verejných registroch a zoznamoch a ich vyhodnotenie aplikáciou."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Preverenie obchodného partnera"
+          },
+          {
+           "t": " – preverenie právnickej osoby alebo podnikateľa podľa IČO (registre, dane, poisťovne, konkurzy, exekúcie, závierky, médiá)."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "AML preverenie"
+          },
+          {
+           "t": " – preverenie klienta Objednávateľa na účely zákona č. 297/2008 Z. z. (identifikácia, koneční užívatelia výhod, sankčné zoznamy, politicky exponované osoby, negatívne správy, hodnotenie rizika)."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Protokol"
+          },
+          {
+           "t": " – výstup Preverenia vo forme stránky alebo PDF vrátane skóre, zhrnutia a zoznamu zdrojov."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Pečať"
+          },
+          {
+           "t": " – odtlačok SHA-256 obsahu Protokolu zapísaný Poskytovateľom s časom vyhotovenia a overovacím kódom."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Záznam AML"
+          },
+          {
+           "t": " – záznam o vykonaní starostlivosti, ktorý vyhotoví Objednávateľ v aplikácii."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Jednorazové overenie"
+          },
+          {
+           "t": " – jednotlivé Preverenie objednané bez uzavretia zmluvy o balíku."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Balík"
+          },
+          {
+           "t": " – opakované poskytovanie Služby na základe samostatnej zmluvy (Základný alebo Rozšírený balík)."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Používateľ"
+          },
+          {
+           "t": " – fyzická osoba, ktorej Objednávateľ zriadil prístup do aplikácie."
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "r": [
+       {
+        "t": "Odchylné dojednania v zmluve o Balíku majú prednosť pred VOP."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 2 Rozsah a povaha Služby"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Služba vyhľadáva a zobrazuje údaje z verejne dostupných zdrojov, najmä Registra právnických osôb, obchodného registra, registra účtovných závierok, zoznamov Finančnej správy SR, Sociálnej poisťovne a zdravotných poisťovní, Registra úpadcov, Registra partnerov verejného sektora, Obchodného vestníka, registra diskvalifikácií, zoznamu poverení na vykonanie exekúcie, sankčných zoznamov EÚ, OSN, USA a Spojeného kráľovstva, verejne dostupných údajov o politicky exponovaných osobách a mediálnych zdrojov (ďalej „Zdroje“). Aktuálny zoznam Zdrojov je uvedený na webe."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Ak Zdroj pri Preverení neodpovie, Služba môže použiť posledný úspešný výsledok toho istého Zdroja alebo údaje licencovaného poskytovateľa údajov. Takýto výsledok je v Protokole vždy označený ako záloha s dátumom, ku ktorému údaj zodpovedá."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Výstupy Služby majú "
+       },
+       {
+        "b": true,
+        "t": "informatívny a podporný charakter"
+       },
+       {
+        "t": ". Služba neposkytuje právne, daňové, účtovné ani compliance poradenstvo a nenahrádza odborné posúdenie konkrétneho prípadu. Rozhodnutie o uzavretí obchodu, o rozsahu starostlivosti a o hlásení neobvyklej obchodnej operácie robí vždy Objednávateľ."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "AML preverenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza program vlastnej činnosti, hlásenie neobvyklej obchodnej operácie, školenie zamestnancov ani ďalšie povinnosti povinnej osoby. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Skóre a hodnotenie rizika sú výsledkom automatizovaného vyhodnotenia podľa pravidiel Poskytovateľa. Nejde o úverové hodnotenie ani o záväzný posudok o bonite či dôveryhodnosti subjektu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Odborná záštita."
+       },
+       {
+        "t": " Metodiku Preverenia a AML postupov pripravili advokátske kancelárie URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o. Záštita sa týka metodiky. Poskytnutím Služby nevzniká medzi Objednávateľom a advokátskou kanceláriou vzťah advokát – klient a advokátska kancelária nezodpovedá za konkrétny výstup Služby."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 3 Objednávka a uzavretie zmluvy"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Jednorazové overenie"
+       },
+       {
+        "t": " si Objednávateľ objednáva cez objednávkový formulár na webe, po spustení platby kartou aj priamo v aplikácii. Zmluva vzniká potvrdením objednávky Poskytovateľom, pri platbe kartou úspešným zaplatením."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Balík"
+       },
+       {
+        "t": " (Základný alebo Rozšírený) si Objednávateľ objednáva nezáväznou objednávkou. Rozsah, cena a počet Používateľov sa dohodnú individuálne. Zmluva o Balíku vzniká podpisom zmluvy alebo písomným (aj e-mailovým) potvrdením ponuky Objednávateľom."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Odoslaním objednávky Objednávateľ potvrdzuje, že sa s VOP a Zásadami ochrany osobných údajov oboznámil a súhlasí s nimi."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže objednávku odmietnuť bez udania dôvodu, najmä ak by poskytnutím Služby mohol porušiť právne predpisy."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 4 Cena a platobné podmienky"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Ceny Jednorazových overení sú uvedené na webe. Ceny Balíkov sa dohodnú v zmluve."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "[Ak bude Poskytovateľ platiteľom DPH:] Ceny sú uvedené bez DPH, ktorá sa pripočíta podľa platných predpisov. [Ak nebude: Poskytovateľ nie je platiteľom DPH.]"
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Jednorazové overenie sa platí vopred kartou alebo na základe faktúry so splatnosťou 14 dní. Balík sa fakturuje mesačne vopred, ak sa zmluvné strany nedohodnú inak."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri omeškaní s úhradou môže Poskytovateľ pozastaviť prístup do aplikácie až do zaplatenia a uplatniť úrok z omeškania podľa Obchodného zákonníka."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Komunikácia s advokátom v rámci Rozšíreného balíka "
+       },
+       {
+        "b": true,
+        "t": "nie je súčasťou ceny Balíka"
+       },
+       {
+        "t": ". Advokát ju poskytuje priamo Objednávateľovi na základe samostatnej dohody podľa svojej hodinovej sadzby."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zaplatená cena sa nevracia. Výnimkou je jediný prípad: Preverenie nebolo možné vykonať výlučne z dôvodu na strane Poskytovateľa (chyba alebo výpadok aplikácie). Vtedy ho Poskytovateľ zopakuje, a ak to nie je možné, vráti cenu zaplatenú za dané Preverenie. Dôvodom na strane Poskytovateľa nie je najmä nedostupnosť, chyba alebo obmedzenie Zdrojov, poskytovateľov dát, hostingu, sietí a iných služieb tretích osôb, konanie Objednávateľa ani okolnosti podľa § 374 Obchodného zákonníka. Preverenie, v ktorom je časť Zdrojov označená na manuálne overenie, sa považuje za poskytnuté."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže meniť ceny Jednorazových overení na webe; zmena sa nevzťahuje na už zaplatené objednávky. Zmenu cien Balíka oznámi Poskytovateľ aspoň 30 dní vopred a Objednávateľ má právo zmluvu ku dňu účinnosti zmeny vypovedať."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 5 Prístup do aplikácie a povinnosti Objednávateľa"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Objednávateľ zodpovedá za to, že prístupy poskytne len oprávneným Používateľom, ktorí sú jeho zamestnancami alebo osobami konajúcimi v jeho mene, a že ich zaviaže dodržiavať VOP."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Každý Používateľ má vlastný prístup. Objednávateľ ani Používateľ nesmú prihlasovacie údaje poskytnúť, sprístupniť ani inak umožniť ich použitie inej osobe, a to ani inému zamestnancovi Objednávateľa. Objednávateľ chráni prístupové údaje a bez zbytočného odkladu oznámi Poskytovateľovi ich zneužitie. Za všetky úkony vykonané cez prístupy Objednávateľa zodpovedá Objednávateľ, ako keby ich vykonal sám."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Objednávateľ smie Službu používať len na zákonné účely, najmä na preverenie obchodného partnera pred uzavretím alebo počas obchodného vzťahu a na plnenie povinností podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Objednávateľ nesmie najmä:"
+       }
+      ],
+      "sub": {
+       "t": "ol",
+       "items": [
+        {
+         "r": [
+          {
+           "t": "preverovať fyzické osoby bez právneho základu podľa GDPR alebo na účely, ktoré s obchodným vzťahom nesúvisia,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "výstupy Služby (Protokoly, Záznamy AML, výpisy a ich časti) predávať, ďalej šíriť, sprístupňovať tretím osobám, ponúkať ako vlastnú službu alebo zverejňovať, okrem použitia podľa Čl. 10 bodu 2,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "automatizovane sťahovať údaje, obchádzať limity, zabezpečenie alebo technické opatrenia aplikácie,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "vkladať do aplikácie údaje, na ktorých spracúvanie nemá právny základ, alebo škodlivý kód."
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "r": [
+       {
+        "t": "Objednávateľ zodpovedá za správnosť údajov, ktoré do aplikácie vloží (najmä údaje dotazníka AML, posúdenie zhôd a prílohy), a za to, že má právny základ na ich spracúvanie."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri porušení tohto článku môže Poskytovateľ prístup okamžite obmedziť alebo zrušiť."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 6 Zdroje a správnosť údajov"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Poskytovateľ za Objednávateľa žiadne rozhodnutia nerobí."
+       },
+       {
+        "t": " Služba pracuje výlučne so záznamami, ktoré sú v Zdrojoch dostupné v čase Preverenia, a nič nad ich rámec neposudzuje ani nezisťuje. Výsledok Preverenia a AML preverenia vrátane hodnotenia „Bez rizikových zistení“, „S výhradou“ alebo „Rizikové zistenia“ "
+       },
+       {
+        "b": true,
+        "t": "nie je záväzný"
+       },
+       {
+        "t": ", nie je stanoviskom ani odporúčaním Poskytovateľa k obchodnému partnerovi a nemôže podmieňovať vznik, trvanie ani ukončenie obchodného vzťahu. "
+       },
+       {
+        "b": true,
+        "t": "Či a za akých podmienok Objednávateľ obchodný vzťah uzavrie, zmení alebo ukončí, rozhoduje výlučne Objednávateľ, bez ohľadu na výsledok overenia firmy alebo AML preverenia."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ údaje Zdrojov nevytvára ani nemení. Nezodpovedá za ich úplnosť, správnosť, aktuálnosť ani dostupnosť, ani za to, že Zdroj neeviduje skutočnosť, ktorá nastala. Objednávateľ používa údaje a výstupy Služby výlučne na vlastné riziko. Výstup Služby vrátane automatického hodnotenia (napr. „Bez rizikových zistení“, „S výhradou“, „Rizikové zistenia“) je informačný podklad zostavený z verejných Zdrojov. Nie je právnym, daňovým ani finančným poradenstvom, odporúčaním ani zárukou bonity, spoľahlivosti či bezúhonnosti subjektu. Každé rozhodnutie prijaté na základe výstupu, najmä uzavretie, zmena alebo ukončenie obchodu, je slobodným podnikateľským rozhodnutím Objednávateľa."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zhoda mena so sankčným zoznamom, zoznamom politicky exponovaných osôb alebo mediálnou správou nemusí znamenať zhodu osoby. Posúdiť, či ide o tú istú osobu, je povinnosťou Objednávateľa."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Výsledok „bez záznamu“ znamená len to, že v Zdroji v čase Preverenia nebol nájdený záznam podľa použitého spôsobu vyhľadávania. Rozsah a obmedzenia každého Zdroja sú uvedené v Protokole."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Protokol zodpovedá stavu Zdrojov v čase Preverenia uvedenom v Protokole. Poskytovateľ nemá povinnosť Objednávateľa informovať o neskorších zmenách, ak to výslovne nevyplýva zo zmluvy o Balíku (napr. služba Strážca)."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 6a Metodika automatického hodnotenia"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Automatické hodnotenie je orientačný súhrn zistení zo Zdrojov podľa metodiky Poskytovateľa. Nie je záväzné ani odporúčaním (Čl. 6 bod 1) a o obchodnom vzťahu nerozhoduje."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Každé Preverenie začína na 100 bodoch. Zistenia zo Zdrojov body odpočítavajú podľa závažnosti (kritické zistenie, upozornenie). Vybrané pozitívne zistenia, napríklad dlhá história subjektu, môžu pridať spolu najviac 10 bodov. Odpočet za upozornenia je spolu najviac 40 bodov, takže samotné upozornenia bez kritického zistenia nevedú k hodnoteniu „Rizikové zistenia“."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Hodnotenie podľa bodov: 85 až 100 bodov „Bez rizikových zistení“, 60 až 84 bodov „S výhradou“, menej ako 60 bodov „Rizikové zistenia“."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Kritické zistenie (napríklad zánik subjektu, konkurz alebo likvidácia, daňový nedoplatok, záporné vlastné imanie, chýbajúce účtovné závierky za dve obdobia, zhoda so sankčným zoznamom) vedie k hodnoteniu „Rizikové zistenia“ bez ohľadu na body."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Hodnotenie je najviac „S výhradou“, ak nebolo možné overiť identifikáciu subjektu, ak neodpovedali tri alebo viac Zdrojov, alebo pri zistení, ktoré to samo vyžaduje (napríklad chýbajúca účtovná závierka za posledné obdobie)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zdroj, ktorý sa nepodarilo overiť (výpadok, manuálne overenie), sa nezapočíta v neprospech subjektu; hodnotenie sa označí ako predbežné, kým ho Objednávateľ neoverí. Informatívne údaje, napríklad súdne konania, body nemenia."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri AML preverení aplikácia navrhne úroveň rizika klienta (nízke, stredné, vysoké, zákaz obchodu) podľa odpovedí Objednávateľa, zhôd so zoznamami a kritérií § 10 až § 12 zákona č. 297/2008 Z. z. Konečné posúdenie rizika a rozhodnutie o klientovi robí Objednávateľ."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Body za jednotlivé zistenia uvádza Protokol a opis na webe (stránka „Čo overujeme“). Poskytovateľ môže metodiku meniť, najmä pri zmene Zdrojov alebo právnych predpisov. Pre Preverenie platí metodika v čase jeho vykonania podľa verzie aplikácie uvedenej v Protokole."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 7 Protokoly, pečať a archív"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Pečať potvrdzuje, že Protokol s daným obsahom vznikol v aplikácii v uvedenom čase. Nepotvrdzuje pravdivosť údajov zo Zdrojov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ uchováva zapečatené Protokoly a Záznamy AML počas trvania zmluvy a najmenej 5 rokov od ich vyhotovenia, ak sa zmluvné strany nedohodnú inak. Povinnosť uchovávať doklady podľa § 19 zákona č. 297/2008 Z. z. má Objednávateľ. Poskytovateľ odporúča uchovávať si vlastné kópie Protokolov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Po skončení zmluvy Poskytovateľ na žiadosť Objednávateľa podanú do 60 dní sprístupní export jeho Protokolov a Záznamov AML. Potom ich spracúva len v rozsahu potrebnom na plnenie zákonných povinností a na ochranu právnych nárokov a následne ich vymaže."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 8 Dostupnosť Služby"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ vynaloží primerané úsilie na nepretržitú dostupnosť aplikácie. Negarantuje však dostupnosť ani lehotu odozvy, ak to výslovne neuvádza zmluva o Balíku."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže Službu dočasne obmedziť z dôvodu údržby, bezpečnosti alebo výpadku Zdroja či poskytovateľa infraštruktúry. Plánovanú údržbu oznámi vopred, ak je to možné."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže Službu priebežne meniť a rozvíjať, najmä meniť Zdroje, ak tým podstatne nezhorší jej rozsah dohodnutý v zmluve o Balíku."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 9 Zodpovednosť za škodu"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ zodpovedá len za technické poskytnutie Služby podľa Čl. 2 (spracovanie Preverenia a vyhotovenie Protokolu alebo Záznamu AML), a to len za skutočnú škodu v rozsahu podľa bodu 3. Inú zodpovednosť, najmä za obsah a použitie výstupov, Poskytovateľ nepreberá."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ nezodpovedá za škodu, ktorá vznikla najmä v dôsledku:"
+       }
+      ],
+      "sub": {
+       "t": "ol",
+       "items": [
+        {
+         "r": [
+          {
+           "t": "nesprávnosti, neúplnosti, neaktuálnosti alebo nedostupnosti údajov Zdrojov,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "rozhodnutia Objednávateľa prijatého na základe výstupu Služby,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "nesprávnych údajov vložených Objednávateľom alebo nesprávneho posúdenia zhôd Objednávateľom,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "porušenia povinností Objednávateľa podľa Čl. 5,"
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "t": "výpadku, chyby alebo obmedzenia Zdrojov, poskytovateľov dát, hostingu, sietí a iných služieb tretích osôb, použitia prístupových údajov Objednávateľa inou osobou, použitia výstupu v rozpore s VOP alebo okolností vylučujúcich zodpovednosť podľa § 374 Obchodného zákonníka."
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "r": [
+       {
+        "t": "Zmluvné strany v súlade s § 379 Obchodného zákonníka vyhlasujú, že "
+       },
+       {
+        "b": true,
+        "t": "predvídateľná škoda"
+       },
+       {
+        "t": ", ktorá môže Objednávateľovi vzniknúť porušením povinností Poskytovateľa, nepresahuje pri Jednorazovom overení cenu zaplatenú za dané Preverenie a pri Balíku odplatu zaplatenú Objednávateľom za jeden kalendárny mesiac predchádzajúci udalosti, ktorá škodu spôsobila. Predvídateľnou škodou nie je a Poskytovateľ nenahrádza najmä ušlý zisk, stratu dát, stratu dobrého mena, pokuty a iné sankcie uložené Objednávateľovi, nároky tretích osôb voči Objednávateľovi ani nepriame a následné škody."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Obmedzenia podľa tohto článku sa uplatnia v najširšom rozsahu, ktorý právny predpis pripúšťa; nepoužijú sa len v rozsahu, v akom ich právny predpis nedovoľuje. Neplatnosť niektorého obmedzenia nemá vplyv na ostatné."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Objednávateľ zodpovedá Poskytovateľovi za škodu a nároky tretích osôb (vrátane pokút orgánov dozoru), ktoré vzniknú porušením jeho povinností podľa Čl. 5 alebo Čl. 10, najmä spracúvaním osobných údajov bez právneho základu alebo sprístupnením výstupu tretej osobe, ako aj za nároky preverených subjektov súvisiace s rozhodnutím Objednávateľa o obchodnom vzťahu."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 10 Duševné vlastníctvo"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Aplikácia, jej dizajn, metodika hodnotenia, zostavené zoznamy a databázy sú chránené autorským právom a právom zhotoviteľa databázy. Objednávateľ získava nevýhradnú, neprenosnú licenciu na používanie Služby počas trvania zmluvy na vlastné účely."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Protokoly a Záznamy AML môže Objednávateľ používať výlučne na vlastné interné účely a na preukázanie plnenia svojich povinností, t. j. predložiť ich orgánom dozoru, audítorom, súdom a svojim poradcom viazaným mlčanlivosťou. Výstupy nesmie Objednávateľ poskytnúť ani preverovanému subjektu, jeho štatutárom, spoločníkom či iným osobám, ani inému obchodnému partnerovi, okrem povinností voči dotknutým fyzickým osobám podľa GDPR. Preverený subjekt ani iná tretia osoba nemá voči Poskytovateľovi žiadne práva ani nároky zo zmluvy ani z výstupu Služby, najmä nárok na náhradu škody alebo inú kompenzáciu; zmluva nie je zmluvou v prospech tretej osoby. Výstup je len súhrnom záznamov verejných Zdrojov a neobsahuje vlastné tvrdenie ani hodnotenie Poskytovateľa o preverenom subjekte. Akékoľvek iné šírenie, poskytovanie tretím osobám, zverejnenie alebo predaj výstupov alebo ich častí je zakázané; každé porušenie je podstatným porušením zmluvy a Poskytovateľ má právo na náhradu škody, ktorá mu tým vznikne."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 11 Mlčanlivosť"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Zmluvné strany zachovávajú mlčanlivosť o dôverných informáciách druhej strany, najmä o tom, ktoré subjekty Objednávateľ preveruje, o obsahu Záznamov AML a o cenách Balíka. Povinnosť trvá aj po skončení zmluvy vrátane zmluvy o Jednorazovom overení."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Mlčanlivosť sa nevzťahuje na informácie, ktoré je strana povinná poskytnúť podľa zákona alebo rozhodnutia orgánu verejnej moci."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 12 Ochrana osobných údajov"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Pri prevádzke účtov, fakturácii a komunikácii je Poskytovateľ prevádzkovateľom osobných údajov. Podrobnosti sú v Zásadách ochrany osobných údajov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri Prevereniach a Záznamoch AML spracúva Poskytovateľ osobné údaje preverovaných osôb a klientov Objednávateľa v mene Objednávateľa ako sprostredkovateľ. Vzťah upravuje Zmluva o spracúvaní osobných údajov, ktorá je súčasťou zmluvy a ktorú Objednávateľ prijíma objednaním Služby."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 13 Trvanie a skončenie zmluvy"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Zmluva o Jednorazovom overení zaniká jeho poskytnutím. Ustanovenia o obmedzení zodpovednosti (Čl. 6 a 9), používaní výstupov (Čl. 5 a 10), mlčanlivosti (Čl. 11), ochrane osobných údajov (Čl. 12) a riešení sporov platia aj po zániku zmluvy, a to pri Jednorazovom overení aj pri Balíku."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zmluva o Balíku sa uzaviera na dobu neurčitú, ak nie je dohodnuté inak. Každá strana ju môže vypovedať aj bez udania dôvodu s výpovednou lehotou jeden mesiac, ktorá začína prvým dňom mesiaca nasledujúceho po doručení výpovede."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Každá strana môže od zmluvy odstúpiť pri jej podstatnom porušení druhou stranou, najmä ak Objednávateľ je v omeškaní s úhradou viac ako 30 dní alebo porušuje Čl. 5."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 14 Zmeny VOP"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže VOP meniť. Zmenu oznámi zverejnením na webe a e-mailom alebo v aplikácii aspoň 30 dní pred jej účinnosťou."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Ak Objednávateľ so zmenou nesúhlasí, môže zmluvu o Balíku vypovedať do 10 dní od oznámenia zmeny, a to ku dňu účinnosti zmeny. Ak ju v tejto lehote nevypovie, platí, že so zmenou súhlasí. Na Jednorazové overenie sa vzťahujú VOP účinné v čase objednávky."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 15 Záverečné ustanovenia"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Vzťahy neupravené VOP a zmluvou sa riadia právnym poriadkom Slovenskej republiky, najmä Obchodným zákonníkom."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Spory budú rozhodovať súdy Slovenskej republiky; miestne príslušným je súd podľa sídla Poskytovateľa, ak to právne predpisy pripúšťajú."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Písomná forma je zachovaná aj pri komunikácii e-mailom a v aplikácii."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Ak je niektoré ustanovenie neplatné alebo neúčinné, ostatné ustanovenia zostávajú v platnosti a strany ho nahradia ustanovením, ktoré sa mu svojím účelom najviac približuje."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/ochrana-osobnych-udajov": {
+  "title": "Zásady ochrany osobných údajov",
+  "subtitle": "Zásady ochrany osobných údajov – Obozretne (účinné od [dátum zverejnenia])",
+  "blocks": [
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "1. Kto spracúva vaše údaje"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Prevádzkovateľom je [údaje doplníme] (ďalej len ako „Prevádzkovateľ“ alebo „my“). Kontakt vo veciach osobných údajov: "
+       },
+       {
+        "b": true,
+        "t": "info@obozretne.sk"
+       },
+       {
+        "t": ", alebo písomne na adresu sídla. Zodpovednú osobu sme nevymenovali, pretože to naša činnosť nevyžaduje (čl. 37 GDPR); [ak sa vymenuje: kontakt na zodpovednú osobu]."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Tieto zásady vysvetľujú, ako spracúvame osobné údaje podľa nariadenia (EÚ) 2016/679 (GDPR) a zákona č. 18/2018 Z. z. o ochrane osobných údajov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Dve postavenia."
+       },
+       {
+        "t": " Pri prevádzke webu, účtov, objednávok, fakturácie a vlastných zoznamov sme "
+       },
+       {
+        "b": true,
+        "t": "prevádzkovateľom"
+       },
+       {
+        "t": ". Pri preverovaní, ktoré si objedná firma (náš zákazník), a pri AML záznamoch spracúvame údaje preverovaných osôb a klientov zákazníka "
+       },
+       {
+        "b": true,
+        "t": "v jeho mene ako sprostredkovateľ"
+       },
+       {
+        "t": "; prevádzkovateľom je vtedy zákazník. Žiadosti preverovaných osôb preto smerujte najmä na firmu, ktorá vás preverovala; ak ich dostaneme my, postúpime ich jej bez zbytočného odkladu."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "2. Koho údaje spracúvame a aké"
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Dotknuté osoby",
+      "Údaje",
+      "Odkiaľ ich máme"
+     ],
+     [
+      "Návštevníci webu",
+      "IP adresa, údaje o prehliadači a zariadení, čas prístupu",
+      "priamo z vášho zariadenia"
+     ],
+     [
+      "Objednávatelia a ich kontaktné osoby",
+      "meno, priezvisko, funkcia, e-mail, telefón, obchodné meno, IČO, fakturačné údaje, obsah objednávky a komunikácie",
+      "od vás"
+     ],
+     [
+      "Používatelia aplikácie",
+      "meno, e-mail, heslo (len ako odtlačok), rola, firma, záznamy o prihlásení a činnosti (audit)",
+      "od vás alebo od vášho zamestnávateľa"
+     ],
+     [
+      "Preverované osoby – štatutári, spoločníci, koneční užívatelia výhod, prokuristi a iné osoby spojené s preverovaným subjektom",
+      "meno, priezvisko, titul, funkcia, podiel, adresa, dátum narodenia (ak ho register zverejňuje), údaje o zhodách so sankčnými zoznamami a zoznamom politicky exponovaných osôb, verejné mediálne správy, údaje o dlhoch subjektu",
+      "z verejných registrov a zoznamov a od zákazníka, ktorý preverenie spustil"
+     ],
+     [
+      "Klienti zákazníka pri AML preverení a osoby konajúce v ich mene",
+      "identifikačné údaje (meno, dátum narodenia, adresa, štátna príslušnosť, doklad totožnosti a jeho kópia), údaje o vlastníckej štruktúre, politickej exponovanosti, pôvode prostriedkov, účele obchodu, hodnotenie rizika, prílohy",
+      "od zákazníka (z dokladov a vyhlásení klienta) a z verejných registrov"
+     ],
+     [
+      "Osoby na sankčných zoznamoch a politicky exponované osoby v našich zoznamoch",
+      "meno, aliasy, dátum narodenia, štátna príslušnosť, funkcia a obdobie jej výkonu, dôvod zaradenia",
+      "z úradných sankčných zoznamov EÚ, OSN, USA a Spojeného kráľovstva a z verejnej databázy Wikidata"
+     ]
+    ],
+    "header": true
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "3. Na aké účely, na akom právnom základe a ako dlho"
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Účel",
+      "Právny základ",
+      "Doba uchovávania"
+     ],
+     [
+      "Prevádzka a zabezpečenie webu",
+      "oprávnený záujem na bezpečnej prevádzke (čl. 6 ods. 1 písm. f)",
+      "technické záznamy najviac 90 dní"
+     ],
+     [
+      "Vybavenie objednávky a predzmluvná komunikácia",
+      "plnenie zmluvy a opatrenia pred jej uzavretím (čl. 6 ods. 1 písm. b)",
+      "1 rok od objednávky, ak zmluva nevznikne"
+     ],
+     [
+      "Poskytovanie služby, správa účtov a používateľov, zákaznícka podpora",
+      "plnenie zmluvy (čl. 6 ods. 1 písm. b); pri kontaktných osobách zákazníka oprávnený záujem (písm. f)",
+      "počas trvania zmluvy a 4 roky po jej skončení (premlčacia doba podľa § 397 Obchodného zákonníka)"
+     ],
+     [
+      "Fakturácia a účtovníctvo",
+      "zákonná povinnosť (čl. 6 ods. 1 písm. c) – zákon o účtovníctve, zákon o DPH",
+      "10 rokov od konca roka, ktorého sa doklad týka"
+     ],
+     [
+      "Audit činnosti v aplikácii (kto, kedy a čo preveril alebo otvoril)",
+      "oprávnený záujem na bezpečnosti a preukázateľnosti (čl. 6 ods. 1 písm. f)",
+      "5 rokov"
+     ],
+     [
+      "Zostavenie a aktualizácia vlastných zoznamov sankcionovaných a politicky exponovaných osôb",
+      "oprávnený záujem nás a našich zákazníkov na plnení povinností pri predchádzaní praniu špinavých peňazí a dodržiavaní sankcií (čl. 6 ods. 1 písm. f); pri údajoch, z ktorých môže vyplývať politický názor, čl. 9 ods. 2 písm. e) a g) GDPR",
+      "po dobu zaradenia osoby do zdroja; politicky exponované osoby ešte 13 mesiacov po skončení funkcie"
+     ],
+     [
+      "Ochrana a uplatnenie právnych nárokov",
+      "oprávnený záujem (čl. 6 ods. 1 písm. f)",
+      "počas plynutia premlčacej doby a konania"
+     ],
+     [
+      "Preverenia a AML záznamy pre zákazníka",
+      "spracúvame ako sprostredkovateľ na pokyn zákazníka; právny základ určuje zákazník (najmä čl. 6 ods. 1 písm. c) v spojení so zákonom č. 297/2008 Z. z. a č. 289/2016 Z. z., alebo písm. f) – preverenie obchodného partnera)",
+      "podľa pokynu zákazníka; predvolene 5 rokov od vyhotovenia, pri AML záznamoch 5 rokov od skončenia obchodného vzťahu zákazníka s klientom (§ 19 zákona č. 297/2008 Z. z.)"
+     ],
+     [
+      "Záloha posledného výsledku registra (pri výpadku registra)",
+      "sprostredkovateľ na pokyn zákazníka",
+      "40 dní"
+     ]
+    ],
+    "header": true
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "t": "Oprávnený záujem sme posúdili v teste proporcionality. Na požiadanie vám poskytneme informácie o jeho výsledku."
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "4. Údaje o trestných činoch a osobitné kategórie údajov"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Mediálne správy a sankčné zoznamy môžu obsahovať informácie o trestnej činnosti. Takéto údaje spracúvame len v rozsahu, ktorý povinným osobám ukladá alebo umožňuje zákon č. 297/2008 Z. z. a zákon č. 289/2016 Z. z. (čl. 10 GDPR), a len na pokyn zákazníka, ktorý je povinnou osobou alebo má oprávnený záujem na preverení obchodného partnera."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Údaje o výkone verejnej funkcie (politicky exponované osoby) môžu nepriamo odhaľovať politický názor. Spracúvame ich len z verejne prístupných zdrojov a len na účely predchádzania legalizácii príjmov z trestnej činnosti."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Iné osobitné kategórie údajov (zdravie, biometria, náboženstvo …) zámerne nespracúvame. Zákazník do aplikácie nesmie vkladať doklady s takými údajmi nad rámec zákona."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "5. Automatizované hodnotenie"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Aplikácia vypočíta skóre obchodného partnera a návrh hodnotenia rizika klienta podľa vopred určených pravidiel (napr. dlhy, zánik, zhoda so sankčným zoznamom)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Nejde o automatizované rozhodovanie podľa čl. 22 GDPR: výsledok je podklad a o uzavretí obchodu, rozsahu starostlivosti alebo odmietnutí klienta rozhoduje vždy človek u zákazníka. Ak sa domnievate, že vás hodnotenie poškodilo, obráťte sa na firmu, ktorá vás preverovala, alebo na nás."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "6. Komu údaje poskytujeme"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Údaje sprístupňujeme len v nevyhnutnom rozsahu týmto príjemcom (sprostredkovateľom alebo samostatným prevádzkovateľom):"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Príjemca",
+      "Účel",
+      "Miesto spracúvania"
+     ],
+     [
+      "Vercel Inc.",
+      "hosting aplikácie a webu, úložisko príloh (Vercel Blob)",
+      "funkcie aplikácie: Frankfurt, Nemecko (EÚ); úložisko príloh [región doplniť]; spoločnosť sídli v USA"
+     ],
+     [
+      "Upstash, Inc.",
+      "databáza aplikácie (Redis)",
+      "[región databázy – doplniť]"
+     ],
+     [
+      "FirmAPI.sk – Version Two s. r. o., IČO 51 636 549, Zámocká 6619/3, Bratislava",
+      "licencované údaje o dlžníkoch a firmách; odovzdáva sa len IČO",
+      "Slovensko"
+     ],
+     [
+      "dilisense GmbH",
+      "záložné preverenie mien v sankčných zoznamoch pri výpadku zoznamu EÚ",
+      "Švajčiarsko (krajina s rozhodnutím Komisie o primeranej ochrane)"
+     ],
+     [
+      "poskytovateľ proxy [názov]",
+      "sprostredkovanie dopytov do registrov, ktoré blokujú dátové centrá (justice.sk); dopyt obsahuje IČO alebo meno",
+      "Švajčiarsko (krajina s rozhodnutím Komisie o primeranej ochrane)"
+     ],
+     [
+      "Anthropic PBC / OpenAI (len ak zákazník spustí „Overiť cez AI“)",
+      "pomoc pri čítaní registra, ktorý nemá rozhranie; odovzdáva sa obsah verejnej stránky registra a IČO alebo meno",
+      "USA"
+     ],
+     [
+      "Google, Microsoft (vyhľadávanie správ)",
+      "vyhľadanie verejných mediálnych správ; odovzdáva sa meno a hľadaný výraz",
+      "EÚ / USA"
+     ],
+     [
+      "Stripe Payments Europe, Ltd. (po spustení platby kartou)",
+      "platby",
+      "EÚ / USA"
+     ],
+     [
+      "poskytovateľ e-mailu [doplniť]",
+      "potvrdenia, pripomienky a upozornenia",
+      "[doplniť]"
+     ],
+     [
+      "advokáti, audítori, daňoví poradcovia",
+      "ochrana nárokov, účtovníctvo",
+      "Slovensko"
+     ],
+     [
+      "orgány verejnej moci",
+      "ak to ukladá zákon (súdy, polícia, Finančná spravodajská jednotka, Úrad na ochranu osobných údajov)",
+      "Slovensko"
+     ]
+    ],
+    "header": true
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Údaje nepredávame a nepoužívame na marketing tretích strán."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "7. Prenos mimo EÚ"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Niektorí príjemcovia sídlia v USA. Prenos sa uskutočňuje na základe rozhodnutia Komisie o primeranosti (rámec EÚ – USA na ochranu údajov), ak je príjemca certifikovaný, inak na základe štandardných zmluvných doložiek (čl. 46 ods. 2 písm. c) GDPR) a doplnkových opatrení. Kópiu záruk vám poskytneme na požiadanie."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Údaje aplikácie a prílohy ukladáme v regióne EÚ, ak to poskytovateľ umožňuje."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "8. Zabezpečenie"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Spojenie je šifrované (HTTPS). Heslá ukladáme len ako odtlačky, prílohy v súkromnom úložisku bez verejných odkazov, prístup k údajom má len prihlásený používateľ firmy, ktorej údaje patria."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Každé preverenie, otvorenie prílohy a zmena nastavení sa zapisuje do auditu. Zapečatené protokoly a záznamy majú odtlačok SHA-256, ktorý odhalí dodatočnú zmenu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Bezpečnostný incident, ktorý predstavuje riziko pre vaše práva, oznámime Úradu na ochranu osobných údajov do 72 hodín a pri vysokom riziku aj vám; zákazníkovi ako prevádzkovateľovi ho oznámime bez zbytočného odkladu."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "9. Vaše práva"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Máte právo na prístup k údajom, opravu, vymazanie, obmedzenie spracúvania, prenosnosť a právo namietať proti spracúvaniu na základe oprávneného záujmu (čl. 15 – 21 GDPR)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Právo na vymazanie a námietka sú obmedzené, ak údaje musíme alebo zákazník musí uchovávať podľa zákona (napr. § 19 zákona č. 297/2008 Z. z.) alebo ich potrebujeme na ochranu právnych nárokov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri údajoch v našich zoznamoch sankcionovaných a politicky exponovaných osôb opravíme nesprávny údaj, ak je nesprávny v zdroji alebo pri jeho prevzatí; ak je nesprávny v úradnom zdroji, odporučíme vám obrátiť sa na jeho správcu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Na žiadosť odpovieme do jedného mesiaca, pri zložitých žiadostiach najviac do troch mesiacov s oznámením dôvodu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Máte právo podať sťažnosť Úradu na ochranu osobných údajov Slovenskej republiky, Hraničná 12, 820 07 Bratislava, dataprotection.gov.sk."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "10. Zmeny zásad"
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "t": "Zásady priebežne aktualizujeme. Podstatné zmeny oznámime na webe a zákazníkom e-mailom alebo v aplikácii vopred. Dátum účinnosti je uvedený na začiatku."
+     }
+    ]
+   }
+  ]
+ },
+ "/spracovanie-udajov": {
+  "title": "Zmluva o spracúvaní osobných údajov",
+  "subtitle": "Zmluva o spracúvaní osobných údajov podľa čl. 28 GDPR (súčasť zmluvy o poskytovaní služby Obozretne)",
+  "blocks": [
+   {
+    "t": "p",
+    "r": [
+     {
+      "b": true,
+      "t": "Prevádzkovateľ:"
+     },
+     {
+      "t": " Objednávateľ podľa VOP. "
+     },
+     {
+      "b": true,
+      "t": "Sprostredkovateľ:"
+     },
+     {
+      "t": " [údaje doplníme] (ďalej len ako „Sprostredkovateľ“)."
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 1 Predmet a doba spracúvania"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Sprostredkovateľ spracúva osobné údaje pre Prevádzkovateľa pri poskytovaní služby Obozretne: preverenie obchodných partnerov, AML preverenie klientov, vyhotovenie, pečatenie a uchovávanie protokolov a záznamov, uchovávanie príloh a ich sprístupňovanie Prevádzkovateľovi."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Spracúvanie trvá počas trvania zmluvy o službe a po jej skončení počas doby uchovávania podľa čl. 7."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 2 Povaha, účel, kategórie údajov a dotknutých osôb"
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Položka",
+      "Obsah"
+     ],
+     [
+      "Účel",
+      "preverenie obchodného partnera; plnenie povinností Prevádzkovateľa podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z.; preukázanie vykonaného preverenia"
+     ],
+     [
+      "Povaha",
+      "vyhľadanie vo verejných zdrojoch, porovnanie so zoznamami, automatizované vyhodnotenie, uloženie, pečatenie, sprístupnenie, vymazanie"
+     ],
+     [
+      "Dotknuté osoby",
+      "štatutári, spoločníci, koneční užívatelia výhod, prokuristi a iné osoby spojené s preverovaným subjektom; klienti Prevádzkovateľa a osoby konajúce v ich mene; osoby, v mene ktorých klient koná"
+     ],
+     [
+      "Kategórie údajov",
+      "identifikačné a kontaktné údaje, údaje o funkciách a podieloch, údaje z dokladu totožnosti a jeho kópia, údaje o politickej exponovanosti, zhody so sankčnými zoznamami, mediálne správy (môžu obsahovať údaje o trestnej činnosti, čl. 10 GDPR), údaje o pôvode prostriedkov a účele obchodu, hodnotenie rizika"
+     ]
+    ],
+    "header": true
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 3 Povinnosti Sprostredkovateľa"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Spracúva údaje len na zdokumentovaný pokyn Prevádzkovateľa. Pokynom je zmluva, VOP, táto zmluva a úkony Prevádzkovateľa v aplikácii (spustenie preverenia, uloženie záznamu, nahranie prílohy). Ak by pokyn podľa jeho názoru porušoval predpisy, bez zbytočného odkladu na to upozorní."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zaviaže mlčanlivosťou osoby, ktoré majú k údajom prístup."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Prijme opatrenia podľa čl. 32 GDPR uvedené v čl. 6."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytne Prevádzkovateľovi súčinnosť pri vybavovaní žiadostí dotknutých osôb, pri posúdení vplyvu a predchádzajúcej konzultácii a pri riešení bezpečnostných incidentov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Porušenie ochrany osobných údajov oznámi Prevádzkovateľovi bez zbytočného odkladu, najneskôr do 48 hodín od zistenia, s informáciami podľa čl. 33 ods. 3 GDPR, ktoré má k dispozícii."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Sprístupní Prevádzkovateľovi informácie potrebné na preukázanie plnenia povinností a umožní audit vrátane kontroly na mieste raz ročne po ohlásení najmenej 30 dní vopred. Náklady auditu znáša Prevádzkovateľ, ak audit nezistí podstatné porušenie."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Údaje nepoužije na vlastné účely, s výnimkou anonymizovaných štatistík o používaní služby a dočasnej zálohy posledného výsledku registra slúžiacej výlučne na poskytovanie služby Prevádzkovateľovi."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 4 Povinnosti Prevádzkovateľa"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Prevádzkovateľ zodpovedá za to, že má na spracúvanie právny základ, že dotknutým osobám poskytol informácie podľa čl. 13 a 14 GDPR a že do aplikácie vkladá len údaje primerané účelu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Prevádzkovateľ vybavuje žiadosti dotknutých osôb; Sprostredkovateľ mu ich bez zbytočného odkladu postúpi."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Prevádzkovateľ nastavuje doby uchovávania svojich záznamov (najmä dátum skončenia obchodného vzťahu s klientom) a zodpovedá za ich správnosť."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 5 Ďalší sprostredkovatelia"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Prevádzkovateľ udeľuje všeobecné povolenie na zapojenie ďalších sprostredkovateľov. Aktuálny zoznam je v Zásadách ochrany osobných údajov (časť „Komu údaje poskytujeme“)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "O zámere zapojiť alebo vymeniť ďalšieho sprostredkovateľa informuje Sprostredkovateľ Prevádzkovateľa najmenej 30 dní vopred e-mailom alebo v aplikácii. Prevádzkovateľ môže do 15 dní z oprávnených dôvodov namietať; ak sa strany nedohodnú, Prevádzkovateľ môže zmluvu o službe vypovedať ku dňu zmeny."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Sprostredkovateľ uloží ďalšiemu sprostredkovateľovi rovnaké povinnosti ochrany údajov a zodpovedá za jeho plnenie."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 6 Technické a organizačné opatrenia"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Šifrovanie spojenia (TLS), hesla uložené len ako odtlačky, oddelenie údajov jednotlivých Prevádzkovateľov, prístup len prihláseným používateľom Prevádzkovateľa."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Prílohy v súkromnom úložisku bez verejných odkazov, sprístupnené len cez aplikáciu po overení oprávnenia, každé otvorenie zaznamenané v audite."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Odtlačok SHA-256 pri protokoloch, záznamoch a prílohách na odhalenie zmeny obsahu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Audit činnosti používateľov, záznam chýb zdrojov, obmedzenie počtu pokusov o prihlásenie."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pravidelné aktualizácie softvéru a závislostí, oddelené prostredie vývoja a prevádzky, prístup Sprostredkovateľa k produkčným údajom len v nevyhnutnom rozsahu."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 7 Doba uchovávania, vrátenie a vymazanie"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Protokoly a záznamy uchováva Sprostredkovateľ 5 rokov od ich vyhotovenia; AML záznamy s označeným skončením obchodného vzťahu 5 rokov od tohto dňa, ak Prevádzkovateľ neurčí dlhšiu zákonnú lehotu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Po skončení zmluvy Sprostredkovateľ na žiadosť podanú do 60 dní sprístupní Prevádzkovateľovi export jeho údajov. Údaje potom uchováva len počas doby podľa ods. 1, ak to Prevádzkovateľ vyžaduje na splnenie svojej zákonnej povinnosti; inak ich vymaže do 90 dní od skončenia zmluvy."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Vymazanie zo záloh prebieha v rámci ich bežnej rotácie."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 8 Prenos do tretích krajín"
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "r": [
+     {
+      "t": "Údaje sa môžu prenášať mimo EHP len k ďalším sprostredkovateľom uvedeným v zozname a len na základe záruk podľa kapitoly V GDPR."
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 9 Zodpovednosť a záverečné ustanovenia"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Zodpovednosť sa riadi čl. 82 GDPR a VOP (čl. 9 VOP sa použije aj na túto zmluvu, s výnimkou prípadov, keď to vylučujú právne predpisy)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Táto zmluva je neoddeliteľnou súčasťou zmluvy o službe, nadobúda účinnosť jej uzavretím a končí vymazaním údajov podľa čl. 7."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "V prípade rozporu má v otázkach ochrany osobných údajov prednosť táto zmluva pred VOP."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/cookies": {
+  "title": "Zásady používania cookies",
+  "subtitle": "Zásady používania cookies a podobných technológií – obozretne.sk (účinné od [dátum zverejnenia])",
+  "blocks": [
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Web a aplikácia Obozretne používajú "
+       },
+       {
+        "b": true,
+        "t": "len nevyhnutné"
+       },
+       {
+        "t": " cookies a úložisko prehliadača. Bez nich by nefungovalo prihlásenie a nastavenia aplikácie. Podľa § 109 ods. 8 zákona č. 452/2021 Z. z. o elektronických komunikáciách na ne nepotrebujeme váš súhlas."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Nepoužívame analytické ani reklamné cookies a nesledujeme vás naprieč webmi. Písma sa načítavajú z nášho servera, nie z Google Fonts."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Používané položky:"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "table",
+    "rows": [
+     [
+      "Názov",
+      "Druh",
+      "Účel",
+      "Platnosť"
+     ],
+     [
+      "oi_session",
+      "cookie (HttpOnly, Secure, SameSite)",
+      "prihlásenie do klientskej sekcie",
+      "12 hodín alebo do odhlásenia"
+     ],
+     [
+      "oi_org",
+      "úložisko prehliadača",
+      "firma zvolená správcom platformy",
+      "do vymazania v prehliadači"
+     ],
+     [
+      "author",
+      "úložisko prehliadača",
+      "meno povereného zamestnanca predvyplnené do protokolu",
+      "do vymazania v prehliadači"
+     ],
+     [
+      "recent",
+      "úložisko prehliadača",
+      "naposledy preverované IČO pre rýchly výber",
+      "do vymazania v prehliadači"
+     ]
+    ],
+    "header": true
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Cookies a úložisko môžete kedykoľvek vymazať v nastaveniach prehliadača. Po vymazaní sa budete musieť znova prihlásiť."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Ak v budúcnosti začneme používať analytické alebo marketingové nástroje, požiadame vás vopred o súhlas cez lištu s možnosťou odmietnutia a tieto zásady aktualizujeme."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Viac o spracúvaní osobných údajov nájdete v Zásadách ochrany osobných údajov."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/pravne-upozornenie": {
+  "title": "Právne upozornenie",
+  "subtitle": "Právne upozornenie k výstupom služby Obozretne",
+  "blocks": [
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Povaha výstupov."
+       },
+       {
+        "t": " Protokoly, skóre, hodnotenie (napr. „Bez rizikových zistení“), hodnotenie rizika a zhrnutia sú automatizovaným súhrnom záznamov z verejných registrov a zoznamov k času preverenia. Majú informatívny a podporný charakter. Nie sú právnou službou, právnym stanoviskom, daňovým ani účtovným poradenstvom, úverovým hodnotením ani záväzným posudkom o subjekte. Prevádzkovateľ za používateľa nerozhoduje: či s partnerom spolupracovať, rozhoduje výlučne používateľ, bez ohľadu na výsledok overenia."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Zdroje."
+       },
+       {
+        "t": " Údaje preberáme z registrov a zoznamov, ktoré spravujú orgány verejnej moci a iné subjekty. Nemeníme ich a neručíme za ich úplnosť, správnosť ani aktuálnosť. Register môže skutočnosť zapísať s oneskorením alebo vôbec. Ak register pri preverení neodpovie, protokol môže obsahovať zálohu – vždy označenú dátumom a zdrojom."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "„Bez záznamu“"
+       },
+       {
+        "t": " znamená len to, že použitý spôsob vyhľadávania v danom zdroji a čase nenašiel záznam. Nepotvrdzuje, že subjekt nemá dlhy, nie je v konkurze alebo nie je spojený s rizikom. Rozsah a obmedzenia každého zdroja sú uvedené v protokole."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Zhody mien."
+       },
+       {
+        "t": " Zhoda so sankčným zoznamom, zoznamom politicky exponovaných osôb alebo mediálnou správou môže byť menovec. O tom, či ide o tú istú osobu, rozhoduje používateľ po porovnaní ďalších údajov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Rozhodnutie."
+       },
+       {
+        "t": " O uzavretí obchodu, rozsahu starostlivosti vo vzťahu ku klientovi a o hlásení neobvyklej obchodnej operácie rozhoduje vždy používateľ. Za splnenie povinností podľa zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti zodpovedá povinná osoba."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Pečať protokolu"
+       },
+       {
+        "t": " potvrdzuje, že protokol s daným obsahom vznikol v aplikácii v uvedenom čase a odvtedy sa nezmenil. Nepotvrdzuje pravdivosť údajov zo zdrojov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Odborná záštita"
+       },
+       {
+        "t": " advokátskych kancelárií URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o. sa týka metodiky preverenia. Používaním služby nevzniká vzťah advokát – klient a kancelárie nezodpovedajú za konkrétny výstup."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Právne a zákonné odkazy"
+       },
+       {
+        "t": " na webe a v aplikácii zodpovedajú stavu k dátumu ich zverejnenia. Pred rozhodnutím odporúčame overiť aktuálne znenie predpisu."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zodpovednosť prevádzkovateľa upravujú Všeobecné obchodné podmienky."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

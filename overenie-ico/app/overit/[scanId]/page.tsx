@@ -15,7 +15,7 @@ export default async function VerifyEntry({ params, searchParams }: { params: Pr
   return (
     <div className="n-site">
       <SiteHeader />
-      <section className="n-sec last" style={{ paddingTop: 64 }}>
+      <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-article">
             <span className="n-eyebrow">Overenie protokolu</span>

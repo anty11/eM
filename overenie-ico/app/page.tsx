@@ -21,14 +21,14 @@ export default function Home() {
       <section className="n-hero">
         <div className="n-wrap">
           <Kicker left="Preverenie partnera a AML · pripravené na AMLR 2027" right={<ListsUpdated />} />
-          <h1 className="n-h1">
-            Pred podpisom<br />overte{" "}
-            <span className="n-rot n-acc" aria-label={WORDS.join(" ")}>
-              <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
-            </span>
-          </h1>
           <div className="n-hero-grid">
             <div className="n-hero-left">
+              <h1 className="n-h1">
+                Pred podpisom<br />overte{" "}
+                <span className="n-rot n-acc" aria-label={WORDS.join(" ")}>
+                  <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
+                </span>
+              </h1>
               <p>Jedno zadanie IČO alebo mena. Sedemnásť registrov, sankčné zoznamy, PEP a médiá. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
               <form className="n-search" action="/objednavka" method="get">
                 <input type="hidden" name="plan" value="jednorazove" />
@@ -44,7 +44,7 @@ export default function Home() {
               </ul>
               <div className="n-endorse">
                 <span className="n-eyebrow">Odborná záštita</span>
-                <p>Metodiku preverenia a AML postupy pripravujú advokátske kancelárie <b>{FIRMS.urban.legal}</b> a <b>{FIRMS.lexnera.legal}</b></p>
+                <p>Metodiku preverenia a AML postupy pripravujú v spolupráci advokátske kancelárie <b>{FIRMS.urban.legal}</b> a <b>{FIRMS.lexnera.legal}</b></p>
               </div>
             </div>
             <ProtocolPreview />
@@ -53,8 +53,8 @@ export default function Home() {
       </section>
 
       <section className="n-dark">
-        <div className="n-wrap" style={{ padding: "88px 32px" }}>
-          <h2 className="n-h2" style={{ fontSize: "clamp(48px, 6.6vw, 104px)", marginBottom: 56 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
+        <div className="n-wrap" style={{ padding: "64px 32px" }}>
+          <h2 className="n-h2" style={{ fontSize: "clamp(40px, 5vw, 76px)", marginBottom: 40 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
           <div className="n-cols3">
             <div><span className="no">01</span><h3>Partner</h3><p>Dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
             <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti.</p></div>
@@ -74,7 +74,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 72 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-split">
             <div>
@@ -104,7 +104,7 @@ export default function Home() {
           <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
           <div className="n-strip">
-            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Základný alebo rozšírený balík – cenu dohodneme podľa rozsahu.</b></div>
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Základný alebo rozšírený balík vrátane AML – cena na vyžiadanie.</b></div>
             <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
           </div>
         </div>

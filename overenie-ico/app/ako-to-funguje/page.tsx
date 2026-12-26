@@ -23,14 +23,14 @@ export default function HowPage() {
       <SiteHeader active="how" />
       <PageHero eyebrow="Ako to funguje" title="Overenie vykoná vaša firma sama." accent="Za pol minúty."
         lead="Nie je potrebný externý poradca – overenie vykonajú vaši poverení zamestnanci priamo v klientskej sekcii. Každé preverenie je zaznamenané: kto, kedy a s akým výsledkom." />
-      <section style={{ paddingTop: 72 }}>
+      <section style={{ paddingTop: 44 }}>
         <div className="n-wrap n-steps">
           {STEPS.map((s, i) => (
             <div key={s.title}><span className="num">{i + 1}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></div>
           ))}
         </div>
       </section>
-      <section className="n-sec last" style={{ paddingTop: 72 }}>
+      <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <SecHead title="Čo ešte" accent="dostanete." />
           <div className="n-cards">

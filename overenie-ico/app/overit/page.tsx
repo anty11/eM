@@ -24,9 +24,11 @@ export default async function VerifyIndex({ searchParams }: { searchParams: Prom
   return (
     <div className="n-site">
       <SiteHeader />
-      <section className="n-sec last" style={{ paddingTop: 64 }}>
+      <section className="n-sec last" style={{ paddingTop: 40 }}>
         <div className="n-wrap">
-          <div className="n-article">
+          <div className="n-article n-verify">
+            <div className="n-verify-grid">
+            <div>
             <span className="n-eyebrow">Overenie protokolu</span>
             <h1>Overte pravosť protokolu o preverení</h1>
             <p className="n-lead" style={{ marginTop: 14 }}>
@@ -34,7 +36,8 @@ export default async function VerifyIndex({ searchParams }: { searchParams: Prom
               Tu si ktokoľvek – správca dane, audítor či obchodný partner – overí, že protokol s daným číslom v systéme vznikol, kedy prebehlo preverenie,
               kedy bol zapečatený a že jeho obsah nebol odvtedy zmenený.
             </p>
-            <form className="n-formcard" style={{ marginTop: 24 }} method="get">
+            </div>
+            <form className="n-formcard" method="get">
               <div className="n-row">
                 <label>
                   Číslo protokolu
@@ -52,6 +55,7 @@ export default async function VerifyIndex({ searchParams }: { searchParams: Prom
               </p>
               <div className="n-actions"><button className="n-btn">Overiť protokol</button></div>
             </form>
+            </div>
             <h2 style={{ marginTop: 40 }}>Čo overenie ukáže</h2>
             <ul>
               <li><b>Čas preverenia</b> – kedy poverený zamestnanec partnera v registroch preveril (čas servera, nie čas z počítača používateľa).</li>
