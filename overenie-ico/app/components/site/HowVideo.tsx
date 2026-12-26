@@ -27,6 +27,7 @@ export function HowVideo() {
         <div className="n-video">
           <video
             src={FILE}
+            poster={FILE.replace(".mp4", ".jpg")}
             autoPlay
             muted
             loop
