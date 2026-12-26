@@ -944,3 +944,26 @@ textarea { width: 100%; min-height: 80px; }
 .doc-upload { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .file-list { display: inline-flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
 .aml-docs li > .aml-doc-files { grid-row: 3; grid-column: 1 / -1; }
+
+/* tlač: kratšie položky, ktoré sa nepodarilo overiť automaticky (protokol na 2 strany aj pri výpadkoch registrov) */
+@media print {
+  .check.st-error .sum, .check.st-manual .sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .check.st-error .search-log, .check.st-manual .search-log { display: none; }
+  .ind-print p { margin: 0; font-size: 8px; line-height: 1.35; }
+}
+@media print {
+  .print-hide { display: none !important; }
+  .print-empty-line { font-size: 8px; margin: 6px 0; }
+  .check.bk .sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .check.bk .search-log { display: none; }
+  .refs { font-size: 7px; }
+  .refs .url { word-break: break-all; }
+  .refs li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media print {
+  .card.news ul { display: block; padding: 0; margin: 2px 0 0; }
+  .card.news li { display: inline; font-size: 8px; }
+  .card.news li + li::before { content: " · "; }
+  .card.news li .pill { display: none; }
+  .refs ol { columns: 3; column-gap: 12px; }
+}

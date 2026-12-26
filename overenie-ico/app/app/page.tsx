@@ -180,6 +180,18 @@ export default function Page() {
   // zobudenie servera hneď po otvorení (studený štart) – preverenie potom nečaká na načítanie zoznamov
   const warmer = useWarm("/api/check?warm=1", Boolean(me) && !(me?.role === "admin" && !selectedOrg()));
 
+  const contactEmptyNow = () => {
+    const cs = (contactSnap || {}) as Record<string, any>;
+    return !cs.active && !cs.personName && !cs.phone && !cs.email && !cs.note;
+  };
+  const printHideIf = (empty: boolean) => (empty ? "print-hide" : "");
+  const shortBackup = (t: string) => {
+    const a = t.indexOf("Posledný úspešný výsledok: ");
+    if (a >= 0) return t.slice(a + "Posledný úspešný výsledok: ".length);
+    const b = t.indexOf("nebola k dispozícii.");
+    return b >= 0 ? t.slice(b + "nebola k dispozícii.".length).trim() : t;
+  };
+
   async function run(value = ico, fresh = false) {
     const v = value.replace(/\s/g, "");
     if (!/^\d{6,8}$/.test(v)) {
@@ -913,7 +925,7 @@ export default function Page() {
               <section className="cat" key={cat}>
                 <h3>{CATEGORIES[cat]} <span className="cat-count">{items.length}</span></h3>
                 {items.map((c) => (
-                  <article className={`check st-${c.status}`} key={c.id}>
+                  <article className={`check st-${c.status}${c.backup ? " bk" : ""}`} key={c.id}>
                     <div className="head">
                       <div className="name">
                         {c.name}
@@ -922,10 +934,18 @@ export default function Page() {
                       <div className="src">{c.source} · {c.backup ? <b className="bk-tag">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b> : c.ai && c.status !== "manual" ? "AI vyhľadávanie" : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
                     </div>
                     <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
-                    <div className="sum">{c.summary}</div>
+                    {c.backup ? (
+                      <>
+                        <div className="sum no-print">{c.summary}</div>
+                        {/* tlač: bez dlhého dôvodu výpadku – zdroj a dátum zálohy sú v riadku nad tým */}
+                        <div className="sum print-only">{shortBackup(c.summary)}</div>
+                      </>
+                    ) : (
+                      <div className="sum">{c.summary}</div>
+                    )}
                     <SearchLogView search={c.search} />
                     {c.id === "persons" && <PersonsTable persons={(c.data as any)?.persons} />}
-                    {c.status === "manual" && (c.data as any)?.autoNote && <div className="src">Automatický pokus: {String((c.data as any).autoNote)}</div>}
+                    {c.status === "manual" && (c.data as any)?.autoNote && <div className="src no-print">Automatický pokus: {String((c.data as any).autoNote)}</div>}
                     {Array.isArray((c.data as any)?.steps) && (c.data as any).steps.length > 0 && !c.ai && (
                       <details className="ai-trace">
                         <summary>Postup overenia v registri</summary>
@@ -933,7 +953,7 @@ export default function Page() {
                       </details>
                     )}
                     {c.findings.filter((f) => f.severity !== "info" || f.text).length > 0 && (
-                      <ul>{c.findings.map((f, i) => <li key={i} className={`f-${f.severity}`}>{f.text}</li>)}</ul>
+                      <ul>{c.findings.map((f, i) => <li key={i} className={`f-${f.severity}${/overenie zlyhalo – potrebné manuálne overenie|údaj zo zálohy k|údaj z platenej databázy/.test(f.text) ? " no-print" : ""}`}>{f.text}</li>)}</ul>
                     )}
                     {c.findings.filter((f) => f.ask).map((f, i) => (
                       <div key={`ask-${i}`} className="ask-box no-print">
@@ -1018,18 +1038,28 @@ export default function Page() {
             )}
 
             {/* Komunikácia a obchod až po výsledkoch z registrov – poverený zamestnanec ich vypĺňa, keď už vidí, s kým má do činenia */}
-            <ContactCard ico={report.ico} profile={p} meEmail={me?.email} onChange={setContactSnap} />
+            {(() => {
+              // tlač: prázdne časti (kontakt, obchod, poznámka) nahradí jedna veta – protokol ostane kratší
+              const cs = (contactSnap || {}) as Record<string, any>;
+              const contactEmpty = !cs.active && !cs.personName && !cs.phone && !cs.email && !cs.note;
+              const dealEmpty = !deal.subject.trim() && !deal.iban.trim() && !deal.value.trim();
+              const noteEmpty = !note.trim();
+              return contactEmpty && dealEmpty && noteEmpty ? (
+                <p className="print-only print-empty-line">Komunikácia s partnerom, údaje o obchode{!Object.values(deal.indicators || {}).some(Boolean) ? ", indikátory rizikovosti obchodu" : ""} ani poznámky povereného zamestnanca neboli zaznamenané.</p>
+              ) : null;
+            })()}
+            <div className={printHideIf(contactEmptyNow())}><ContactCard ico={report.ico} profile={p} meEmail={me?.email} onChange={setContactSnap} /></div>
 
-            <DealCard ico={report.ico} profile={p} deal={deal} onChange={setDeal} bank={bank} onBank={setBank} />
+            <div className={printHideIf(!deal.subject.trim() && !deal.iban.trim() && !deal.value.trim())}><DealCard ico={report.ico} profile={p} deal={deal} onChange={setDeal} bank={bank} onBank={setBank} /></div>
 
-            <section className="card">
+            <section className={`card${printHideIf(!note.trim()) ? " print-hide" : ""}`}>
               <h2>{lawyer ? "Záver a poznámky povereného zamestnanca" : "Poznámky"}</h2>
               <textarea className="no-print" placeholder={lawyer ? "Doplňujúce zistenia, odporúčania pre klienta…" : "Vaše poznámky k partnerovi (vytlačia sa do protokolu)…"} value={note} onChange={(e) => setNote(e.target.value)} />
               <div className="print-only note-print">{note.trim() || "–"}</div>
             </section>
 
             {/* indikátory rizikovosti obchodu – úplne na záver, pred uložením protokolu */}
-            <IndicatorsCard deal={deal} onChange={setDeal} />
+            <div className={printHideIf(!Object.values(deal.indicators || {}).some(Boolean))}><IndicatorsCard deal={deal} onChange={setDeal} /></div>
 
             <section className="card" id="ulozit-protokol">
               <div className="toolbar">

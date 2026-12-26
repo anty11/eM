@@ -21,7 +21,17 @@ export default function IndicatorsCard({ deal, onChange }: { deal: DealInput; on
         závažné indikátory (označené) znamenajú verdikt „Neodporúčame“. Posúdených {answered} z {INDICATORS.length}
         {found.length ? `, potvrdených ${found.length} (vplyv na skóre −${impact} b.)` : ""}.
       </p>
-      <ul className="indicators">
+      {/* tlač: jeden riadok na indikátor (bez nápovedy), pri žiadnom posúdení jedna veta – protokol ostane na 2 stranách */}
+      <div className="print-only ind-print">
+        {answered === 0 ? (
+          <p>Indikátory rizikovosti obchodu poverený zamestnanec neposúdil.</p>
+        ) : (
+          <p>
+            {INDICATORS.map((i) => `${i.no}. ${i.title}: ${deal.indicators[i.id] === "found" ? `POTVRDENÉ (−${i.penalty} b.)` : deal.indicators[i.id] === "none" ? "bez indikácie" : "neposúdené"}`).join(" · ")}
+          </p>
+        )}
+      </div>
+      <ul className="indicators no-print">
         {INDICATORS.map((i) => {
           const a = deal.indicators[i.id];
           return (

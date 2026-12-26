@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.18.4** – kratší PDF protokol pri výpadkoch registrov: položky „Overiť manuálne“ a zálohy bez záznamu vyhľadávania a s
+  orezaným súhrnom (pri zálohe bez dlhého dôvodu výpadku – zdroj a dátum sú v hlavičke položky), bez opakovanej poznámky „overenie
+  zlyhalo“; prázdny kontakt, obchod, indikátory a poznámka = jedna veta; indikátory v tlači v jednom riadku; mediálne výstupy v jednom
+  odseku; odkazy na zdroje v troch stĺpcoch. Okraje 2 cm ostávajú.
 - **v2.18.3** – test proxy v Administrácii overí aj, či je port proxy otvorený (TCP do 5 s), „Request was cancelled“ preloží na
   „proxy neodpovedala do 15 s“ a podľa výsledku poradí: proxy nebeží / zlá adresa, alebo beží, ale neprepúšťa požiadavky
   (meno a heslo, overovanie cez IP, predplatné).
