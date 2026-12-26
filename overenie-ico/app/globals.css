@@ -974,3 +974,8 @@ textarea { width: 100%; min-height: 80px; }
 .acting .src-note { color: var(--muted); font-size: 0.9em; }
 .acting .hint { margin-top: 4px; }
 @media print { .acting .hint { font-size: 7.5px; margin-top: 1px; } }
+/* AML: verejné overenie záznamu (QR + kód) */
+.aml-verify { display: flex; gap: 12px; align-items: center; }
+.aml-verify .seal-qr { flex: none; display: inline-block; }
+.aml-verify .seal-qr svg { width: 100%; height: 100%; }
+@media print { .aml-verify { gap: 8px; } }

@@ -6,7 +6,7 @@ import { evaluateRisk, highRiskCountry, type AmlAnswers } from "../lib/aml/risk"
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
 import { sealProtocol } from "../lib/seal";
 import { missingDocs, requiredDocs } from "../lib/aml/docs";
-import { approveRecord, endRecord, refreshDocsMissing, scopeKind } from "../lib/aml/record";
+import { approveRecord, endRecord, refreshDocsMissing, scopeKind, verifyAmlPublic } from "../lib/aml/record";
 import { addExtra, filesEnabled, readFile, setFileStore, uploadFile } from "../lib/aml/files";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
@@ -112,8 +112,19 @@ async function main() {
   const g = (await getRecord("org1", r3.id))!;
   assert.equal(g.intact, true);
   assert.equal(g.hash.length, 64);
-  await kv().set(`aml:rec:org1:${r3.id}`, { ...g, author: "Iný" });
+  // verejné overenie: kód z tlače, bez výsledkov a rizika; zlý kód = nič
+  assert.match(g.verifyCode || "", /^[A-Z2-9]{10}$/);
+  const pv = (await verifyAmlPublic(r3.id, g.verifyCode!.toLowerCase()))!;
+  assert.equal(pv.intact, true);
+  assert.equal(pv.hash, g.hash);
+  assert.ok(!("risk" in pv) && !("summary" in pv) && !("answers" in pv), "verejne bez výsledkov a rizika");
+  assert.equal(await verifyAmlPublic(r3.id, "AAAAAAAAAA"), null);
+  assert.equal((await getRecord("org1", r3.id))!.verifyCode, g.verifyCode, "kód sa nemení");
+  const { intact: _i, ended: _e, approvalSigned: _a, extras: _x, verifyCode: _v, ...stored } = g;
+  void _i; void _e; void _a; void _x; void _v;
+  await kv().set(`aml:rec:org1:${r3.id}`, { ...stored, author: "Iný" });
   assert.equal((await getRecord("org1", r3.id))!.intact, false, "zmena obsahu sa prejaví");
+  assert.equal((await verifyAmlPublic(r3.id, g.verifyCode!))!.intact, false, "verejné overenie odhalí zmenu obsahu");
   assert.equal(await getRecord("org2", r3.id), null);
   await assert.rejects(saveRecord({ orgId: "org2", by: "x", author: "x", screenId: s3.id, answers: base }), /inej firme/);
   const list = await listRecords("org1");

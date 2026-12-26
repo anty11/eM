@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { kv } from "../auth/kv";
-import { canonical, getSealedDoc, sha256 } from "../seal";
+import { canonical, CODE_RE, getSealedDoc, newCode, normalizeCode, sha256 } from "../seal";
 import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
 import { ARES_OFFICE, aresCompany, aresProfile, isCzech } from "../sources/ares";
@@ -291,6 +291,7 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
   const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION, ...(partner ? { partner } : {}), docs, ...(previousId ? { previousId, version } : {}) };
   const rec: AmlRecord = { ...base, hash: recordDigest(base) };
   await kv().set(recKey(p.orgId, rec.id), rec);
+  await ensurePublic(rec);
   await kv().lpush(listKey(p.orgId), { id: rec.id, at: createdAt, name: sc.profile?.name || sc.input.name || "", ico: sc.profile?.ico, type: sc.input.type, level: risk.level, nextReview: risk.nextReview, by: p.author || p.by, docsMissing: docs.missing.length, ...(previousId ? { previousId, version } : {}), ...(partner ? { partner: { scanId: partner.scanId, seq: partner.seq, score: partner.score, verdict: partner.verdict } } : {}) }, 5000);
   return rec;
 }
@@ -314,12 +315,68 @@ function sanitizeExtra(a: Partial<AmlAnswers>): Partial<AmlAnswers> {
   return out;
 }
 
-export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean; ended?: RecordEnd | null; approvalSigned?: RecordApproval | null; extras?: (FileMeta & { docKey: string })[] }) | null> {
+export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean; ended?: RecordEnd | null; approvalSigned?: RecordApproval | null; extras?: (FileMeta & { docKey: string })[]; verifyCode?: string }) | null> {
   const r = await kv().get<AmlRecord>(recKey(orgId, id));
   if (!r) return null;
   const { hash, ...rest } = r;
-  const [ended, approvalSigned, extras] = await Promise.all([kv().get<RecordEnd>(endKey(orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(orgId, id)).catch(() => null), listExtra(orgId, id)]);
-  return { ...r, intact: recordDigest(rest) === hash, ended, approvalSigned, extras };
+  const [ended, approvalSigned, extras, pub] = await Promise.all([kv().get<RecordEnd>(endKey(orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(orgId, id)).catch(() => null), listExtra(orgId, id), ensurePublic(r).catch(() => null)]);
+  return { ...r, intact: recordDigest(rest) === hash, ended, approvalSigned, extras, verifyCode: pub?.code };
+}
+
+/**
+ * Verejné overenie záznamu AML (QR kód / adresa v tlačenom zázname): číslo záznamu + overovací kód (10 znakov) → kedy a ktorou
+ * firmou bol záznam vyhotovený, verzia, odtlačok a či obsah sedí. Bez výsledkov preverenia, úrovne rizika a osobných údajov –
+ * zverejnenie hodnotenia by mohlo klienta upozorniť (§ 18 zákona č. 297/2008 Z. z.). Index `aml:pub:{id}` mimo odtlačku záznamu;
+ * starším záznamom sa vytvorí pri prvom otvorení.
+ */
+export interface AmlPublic {
+  id: string;
+  orgId: string;
+  orgName?: string;
+  code: string;
+  hash: string;
+  createdAt: string;
+  version?: number;
+  previousId?: string;
+  clientType: "PO" | "FO";
+  /** len právnická osoba: obchodné meno a IČO (fyzická osoba sa neuvádza) */
+  client?: string;
+  partner?: { scanId: string; seq: number | string };
+}
+export const AML_ID_RE = /^AML-\d{8}-[0-9A-F]{8}$/;
+const pubKey = (id: string) => `aml:pub:${id}`;
+
+export async function ensurePublic(r: AmlRecord): Promise<AmlPublic> {
+  const old = await kv().get<AmlPublic>(pubKey(r.id)).catch(() => null);
+  if (old && old.orgId === r.orgId && old.hash === r.hash) return old;
+  const sc = r.screening;
+  const pub: AmlPublic = {
+    id: r.id,
+    orgId: r.orgId,
+    orgName: r.orgName,
+    code: old?.code || newCode(),
+    hash: r.hash,
+    createdAt: r.createdAt,
+    ...(r.version ? { version: r.version } : {}),
+    ...(r.previousId ? { previousId: r.previousId } : {}),
+    clientType: sc.input.type,
+    ...(sc.input.type === "PO" && sc.profile?.name ? { client: `${sc.profile.name}${sc.profile.ico ? `, IČO ${sc.profile.ico}` : ""}` } : {}),
+    ...(r.partner?.scanId ? { partner: { scanId: r.partner.scanId, seq: r.partner.seq } } : {}),
+  };
+  await kv().set(pubKey(r.id), pub);
+  return pub;
+}
+
+/** Overenie z verejnej stránky: null = číslo alebo kód nesedí (nič sa neprezradí). */
+export async function verifyAmlPublic(id: string, rawCode: string): Promise<(AmlPublic & { intact: boolean; ended?: string; approvedAt?: string }) | null> {
+  const code = normalizeCode(rawCode);
+  if (!AML_ID_RE.test(id) || !CODE_RE.test(code)) return null;
+  const pub = await kv().get<AmlPublic>(pubKey(id)).catch(() => null);
+  if (!pub || pub.code !== code) return null;
+  const [r, end, appr] = await Promise.all([kv().get<AmlRecord>(recKey(pub.orgId, id)), kv().get<RecordEnd>(endKey(pub.orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(pub.orgId, id)).catch(() => null)]);
+  if (!r) return null;
+  const { hash, ...rest } = r;
+  return { ...pub, intact: recordDigest(rest) === hash && hash === pub.hash, ended: end?.date, approvedAt: appr && appr.recordHash === hash ? appr.at : undefined };
 }
 
 /** Stav dokladov: len známe kľúče, platné stavy, krátka poznámka; nahraté súbory len overené (patria firme, sedí odtlačok). */

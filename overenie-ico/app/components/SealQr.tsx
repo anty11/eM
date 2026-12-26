@@ -6,17 +6,20 @@ import { DOMAIN } from "./site/SiteShell";
 
 /** Adresa overenia pravosti protokolu – číslo protokolu aj overovací kód (bez kódu overovacia stránka nič nezobrazí). */
 export const verifyUrl = (scanId: string, code: string) => `https://${DOMAIN}/overit/${encodeURIComponent(scanId)}/${encodeURIComponent(code)}`;
+/** Adresa verejného overenia záznamu AML (číslo záznamu + overovací kód). */
+export const amlVerifyUrl = (id: string, code: string) => `https://${DOMAIN}/overit/aml/${encodeURIComponent(id)}/${encodeURIComponent(code)}`;
 
 /** QR kód s adresou overenia protokolu – v tlačenom PDF pri pečati; kontrolór ho naskenuje telefónom. */
-export default function SealQr({ scanId, code, size = 72 }: { scanId: string; code: string; size?: number }) {
+export default function SealQr({ scanId, code, size = 72, url }: { scanId?: string; code?: string; size?: number; url?: string }) {
   const [svg, setSvg] = useState("");
+  const target = url || verifyUrl(scanId || "", code || "");
   useEffect(() => {
     let live = true;
-    QRCode.toString(verifyUrl(scanId, code), { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#1d1a2bff", light: "#ffffffff" } })
+    QRCode.toString(target, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#1d1a2bff", light: "#ffffffff" } })
       .then((s) => live && setSvg(s))
       .catch(() => live && setSvg(""));
     return () => { live = false; };
-  }, [scanId, code]);
+  }, [target]);
   if (!svg) return null;
-  return <span className="seal-qr" role="img" aria-label={`QR kód: ${verifyUrl(scanId, code)}`} style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <span className="seal-qr" role="img" aria-label={`QR kód: ${target}`} style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.21.0** – verejné overenie záznamu AML: pri uložení sa vytvorí overovací kód (index `aml:pub:{id}` mimo odtlačku; starším
+  záznamom pri prvom otvorení), v pätičke záznamu QR kód a adresa `obozretne.sk/overit/aml/{číslo}/{kód}`. Stránka ukáže len čas
+  vyhotovenia, firmu, verziu, súhlas štatutára, ukončenie vzťahu, odtlačok a či obsah sedí – bez výsledkov preverenia a rizika
+  (zákaz upozornenia klienta, § 18). Pri FO sa klient neuvádza.
 - **v2.20.1** – Diagnostika testuje obe adresy API RPO (`rpo` = api.statistics.sk, `rpo-new` = rpoapi.minv.sk) a surový dopyt RPO
   skúša najprv novú; AI zadanie pre RPO pozná obe adresy. Po 1. 1. 2027 skontrolovať v Diagnostike, že `rpo-new` odpovedá.
 - **v2.20.0** – „Kto za spoločnosť koná a podpisuje“ v identifikácii (spôsob konania z RPO, inak z výpisu ORSR; prokúra; pripomienka

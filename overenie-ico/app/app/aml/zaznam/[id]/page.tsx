@@ -8,7 +8,7 @@ import DocUpload, { FileList, useFilesEnabled } from "../../../../components/Doc
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FUNDS_LABEL, ID_METHOD_LABEL } from "@/lib/aml/risk";
 import { shortHash } from "@/lib/seal-shared";
 import SealedProtocolBody from "../../../../components/SealedProtocolBody";
-import SealQr from "../../../../components/SealQr";
+import SealQr, { amlVerifyUrl } from "../../../../components/SealQr";
 import { DOMAIN } from "../../../../components/site/SiteShell";
 import { LEVEL_LABEL } from "@/lib/scoring";
 
@@ -285,7 +285,13 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             Nenahrádza právne posúdenie; za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá povinná osoba. Záznam
             uchovávajte 5 rokov od skončenia zmluvného vzťahu (§ 19). Od 10. 7. 2027 sa starostlivosť riadi aj nariadením (EÚ) 2024/1624.
           </p>
-          <p className="aml-hash">Odtlačok SHA-256: <b>{shortHash(r.hash)}</b> · {r.intact ? "obsah nezmenený od vyhotovenia" : "POZOR: obsah nezodpovedá odtlačku"}</p>
+          <div className="aml-verify">
+            {r.verifyCode && <SealQr url={amlVerifyUrl(r.id, r.verifyCode)} size={64} />}
+            <p className="aml-hash">
+              Záznam č. <b>{r.id}</b> · odtlačok SHA-256: <b>{shortHash(r.hash)}</b> · {r.intact ? "obsah nezmenený od vyhotovenia" : "POZOR: obsah nezodpovedá odtlačku"}
+              {r.verifyCode && <><br />Overovací kód <b>{r.verifyCode}</b> · overenie: {DOMAIN}/overit/aml/{r.id}/{r.verifyCode} (stránka ukáže čas vyhotovenia, firmu a odtlačok, nie výsledky preverenia)</>}
+            </p>
+          </div>
           <p className="aml-sign">Podpis povereného zamestnanca: ______________________ &nbsp;&nbsp; Schválil (štatutárny orgán, pri zvýšenej starostlivosti): ______________________</p>
         </section>
       </main>
