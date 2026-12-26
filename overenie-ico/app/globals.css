@@ -941,3 +941,6 @@ textarea { width: 100%; min-height: 80px; }
 .aml-docs li > button { grid-row: 1; grid-column: 3; }
 .aml-docs li > .aml-doc-note { grid-row: 2; grid-column: 1 / -1; padding: 6px 8px; font: inherit; font-size: 13px; border: 1px solid #c9c6d3; }
 @media (max-width: 640px) { .aml-docs li > div, .aml-docs li > select, .aml-docs li > button { grid-row: auto; grid-column: 1; } }
+.doc-upload { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.file-list { display: inline-flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.aml-docs li > .aml-doc-files { grid-row: 3; grid-column: 1 / -1; }

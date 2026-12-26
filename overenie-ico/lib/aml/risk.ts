@@ -46,7 +46,7 @@ export interface AmlAnswers {
   /** starostlivosť nemožno vykonať v požadovanom rozsahu (§ 15) – obchodný vzťah nevznikne / skončí; posúdenie neobvyklej obchodnej operácie */
   refusal?: { reason: string; unusualAssessed?: boolean; unusualNote?: string };
   /** stav dokladov do spisu (`lib/aml/docs.ts`) */
-  docs?: Record<string, { status: "on_file" | "uploaded" | "missing" | "not_needed"; note?: string }>;
+  docs?: Record<string, { status: "on_file" | "uploaded" | "missing" | "not_needed"; note?: string; files?: { name: string; type: string; size: number; sha256: string; pathname: string; uploadedAt: string; by: string }[] }>;
 }
 
 export type ActingRole = "client" | "statutory" | "proxy" | "legal_rep";

@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.18.0** – prílohy AML: nahrávanie dokladov do súkromného úložiska Vercel Blob (`e-m-blob`, Private) priamo pri doklade
+  vo formulári aj dodatočne v uloženom zázname; každý súbor s odtlačkom SHA-256 (súčasť odtlačku záznamu), otvorenie len pre firmu,
+  ktorej patrí, so zápisom do auditu; PDF, obrázky, súbory s el. podpisom do 4 MB.
 - **v2.17.0** – AML záznam bez úložiska súborov:
   - Doklady do spisu podľa odpovedí (kópia dokladu, KEP, eID, plná moc, výpis, vyhlásenia, doklad o pôvode prostriedkov, súhlas …)
     so stavom v spise / chýba / netreba; „dokumentácia neúplná“ v zázname aj zozname. Nahrávanie súborov po zapojení úložiska.

@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
 import { DOC_STATUS_LABEL } from "@/lib/aml/docs";
+import DocUpload, { FileList, useFilesEnabled } from "../../../../components/DocUpload";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FUNDS_LABEL, ID_METHOD_LABEL } from "@/lib/aml/risk";
 import { shortHash } from "@/lib/seal-shared";
 import SealedProtocolBody from "../../../../components/SealedProtocolBody";
@@ -32,6 +33,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
   const [perr, setPerr] = useState("");
   const [endForm, setEndForm] = useState<{ open: boolean; date: string; reason: string }>({ open: false, date: new Date().toISOString().slice(0, 10), reason: "" });
   const [actErr, setActErr] = useState("");
+  const filesOn = useFilesEnabled();
   async function act(body: Record<string, unknown>) {
     setActErr("");
     const x = await fetch(withOrg(`/api/aml/records/${encodeURIComponent(id)}`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -59,6 +61,8 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
   const res = r.resolutions || {};
   const sm: Match[] = sc.sanctions?.data?.matches || [];
   const pm: Match[] = sc.pep?.data?.matches || [];
+  const extrasFor = (key: string) => ((r.extras || []) as any[]).filter((x) => x.docKey === key);
+  const missingNow: string[] = (r.docs?.required || []).filter((dc: any) => (r.docs?.missing || []).includes(dc.label) && !extrasFor(dc.key).length).map((dc: any) => dc.label);
   const pt = r.partner as undefined | { scanId: string; seq: number; code: string; hash: string; sealedAt: string; scannedAt: string; verdict: string; score: number };
   const resText = (k: string, strong?: boolean) => (strong ? "ZHODA" : res[k] === "cleared" ? "posúdené: iná osoba (menovec)" : res[k] === "confirmed" ? "POTVRDENÉ: tá istá osoba" : "neposúdené");
 
@@ -255,14 +259,19 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
 
         {r.docs?.required?.length > 0 && (
           <section className="card">
-            <h2>7. Doklady do spisu klienta {r.docs.missing.length ? <span className="pill s-warning">dokumentácia neúplná – chýba {r.docs.missing.length}</span> : <span className="pill s-ok">kompletné</span>}</h2>
+            <h2>7. Doklady do spisu klienta {missingNow.length ? <span className="pill s-warning">dokumentácia neúplná – chýba {missingNow.length}</span> : <span className="pill s-ok">kompletné</span>}</h2>
             <table className="mini"><tbody>
               {r.docs.required.map((dc: any) => {
                 const st = r.answers.docs?.[dc.key];
                 return (
                   <tr key={dc.key}>
                     <th>{dc.label}{dc.required ? "" : " (odporúčané)"}</th>
-                    <td>{st ? DOC_STATUS_LABEL[st.status as keyof typeof DOC_STATUS_LABEL] : "neoznačené"}{st?.note ? ` – ${st.note}` : ""}{dc.generated === "vypis" ? " · vytvorí aplikácia (Výpis z registrov)" : dc.generated === "vyhlasenie" ? " · formulár: Vyhlásenie klienta na podpis" : ""}</td>
+                    <td>
+                      {st ? DOC_STATUS_LABEL[st.status as keyof typeof DOC_STATUS_LABEL] : "neoznačené"}{st?.note ? ` – ${st.note}` : ""}{dc.generated === "vypis" ? " · vytvorí aplikácia (Výpis z registrov)" : dc.generated === "vyhlasenie" ? " · formulár: Vyhlásenie klienta na podpis" : ""}
+                      {" "}<FileList files={st?.files} />
+                      {extrasFor(dc.key).length > 0 && <> · doplnené po uložení: <FileList files={extrasFor(dc.key)} /></>}
+                      {!r.ended && <span className="no-print" style={{ marginLeft: 8 }}><DocUpload scope={r.id} docKey={dc.key} enabled={filesOn} label="Doplniť" onUploaded={(f) => setR((o: any) => ({ ...o, extras: [{ ...f, docKey: dc.key }, ...(o.extras || [])] }))} /></span>}
+                    </td>
                   </tr>
                 );
               })}

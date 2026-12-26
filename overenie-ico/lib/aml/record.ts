@@ -6,6 +6,7 @@ import { checkRpvs } from "../sources/rpvs";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
 import { amlMedia, type MediaResult } from "./media";
 import { missingDocs, requiredDocs, type RequiredDoc } from "./docs";
+import { listExtra, verifyFile, type FileMeta } from "./files";
 import { ACTING_LABEL, evaluateRisk, FUNDS_LABEL, highRiskCountry, ID_METHOD_LABEL, type ActingRole, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
 import type { CheckResult, CompanyProfile, Ctx } from "../types";
 
@@ -265,7 +266,7 @@ export async function saveRecord(p: { orgId: string; orgName?: string; by: strin
   const createdAt = new Date().toISOString();
   const summary = summarize(sc, resolutions);
   const required = requiredDocs({ clientType: sc.input.type, answers, summary, resolutions });
-  answers.docs = sanitizeDocs(p.answers?.docs, required);
+  answers.docs = await sanitizeDocs(p.orgId, p.answers?.docs, required);
   const docs = { required, missing: missingDocs(required, answers.docs).map((d) => d.label) };
   const risk = evaluateRisk(answers, summary, createdAt);
   const base: Omit<AmlRecord, "hash"> = { id: sc.id, orgId: p.orgId, orgName: p.orgName, createdAt, createdBy: p.by, author: p.author.slice(0, 120), screening: sc, answers, resolutions, summary, risk, appVersion: APP_VERSION, ...(partner ? { partner } : {}), docs, ...(previousId ? { previousId, version } : {}) };
@@ -294,24 +295,45 @@ function sanitizeExtra(a: Partial<AmlAnswers>): Partial<AmlAnswers> {
   return out;
 }
 
-export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean; ended?: RecordEnd | null; approvalSigned?: RecordApproval | null }) | null> {
+export async function getRecord(orgId: string, id: string): Promise<(AmlRecord & { intact: boolean; ended?: RecordEnd | null; approvalSigned?: RecordApproval | null; extras?: (FileMeta & { docKey: string })[] }) | null> {
   const r = await kv().get<AmlRecord>(recKey(orgId, id));
   if (!r) return null;
   const { hash, ...rest } = r;
-  const [ended, approvalSigned] = await Promise.all([kv().get<RecordEnd>(endKey(orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(orgId, id)).catch(() => null)]);
-  return { ...r, intact: recordDigest(rest) === hash, ended, approvalSigned };
+  const [ended, approvalSigned, extras] = await Promise.all([kv().get<RecordEnd>(endKey(orgId, id)).catch(() => null), kv().get<RecordApproval>(approvalKey(orgId, id)).catch(() => null), listExtra(orgId, id)]);
+  return { ...r, intact: recordDigest(rest) === hash, ended, approvalSigned, extras };
 }
 
-/** Stav dokladov: len známe kľúče, platné stavy, krátka poznámka. */
-function sanitizeDocs(input: unknown, required: RequiredDoc[]): AmlAnswers["docs"] {
+/** Stav dokladov: len známe kľúče, platné stavy, krátka poznámka; nahraté súbory len overené (patria firme, sedí odtlačok). */
+async function sanitizeDocs(orgId: string, input: unknown, required: RequiredDoc[]): Promise<AmlAnswers["docs"]> {
   const src = (input && typeof input === "object" ? input : {}) as Record<string, any>;
   const out: NonNullable<AmlAnswers["docs"]> = {};
   for (const d of required) {
     const v = src[d.key];
     if (!v || !["on_file", "uploaded", "missing", "not_needed"].includes(v.status)) continue;
-    out[d.key] = { status: v.status, note: v.note ? String(v.note).slice(0, 300) : undefined };
+    const files: FileMeta[] = [];
+    for (const f of (Array.isArray(v.files) ? v.files : []).slice(0, 10))
+      if (await verifyFile(orgId, f)) files.push({ name: String(f.name).slice(0, 160), type: String(f.type), size: Number(f.size), sha256: f.sha256, pathname: f.pathname, uploadedAt: String(f.uploadedAt), by: String(f.by || "").slice(0, 120) });
+    const status = v.status === "uploaded" && !files.length ? "missing" : files.length && v.status !== "not_needed" ? "uploaded" : v.status;
+    out[d.key] = { status, note: v.note ? String(v.note).slice(0, 300) : undefined, ...(files.length ? { files } : {}) };
   }
   return out;
+}
+
+/** Čo je číslo `id` pre firmu: uložený záznam, rozpracované preverenie (24 h), alebo nič. */
+export async function scopeKind(orgId: string, id: string): Promise<"record" | "screen" | null> {
+  if (await kv().get(recKey(orgId, id))) return "record";
+  const sc = await kv().get<AmlScreening>(screenKey(id));
+  return sc && sc.orgId === orgId ? "screen" : null;
+}
+
+/** Po dodatočnej prílohe: koľko povinných dokladov ešte chýba (pre zoznam záznamov). */
+export async function refreshDocsMissing(orgId: string, id: string): Promise<number> {
+  const r = await kv().get<AmlRecord>(recKey(orgId, id));
+  if (!r?.docs) return 0;
+  const extra = new Set((await listExtra(orgId, id)).map((x) => x.docKey));
+  const left = r.docs.required.filter((d) => r.docs!.missing.includes(d.label) && !extra.has(d.key)).length;
+  await kv().hset(`aml:docsfix:${orgId}`, { [id]: String(left) });
+  return left;
 }
 
 /** Ukončenie obchodného vzťahu (záznam sa nemení; od dátumu beží lehota uchovávania 5 rokov). */
@@ -335,11 +357,13 @@ export async function approveRecord(orgId: string, id: string, p: { name: string
 }
 
 export async function listRecords(orgId: string, limit = 200) {
-  const [rows, ended] = await Promise.all([
+  const [rows, ended, docsfix] = await Promise.all([
     kv().lrange<{ id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; docsMissing?: number; previousId?: string; version?: number; partner?: { scanId: string; seq: number; score: number; verdict: string } }>(listKey(orgId), 0, limit - 1),
     kv().hgetall(`aml:ended:${orgId}`).catch(() => ({}) as Record<string, string>),
-  ]);
+    kv().hgetall(`aml:docsfix:${orgId}`).catch(() => ({}) as Record<string, string>),
+  ]).then(([a, b, c]) => [a, b, c] as const);
+  const fix = docsfix as Record<string, string>;
   // nahradené verzie (existuje novšia aktualizácia) a ukončené vzťahy – pre prehľad „Na aktualizáciu“
   const superseded = new Set(rows.map((r) => r.previousId).filter(Boolean) as string[]);
-  return rows.map((r) => ({ ...r, ended: (ended as Record<string, string>)[r.id] || undefined, superseded: superseded.has(r.id) || undefined }));
+  return rows.map((r) => ({ ...r, docsMissing: fix[r.id] !== undefined ? Number(fix[r.id]) : r.docsMissing, ended: (ended as Record<string, string>)[r.id] || undefined, superseded: superseded.has(r.id) || undefined }));
 }

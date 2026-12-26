@@ -6,7 +6,8 @@ import { evaluateRisk, highRiskCountry, type AmlAnswers } from "../lib/aml/risk"
 import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/record";
 import { sealProtocol } from "../lib/seal";
 import { missingDocs, requiredDocs } from "../lib/aml/docs";
-import { approveRecord, endRecord } from "../lib/aml/record";
+import { approveRecord, endRecord, refreshDocsMissing, scopeKind } from "../lib/aml/record";
+import { addExtra, filesEnabled, readFile, setFileStore, uploadFile } from "../lib/aml/files";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
 
@@ -168,7 +169,38 @@ async function main() {
   const ap = await approveRecord("org1", r6.id, { name: "Konateľ", email: "k@b.sk" });
   assert.equal(ap.recordHash, r6.hash);
   assert.equal((await getRecord("org1", r6.id))!.approvalSigned?.name, "Konateľ");
-  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, aktualizácia, ukončenie, súhlas.");
+  // prílohy: súkromné úložisko (v teste pamäť), overenie pri uložení, dodatočné prílohy
+  const mem = new Map<string, { body: Buffer; type: string }>();
+  setFileStore({
+    put: async (pth, body, type) => { mem.set(pth, { body, type }); },
+    get: async (pth) => (mem.has(pth) ? { stream: new Blob([new Uint8Array(mem.get(pth)!.body)]).stream(), contentType: mem.get(pth)!.type } : null),
+    del: async (pth) => { mem.delete(pth); },
+  });
+  assert.equal(filesEnabled(), true);
+  const s7 = await screenClient("org1", { type: "FO", name: "Peter Príloha" });
+  assert.equal(await scopeKind("org1", s7.id), "screen");
+  assert.equal(await scopeKind("org2", s7.id), null, "cudzia firma");
+  await assert.rejects(uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "x.exe", type: "application/x-msdownload", bytes: Buffer.from("MZ"), by: "Eva" }), /Povolené sú PDF/);
+  await assert.rejects(uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "big.pdf", type: "application/pdf", bytes: Buffer.alloc(5 * 1024 * 1024), by: "Eva" }), /4 MB/);
+  const f1 = await uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "id_copy", name: "Občiansky preukaz.pdf", type: "application/pdf", bytes: Buffer.from("%PDF-1.4 test"), by: "Eva" });
+  assert.match(f1.pathname, new RegExp(`^aml/org1/${s7.id}/id_copy/[0-9a-f]{16}-Obciansky-preukaz\\.pdf$`));
+  assert.equal(f1.sha256.length, 64);
+  assert.equal(await readFile("org2", f1.pathname), null, "cudzia firma súbor nedostane");
+  assert.ok(await readFile("org1", f1.pathname));
+  const fake = { ...f1, sha256: "0".repeat(64) };
+  const r7 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s7.id, answers: { ...base, idMethod: "physical", docs: { id_copy: { status: "uploaded", files: [f1, fake] }, pep_declaration: { status: "uploaded", files: [fake] } } } as any });
+  assert.deepEqual(r7.answers.docs?.id_copy?.files?.map((x) => x.sha256), [f1.sha256], "len overené súbory");
+  assert.equal(r7.answers.docs?.pep_declaration?.status, "missing", "nahraté bez platného súboru = chýba");
+  assert.deepEqual(r7.docs!.missing.length, 1);
+  assert.equal(await scopeKind("org1", s7.id), "record");
+  const f2 = await uploadFile({ orgId: "org1", scopeId: s7.id, docKey: "pep_declaration", name: "vyhlasenie.pdf", type: "application/pdf", bytes: Buffer.from("%PDF podpisane"), by: "Eva" });
+  await addExtra("org1", s7.id, "pep_declaration", f2);
+  assert.equal(await refreshDocsMissing("org1", s7.id), 0, "dodatočná príloha doplní chýbajúci doklad");
+  assert.equal((await listRecords("org1")).find((x) => x.id === s7.id)?.docsMissing, 0);
+  assert.equal((await getRecord("org1", s7.id))!.intact, true, "dodatočná príloha nemení záznam");
+  assert.equal((await getRecord("org1", s7.id))!.extras?.length, 1);
+  setFileStore(null);
+  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, prílohy, aktualizácia, ukončenie, súhlas.");
 }
 
 main().catch((e) => {

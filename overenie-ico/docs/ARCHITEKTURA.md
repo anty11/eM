@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.17.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.18.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -182,6 +182,14 @@ doklady). `POST /api/aml/records/<id>` – `action: "end"` (ukončenie vzťahu, 
 uchovávania 5 rokov) a `action: "approve"` (súhlas štatutára prihláseným používateľom inej osoby ako autor, `aml:approval:*` s odtlačkom
 záznamu). Ďalej v dotazníku: platnosť dokladu totožnosti, zjednodušená starostlivosť (§ 11, len nízke riziko s odôvodnením) a
 „Starostlivosť nemožno vykonať“ (§ 15 – zákaz, posúdenie neobvyklej obchodnej operácie).
+
+**Prílohy AML (doklady do spisu)** – `lib/aml/files.ts`, Vercel Blob `e-m-blob` v režime **Private** (balík `@vercel/blob`, OIDC):
+`POST /api/aml/files` (multipart: `scope` = číslo preverenia / záznamu, `doc` = kľúč dokladu, `file`; PDF, JPG, PNG, WEBP, HEIC, ASiC, P7M,
+najviac 4 MB – limit tela funkcie Vercel 4,5 MB) uloží súbor pod `aml/<firma>/<číslo>/<doklad>/<sha256[0..16]>-<názov>` a do registra
+`aml:file:<cesta>` (firma, SHA-256). Pri uložení záznamu `sanitizeDocs` prijme len súbory, ktoré firma nahrala a sedí odtlačok
+(`verifyFile`) – odtlačky príloh sú v odtlačku záznamu. Po uložení sa doklady dopĺňajú ako **dodatočné prílohy** (`aml:extra:<firma>:<id>`,
+záznam sa nemení; počet chýbajúcich v zozname `aml:docsfix:<firma>`). `GET /api/aml/files?path=…` vydá súbor len firme, ktorej patrí
+(audit „AML príloha otvorená“), `?status=1` – je úložisko nastavené. Vymazanie po uplynutí 5 rokov od skončenia vzťahu – doplní sa úloha.
 
 **Zobudenie servera pred preverením (studený štart)** – `lib/warm.ts`, `app/components/useWarm.tsx`: po otvorení `/app` (a pri kliknutí
 do vyhľadávania, ak od posledného zobudenia prešli 4 min) rozhranie zavolá `GET /api/check?warm=1`, na AML stránke `GET /api/aml/screen?warm=1`
@@ -428,7 +436,7 @@ flowchart LR
 | `public.test.ts` | rozpoznávanie VšZP, Union, ÚVO, OV (tabuľky, hlásenia) |
 | `ovflow.test.ts` | OV v prehliadači: len IČO (bez prepínača dátumov / AutoPostBack), 100 na stranu, nález na 2. strane, hranica 3 rokov podľa dátumov v riadkoch, staré oznámenie |
 | `pep.test.ts` | vlastný zoznam PEP: dopyty SPARQL (SK aj obce/kraje, susedné krajiny, hranica 13 mesiacov), spracovanie výsledkov (osoba so všetkými funkciami), obnova (chyba SK ponechá predchádzajúci zoznam), vyhľadávanie, kontrola `pep` (zhoda 0 b., len osoby) |
-| `amlrecord.test.ts` | samostatné AML preverenie klienta – doklady do spisu (`requiredDocs`, `missingDocs`), aktualizácia (verzie), ukončenie vzťahu, súhlas štatutára, § 11, § 15, platnosť dokladu; negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem, spoločný protokol – pripojenie pečate partnera (firma, IČO, neporušenosť, súčasť odtlačku) |
+| `amlrecord.test.ts` | samostatné AML preverenie klienta – prílohy (`files.ts`: typy, veľkosť, cesta, cudzia firma, overenie odtlačku pri uložení, dodatočné prílohy), doklady do spisu (`requiredDocs`, `missingDocs`), aktualizácia (verzie), ukončenie vzťahu, súhlas štatutára, § 11, § 15, platnosť dokladu; negatívne správy v médiách (`lib/aml/media.ts`: celé meno, kategórie, 10 rokov, bez duplicít), vlastnícka štruktúra a návrh KUV z vkladov, (`lib/aml/record.ts`, `lib/aml/risk.ts`, `/app/aml`): hodnotenie rizika (zákaz pri zhode so sankciami, neposúdená zhoda = nedokončené, PEP/vysokoriziková krajina/neoverený KUV = vysoké, hotovosť/na diaľku = stredné, termín ďalšieho preverenia 1 / 3 / 5 rokov), preverenie FO s dátumom narodenia a PO z registra, posúdenie zhôd, záznam s odtlačkom SHA-256 (zmena obsahu sa prejaví), oddelenie firiem, spoločný protokol – pripojenie pečate partnera (firma, IČO, neporušenosť, súčasť odtlačku) |
 | `suggest.test.ts` | návrhy firiem pri písaní (`lib/suggest.ts`, `/api/suggest`): IČO cez RPO `search?identifier`, názov najprv podľa začiatku z indexu `fsx:names` (export DPH, od 2 znakov), pri menej ako 3 návrhoch cez `search?fullName` (RPO hľadá celé slová – rozpísané posledné slovo sa hľadá bez neho a filtruje podľa začiatku slova), poradie (existujúce, začiatok mena, kratšie), pamäť 6 h |
 | `sanctions.test.ts` | vlastné sankčné zoznamy: parsery EÚ (XML), OSN (XML), OFAC (CSV SDN + ALT), UK (CSV podľa hlavičky), denný index v Redise (zlyhaný zoznam ponechá predchádzajúcu verziu), vyhľadávanie s prepisom, kontrola `sanctions` (subjekt → kritické, osoba len podľa mena → manuálne) |
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
@@ -494,6 +502,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `AML_AUTO`, `AML_CACHE_HOURS`, `AML_MONTHLY_LIMIT` | Vercel | AML: `1` = v každom preverení (inak na požiadanie); pamäť výsledkov podľa mena v hodinách (predvolene 24); mesačný strop spoplatnených volaní (predvolene 90) |
 | `DILISENSE_API_KEY` | Vercel | AML poskytovateľ dilisense (sankcie, PEP, kriminálne zoznamy) – bez kľúča sa kontrola `aml` nespúšťa |
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
+| `BLOB_STORE_ID`, `BLOB_READ_WRITE_TOKEN` | Vercel (Storage → Blob, nastaví sa pripojením úložiska) | súkromné úložisko príloh AML (`lib/aml/files.ts`); prihlásenie cez Vercel OIDC (`BLOB_STORE_ID`), statický token len mimo Vercelu |
 | `FIRMAPI_FALLBACK`, `FIRMAPI_FALLBACK_MAX_MONTH` | Vercel (voliteľné) | tretia úroveň zálohy cez FirmAPI: `FIRMAPI_FALLBACK=0` vypne, strop záložných volaní za mesiac (predvolene 300) |
 | `BACKUP_DISABLED`, `BACKUP_MAX_HOURS` | Vercel (voliteľné) | záloha posledného úspešného výsledku registra: `BACKUP_DISABLED=1` vypne, `BACKUP_MAX_HOURS` = najvyšší vek použiteľnej zálohy (predvolene 168 h, daňové priznanie a závierky 720 h) |
 | `FS_VAT_API_MS` | Vercel (voliteľné) | po koľkých ms bez odpovede API Finančnej správy prejde kontrola DPH na zálohu – denný index zoznamu platiteľov (predvolene 14000) |

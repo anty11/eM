@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
+import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
@@ -64,6 +65,7 @@ export default function AmlPage() {
   // aktualizácia existujúceho záznamu (priebežné monitorovanie): predchádzajúci záznam a jeho odpovede
   const [prev, setPrev] = useState<any>(null);
   const prevRef = useRef<any>(null);
+  const filesOn = useFilesEnabled();
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
@@ -225,7 +227,7 @@ export default function AmlPage() {
   const risk = summary ? evaluateRisk(ans, summary) : null;
   const reqDocs = sc && summary ? requiredDocs({ clientType: sc.input.type, answers: ans, summary, resolutions: res }) : [];
   const docsMissing = missingDocs(reqDocs, ans.docs);
-  const setDoc = (key: string, patch: { status?: DocStatus; note?: string }) =>
+  const setDoc = (key: string, patch: { status?: DocStatus; note?: string; files?: any[] }) =>
     setAns((a) => ({ ...a, docs: { ...(a.docs || {}), [key]: { ...({ status: "missing" } as const), ...(a.docs || {})[key], ...patch } as NonNullable<AmlAnswers["docs"]>[string] } }));
   // aktualizácia: čo sa zmenilo oproti predchádzajúcemu záznamu
   const changes = useMemo(() => {
@@ -553,7 +555,7 @@ export default function AmlPage() {
                 )}
 
                 <h3 className="aml-sub">Doklady do spisu klienta {docsMissing.length ? <span className="pill s-warning" style={{ marginLeft: 6 }}>chýba {docsMissing.length}</span> : reqDocs.length ? <span className="pill s-ok" style={{ marginLeft: 6 }}>kompletné</span> : null}</h3>
-                <p className="hint" style={{ marginTop: 0 }}>Zoznam sa mení podľa odpovedí vyššie. Označte, ktoré doklady máte v spise; pri „netreba“ uveďte dôvod. Nahrávanie súborov priamo do záznamu bude doplnené po zapojení úložiska.</p>
+                <p className="hint" style={{ marginTop: 0 }}>Zoznam sa mení podľa odpovedí vyššie. Nahrajte doklad (PDF, obrázok alebo súbor s el. podpisom do 4 MB – uloží sa súkromne s odtlačkom SHA-256), alebo označte, že ho máte v spise; pri „netreba“ uveďte dôvod.{filesOn === false ? " Úložisko príloh zatiaľ nie je nastavené – nahrávanie je vypnuté." : ""}</p>
                 <ul className="aml-docs">
                   {reqDocs.map((dc) => {
                     const st = ans.docs?.[dc.key];
@@ -565,10 +567,11 @@ export default function AmlPage() {
                         </div>
                         <select value={st?.status || ""} onChange={(e) => setDoc(dc.key, { status: (e.target.value || "missing") as DocStatus })} aria-label={`Stav: ${dc.label}`}>
                           <option value="">– zvoľte –</option>
-                          {(["on_file", "missing", "not_needed"] as DocStatus[]).map((k) => <option key={k} value={k}>{DOC_STATUS_LABEL[k]}</option>)}
+                          {(["uploaded", "on_file", "missing", "not_needed"] as DocStatus[]).filter((k) => k !== "uploaded" || st?.files?.length).map((k) => <option key={k} value={k}>{DOC_STATUS_LABEL[k]}</option>)}
                         </select>
                         {(st?.status === "not_needed" || st?.status === "on_file") && <input className="aml-doc-note" value={st?.note || ""} onChange={(e) => setDoc(dc.key, { note: e.target.value })} placeholder={st?.status === "not_needed" ? "dôvod *" : "kde je uložený (voliteľné)"} />}
-                        <button type="button" className="mbtn" disabled title="Nahrávanie súborov bude dostupné po zapojení úložiska">Nahrať</button>
+                        <DocUpload scope={sc.id} docKey={dc.key} enabled={filesOn} onUploaded={(f) => setDoc(dc.key, { status: "uploaded", files: [...(ans.docs?.[dc.key]?.files || []), f] } as any)} />
+                        {st?.files?.length ? <div className="aml-doc-files"><FileList files={st.files} /></div> : null}
                       </li>
                     );
                   })}

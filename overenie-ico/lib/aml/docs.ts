@@ -11,6 +11,8 @@ export interface DocState {
   status: DocStatus;
   /** pri „netreba“ dôvod, inak poznámka (napr. kde je doklad uložený) */
   note?: string;
+  /** nahraté súbory (Vercel Blob, `lib/aml/files.ts`) */
+  files?: { name: string; type: string; size: number; sha256: string; pathname: string; uploadedAt: string; by: string }[];
 }
 export interface RequiredDoc {
   key: string;
