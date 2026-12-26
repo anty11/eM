@@ -61,7 +61,15 @@ export default function AmlProgramPage() {
         </div>
         <h1 style={{ margin: "8px 0 4px" }}>Program, školenia a hlásenia</h1>
         <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny, ktorú pred použitím posúdi advokát.</p>
-        {err && <div className="err">{err}</div>}
+        {me && !me.addons?.program ? (
+          <div className="fsj-box">
+            <h3>Doplnok za poplatok</h3>
+            <p>
+              Program vlastnej činnosti podľa šablóny, určená osoba, evidencia školení a interné hlásenia neobvyklých operácií sú doplnok k balíku.
+              Aktivujeme ho po dohode – <a href="/objednavka?balik=aml#objednavka">napíšte nám</a>.
+            </p>
+          </div>
+        ) : err && <div className="err">{err}</div>}
         {msg && <div className="ok-msg">{msg}</div>}
 
         {data && (

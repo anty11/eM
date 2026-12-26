@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
+import { getOrg } from "@/lib/orgs";
 import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "@/lib/aml/program";
 
 export const runtime = "nodejs";
@@ -10,10 +11,20 @@ export const dynamic = "force-dynamic";
  * Program vlastnej činnosti, školenia a interné hlásenia NOO firmy. GET – nastavenia, školenia, stav ročného školenia, viditeľné
  * hlásenia (?noo=ID – jedno hlásenie). POST { action: "program" | "training" | "noo" | "decide", … }.
  */
+/** Program vlastnej činnosti je doplnok za poplatok – aktivuje ho správca platformy firme (Administrácia → Firmy). */
+async function requireAddon(me: { role: string }, orgId: string) {
+  if (me.role === "admin") return null;
+  const o = await getOrg(orgId).catch(() => null);
+  if (o?.addons?.program) return null;
+  return NextResponse.json({ error: "Program vlastnej činnosti, školenia a interné hlásenia sú doplnok za poplatok. Ak oň máte záujem, napíšte nám – aktivujeme ho po dohode.", addon: "program" }, { status: 403 });
+}
+
 export const GET = handler(async (req) => {
   const me = await requireUser();
   const q = new URL(req.url).searchParams;
   const orgId = orgScope(me, q.get("org"));
+  const locked = await requireAddon(me, orgId);
+  if (locked) return locked;
   if (q.get("noo")) {
     const r = await getNoo(orgId, String(q.get("noo")), me.email);
     if (!r) return NextResponse.json({ error: "Hlásenie sa nenašlo alebo k nemu nemáte prístup." }, { status: 404 });
@@ -26,6 +37,8 @@ export const GET = handler(async (req) => {
 export const POST = handler(async (req) => {
   const me = await requireUser();
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
+  const locked = await requireAddon(me, orgId);
+  if (locked) return locked;
   const b = await req.json().catch(() => ({}));
   const by = me.name || me.email;
   if (b.action === "program") {

@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.32.0** – (1) Web: stránka **Časté otázky** (`/caste-otazky`, obsah `components/site/faq.ts`, FAQPage JSON-LD, v menu „Otázky“
+  a v päte) a výber 6 otázok na úvodnej stránke. (2) Cenník: rozšírený balík graficky odlíšený (tmavá karta, štítok „Najviac možností“),
+  tlačidlá „Nezáväzná objednávka – … balík“ priamo do formulára (aj v úvode cenníka a na hlavnej stránke), blok **Doplnky za poplatok**
+  (program vlastnej činnosti a AML agenda; prioritná podpora k rozšírenému balíku). (3) **Doplnky firmy** (`Org.addons`: `program`,
+  `priority`) – zapína správca v Administrácii → Firmy; Program vlastnej činnosti, školenia a interné hlásenia (`/api/aml/program`) sú
+  bez doplnku zamknuté (403, v AML odkaz „doplnok za poplatok – Mám záujem“). Správca platformy vidí všetko.
 - **v2.31.1** – Rozpis skóre pod zisteniami („100 − 10 za zistenia + 5 za pozitívne údaje = 95“) – −10 a výsledok 95 už nepôsobia ako chyba.
   V hlavičke preverenia vždy odkazy na Register účtovných závierok a výpis z obchodného registra. AML položka bez zmienky o kreditoch.
   „Stiahnuť dáta (JSON)“ len pre správcu platformy.

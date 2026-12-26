@@ -38,7 +38,7 @@ export const FIRMS = {
   },
 } as const;
 
-export type NavKey = "home" | "law" | "order" | "what" | "how" | "who" | "aml";
+export type NavKey = "home" | "law" | "order" | "what" | "how" | "who" | "aml" | "faq";
 
 const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "what", href: "/co-overujeme", label: "Čo overujeme" },
@@ -46,6 +46,7 @@ const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "how", href: "/ako-to-funguje", label: "Ako to funguje" },
   { key: "who", href: "/pre-koho", label: "Pre koho" },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },
+  { key: "faq", href: "/caste-otazky", label: "Otázky" },
   { key: "order", href: "/objednavka", label: "Cenník" },
 ];
 
@@ -98,6 +99,7 @@ export function SiteFooter() {
             <a href="/ako-to-funguje">Ako to funguje</a>
             <a href="/objednavka">Cenník a objednávka</a>
             <a href="/som-povinna-osoba">Som povinná osoba?</a>
+            <a href="/caste-otazky">Časté otázky</a>
             <a href="/overit">Overiť protokol</a>
           </nav>
           <nav aria-label="Právne dokumenty">

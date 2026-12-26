@@ -134,7 +134,7 @@ export default function ObligedTest() {
               <p>Obozretne vám s tým pomôže: AML preverenie klienta so sankciami, PEP a konečnými užívateľmi výhod, záznam s pečaťou na 5 rokov, program vlastnej činnosti, evidencia školení a interné hlásenia v jednej aplikácii.</p>
               <div className="obl-cta">
                 <a className="n-btn" href="/aml">AML preverenie klienta – od 9,90 €</a>
-                <a className="n-btn ghost" href="/objednavka#balik">Balík pre povinné osoby</a>
+                <a className="n-btn ghost" href="/objednavka?balik=aml#objednavka">Balík pre povinné osoby</a>
               </div>
             </>
           ) : (

@@ -13,6 +13,7 @@ export interface OrgRow {
   note?: string;
   orderId?: string;
   createdAt: string;
+  addons?: { program?: boolean; priority?: boolean };
 }
 
 export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string }
@@ -84,7 +85,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
       <div className="tbl-wrap">
         <table className="tbl">
           <thead>
-            <tr><th>Firma</th><th>Balík</th><th>Miesta</th><th>Stav</th><th>Založená</th><th></th></tr>
+            <tr><th>Firma</th><th>Balík</th><th>Miesta</th><th>Doplnky</th><th>Stav</th><th>Založená</th><th></th></tr>
           </thead>
           <tbody>
             {orgs.map((o) => {
@@ -112,6 +113,10 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                   <td>
                     <span style={{ fontWeight: 600, color: o.used >= o.seats ? "var(--warn)" : undefined }}>{o.used}</span> / {o.seats}
                     <div><button className="linkbtn src" onClick={() => { const n = prompt(`Počet používateľských miest pre ${o.name}`, String(o.seats)); if (n !== null && Number(n) > 0) patch(o.id, { seats: Number(n) }); }}>zmeniť</button></div>
+                  </td>
+                  <td className="src">
+                    <label className="check-row" title="Program vlastnej činnosti, školenia a interné hlásenia (za poplatok)"><input type="checkbox" checked={Boolean(o.addons?.program)} onChange={(e) => patch(o.id, { addons: { program: e.target.checked } })} /><span>Program</span></label>
+                    <label className="check-row" title="Prioritná podpora (za poplatok, k rozšírenému balíku)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
                   </td>
                   <td><span className={`pill ${o.disabled ? "s-critical" : "s-ok"}`}>{o.disabled ? "Pozastavená" : "Aktívna"}</span></td>
                   <td className="src">{dt(o.createdAt)}</td>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { OPERATOR, SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { LAWYER_FEE_NOTE, ONE_OFF_PRICES, PACKAGES, eur } from "../components/site/pricing";
+import { LAWYER_FEE_NOTE, ONE_OFF_PRICES, PACKAGES, ADDONS, eur } from "../components/site/pricing";
 import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
@@ -73,6 +73,10 @@ export default function OrderPage() {
           <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
           <h1 className="n-h1 mid">Jedno overenie<br /><Acc>alebo celý tím.</Acc></h1>
           <p className="n-lead" style={{ marginTop: 20 }}>Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní si vyberiete základný alebo rozšírený balík na zmluvu – cenu pošleme na vyžiadanie podľa rozsahu.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
+            <a className="n-btn" href="#objednavka" onClick={() => setPlan((x) => (x === "jednorazove" ? "standard" : x))}>Nezáväzná objednávka balíka →</a>
+            <a className="n-btn ghost" href="#balik">Porovnať balíky</a>
+          </div>
         </div>
       </section>
 
@@ -88,13 +92,33 @@ export default function OrderPage() {
               const p = PACKAGES[k];
               return (
                 <div key={k} className={k === "rozsirene" ? "ext" : undefined}>
+                  {k === "rozsirene" && <span className="n-pkg-badge">Najviac možností</span>}
                   <div className="t"><h3>{p.name}</h3><span>cena na vyžiadanie</span></div>
                   <p>{p.lead}</p>
                   {p.items.map((t) => <div key={t} className={`n-check${k === "rozsirene" ? " plus" : ""}`}>{t}</div>)}
                   {k === "rozsirene" && <div className="n-fee"><b>{LAWYER_FEE_NOTE.split(". ")[0]}.</b> {LAWYER_FEE_NOTE.split(". ").slice(1).join(". ")}</div>}
+                  <button
+                    type="button"
+                    className={`n-btn${k === "rozsirene" ? " light" : " dark"} n-pkg-cta`}
+                    onClick={() => { setPlan(k === "rozsirene" ? "rozsirene" : "standard"); document.getElementById("objednavka")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                  >
+                    Nezáväzná objednávka – {p.name.toLowerCase()} balík →
+                  </button>
                 </div>
               );
             })}
+          </div>
+          <div className="n-addons">
+            <span className="n-eyebrow">Doplnky za poplatok</span>
+            <div className="n-addons-grid">
+              {ADDONS.map((a) => (
+                <div key={a.name}>
+                  <b>{a.name}{a.only ? <small> · {a.only}</small> : null}</b>
+                  <span>{a.text}</span>
+                </div>
+              ))}
+            </div>
+            <span className="n-addons-note">Cena na vyžiadanie – uveďte v poznámke objednávky, o ktorý doplnok máte záujem.</span>
           </div>
         </div>
       </section>

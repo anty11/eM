@@ -43,7 +43,7 @@ export interface User {
   totp?: { sealed: string; on: boolean; rec: string[]; last?: number; since?: string };
 }
 
-export type PublicUser = Omit<User, "passwordHash" | "invite" | "reset" | "totp"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean; twoFactor: boolean; recoveryLeft?: number };
+export type PublicUser = Omit<User, "passwordHash" | "invite" | "reset" | "totp"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean; twoFactor: boolean; recoveryLeft?: number; addons?: { program?: boolean; priority?: boolean } };
 
 export const MIN_PASSWORD = 10;
 const INVITE_DAYS = 7;
@@ -121,6 +121,8 @@ export function toPublic(u: User, org?: Org | null): PublicUser {
     mode: effectiveMode(org, u.role === "admin"),
     orgName: org?.name,
     orgDisabled: org?.disabled || undefined,
+    // správca platformy vidí všetky moduly (podpora a nastavenie u klienta)
+    addons: u.role === "admin" ? { program: true, priority: true } : { program: Boolean(org?.addons?.program), priority: Boolean(org?.addons?.priority) },
     status: u.disabled ? "disabled" : passwordHash ? "active" : "invited",
     inviteExpires: invite && !passwordHash ? new Date(invite.exp).toISOString() : undefined,
   };

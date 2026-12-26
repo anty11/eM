@@ -37,4 +37,10 @@ export const PACKAGES = {
   },
 } as const;
 
+/** Doplnky k balíkom za osobitný poplatok (cena na vyžiadanie). */
+export const ADDONS: { name: string; text: string; only?: string }[] = [
+  { name: "Program vlastnej činnosti a AML agenda", text: "Program vlastnej činnosti podľa šablóny, určená osoba, evidencia školení a interné hlásenia neobvyklých operácií v aplikácii." },
+  { name: "Prioritná podpora", text: "Odpoveď prednostne v pracovný deň, telefonický kontakt a pomoc pri nastavení postupov.", only: "k rozšírenému balíku" },
+];
+
 export const LAWYER_FEE_NOTE = "Komunikácia s advokátom nie je v cene balíka. Účtuje sa osobitne podľa hodinovej sadzby advokáta dohodnutej v zmluve.";

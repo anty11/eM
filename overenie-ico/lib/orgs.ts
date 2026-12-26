@@ -21,6 +21,8 @@ export interface Org {
   seats: number;
   disabled?: boolean;
   note?: string;
+  /** Doplnky za poplatok: program vlastnej činnosti a AML agenda (`program`), prioritná podpora (`priority`) */
+  addons?: { program?: boolean; priority?: boolean };
   /** Číslo objednávky, z ktorej firma vznikla */
   orderId?: string;
   createdAt: string;
@@ -99,7 +101,7 @@ export async function createOrg(input: { name: string; ico?: string; mode?: OrgM
   return o;
 }
 
-export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note">>): Promise<Org> {
+export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons">>): Promise<Org> {
   const o = await getOrg(id);
   if (!o) throw new OrgError("Firma neexistuje.", 404);
   if (change.name !== undefined) {
@@ -116,6 +118,12 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
   if (change.seats !== undefined) o.seats = Math.max(1, Math.min(500, Math.floor(Number(change.seats)) || o.seats));
   if (change.disabled !== undefined) o.disabled = Boolean(change.disabled);
   if (change.note !== undefined) o.note = str(change.note, 500) || undefined;
+  if (change.addons && typeof change.addons === "object") {
+    const a = { ...(o.addons || {}) };
+    if (change.addons.program !== undefined) a.program = Boolean(change.addons.program);
+    if (change.addons.priority !== undefined) a.priority = Boolean(change.addons.priority);
+    o.addons = a;
+  }
   o.updatedAt = new Date().toISOString();
   await save(o);
   return o;

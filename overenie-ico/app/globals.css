@@ -1014,3 +1014,5 @@ textarea { width: 100%; min-height: 80px; }
 @media print { .vpanel .vp-math { font-size: 8px; color: #444; margin-top: 3px; } }
 .vp-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 13px; font-weight: 600; }
 .vp-links a { color: var(--brand); }
+.addon-lock { font-size: 14px; color: var(--muted); }
+.addon-lock a { font-weight: 600; }

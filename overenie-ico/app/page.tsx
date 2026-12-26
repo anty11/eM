@@ -3,6 +3,7 @@ import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
 import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
+import { FAQ_HOME } from "./components/site/faq";
 
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
@@ -99,14 +100,31 @@ export default function Home() {
         <div className="n-wrap"><WatchDemo /></div>
       </section>
 
-      <section className={hasHowVideo() ? "n-sec" : "n-sec last"}>
+      <section className="n-sec">
         <div className="n-wrap">
           <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
           <div className="n-strip">
             <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Základný alebo rozšírený balík vrátane AML – cena na vyžiadanie.</b></div>
-            <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
+            <a className="n-btn dark" href="/objednavka?plan=standard#objednavka">Nezáväzná objednávka balíka →</a>
           </div>
+        </div>
+      </section>
+
+      <section className={hasHowVideo() ? "n-sec" : "n-sec last"}>
+        <div className="n-wrap">
+          <SecHead title="Časté" accent="otázky." side="Krátke odpovede na to, na čo sa klienti pýtajú najčastejšie." />
+          <div className="n-faq">
+            <div className="n-faq-group">
+              {FAQ_HOME.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <div className="n-faq-more"><a className="n-btn ghost" href="/caste-otazky">Všetky otázky a odpovede →</a></div>
         </div>
       </section>
 

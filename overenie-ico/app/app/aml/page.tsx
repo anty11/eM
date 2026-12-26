@@ -474,7 +474,16 @@ export default function AmlPage() {
             sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, účel obchodu a hodnotenie rizika. Výsledkom je záznam
             s odtlačkom SHA-256 na uchovanie 5 rokov (§ 19).
           </p>
-          <p style={{ marginTop: 6 }}><a href="/app/aml/program">Program vlastnej činnosti, školenia a interné hlásenia →</a></p>
+          <p style={{ marginTop: 6 }}>
+            {me?.addons?.program ? (
+              <a href="/app/aml/program">Program vlastnej činnosti, školenia a interné hlásenia →</a>
+            ) : (
+              <span className="addon-lock">
+                Program vlastnej činnosti, školenia a interné hlásenia – <b>doplnok za poplatok</b>.{" "}
+                <a href="/objednavka?balik=aml#objednavka">Mám záujem →</a>
+              </span>
+            )}
+          </p>
         </section>
         {me?.role === "admin" && !selectedOrg() && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete.</div>}
 

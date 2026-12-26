@@ -14,6 +14,8 @@ export interface Me {
   orgRole?: "spravca" | "preverovatel" | "citatel";
   twoFactor?: boolean;
   recoveryLeft?: number;
+  /** doplnky za poplatok aktivované pre firmu */
+  addons?: { program?: boolean; priority?: boolean };
 }
 
 interface OrgRow { id: string; name: string; mode: "firma" | "advokat"; disabled?: boolean; used: number; seats: number }
