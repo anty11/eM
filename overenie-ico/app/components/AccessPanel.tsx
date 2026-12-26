@@ -157,9 +157,15 @@ export default function AccessPanel() {
         {st.ov.configured ? (
           <span className="pill s-ok">Nastavený{st.ov.origin === "env" ? " · z premenných prostredia" : ""} · denný import 04:40</span>
         ) : (
-          <span className="pill s-manual">Nenastavený – Obchodný vestník sa overuje skriptom cez prehliadač</span>
+          <span className="pill s-ok">Nepovinné – Obchodný vestník sa overuje cez prehliadač (funguje)</span>
         )}
       </p>
+      {!st.ov.configured && (
+        <p className="hint">
+          Nejde o chybu. Hromadný export Obchodného vestníka poskytuje Ministerstvo spravodlivosti na základe zmluvy – kým ho nemáme, aplikácia
+          pri každom preverení vyhľadá subjekt priamo vo vestníku. Export by len zrýchlil overenie; polia nechajte prázdne.
+        </p>
+      )}
       {st.ov.envLocked ? (
         <p className="hint">Prístup je v premenných prostredia (OV_EXPORT_URL, OV_USER, OV_PASSWORD) – zmeny robte tam.</p>
       ) : (

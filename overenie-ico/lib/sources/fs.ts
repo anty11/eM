@@ -450,7 +450,7 @@ export async function vatRiskPart(ico: string): Promise<{ hit: boolean; text: st
       total: r.count,
       asOf,
       queries: [sq("IČO", ico, r.hit ? 1 : 0, r.hit ? 1 : 0, FS_LIST_URL.vatRisk, r.hit ? "v zozname" : "v zozname nie je")],
-      rule: "použité, lebo API Finančnej správy neodpovedalo; kópia nie staršia ako 3 dni",
+      rule: "použité, lebo API Finančnej správy neodpovedalo; kópia nie staršia ako 10 dní",
     },
   };
 }

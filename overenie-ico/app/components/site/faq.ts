@@ -37,7 +37,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Čo ak nestihnem preverenie dokončiť?",
-        a: "Kliknite na „Uložiť koncept“. Rozpracované preverenie aj so všetkými zadanými údajmi nájdete v časti „Rozpracované koncepty“ a dokončíte ho neskôr – aj na inom počítači alebo kolega.",
+        a: "V klientskej sekcii (balíky na zmluvu) kliknite na „Uložiť koncept“. Rozpracované preverenie aj so všetkými zadanými údajmi nájdete v časti „Rozpracované koncepty“ a dokončíte ho neskôr – aj na inom počítači alebo kolega.",
       },
     ],
   },

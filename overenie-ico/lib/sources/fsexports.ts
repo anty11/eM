@@ -247,11 +247,12 @@ export async function vatHistory(ico: string): Promise<{ meta: FsxMeta | null; c
 
 /**
  * Zoznam platiteľov DPH s dôvodmi na zrušenie registrácie z dennej kópie exportu FS. Null, ak kópia nie je alebo je staršia ako
- * 3 dni – vtedy sa zoznam overuje manuálne.
+ * 10 dní – vtedy sa zoznam overuje manuálne.
  */
 export async function vatRiskFromIndex(ico: string): Promise<{ asOf: string; count: number; hit?: { icDph: string; since: string } } | null> {
   const meta = await fsExportsMeta();
-  if (!meta?.riskAt || !meta.riskDate || Date.now() - +new Date(meta.riskAt) > 3 * 864e5) return null;
+  // zoznam sa mení pomaly (desiatky subjektov týždenne) – kópia do 10 dní stačí, dátum je vo výsledku
+  if (!meta?.riskAt || !meta.riskDate || Date.now() - +new Date(meta.riskAt) > 10 * 864e5) return null;
   const v = await kv().hget(KEY_RISK, ico).catch(() => undefined);
   if (v === undefined) return null;
   const out: { asOf: string; count: number; hit?: { icDph: string; since: string } } = { asOf: meta.riskDate, count: meta.riskCount || 0 };

@@ -46,7 +46,6 @@ const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "how", href: "/ako-to-funguje", label: "Ako to funguje" },
   { key: "who", href: "/pre-koho", label: "Pre koho" },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },
-  { key: "faq", href: "/caste-otazky", label: "Otázky" },
   { key: "order", href: "/objednavka", label: "Cenník" },
 ];
 

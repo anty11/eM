@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.32.3** – Časté otázky len v päte (z menu a z úvodnej stránky preč), stránka minimalistická. Kópia zoznamu s dôvodmi na zrušenie
+  registrácie DPH sa ako záloha použije do 10 dní (predtým 3). Prístupy: export Obchodného vestníka bez nastavenia = „Nepovinné … (funguje)“
+  s vysvetlením (nie chyba).
 - **v2.32.2** – Web: sekcia „Prečo si preveriť partnera“ / „Prečo sa to oplatí“ (6 dôvodov, `WhyBuy` v `site/ui.tsx`) na úvodnej stránke a v cenníku.
 - **v2.32.1** – Päta webu: nadpis „Záštita“ → „Právni partneri“.
 - **v2.32.0** – (1) Web: stránka **Časté otázky** (`/caste-otazky`, obsah `components/site/faq.ts`, FAQPage JSON-LD, v menu „Otázky“
