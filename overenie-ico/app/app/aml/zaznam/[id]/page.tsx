@@ -163,7 +163,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                 <tr><th>Právna forma, vznik</th><td>{[sc.profile.legalForm, sc.profile.established ? `vznik ${d(sc.profile.established)}` : ""].filter(Boolean).join(", ") || "–"}</td></tr>
                 <tr><th>Štatutárny orgán</th><td>{(sc.profile.statutory || []).map((p: any) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
                 <tr><th>Spoločníci</th><td>{(sc.profile.owners || []).map((p: any) => p.name).join("; ") || "–"}</td></tr>
-                <tr><th>Zdroj</th><td>Register právnických osôb (ŠÚ SR), stav k {dt(sc.at)}</td></tr>
+                <tr><th>Zdroj</th><td>{sc.profile.registrationOffice === "Obchodný register ČR (ARES)" ? "ARES – obchodný register ČR (MF ČR)" : "Register právnických osôb (ŠÚ SR)"}, stav k {dt(sc.at)}</td></tr>
               </>
             ) : (
               <>
@@ -189,7 +189,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
             {sc.ownership && (
               <>
                 <tr><th>Priami spoločníci</th><td>{sc.ownership.direct.map((p: any) => `${p.name}${typeof p.share === "number" ? ` ${p.share} %` : ""}${p.entity ? " (PO)" : ""}`).join("; ") || "–"}</td></tr>
-                {sc.ownership.indirect.length > 0 && <tr><th>Nepriami spoločníci</th><td>{sc.ownership.indirect.map((x: any) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} %` : ""}`).join("; ")}</td></tr>}
+                {sc.ownership.indirect.length > 0 && <tr><th>Nepriami spoločníci</th><td>{sc.ownership.indirect.map((x: any) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} %` : ""}${x.source === "ARES" ? " (ARES, OR ČR)" : ""}`).join("; ")}</td></tr>}
                 <tr><th>Návrh KUV z registra</th><td>{sc.ownership.kuvProposal.map((k: any) => `${k.name}${typeof k.share === "number" ? ` (${k.share} %)` : ""} – ${k.basis}`).join("; ") || "–"}</td></tr>
                 {sc.ownership.unresolved.length > 0 && <tr><th>Na dohľadanie</th><td>{sc.ownership.unresolved.join("; ")}</td></tr>}
               </>

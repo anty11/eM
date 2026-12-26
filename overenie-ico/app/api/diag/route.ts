@@ -331,6 +331,13 @@ export const GET = handler(async (req) => {
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }
+    if (source === "ares") {
+      const { aresCompany } = await import("@/lib/sources/ares");
+      const r = await aresCompany(ico);
+      result.ares = { status: r.status, error: r.error, company: r.company, raw: JSON.stringify(r.raw ?? null).slice(0, 6000) };
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
     if (source === "firmapi") {
       const { firmapiCompany } = await import("@/lib/sources/firmapi");
       const { getFirmapiKey } = await import("@/lib/access");

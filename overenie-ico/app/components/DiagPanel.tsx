@@ -14,6 +14,7 @@ const SOURCES = [
   { id: "fs-dppo", label: "FS – daňové priznanie PO" },
   { id: "exek", label: "Exekúcie – poverenia (MS SR, API Infosud)" },
   { id: "firmapi", label: "FirmAPI – stav dlžníka (Dôvera a i.)" },
+  { id: "ares", label: "ARES – obchodný register ČR (české IČO)" },
   { id: "fs-exports", label: "FS exporty – náhľad štruktúry (platitelia DPH)" },
   { id: "fs-exports-build", label: "FS exporty – postaviť index teraz (DPH a história zrušení)" },
   { id: "socpoist", label: "Sociálna poisťovňa – dlžníci (index)" },

@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.19.0** – české firmy cez ARES (obchodný register ČR, MF ČR, bezplatne): AML – česká materská spoločnosť slovenského klienta
+  → spoločníci o úroveň nižšie, návrh KUV a preverenie týchto osôb v sankciách a PEP (namiesto „vlastníkov zistite z dokladov“);
+  AML klient – česká právnická osoba (prepínač „česká firma (ARES)“, alebo automaticky, keď IČO slovenský register nepozná):
+  názov, štatutári a spoločníci z ARES, bez RPVS (česká evidencia skutočných majiteľov nie je verejná – KUV potvrdí klient).
+  Diagnostika → „ARES – obchodný register ČR“ ukáže surovú odpoveď; z prostredia vývoja ARES nebol dostupný, kľúče sú podľa
+  technickej dokumentácie MF ČR – **po nasadení overiť jedným českým IČO** (napr. 27082440). Partner (protokol) zatiaľ len SK.
 - **v2.18.4** – kratší PDF protokol pri výpadkoch registrov: položky „Overiť manuálne“ a zálohy bez záznamu vyhľadávania a s
   orezaným súhrnom (pri zálohe bez dlhého dôvodu výpadku – zdroj a dátum sú v hlavičke položky), bez opakovanej poznámky „overenie
   zlyhalo“; prázdny kontakt, obchod, indikátory a poznámka = jedna veta; indikátory v tlači v jednom riadku; mediálne výstupy v jednom

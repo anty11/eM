@@ -3,6 +3,7 @@ import { kv } from "../auth/kv";
 import { canonical, getSealedDoc, sha256 } from "../seal";
 import { APP_VERSION, runOne } from "../scan";
 import { checkRpvs } from "../sources/rpvs";
+import { ARES_OFFICE, aresCompany, aresProfile, isCzech } from "../sources/ares";
 import { amlSubjects, checkPep, checkSanctions, type AmlSubject } from "../sources/aml";
 import { amlMedia, type MediaResult } from "./media";
 import { missingDocs, requiredDocs, type RequiredDoc } from "./docs";
@@ -27,6 +28,8 @@ export interface AmlClientInput {
   address?: string;
   /** FO: druh a číslo dokladu totožnosti (do záznamu) */
   idDocument?: string;
+  /** PO: "CZ" = česká právnická osoba (obchodný register ČR cez ARES); inak sa hľadá v RPO SR a pri nenájdení v ARES */
+  country?: "SK" | "CZ";
   /** osoba, ktorá za klienta koná (ak ju poznáme pred preverením) – preverí sa v sankciách a PEP spolu s ostatnými */
   acting?: { name?: string; role?: ActingRole; dob?: string };
 }
@@ -34,7 +37,7 @@ export interface AmlClientInput {
 export interface Ownership {
   direct: { name: string; share?: number; entity?: boolean; country?: string; ico?: string }[];
   /** spoločníci spoločníkov – právnických osôb (o úroveň nižšie) */
-  indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean; country?: string }[];
+  indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean; country?: string; source?: string }[];
   /** návrh konečných užívateľov výhod: podiel ≥ 25 % (priamo alebo nepriamo), inak vrcholový manažment (štatutári) */
   kuvProposal: { name: string; share?: number; basis: string }[];
   /** čo treba dohľadať (zahraniční alebo nedohľadaní spoločníci – právnické osoby, chýbajúce podiely) */
@@ -48,6 +51,15 @@ export async function ownershipOf(profile: CompanyProfile): Promise<Ownership> {
   const unresolved: string[] = [];
   const foreign = (c?: string) => Boolean(c && !/sloven|^sk$|703/i.test(c));
   for (const o of direct.filter((x) => x.entity).slice(0, 3)) {
+    // česká materská spoločnosť: spoločníci z obchodného registra ČR cez ARES
+    if (o.ico && isCzech(o.country)) {
+      const a = await aresCompany(o.ico).catch(() => null);
+      const owners = a?.company?.owners || [];
+      if (!a?.company) unresolved.push(`${o.name} (Česko) – ARES ${a?.status === 404 ? "subjekt v obchodnom registri ČR nenašiel" : "neodpovedal"}, vlastníkov zistite z dokladov`);
+      else if (!owners.length) unresolved.push(`${o.name} (Česko) – obchodný register ČR neuvádza spoločníkov (napr. akciová spoločnosť), vlastníkov zistite z dokladov`);
+      for (const x of owners) indirect.push({ via: o.name, name: x.name, share: x.share, effective: o.share !== undefined && x.share !== undefined ? Math.round(((o.share * x.share) / 100) * 10) / 10 : undefined, entity: x.entity, country: x.country, source: "ARES" });
+      continue;
+    }
     if (!o.ico || foreign(o.country)) {
       unresolved.push(`${o.name}${foreign(o.country) ? ` (${o.country})` : ""} – zahraničná alebo nedohľadaná právnická osoba, vlastníkov zistite z dokladov`);
       continue;
@@ -168,9 +180,16 @@ export async function screenClient(orgId: string, input: AmlClientInput): Promis
     if (!/^\d{8}$/.test(ico)) throw Object.assign(new Error("Zadajte IČO právnickej osoby."), { status: 400 });
     const id = await runOne(ico, "rpo", {});
     profile = id?.profile;
+    // nie je v slovenskom RPO → česká právnická osoba z ARES (obchodný register ČR)
+    if (input.country === "CZ" || (profile?.notFound && !profile?.name)) {
+      const a = await aresCompany(ico).catch(() => null);
+      if (a?.company?.name) profile = { ...aresProfile(a.company), notFound: false };
+      else if (input.country === "CZ") throw Object.assign(new Error(a?.status === 404 ? "Subjekt sa v obchodnom registri ČR (ARES) nenašiel." : `ARES neodpovedal – skúste znova. (${a?.error || ""})`), { status: a?.status === 404 ? 404 : 502 });
+    }
     if (id?.check.status === "error" && !profile?.name) throw Object.assign(new Error(`Register právnických osôb neodpovedal – skúste znova. (${id.check.summary.slice(0, 120)})`), { status: 502 });
-    if (!profile?.name || profile.notFound) throw Object.assign(new Error("Subjekt sa v Registri právnických osôb nenašiel."), { status: 404 });
-    const [rv, own] = await Promise.all([checkRpvs({ ico, profile } as Ctx).catch(() => undefined), ownershipOf(profile).catch(() => undefined)]);
+    if (!profile?.name || profile.notFound) throw Object.assign(new Error("Subjekt sa nenašiel v Registri právnických osôb SR ani v obchodnom registri ČR (ARES)."), { status: 404 });
+    const czech = profile.registrationOffice === ARES_OFFICE;
+    const [rv, own] = await Promise.all([czech ? Promise.resolve(undefined) : checkRpvs({ ico, profile } as Ctx).catch(() => undefined), ownershipOf(profile).catch(() => undefined)]);
     kuv = ((rv?.data as any)?.kuv || []) as string[];
     ownership = own;
     subjects = amlSubjects(profile, kuv);

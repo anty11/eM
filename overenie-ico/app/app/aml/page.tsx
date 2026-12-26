@@ -40,6 +40,7 @@ export default function AmlPage() {
   const me = useMe();
   const [type, setType] = useState<"PO" | "FO">("PO");
   const [ico, setIco] = useState("");
+  const [cz, setCz] = useState(false);
   const [fo, setFo] = useState({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "" });
   // splnomocnenec / zástupca známy pred preverením – preverí sa v sankciách a PEP spolu s ostatnými osobami
   const [proxyIn, setProxyIn] = useState({ on: false, name: "", dob: "", role: "proxy" as ActingRole });
@@ -159,7 +160,7 @@ export default function AmlPage() {
     try {
       await warmer.ready();
       const acting = proxyIn.on && proxyIn.name.trim() ? { name: proxyIn.name.trim(), dob: proxyIn.dob || undefined, role: proxyIn.role } : undefined;
-      const body = type === "PO" ? { type, ico: icoValue.replace(/\s/g, ""), acting } : { type, ...fo, acting };
+      const body = type === "PO" ? { type, ico: icoValue.replace(/\s/g, ""), country: cz ? "CZ" : undefined, acting } : { type, ...fo, acting };
       const r = await fetch(withOrg("/api/aml/screen"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
@@ -323,6 +324,9 @@ export default function AmlPage() {
                 )}
               </div>
               <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť"}</button>
+              <label className="check-row cz-row" title="Obchodný register ČR cez ARES (MF ČR). Ak slovenský register IČO nepozná, ARES sa skúsi aj bez zaškrtnutia.">
+                <input type="checkbox" checked={cz} onChange={(e) => setCz(e.target.checked)} /><span>česká firma (ARES)</span>
+              </label>
             </form>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); screen(); }}>
@@ -379,7 +383,7 @@ export default function AmlPage() {
                     <tbody>
                       <tr><th>Štatutári</th><td>{(sc.profile.statutory || []).map((p) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
                       <tr><th>Spoločníci</th><td>{(sc.ownership?.direct || sc.profile.owners || []).map((p: any) => `${p.name}${typeof p.share === "number" ? ` ${p.share} %` : ""}${p.entity ? " (právnická osoba)" : ""}${p.country && !/sloven/i.test(String(p.country)) ? `, ${p.country}` : ""}`).join("; ") || "–"}</td></tr>
-                      {(sc.ownership?.indirect.length || 0) > 0 && <tr><th>Nepriamo</th><td>{sc.ownership!.indirect.map((x) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} % nepriamo` : ""}`).join("; ")}</td></tr>}
+                      {(sc.ownership?.indirect.length || 0) > 0 && <tr><th>Nepriamo</th><td>{sc.ownership!.indirect.map((x: any) => `${x.name}${typeof x.share === "number" ? ` ${x.share} %` : ""} v ${x.via}${typeof x.effective === "number" ? ` → ${x.effective} % nepriamo` : ""}${x.source === "ARES" ? " (ARES, OR ČR)" : ""}`).join("; ")}</td></tr>}
                       {sc.ownership && <tr><th>Návrh KUV z registra</th><td>{sc.ownership.kuvProposal.map((k) => `${k.name}${typeof k.share === "number" ? ` (${k.share} %)` : ""} – ${k.basis}`).join("; ") || "–"}</td></tr>}
                       {(sc.ownership?.unresolved.length || 0) > 0 && <tr><th>Treba dohľadať</th><td className="f-warning">{sc.ownership!.unresolved.join("; ")}</td></tr>}
                       <tr><th>KUV podľa RPVS</th><td>{sc.kuv.join("; ") || "subjekt nie je v RPVS – KUV zistite z vyhlásenia klienta a dokladov (spoločníci, vrcholový manažment)"}</td></tr>

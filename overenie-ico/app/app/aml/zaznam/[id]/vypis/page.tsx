@@ -25,6 +25,7 @@ export default function RegistryExtract({ params }: { params: Promise<{ id: stri
   }, [me, id]);
   if (err || !r) return (<><Header me={me} active="aml" /><main className="wrap">{err ? <div className="err">{err}</div> : <p className="hint">Načítavam…</p>}</main></>);
   const sc = r.screening;
+  const cz = sc.profile?.registrationOffice === "Obchodný register ČR (ARES)";
   const p = sc.profile || {};
   return (
     <>
@@ -46,7 +47,7 @@ export default function RegistryExtract({ params }: { params: Promise<{ id: stri
           </div>
         </header>
         <section className="card">
-          <h2>Register právnických osôb (Štatistický úrad SR)</h2>
+          <h2>{cz ? "Obchodný register ČR (ARES, Ministerstvo financií ČR)" : "Register právnických osôb (Štatistický úrad SR)"}</h2>
           <table className="mini"><tbody>
             <tr><th>Obchodné meno</th><td>{p.name || "–"}</td></tr>
             <tr><th>IČO</th><td>{p.ico || "–"}</td></tr>
@@ -67,7 +68,7 @@ export default function RegistryExtract({ params }: { params: Promise<{ id: stri
           </tbody></table>
         </section>
         <section className="card aml-foot">
-          <p>Údaje načítala aplikácia Obozretne {r.appVersion} z verejných registrov pri AML preverení {dt(sc.at)} (Register právnických osôb – api.statistics.sk, RPVS – rpvs.gov.sk). Výpis je súčasťou záznamu {r.id}; odtlačok záznamu SHA-256 {shortHash(r.hash)}.</p>
+          <p>Údaje načítala aplikácia Obozretne {r.appVersion} z verejných registrov pri AML preverení {dt(sc.at)} ({cz ? "ARES – ares.gov.cz, obchodný register ČR" : "Register právnických osôb – api.statistics.sk, RPVS – rpvs.gov.sk"}). Výpis je súčasťou záznamu {r.id}; odtlačok záznamu SHA-256 {shortHash(r.hash)}.</p>
         </section>
       </main>
     </>

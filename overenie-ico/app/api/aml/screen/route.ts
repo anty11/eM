@@ -26,6 +26,7 @@ export const POST = handler(async (req) => {
   const s = await screenClient(orgId, {
     type: b.type === "FO" ? "FO" : "PO",
     ico: b.ico ? String(b.ico) : undefined,
+    country: b.country === "CZ" ? "CZ" : undefined,
     name: b.name ? String(b.name).slice(0, 160) : undefined,
     dob: b.dob ? String(b.dob).slice(0, 10) : undefined,
     nationality: b.nationality ? String(b.nationality).slice(0, 80) : undefined,

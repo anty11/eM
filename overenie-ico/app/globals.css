@@ -967,3 +967,6 @@ textarea { width: 100%; min-height: 80px; }
   .card.news li .pill { display: none; }
   .refs ol { columns: 3; column-gap: 12px; }
 }
+/* AML: prepínač „česká firma (ARES)“ pod poľom IČO */
+.search .cz-row { flex: 1 1 100%; font-size: 13px; color: var(--muted); margin: 0; }
+.search .cz-row input { flex: 0 0 auto; font-size: inherit; padding: 0; letter-spacing: 0; width: auto; }
