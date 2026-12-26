@@ -7,6 +7,7 @@ import { getRecord, listRecords, saveRecord, screenClient } from "../lib/aml/rec
 import { sealProtocol } from "../lib/seal";
 import { missingDocs, requiredDocs } from "../lib/aml/docs";
 import { approveRecord, endRecord, refreshDocsMissing, scopeKind, verifyAmlPublic } from "../lib/aml/record";
+import { createDeclaration, listDeclarations, publicDeclaration, submitDeclaration } from "../lib/aml/declaration";
 import { addExtra, filesEnabled, readFile, setFileStore, uploadFile } from "../lib/aml/files";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
@@ -211,6 +212,23 @@ async function main() {
   assert.equal((await getRecord("org1", s7.id))!.intact, true, "dodatočná príloha nemení záznam");
   assert.equal((await getRecord("org1", s7.id))!.extras?.length, 1);
   setFileStore(null);
+  // online vyhlásenie klienta: odkaz, verejné údaje, potvrdenie raz, rozdiely oproti dotazníku
+  const decl = await createDeclaration(r4, "Eva");
+  assert.match(decl.token, /^[A-Za-z0-9_-]{24}$/);
+  const pubD = (await publicDeclaration(decl.token))!;
+  assert.equal(pubD.status, "open");
+  assert.ok(!("orgId" in pubD), "verejne bez interného ID firmy");
+  assert.equal(await publicDeclaration("x".repeat(24)), null);
+  await assert.rejects(submitDeclaration(decl.token, { pepDeclared: "no", ownBehalf: "yes", sourceOfFunds: "tržby", signerName: "Ján", kuv: [{ name: "Janko Mrkvička" }] }, { ip: "1.2.3.4", ua: "t" }), /Potvrďte/);
+  await assert.rejects(submitDeclaration(decl.token, { confirm: true, pepDeclared: "pep", ownBehalf: "yes", sourceOfFunds: "tržby", signerName: "Ján", kuv: [{ name: "Janko Mrkvička" }] }, { ip: "1.2.3.4", ua: "t" }), /funkciu/);
+  const signedD = await submitDeclaration(decl.token, { confirm: true, pepDeclared: "pep", pepDetail: "Ján X, poslanec", ownBehalf: "yes", sourceOfFunds: "tržby z predaja", signerName: "Ján Konateľ", signerRole: "konateľ", kuv: [{ name: "Iná Osoba", dob: "1970-01-01" }] }, { ip: "1.2.3.4", ua: "test" });
+  assert.equal(signedD.signed!.hash.length, 64);
+  await assert.rejects(submitDeclaration(decl.token, { confirm: true }, { ip: "1.2.3.4", ua: "t" }), /už bolo potvrdené/);
+  const ld = await listDeclarations("org1", r4.id);
+  assert.equal(ld[0].status, "signed");
+  assert.ok(ld[0].differs.includes("politická exponovanosť") && ld[0].differs.includes("koneční užívatelia výhod"), ld[0].differs.join(", "));
+  assert.deepEqual(await listDeclarations("org2", r4.id), [], "cudzia firma nevidí vyhlásenia");
+
   console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, prílohy, aktualizácia, ukončenie, súhlas.");
 }
 

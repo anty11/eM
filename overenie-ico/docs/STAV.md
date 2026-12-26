@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.22.0** – online vyhlásenie klienta (AML): na zázname tlačidlo „Online vyhlásenie klienta“ vytvorí jednorazový odkaz
+  `/vyhlasenie/{token}` (14 dní, skopíruje sa do schránky). Klient bez prihlásenia skontroluje a doplní KUV, PEP, konanie vo vlastnom
+  mene, pôvod prostriedkov a účel a potvrdí menom; uloží sa čas, IP, prehliadač a odtlačok (`aml:decl:{token}`). Na zázname sa
+  zobrazí odpoveď a upozornenie, ak sa líši od dotazníka. Jednoduchý elektronický prejav vôle (nie KEP). Verejné cesty v `proxy.ts`.
 - **v2.21.0** – verejné overenie záznamu AML: pri uložení sa vytvorí overovací kód (index `aml:pub:{id}` mimo odtlačku; starším
   záznamom pri prvom otvorení), v pätičke záznamu QR kód a adresa `obozretne.sk/overit/aml/{číslo}/{kód}`. Stránka ukáže len čas
   vyhotovenia, firmu, verziu, súhlas štatutára, ukončenie vzťahu, odtlačok a či obsah sedí – bez výsledkov preverenia a rizika

@@ -33,12 +33,20 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
   const [perr, setPerr] = useState("");
   const [endForm, setEndForm] = useState<{ open: boolean; date: string; reason: string }>({ open: false, date: new Date().toISOString().slice(0, 10), reason: "" });
   const [actErr, setActErr] = useState("");
+  const [declLink, setDeclLink] = useState("");
   const filesOn = useFilesEnabled();
   async function act(body: Record<string, unknown>) {
     setActErr("");
     const x = await fetch(withOrg(`/api/aml/records/${encodeURIComponent(id)}`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await x.json().catch(() => ({}));
     if (!x.ok) return setActErr(j.error || `Chyba ${x.status}`);
+    if (body.action === "declaration") {
+      const url = `${window.location.origin}/vyhlasenie/${j.token}`;
+      setDeclLink(url);
+      navigator.clipboard?.writeText(url).catch(() => undefined);
+      setR((o: any) => ({ ...o, declarations: [{ token: j.token, expiresAt: j.expiresAt, status: "open", createdAt: new Date().toISOString(), createdBy: me?.name || me?.email, differs: [] }, ...(o.declarations || [])] }));
+      return;
+    }
     setR((o: any) => ({ ...o, ...(body.action === "end" ? { ended: j } : { approvalSigned: j }) }));
     setEndForm((f) => ({ ...f, open: false }));
   }
@@ -75,6 +83,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {sc.input.type === "PO" && <a className="btn ghost" href={`/app/aml/zaznam/${id}/vypis`}>Výpis z registrov</a>}
             <a className="btn ghost" href={`/app/aml/zaznam/${id}/vyhlasenie`}>Vyhlásenie klienta na podpis</a>
+            {!r.ended && <button className="btn ghost" onClick={() => act({ action: "declaration" })}>Online vyhlásenie klienta</button>}
             {!r.ended && <a className="btn ghost" href={`/app/aml?update=${id}`}>Aktualizovať</a>}
             {!r.ended && <button className="btn ghost" onClick={() => setEndForm((f) => ({ ...f, open: !f.open }))}>Ukončiť vzťah</button>}
             <button className="btn" onClick={() => window.print()}>{pt ? "Vytlačiť spoločný protokol / PDF" : "Vytlačiť / uložiť PDF"}</button>
@@ -92,6 +101,13 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
           </div>
         )}
         {actErr && <div className="err no-print">{actErr}</div>}
+        {declLink && (
+          <div className="card no-print">
+            <h2>Odkaz na online vyhlásenie klienta</h2>
+            <p><code style={{ wordBreak: "break-all" }}>{declLink}</code></p>
+            <p className="hint">Odkaz je skopírovaný do schránky. Pošlite ho klientovi (e-mailom, správou). Platí 14 dní a dá sa potvrdiť raz; výsledok uvidíte v časti „Online vyhlásenia klienta“ nižšie.</p>
+          </div>
+        )}
         <header className="aml-doc-head">
           <div>
             <div className="eyebrow">{pt ? "Spoločný protokol · preverenie partnera a starostlivosť podľa zákona č. 297/2008 Z. z." : "Záznam o vykonaní starostlivosti vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z."}</div>
@@ -267,7 +283,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                   <tr key={dc.key}>
                     <th>{dc.label}{dc.required ? "" : " (odporúčané)"}</th>
                     <td>
-                      {st ? DOC_STATUS_LABEL[st.status as keyof typeof DOC_STATUS_LABEL] : "neoznačené"}{st?.note ? ` – ${st.note}` : ""}{dc.generated === "vypis" ? " · vytvorí aplikácia (Výpis z registrov)" : dc.generated === "vyhlasenie" ? " · formulár: Vyhlásenie klienta na podpis" : ""}
+                      {st ? DOC_STATUS_LABEL[st.status as keyof typeof DOC_STATUS_LABEL] : "neoznačené"}{st?.note ? ` – ${st.note}` : ""}{dc.generated === "vypis" ? " · vytvorí aplikácia (Výpis z registrov)" : dc.generated === "vyhlasenie" ? " · formulár na podpis alebo online vyhlásenie klienta" : ""}
                       {" "}<FileList files={st?.files} />
                       {extrasFor(dc.key).length > 0 && <> · doplnené po uložení: <FileList files={extrasFor(dc.key)} /></>}
                       {!r.ended && <span className="no-print" style={{ marginLeft: 8 }}><DocUpload scope={r.id} docKey={dc.key} enabled={filesOn} label="Doplniť" onUploaded={(f) => setR((o: any) => ({ ...o, extras: [{ ...f, docKey: dc.key }, ...(o.extras || [])] }))} /></span>}
@@ -276,6 +292,33 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                 );
               })}
             </tbody></table>
+          </section>
+        )}
+
+        {(r.declarations || []).length > 0 && (
+          <section className="card">
+            <h2>Online vyhlásenia klienta</h2>
+            {(r.declarations as any[]).map((dc) => (
+              <div key={dc.token} className="decl-item">
+                <p>
+                  <b>{dc.status === "signed" ? `Potvrdené ${dt(dc.signed.at)}` : dc.status === "expired" ? "Neplatné – lehota uplynula" : `Čaká na klienta (platí do ${d(dc.expiresAt)})`}</b>
+                  {" "}· odkaz vytvoril {dc.createdBy} {dt(dc.createdAt)}
+                  {dc.status === "signed" && <> · potvrdil {dc.signed.answer.signerName}{dc.signed.answer.signerRole ? ` (${dc.signed.answer.signerRole})` : ""} · odtlačok {shortHash(dc.signed.hash)} · IP {dc.signed.ip}</>}
+                </p>
+                {dc.status === "signed" && (
+                  <table className="mini"><tbody>
+                    {sc.input.type === "PO" && <tr><th>Koneční užívatelia výhod</th><td>{dc.signed.answer.kuv.map((k: any) => [k.name, k.dob ? `nar. ${d(k.dob)}` : "", k.residence, k.nationality, k.share].filter(Boolean).join(", ")).join("; ")}</td></tr>}
+                    <tr><th>Politicky exponovaná osoba</th><td>{PEP_DECL[dc.signed.answer.pepDeclared]}{dc.signed.answer.pepDetail ? ` – ${dc.signed.answer.pepDetail}` : ""}</td></tr>
+                    <tr><th>Konanie vo vlastnom mene</th><td>{dc.signed.answer.ownBehalf === "yes" ? "koná vo vlastnom mene a na vlastný účet" : `koná v mene: ${dc.signed.answer.onBehalfOf}`}</td></tr>
+                    <tr><th>Pôvod prostriedkov</th><td>{dc.signed.answer.sourceOfFunds}</td></tr>
+                    {dc.signed.answer.purpose && <tr><th>Účel vzťahu</th><td>{dc.signed.answer.purpose}</td></tr>}
+                    {dc.signed.answer.note && <tr><th>Poznámka klienta</th><td>{dc.signed.answer.note}</td></tr>}
+                  </tbody></table>
+                )}
+                {dc.differs?.length > 0 && <div className="err">Vyhlásenie sa líši od dotazníka v časti: {dc.differs.join(", ")}. Posúďte rozdiel a záznam aktualizujte.</div>}
+              </div>
+            ))}
+            <p className="hint">Online vyhlásenie je jednoduchý elektronický prejav vôle klienta (čas, IP adresa, odtlačok). Pri zvýšenom riziku odporúčame aj vlastnoručný podpis alebo kvalifikovaný elektronický podpis.</p>
           </section>
         )}
 
