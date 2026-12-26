@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { OPERATOR, SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { LAWYER_FEE_NOTE, ONE_OFF_PRICES, PACKAGES, ADDONS, eur } from "../components/site/pricing";
-import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
+import { Acc, Kicker, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
 /** standard = základný balík, rozsirene = rozšírený balík, jednorazove = jedno overenie (kým nie je platba kartou, ide cez objednávku). */
@@ -82,6 +82,13 @@ export default function OrderPage() {
 
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap"><PriceCards cta /></div>
+      </section>
+
+      <section className="n-sec">
+        <div className="n-wrap">
+          <SecHead title="Prečo sa" accent="to oplatí." side="Preverenie stojí pár eur. Chyba pri výbere partnera alebo pri AML kontrole stojí násobne viac." />
+          <WhyBuy />
+        </div>
       </section>
 
       <section className="n-sec" id="balik">

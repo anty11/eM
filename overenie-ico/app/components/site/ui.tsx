@@ -116,3 +116,27 @@ export function ProtocolPreview() {
     </div>
   );
 }
+
+/** Prečo si Obozretne kúpiť – dôvody pre zákazníka (úvodná stránka a cenník). Bez nepodložených čísel. */
+export const WHY_BUY: { title: string; text: string }[] = [
+  { title: "Neručíte za cudziu DPH", text: "Ak dodávateľ DPH nezaplatí a vy ste mohli vedieť o rizikách, správca dane ju môže vymáhať od vás (§ 69 ods. 13 zákona o DPH). Preverenie pred obchodom je najlacnejšia obrana." },
+  { title: "Dôkaz, ktorý obstojí", text: "Protokol s dátumom, časom a pečaťou ukáže, čo ste o partnerovi vedeli ešte pred podpisom. Pravosť si overí aj kontrolór – bez vašej pomoci." },
+  { title: "Minúta namiesto popoludnia", text: "Jedno IČO namiesto prechádzania 17 registrov, sankčných zoznamov a médií. Výsledok je zrozumiteľný aj bez právnického vzdelania." },
+  { title: "AML bez tabuliek a strachu z kontroly", text: "Povinná osoba musí klienta identifikovať, posúdiť riziko a záznam uchovať 5 rokov. Aplikácia vás prevedie každým krokom a záznam pripraví za vás." },
+  { title: "Varovanie skôr, ako bude neskoro", text: "Strážca sleduje vašich stálych partnerov a upozorní na nový dlh, zmenu konateľa či konkurz – nie až pri ďalšej faktúre." },
+  { title: "Pár eur oproti veľkej strate", text: "Jednorazové preverenie za pár eur oproti DPH z jedinej faktúry, pokute pri AML kontrole alebo nezaplatenej dodávke. Metodiku pripravujú advokátske kancelárie." },
+];
+
+export function WhyBuy({ dark = false }: { dark?: boolean }) {
+  return (
+    <div className={`n-why${dark ? " dark" : ""}`}>
+      {WHY_BUY.map((w, i) => (
+        <div key={w.title}>
+          <span className="no">{String(i + 1).padStart(2, "0")}</span>
+          <h3>{w.title}</h3>
+          <p>{w.text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
