@@ -642,6 +642,14 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.31.0** – (1) **Koncepty** (`lib/drafts.ts`, `/api/drafts`, `DraftsPanel`): „Uložiť koncept“ pri preverení partnera aj v AML –
+  rozpracovaný stav na serveri pre celú firmu (gzip, do 900 kB, zmaže sa po 30 dňoch bez úpravy), zoznam „Rozpracované koncepty“ na úvode
+  preverenia a AML (Pokračovať / Zmazať), po uložení protokolu / AML záznamu sa koncept zmaže. AML koncept starší ako 20 h sa pri otvorení
+  v sankciách a PEP preverí znova (výsledok preverenia na serveri platí 24 h), odpovede ostanú. (2) AML sa drží v karte vždy (nielen pri
+  príchode z preverenia partnera) – návrat z Programu vlastnej činnosti bez straty údajov, „Zavrieť a začať nové“. (3) Pole „Vypracoval“ s *,
+  vysvetlenie, že protokol / AML záznam sa ukladá vždy – aj pri rizikových zisteniach či odmietnutí klienta. (4) Program: výrazný blok
+  „Kto a kam hlási FSJ“ – určená osoba, goAML (registrácia do 30 dní), kontakt FSJ, odloženie operácie (§ 16), zákaz informovať klienta (§ 18).
+  (5) DPH zo zálohy FirmAPI: stručnejší text a odkaz rovno na zoznam s dôvodmi na zrušenie registrácie.
 - **v2.30.0** – (1) DPH pri výpadku API FS: nočná úloha `fs-exports` sťahuje aj `ds_dphz.zip` (zoznam platiteľov s dôvodmi na zrušenie
   registrácie) do `fsx:vatrisk`; záloha z indexu, VIES aj FirmAPI ho použijú → pri čerstvej kópii (≤ 3 dni) už nie je „Overiť manuálne“.
   (2) Daň z príjmov: API FS bez odpovede do 12 s (`FS_DPPO_API_MS`) → rozhodne sa podľa RÚZ (závierka sa podáva s priznaním), chyba len ak

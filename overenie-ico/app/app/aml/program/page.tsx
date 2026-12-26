@@ -28,6 +28,16 @@ export default function AmlProgramPage() {
       .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setData(j); setP(j.program || {}); })
       .catch((e) => setErr(e.message));
   useEffect(() => { if (me) load(); }, [me]);
+  // rozpracované AML preverenie v tejto karte – návrat bez straty údajov (obnoví ho stránka AML)
+  const [amlDraft, setAmlDraft] = useState("");
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem("obozretne:amlDraft") || "null");
+      if (d?.sc && Date.now() - d.savedAt < 12 * 3600e3) setAmlDraft(d.sc.profile?.name || d.sc.input?.name || "1");
+    } catch {
+      /* */
+    }
+  }, []);
 
   async function post(body: Record<string, unknown>, ok: string) {
     setErr(""); setMsg("");
@@ -47,7 +57,7 @@ export default function AmlProgramPage() {
       <Header me={me} active="aml" />
       <main className="wrap aml-prog">
         <div className="no-print aml-doc-actions">
-          <a href="/app/aml" className="btn ghost">← AML preverenie</a>
+          <a href="/app/aml" className="btn ghost">{amlDraft ? `← Späť na rozpracované AML preverenie${amlDraft !== "1" ? ` (${amlDraft})` : ""}` : "← AML preverenie"}</a>
         </div>
         <h1 style={{ margin: "8px 0 4px" }}>Program, školenia a hlásenia</h1>
         <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny, ktorú pred použitím posúdi advokát.</p>
@@ -173,7 +183,31 @@ export default function AmlProgramPage() {
               </div>
               <div className="field"><label>Prílohy (doklady, záznam AML, protokol preverenia)</label><input value={noo.attachments} onChange={(e) => setNoo({ ...noo, attachments: e.target.value })} /></div>
               <button className="btn" onClick={async () => { if (await post({ action: "noo", noo }, "Hlásenie je podané určenej osobe.")) setNoo({ client: "", clientId: "", deal: "", forms: [], suspicion: "", executed: "ongoing", attachments: "", recordId: "" }); }}>Podať hlásenie určenej osobe</button>
-              <p className="hint">Rozhodnutie o nahlásení Finančnej spravodajskej jednotke robí určená osoba; hlásenie FSJ sa podáva bez zbytočného odkladu podľa jej aktuálnych pokynov.</p>
+              <div className="fsj-box">
+                <h3>Kto a kam hlási Finančnej spravodajskej jednotke (FSJ)</h3>
+                <ol>
+                  <li>
+                    <b>Zamestnanec</b> podozrivý obchod nahlási tu – <b>určenej osobe</b> vo vašej firme. Sám FSJ nekontaktuje a klientovi nič nehovorí.
+                  </li>
+                  <li>
+                    <b>Určená osoba</b> rozhodne, či ide o neobvyklú obchodnú operáciu. Ak áno, podá hlásenie <b>bez zbytočného odkladu</b> – hneď,
+                    ako ju zistí, nie súhrnne za štvrťrok. Rozhodnutie (aj „nehlásiť“ s odôvodnením) zapíše vyššie.
+                  </li>
+                  <li>
+                    <b>Kam:</b> elektronicky cez informačný systém <b>goAML</b> Finančnej spravodajskej jednotky (Národná kriminálna agentúra, Prezídium Policajného
+                    zboru) – <a href="https://www.minv.sk/?IS_goAML" target="_blank" rel="noreferrer">minv.sk › IS goAML ↗</a>. Firma musí byť v goAML
+                    <b> zaregistrovaná</b> (do 30 dní odo dňa, keď sa stala povinnou osobou) – registráciu nenechávajte na chvíľu, keď treba hlásiť.
+                  </li>
+                  <li>
+                    <b>Kontakt FSJ:</b> Pribinova 2, 812 72 Bratislava · tel. 09610 51402 · <a href="mailto:sjfpsek@minv.sk">sjfpsek@minv.sk</a>.
+                  </li>
+                </ol>
+                <p>
+                  <b>Kým FSJ nedostane hlásenie, obchod nevykonajte</b> (odloženie neobvyklej operácie, § 16) – ak to nie je možné alebo by to zmarilo
+                  vyšetrenie, nahláste ho hneď po vykonaní. <b>Klientovi ani nikomu mimo firmy nesmiete povedať</b>, že ste ho nahlásili alebo
+                  že sa to zvažuje (§ 18). V hlásení FSJ sa neuvádza meno zamestnanca, ktorý podozrenie zistil.
+                </p>
+              </div>
             </section>
             <p className="hint">Celkové riziko činnosti: {p.riskLevel ? RISK[p.riskLevel] : "nevyplnené"}.</p>
           </>

@@ -27,6 +27,7 @@ import { AUTO_ORDER, pendingCheck } from "@/lib/sources/meta";
 import { AI_SPECS, aiCapable } from "@/lib/ai/specs";
 import { keyFacts as computeKeyFacts } from "@/lib/keyfacts";
 import type { CompanyProfile } from "@/lib/types";
+import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
 /** Registre, ktoré sa nikdy neskúšajú automaticky (platený výpis, zákaz automatizácie) */
@@ -92,6 +93,8 @@ type ScanDraft = {
   coop: "new" | "existing";
   coopDate: string;
   showManual: boolean;
+  /** id konceptu uloženého na serveri („Uložiť koncept“), ak bol uložený */
+  draftId?: string | null;
 };
 function readScanDraft(): ScanDraft | null {
   try {
@@ -155,6 +158,9 @@ export default function Page() {
   const autoRan = useRef(false);
 
   const [restored, setRestored] = useState<number | null>(null);
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [draftMsg, setDraftMsg] = useState("");
+  const [draftBusy, setDraftBusy] = useState(false);
   useEffect(() => {
     setRecent(safeGet("recent", []));
     setAuthor(safeGet("author", ""));
@@ -162,23 +168,22 @@ export default function Page() {
     const q = sp.get("ico");
     // návrat z AML (?resume=1), tlačidlom Späť alebo z inej sekcie → rozpracované preverenie z tejto karty (to isté IČO alebo bez IČO
     // v adrese); nové preverenie spustí „Preveriť znova“ alebo „Zavrieť a začať nové preverenie“
+    // koncept uložený na serveri (?draft=…) – zo zoznamu „Rozpracované koncepty“
+    const did = sp.get("draft");
+    if (did && !autoRan.current) {
+      autoRan.current = true;
+      loadDraftRemote<ScanDraft>(did)
+        .then(({ data }) => {
+          applyDraft({ ...data, draftId: did }, Date.now());
+          history.replaceState(null, "", `/app?ico=${data.report.ico}`);
+        })
+        .catch((e) => setError(`Koncept sa nepodarilo otvoriť: ${(e as Error).message}`));
+      return;
+    }
     const dr = !autoRan.current ? readScanDraft() : null;
     if (dr && (!q || dr.report.ico === q.replace(/\D/g, ""))) {
       autoRan.current = true;
-      setIco(dr.report.ico);
-      setReport(dr.report);
-      setAnswers(dr.answers || {});
-      setNotes(dr.notes || {});
-      setReplies(dr.replies || {});
-      setNote(dr.note || "");
-      setDeal(dr.deal || EMPTY_DEAL);
-      setBank(dr.bank || null);
-      setAiResults(dr.aiResults || {});
-      setProfilePatch(dr.profilePatch || {});
-      setCoop(dr.coop || "new");
-      setCoopDate(dr.coopDate || "");
-      setShowManual(false);
-      setRestored(dr.savedAt);
+      applyDraft(dr, dr.savedAt);
       if (sp.get("resume")) history.replaceState(null, "", `/app?ico=${dr.report.ico}`);
       return;
     }
@@ -190,11 +195,47 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // priebežné uloženie rozpracovaného preverenia (po dokončení preverenia; nie počas behu)
+  function applyDraft(dr: ScanDraft, at: number) {
+    setIco(dr.report.ico);
+    setReport(dr.report);
+    setAnswers(dr.answers || {});
+    setNotes(dr.notes || {});
+    setReplies(dr.replies || {});
+    setNote(dr.note || "");
+    setDeal(dr.deal || EMPTY_DEAL);
+    setBank(dr.bank || null);
+    setAiResults(dr.aiResults || {});
+    setProfilePatch(dr.profilePatch || {});
+    setCoop(dr.coop || "new");
+    setCoopDate(dr.coopDate || "");
+    setShowManual(false);
+    setDraftId(dr.draftId || null);
+    setRestored(at);
+  }
+  const snapshot = (): ScanDraft | null => (report ? { savedAt: Date.now(), report, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, showManual: false, draftId } : null);
+
+  /** „Uložiť koncept“ – rozpracované preverenie na server (pokračovať neskôr, na inom počítači alebo kolegom). */
+  async function saveConcept() {
+    const d = snapshot();
+    if (!d) return;
+    setDraftBusy(true);
+    setDraftMsg("");
+    try {
+      const h = await saveDraftRemote({ id: draftId, kind: "scan", ico: d.report.ico, name: d.report.profile?.name || profilePatch.name, data: { ...d, draftId: undefined } });
+      setDraftId(h.id);
+      setDraftMsg(`Koncept uložený ${new Date(h.updatedAt).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })} – nájdete ho na úvode preverenia v časti „Rozpracované koncepty“.`);
+    } catch (e) {
+      setDraftMsg(`Koncept sa nepodarilo uložiť: ${(e as Error).message}`);
+    } finally {
+      setDraftBusy(false);
+    }
+  }
+
+  // priebežné uloženie rozpracovaného preverenia v karte (po dokončení preverenia; nie počas behu)
   useEffect(() => {
     if (!report || loading || report.notFound) return;
     const t = setTimeout(() => {
-      const d: ScanDraft = { savedAt: Date.now(), report, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, showManual: false };
+      const d = snapshot()!;
       try {
         sessionStorage.setItem(SCAN_DRAFT_KEY, JSON.stringify(d));
       } catch {
@@ -202,7 +243,8 @@ export default function Page() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [report, loading, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [report, loading, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, draftId]);
 
   function discardDraft() {
     try {
@@ -211,6 +253,8 @@ export default function Page() {
       /* */
     }
     setRestored(null);
+    setDraftId(null);
+    setDraftMsg("");
     setReport(null);
     setAnswers({});
     setNotes({});
@@ -299,6 +343,8 @@ export default function Page() {
     setReport(null);
     await warmer.ready();
     setRestored(null);
+    setDraftId(null);
+    setDraftMsg("");
     setAnswers({});
     setNotes({});
     setReplies({});
@@ -452,7 +498,13 @@ export default function Page() {
   /** Pred tlačou zapečatí konečný obsah protokolu na serveri (odtlačok + čas) a potom otvorí tlač do PDF. */
   async function sealAndPrint() {
     if (!report || !profile || !verdict) return;
-    await doSeal();
+    const sealed = await doSeal();
+    // protokol je uložený → koncept na serveri už netreba
+    if (sealed && draftId) {
+      void deleteDraftRemote(draftId);
+      setDraftId(null);
+      setDraftMsg("");
+    }
     // nech sa pečať stihne vykresliť do tlačovej hlavičky
     setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
   }
@@ -462,7 +514,7 @@ export default function Page() {
     if (!report || !profile || !verdict) return;
     const s = await doSeal();
     try {
-      sessionStorage.setItem(SCAN_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), report, answers, notes, replies, note, deal, bank, aiResults, profilePatch, coop, coopDate, showManual: false } satisfies ScanDraft));
+      sessionStorage.setItem(SCAN_DRAFT_KEY, JSON.stringify(snapshot()));
     } catch {
       /* */
     }
@@ -801,6 +853,10 @@ export default function Page() {
             </ul>
           )}
         </section>
+
+        {me && !(me.role === "admin" && !selectedOrg()) && !report && !loading && (
+          <DraftsPanel kind="scan" canEdit={me.orgRole !== "citatel"} hrefFor={(h) => `/app?draft=${h.id}`} />
+        )}
 
         {report?.notFound && (
           <section className="card verdict not_recommended notfound" style={{ ["--s" as any]: 0 }}>
@@ -1175,13 +1231,18 @@ export default function Page() {
             <section className="card" id="ulozit-protokol">
               <div className="toolbar">
                 <input
-                  placeholder="Vypracoval (meno povereného zamestnanca)"
+                  placeholder="Vypracoval (meno povereného zamestnanca) *"
+                  aria-label="Vypracoval – meno povereného zamestnanca (povinné)"
                   value={author}
                   onChange={(e) => { setAuthor(e.target.value); safeSet("author", e.target.value); }}
                   className="no-print author-input"
                 />
                 <button className="btn no-print" disabled={sealing} onClick={() => sealAndPrint()}>{sealing ? "Pečatím protokol…" : "Uložiť PDF protokol"}</button>
                 <button className="btn ghost no-print" disabled={sealing} title="Zapečatí preverenie partnera a otvorí AML preverenie toho istého IČO – výsledok sa vytlačí ako jeden protokol" onClick={() => sealAndAml()}>Doplniť AML → spoločný protokol</button>
+                {me?.orgRole !== "citatel" && (
+                  <button className="btn ghost no-print" disabled={draftBusy} title="Uloží rozpracované preverenie so všetkými zadanými údajmi – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={() => saveConcept()}>{draftBusy ? "Ukladám koncept…" : draftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
+                )}
+                {draftMsg && <span className={`${draftMsg.startsWith("Koncept sa nepodarilo") ? "f-critical" : "src"} no-print draft-msg`}>{draftMsg}</span>}
                 {seal && (
                   <span className="src no-print">
                     Pečať #{seal.seq} · {new Date(seal.sealedAt).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "medium" })} · {shortHash(seal.hash)} ·{" "}
@@ -1198,6 +1259,10 @@ export default function Page() {
                 }}>Stiahnuť dáta (JSON)</button>
                 <button className="btn ghost no-print" title="Obíde uložené výsledky a položí všetky dopyty do registrov nanovo" onClick={() => run(report.ico, true)}>Preveriť znova</button>
               </div>
+              <p className="hint no-print save-hint">
+                <b>*</b> Meno toho, kto preverenie vypracoval, sa uvedie v protokole. Protokol uložte <b>vždy – aj keď sú v ňom rizikové zistenia</b>:
+                je to váš doklad, že ste partnera preverili ešte pred obchodom. O tom, či spoluprácu uzavriete, rozhodujete vy.
+              </p>
               <div className="print-only sign">
                 <div>Vypracoval (poverený zamestnanec): {author || me?.name || "………………………"}</div>
                 <div>Dátum a podpis</div>

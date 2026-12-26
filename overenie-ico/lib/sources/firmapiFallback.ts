@@ -94,7 +94,8 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
   const c = r.data;
   const asOfIso = c.meta?.enriched_at || c.meta?.rpo_updated_at || new Date().toISOString();
   const asOf = skd(asOfIso);
-  const why = reason.replace(/\s+/g, " ").trim().slice(0, 120);
+  // dôvod len stručne (prvá veta bez zátvoriek) – celé zhrnutie zlyhaného zdroja by text zneprehľadnilo
+  const why = reason.replace(/\s+/g, " ").trim().split(/[(.]/)[0].trim().slice(0, 80);
   const stale = c.meta?.stale ? " FirmAPI označuje tieto údaje ako staršie – ak sú pre rozhodnutie podstatné, overte ich v registri." : "";
   const head = `ZÁLOHA – platená databáza FirmAPI.sk${asOf ? ` (stav k ${asOf})` : ""}, lebo register neodpovedal${why ? ` (${why})` : ""} a vlastná záloha nebola k dispozícii.${stale}`;
   const log = (dataset: string, found: number | null, note: string): SearchLog[] => [
@@ -172,12 +173,13 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
     const er = (c as any).erased_vat as { is_erased?: boolean; entries?: any[] } | undefined;
     const erased = Boolean(er?.is_erased);
     const vr = (c as any).vat_registration as { type?: string; vat_payer_since?: string; registered_at?: string } | undefined;
-    const { vatRiskPart } = await import("./fs");
+    const { vatRiskPart, FS_LIST_URL } = await import("./fs");
     const rp = await vatRiskPart(ctx.ico).catch(() => null);
     return {
       ...baseOf(id, ctx),
       status: rp ? (rp.hit ? "critical" : erased ? "warning" : payer ? "ok" : "info") : "manual",
-      summary: `${head} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}${vr?.vat_payer_since ? ` od ${skd(vr.vat_payer_since)}` : ""}${vr?.type ? ` (${vr.type})` : ""}.` : "Nie je platiteľom DPH."}${erased ? " Registrácia bola zrušená z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)." : ""} ${rp ? rp.text : "Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
+      verifyUrl: FS_LIST_URL.vatRisk,
+      summary: `${rp ? head : `Finančná správa neodpovedala, preto sú údaje o registrácii z platenej databázy FirmAPI.sk${asOf ? ` (stav k ${asOf})` : ""}.`} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}${vr?.vat_payer_since ? ` od ${skd(vr.vat_payer_since)}` : ""}${vr?.type ? ` (${vr.type})` : ""}.` : "Nie je platiteľom DPH."}${erased ? " Registrácia bola zrušená z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)." : ""} ${rp ? rp.text : "Zostáva overiť jediné: či firma nie je v zozname platiteľov DPH s dôvodmi na zrušenie registrácie – kliknite na „Otvoriť“, zadajte IČO a označte výsledok (alebo skúste preveriť znova neskôr)."}`,
       findings: [
         ...(rp?.finding ? [rp.finding] : []),
         ...(payer && !erased && !rp?.hit ? [{ severity: "positive" as const, text: `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""} (FirmAPI)`, penalty: -2 }] : []),

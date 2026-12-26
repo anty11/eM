@@ -1000,3 +1000,13 @@ textarea { width: 100%; min-height: 80px; }
 .watch-ev { border-top: 1px solid var(--line, #e4e2ec); padding-top: 12px; }
 .watch-ev-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .watch-ev-h .mbtn { margin-left: auto; }
+.drafts-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.drafts-list li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
+.drafts-list .row-actions { display: flex; gap: 6px; }
+.draft-msg { font-size: 13px; }
+@media (max-width: 700px) { .drafts-list li { grid-template-columns: 1fr; } }
+.save-hint { margin: 10px 0 8px; line-height: 1.5; }
+.fsj-box { margin-top: 14px; padding: 14px 16px; border: 2px solid var(--brand); background: var(--surface); font-size: 14px; line-height: 1.55; }
+.fsj-box h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.fsj-box ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.fsj-box p { margin: 0; }

@@ -7,6 +7,7 @@ import { useWarm, WarmBadge } from "../../components/useWarm";
 import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
 import IntakePanel from "../../components/IntakePanel";
 import RetentionPanel from "../../components/RetentionPanel";
+import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
 
@@ -51,7 +52,7 @@ function readDraft<T extends { savedAt: number }>(key: string): T | null {
     return null;
   }
 }
-type AmlDraft = { savedAt: number; ico: string; sc: Screening; res: Record<string, "cleared" | "confirmed">; ans: AmlAnswers; author: string; proxyIn: { on: boolean; name: string; dob: string; role: ActingRole } };
+type AmlDraft = { savedAt: number; ico: string; sc: Screening; res: Record<string, "cleared" | "confirmed">; ans: AmlAnswers; author: string; proxyIn: { on: boolean; name: string; dob: string; role: ActingRole }; type?: "PO" | "FO"; fo?: { name: string; dob: string; nationality: string; address: string; idDocument: string }; partnerKey?: string; draftId?: string | null };
 
 export default function AmlPage() {
   const me = useMe();
@@ -89,18 +90,22 @@ export default function AmlPage() {
   const filesOn = useFilesEnabled();
   const [backTo, setBackTo] = useState<{ ico: string; name?: string } | null>(null);
   const [amlRestored, setAmlRestored] = useState(false);
+  const [amlDraftId, setAmlDraftId] = useState<string | null>(null);
+  const keepAnsRef = useRef<AmlAnswers | null>(null);
+  const [draftMsg, setDraftMsg] = useState("");
+  const [draftBusy, setDraftBusy] = useState(false);
   // priebežné uloženie rozpracovaného AML preverenia (len pri príchode z preverenia partnera – nie pri aktualizácii či dotazníku)
   useEffect(() => {
-    if (!sc || !backTo || prev || intakeInfo || type !== "PO" || sc.profile?.ico !== backTo.ico) return;
+    if (!sc || prev || intakeInfo) return;
     const t = setTimeout(() => {
       try {
-        sessionStorage.setItem(AML_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), ico: backTo.ico, sc, res, ans, author, proxyIn } satisfies AmlDraft));
+        sessionStorage.setItem(AML_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), ico: sc.profile?.ico || "", sc, res, ans, author, proxyIn, type, fo, partnerKey, draftId: amlDraftId } satisfies AmlDraft));
       } catch {
         /* */
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [sc, res, ans, author, proxyIn, backTo, prev, intakeInfo, type]);
+  }, [sc, res, ans, author, proxyIn, prev, intakeInfo, type, fo, partnerKey, amlDraftId]);
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
@@ -113,6 +118,34 @@ export default function AmlPage() {
   useEffect(() => {
     if (!me || (me.role === "admin" && !selectedOrg())) return;
     const q = new URLSearchParams(location.search);
+    const did = q.get("draft");
+    if (did) {
+      loadDraftRemote<AmlDraft>(did)
+        .then(({ data }) => {
+          setAmlDraftId(did);
+          setType(data.type || "PO");
+          if (data.fo) setFo(data.fo);
+          setIco(data.ico || "");
+          setProxyIn(data.proxyIn);
+          if (data.author) setAuthor(data.author);
+          if (data.partnerKey) wanted.current = data.partnerKey;
+          skip.current = data.ico || "";
+          // výsledok preverenia v zoznamoch platí 24 h (na serveri) – starší koncept sa v sankciách a PEP preverí znova, odpovede ostanú
+          if (Date.now() - data.savedAt < 20 * 3600e3) {
+            setSc(data.sc);
+            setRes(data.res || {});
+            setAns({ ...EMPTY, ...data.ans });
+            setDraftMsg("Pokračujete v uloženom koncepte – odpovede ostali zachované.");
+          } else {
+            keepAnsRef.current = { ...EMPTY, ...data.ans };
+            setDraftMsg("Pokračujete v uloženom koncepte. Sankčné zoznamy a PEP sa preverili znova (koncept je starší ako 24 h) – odpovede ostali, možné zhody posúďte nanovo.");
+            screen(data.ico || "", { type: data.type || "PO", fo: data.fo, proxy: data.proxyIn });
+          }
+          history.replaceState(null, "", "/app/aml");
+        })
+        .catch((e) => setErr(`Koncept sa nepodarilo otvoriť: ${(e as Error).message}`));
+      return;
+    }
     const itk = q.get("intake");
     if (itk) {
       fetch(withOrg(`/api/aml/intake/${encodeURIComponent(itk)}`))
@@ -167,7 +200,12 @@ export default function AmlPage() {
       return;
     }
     const i = (q.get("ico") || "").replace(/\D/g, "");
-    if (!i) return;
+    if (!i) {
+      // návrat z Programu vlastnej činnosti alebo inej sekcie: rozpracované AML preverenie z tejto karty
+      const ad = readDraft<AmlDraft>(AML_DRAFT_KEY);
+      if (ad?.sc) restoreLocal(ad);
+      return;
+    }
     if (q.get("scan") && q.get("seq")) wanted.current = `${q.get("scan")}#${q.get("seq")}`;
     const sd = readDraft<{ savedAt: number; report: { ico: string; profile?: { name?: string } } }>(SCAN_DRAFT_KEY);
     if (sd?.report?.ico === i) setBackTo({ ico: i, name: sd.report.profile?.name });
@@ -176,13 +214,7 @@ export default function AmlPage() {
     // návrat z preverenia partnera: rozpracované AML preverenie toho istého IČO sa obnoví (odpovede ostanú)
     const ad = readDraft<AmlDraft>(AML_DRAFT_KEY);
     if (ad?.ico === i && ad.sc) {
-      skip.current = i;
-      setProxyIn(ad.proxyIn);
-      setSc(ad.sc);
-      setRes(ad.res || {});
-      setAns({ ...EMPTY, ...ad.ans });
-      if (ad.author) setAuthor(ad.author);
-      setAmlRestored(true);
+      restoreLocal(ad);
       return;
     }
     screen(i);
@@ -243,6 +275,11 @@ export default function AmlPage() {
       setSc(j);
       const st0 = (j.profile?.statutory || []).find((x: any) => !x.entity);
       // aktualizácia: odpovede z predchádzajúceho záznamu (zamestnanec ich potvrdí alebo opraví); súhlas a odmietnutie sa nepreberajú
+      if (keepAnsRef.current) {
+        setAns(keepAnsRef.current);
+        keepAnsRef.current = null;
+        return;
+      }
       const pr = prevRef.current;
       if (pr?.answers) {
         const { approval: _a, refusal: _r, ...keep } = pr.answers;
@@ -344,10 +381,60 @@ export default function AmlPage() {
       } catch {
         /* */
       }
+      if (amlDraftId) await deleteDraftRemote(amlDraftId); // záznam je uložený → koncept netreba
       location.href = `/app/aml/zaznam/${j.id}`;
     } catch (e) {
       setErr((e as Error).message);
       setSaving(false);
+    }
+  }
+
+  function restoreLocal(ad: AmlDraft) {
+    skip.current = ad.ico || "";
+    if (ad.type) setType(ad.type);
+    if (ad.fo) setFo(ad.fo);
+    setIco(ad.ico || "");
+    setProxyIn(ad.proxyIn);
+    if (ad.partnerKey) wanted.current = ad.partnerKey;
+    setSc(ad.sc);
+    setRes(ad.res || {});
+    setAns({ ...EMPTY, ...ad.ans });
+    if (ad.author) setAuthor(ad.author);
+    setAmlDraftId(ad.draftId || null);
+    setAmlRestored(true);
+  }
+
+  /** „Zavrieť“ – zahodí rozpracované AML preverenie v tejto karte (uložený koncept na serveri ostáva). */
+  function closeLocal() {
+    try {
+      sessionStorage.removeItem(AML_DRAFT_KEY);
+    } catch {
+      /* */
+    }
+    setSc(null);
+    setRes({});
+    setAns(EMPTY);
+    setIco("");
+    setAmlDraftId(null);
+    setAmlRestored(false);
+    setDraftMsg("");
+    history.replaceState(null, "", "/app/aml");
+  }
+
+  /** „Uložiť koncept“ – rozpracované AML preverenie na server (pokračovať neskôr, na inom počítači alebo kolegom). */
+  async function saveConcept() {
+    if (!sc) return;
+    setDraftBusy(true);
+    setDraftMsg("");
+    try {
+      const data: AmlDraft = { savedAt: Date.now(), ico: sc.profile?.ico || "", sc, res, ans, author, proxyIn, type, fo, partnerKey };
+      const h = await saveDraftRemote({ id: amlDraftId, kind: "aml", ico: sc.profile?.ico, name: sc.profile?.name || sc.input.name || fo.name, data });
+      setAmlDraftId(h.id);
+      setDraftMsg(`Koncept uložený ${new Date(h.updatedAt).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })} – nájdete ho na úvode AML preverenia v časti „Rozpracované koncepty“.`);
+    } catch (e) {
+      setDraftMsg(`Koncept sa nepodarilo uložiť: ${(e as Error).message}`);
+    } finally {
+      setDraftBusy(false);
     }
   }
 
@@ -391,11 +478,20 @@ export default function AmlPage() {
         </section>
         {me?.role === "admin" && !selectedOrg() && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete.</div>}
 
+        {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && !sc && !busy && (
+          <DraftsPanel kind="aml" canEdit={me.orgRole !== "citatel"} hrefFor={(h) => `/app/aml?draft=${h.id}`} />
+        )}
+
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <IntakePanel canCreate={me.orgRole !== "citatel"} />}
 
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <RetentionPanel canEdit={me.orgRole !== "citatel"} />}
 
-        {amlRestored && sc && <div className="okmsg">Pokračujete v rozpracovanom AML preverení – odpovede, ktoré ste zadali, ostali zachované.</div>}
+        {amlRestored && sc && (
+          <div className="okmsg">
+            Pokračujete v rozpracovanom AML preverení{sc.profile?.name ? <> <b>{sc.profile.name}</b></> : null} – odpovede, ktoré ste zadali, ostali zachované.{" "}
+            <button type="button" className="linkbtn" onClick={closeLocal}>Zavrieť a začať nové</button>
+          </div>
+        )}
         {intakeInfo && <div className="okmsg">Predvyplnené z dotazníka klienta: <b>{intakeInfo.label}</b>. Údaje skontrolujte – dotazník sa po uložení pripojí k záznamu.</div>}
 
         <div className="card">
@@ -720,10 +816,19 @@ export default function AmlPage() {
                     )}
                   </div>
                 )}
+                <p className="hint save-hint">
+                  Záznam uložte <b>vždy – aj pri vysokom riziku, zhode v zoznamoch alebo keď spoluprácu odmietate</b>. Zákon vyžaduje zdokumentovať
+                  každé preverenie (aj odmietnutého klienta) a uchovať ho 5 rokov; uložený záznam je váš doklad. Povinné je len meno toho, kto preverenie vypracoval (*).
+                </p>
                 <div className="aml-save">
-                  <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca)</label><input value={author} onChange={(e) => setAuthor(e.target.value)} /></div>
-                  <button className="btn" disabled={saving || !author.trim()} onClick={save}>{saving ? "Ukladám…" : prev ? `Uložiť aktualizáciu (verzia ${(prev.version || 1) + 1})` : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
+                  <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca) *</label><input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="napr. Mária Nováková" aria-required="true" /></div>
+                  {me?.orgRole !== "citatel" && (
+                    <button className="btn ghost" disabled={draftBusy} title="Uloží rozpracované AML preverenie so všetkými odpoveďami – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={saveConcept}>{draftBusy ? "Ukladám koncept…" : amlDraftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
+                  )}
+                  <button className="btn" disabled={saving || !author.trim()} title={!author.trim() ? "Najprv vyplňte, kto preverenie vypracoval" : undefined} onClick={save}>{saving ? "Ukladám…" : prev ? `Uložiť aktualizáciu (verzia ${(prev.version || 1) + 1})` : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
                 </div>
+                {!author.trim() && <p className="hint" style={{ marginTop: 6 }}>Tlačidlo sa sprístupní po vyplnení mena v poli „Vypracoval“.</p>}
+                {draftMsg && <p className={draftMsg.startsWith("Koncept sa nepodarilo") ? "f-critical" : "hint"} style={{ marginTop: 6 }}>{draftMsg}</p>}
               </div>
             )}
           </>
