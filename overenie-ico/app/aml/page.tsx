@@ -25,7 +25,7 @@ export default function AmlPage() {
         lead="Účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a ďalšie povinné osoby musia klienta identifikovať, zistiť konečného užívateľa výhod, preveriť sankcie a PEP a výsledok zaznamenať. Obozretne to urobí v jednom kroku a pripraví záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z.">
         <div className="n-actions" style={{ marginTop: 32 }}>
           <a className="n-btn" href="/objednavka?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
-          <a className="n-btn ghost" href="/objednavka#balik">Balík na zmluvu pre kanceláriu</a>
+          <a className="n-btn ghost" href="/aml-baliky">AML balíky so smernicou a školeniami</a>
         </div>
         <p style={{ marginTop: 18 }}><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Neviete, či ste povinná osoba? Urobte si test za minútu →</a></p>
       </PageHero>
@@ -52,7 +52,7 @@ export default function AmlPage() {
             </div>
             <div>
               <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Čo aplikácia nerobí</span>
-              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nenahrádza program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.), hlásenie neobvyklej obchodnej operácie ani rozhodnutie povinnej osoby. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
+              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nerozhoduje za vás. Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.) si v aplikácii pripravíte podľa šablóny, hlásenie neobvyklej obchodnej operácie podáva povinná osoba. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
             </div>
           </div>
         </div>
@@ -63,7 +63,7 @@ export default function AmlPage() {
           <PriceCards cta highlight="aml" />
           <div className="n-strip">
             <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML overovanie je súčasťou oboch balíkov – <Acc>cena na vyžiadanie.</Acc></b></div>
-            <a className="n-btn dark" href="/objednavka#balik">Nezáväzná objednávka balíka →</a>
+            <a className="n-btn dark" href="/aml-baliky">AML balíky →</a>
           </div>
         </div>
       </section>

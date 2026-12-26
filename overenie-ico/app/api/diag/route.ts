@@ -37,6 +37,9 @@ const TARGETS: Record<string, string> = {
   "sanctions-uk": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv",
   "pep-qlever": "https://qlever.cs.uni-freiburg.de/api/wikidata?query=SELECT%20%3Fx%20WHERE%20%7B%20BIND(1%20AS%20%3Fx)%20%7D",
   "pep-wikidata": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fx%20WHERE%20%7B%20BIND(1%20AS%20%3Fx)%20%7D",
+  "cz-ares": "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/27074358",
+  "cz-vat": "https://adisrws.mfcr.cz/adistc/axis2/services/rozhraniCRPDPH.rozhraniCRPDPHSOAP?wsdl",
+  "cz-isir": "https://isir.justice.cz:8443/isir_cuzk_ws/IsirWsCuzkService?wsdl",
 };
 
 /** Kľúčové adresy jednotlivých zdrojov – surová odpoveď pre dané IČO (na doladenie parserov bez prístupu k registru). */
@@ -337,6 +340,18 @@ export const GET = handler(async (req) => {
       const { aresCompany } = await import("@/lib/sources/ares");
       const r = await aresCompany(ico);
       result.ares = { status: r.status, error: r.error, company: r.company, raw: JSON.stringify(r.raw ?? null).slice(0, 6000) };
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
+    if (source === "cz") {
+      const cz = await import("@/lib/sources/cz");
+      const f = await cz.czProfile(ico).catch((e) => ({ error: (e as Error).message }) as any);
+      result.cz = { profile: f?.profile, inVr: f?.inVr, error: f?.error };
+      if (f?.profile) {
+        const [vat, isir] = await Promise.all([cz.checkCzVat(f.profile), cz.checkCzIsir(f.profile)]);
+        result.czVat = vat;
+        result.czIsir = isir;
+      }
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }

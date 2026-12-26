@@ -25,7 +25,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.28.0";
+export const APP_VERSION = "2.29.0";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -235,6 +235,12 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   // IČO neexistuje → koniec (ostatné výsledky sa zahodia)
   const rpoFirst = await rpoCapped;
   if (ctx.profile.notFound || (rpoFirst.data as any)?.notFound) {
+    // nie je v RPO SR → skúsi sa česká firma (ARES); ak je, preverí sa podľa českých registrov
+    const cz = await czScan(ico, scannedAt, onProgress, opts.asOf).catch((e) => {
+      void logError({ kind: "error", source: "ares", ico, message: (e as Error).message.slice(0, 200), ms: Date.now() - t0, where: "scan" });
+      return null;
+    });
+    if (cz) return cz;
     const scanId = scanIdFor(ico, scannedAt);
     return {
       scanId,
@@ -246,7 +252,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
         level: "not_recommended",
         label: "IČO NENÁJDENÉ – preverenie nie je možné",
         score: 0,
-        reasons: ["IČO nie je evidované v Registri právnických osôb. Skontrolujte správnosť IČO; ostatné registre sa nepreverovali."],
+        reasons: ["IČO nie je evidované v Registri právnických osôb SR ani v ARES (ČR). Skontrolujte správnosť IČO; ostatné registre sa nepreverovali."],
         preliminary: false,
         pendingManual: 0,
       },
@@ -290,6 +296,50 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     keyFacts: keyFacts(ctx.profile, checks),
     appVersion: APP_VERSION,
     asOf: ctx.asOf,
+  };
+}
+
+/**
+ * Preverenie českej firmy (IČO nie je v RPO SR, ale je v ARES): identifikácia, DPH (MF ČR), insolvencie (ISIR), sankcie, PEP, médiá
+ * a odkazy na zdroje bez API. Vráti null, ak subjekt nie je ani v ARES.
+ */
+async function czScan(ico: string, scannedAt: string, onProgress?: Progress, asOf?: string): Promise<ScanReport | null> {
+  const { czProfile, checkCzAres, checkCzIsir, checkCzLinks, checkCzVat } = await import("./sources/cz");
+  const found = await czProfile(ico);
+  if (!found) return null;
+  const profile = found.profile;
+  const ctx: Ctx = { ico, profile, asOf, rpoDone: Promise.resolve(), rpvsDone: Promise.resolve(undefined), dicReady: Promise.resolve(), resolveDic: () => undefined } as Ctx;
+  const tell = (c: CheckResult) => {
+    try {
+      onProgress?.(c, ctx.profile);
+    } catch {
+      /* klient sa odpojil */
+    }
+    return c;
+  };
+  const ares = tell(checkCzAres(profile, found.inVr));
+  const safe = (id: string, p: Promise<CheckResult>) =>
+    p.catch((e): CheckResult => ({ id, ...META[id], status: "error", summary: `Zdroj neodpovedal (${(e as Error).message.slice(0, 80)}).`, findings: [], checkedAt: new Date().toISOString(), durationMs: 0, automated: true })).then(tell);
+  const [vat, isir, sanctions, pep, news] = await Promise.all([
+    checkCzVat(profile).then(tell),
+    checkCzIsir(profile).then(tell),
+    safe("sanctions", checkSanctions(ctx)),
+    safe("pep", checkPep(ctx)),
+    safe("news", checkNews(ctx)),
+  ]);
+  const links = tell(checkCzLinks(profile));
+  const checks: CheckResult[] = [ares, sanctions, pep, vat, isir, news, links];
+  return {
+    scanId: scanIdFor(ico, scannedAt),
+    ico,
+    scannedAt,
+    profile: ctx.profile,
+    checks,
+    verdict: computeVerdict(checks),
+    keyFacts: keyFacts(ctx.profile, checks),
+    appVersion: APP_VERSION,
+    asOf,
+    country: "CZ",
   };
 }
 

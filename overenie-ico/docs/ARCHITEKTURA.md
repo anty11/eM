@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.28.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.29.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -421,6 +421,14 @@ pôvod prostriedkov, PEP a konanie vo vlastnom mene a potvrdí (čas, IP, prehli
 spustí AML preverenie s predvyplnenými odpoveďami; pri uložení záznamu (`intakeToken`) sa dotazník pripojí (`aml:intake-of:{org}:{id}`) a zobrazí
 v zázname. Odtlačok záznamu sa nemení. S nastaveným e-mailom sa odkaz pošle klientovi.
 
+### Česká firma (preverenie partnera)
+
+Ak IČO nie je v RPO SR, `scan()` skúsi ARES (`czScan` v `lib/scan.ts`, `lib/sources/cz.ts`): `cz-ares` (základné údaje `ekonomicke-subjekty`
++ obchodný rejstřík `ekonomicke-subjekty-vr`), `cz-vat` (MF ČR – `getStatusNespolehlivyPlatceRozsireny`, nespoľahlivý platiteľ = kritické,
+zverejnené účty), `cz-isir` (ISIR – `getIsirWsCuzkData` podľa IČO; prebiehajúce konanie = kritické, skončené = upozornenie), spoločné
+`sanctions`, `pep`, `news` a `cz-links` (Sbírka listin, CEE, RŽP – len odkazy, bez vplyvu). Výsledok má `country: "CZ"`. Diagnostika:
+„Česká firma“. Tvar odpovedí MF ČR a ISIR je podľa ich dokumentácie – naostro ešte neoverený (sandbox ich nevidí).
+
 ### Lehoty uchovávania (automatické mazanie)
 
 `lib/retention.ts`, denný cron `/api/cron/retention`. AML záznam (celá reťaz verzií cez `previousId`) sa vymaže 5 rokov od skončenia
@@ -486,6 +494,7 @@ flowchart LR
 | `ailog.test.ts` | záznam behov a súhrn (recept, posledný neúspech) |
 | `ai.test.ts` | nastavenia AI, poskytovatelia, rýchlosť, šifrovanie kľúčov |
 | `loadtest` | Administrácia → Záťažová skúška: vlny súbežných preverení cez `/api/check?loadtest=1` (len správca; naostro, bez zápisu do zoznamu firiem a auditu; `start` vracia inštanciu, studený štart a región), samozastavenie pri odmietaní registrami |
+| `cz.test.ts` | preverenie českej firmy (`lib/sources/cz.ts`): ARES (základné údaje + obchodný rejstřík), spoľahlivosť platiteľa DPH a zverejnené účty (MF ČR, SOAP), insolvenčný register (ISIR, SOAP; WS2 = bez záznamu), zaniknutý subjekt, odkazy bez vplyvu na skóre |
 | `retention.test.ts` | lehoty uchovávania (`lib/retention.ts`): AML 5 rokov od skončenia vzťahu pre všetky verzie klienta (prílohy, vyhlásenia, dotazník, verejné overenie, zoznam), protokoly 5 rokov od zapečatenia, upozornenie 30 dní vopred, ponechanie s dôvodom, audit starší ako 5 rokov, nepoužité dotazníky po roku |
 | `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
@@ -544,6 +553,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
 | `BLOB_STORE_ID`, `BLOB_READ_WRITE_TOKEN` | Vercel (Storage → Blob, nastaví sa pripojením úložiska) | súkromné úložisko príloh AML (`lib/aml/files.ts`); prihlásenie cez Vercel OIDC (`BLOB_STORE_ID`), statický token len mimo Vercelu |
 | `RPO_BASE_URL` | voliteľné | pevná adresa API RPO (bez zálohy); predvolene do 31. 12. 2026 `api.statistics.sk/rpo/v1`, od 1. 1. 2027 `rpoapi.minv.sk/rpo/v1` (zmena podľa rpo.minv.sk/rpo-api-doc.html), pri chybe spojenia / 404 sa skúsi druhá (`lib/sources/rpoHost.ts`) |
+| `CZ_VAT_URL`, `CZ_ISIR_URL` | testy / voliteľné | adresy SOAP rozhraní MF ČR (registr plátců DPH – `rozhraniCRPDPH`) a ISIR (`IsirWsCuzkService`) pre preverenie českej firmy (`lib/sources/cz.ts`) |
 | `ARES_BASE_URL` | voliteľné | adresa REST rozhrania ARES (predvolene `https://ares.gov.cz/ekonomicke-subjekty-v-be/rest`; testy ju prepíšu) |
 | `FIRMAPI_FALLBACK`, `FIRMAPI_FALLBACK_MAX_MONTH` | Vercel (voliteľné) | tretia úroveň zálohy cez FirmAPI: `FIRMAPI_FALLBACK=0` vypne, strop záložných volaní za mesiac (predvolene 300) |
 | `BACKUP_DISABLED`, `BACKUP_MAX_HOURS` | Vercel (voliteľné) | záloha posledného úspešného výsledku registra: `BACKUP_DISABLED=1` vypne, `BACKUP_MAX_HOURS` = najvyšší vek použiteľnej zálohy (predvolene 168 h, daňové priznanie a závierky 720 h) |

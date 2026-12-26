@@ -28,6 +28,12 @@ export default function OrderPage() {
     if (p === "aml") setOneOff("aml");
     const c = q.get("ciel");
     if (c) setTarget(c.slice(0, 200));
+    const b = q.get("balik");
+    const AML_TIER: Record<string, string> = { aml: "AML balík", "aml-start": "AML Štart", "aml-standard": "AML Štandard", "aml-advokat": "AML s advokátom" };
+    if (b && AML_TIER[b]) {
+      setPlan("rozsirene");
+      setF((s) => ({ ...s, message: s.message || `Mám záujem o ${AML_TIER[b]} (program vlastnej činnosti, školenia, preverenie klientov). Prosím o cenovú ponuku.` }));
+    }
     if (p) setTimeout(() => document.getElementById("objednavka")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }, []);
 

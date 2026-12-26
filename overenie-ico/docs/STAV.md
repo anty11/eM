@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.29.0** – **Preverenie českej firmy**: IČO mimo RPO SR, ale v ARES → identifikácia a štatutári (ARES), spoľahlivosť platiteľa DPH
+  a zverejnené účty (MF ČR), insolvenčný register (ISIR), sankcie, PEP, médiá a odkazy na závierky, exekúcie a RŽP; diagnostika „Česká firma“.
+  Nová verejná stránka **AML balíky** (`/aml-baliky` – Štart, Štandard, s advokátom; cena na vyžiadanie, nezáväzná ponuka predvyplní objednávku).
 - **v2.28.0** – **Strážca** (`/app/strazca`): sledovaní partneri – dlžníci a sankcie denne, register, DPH a konkurzy mesačne, prehľad
   zmien; zapnutie aj v Databáze preverení. **Automatické mazanie** po lehotách uchovávania (AML 5 rokov od skončenia vzťahu, protokoly
   5 rokov, audit 5 rokov, nepoužité dotazníky po roku) s upozornením 30 dní vopred a možnosťou ponechať s dôvodom. Nové cron úlohy

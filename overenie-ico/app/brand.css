@@ -406,3 +406,16 @@
 .n-legal-tbl th { font-weight: 700; color: var(--b-ink); border-bottom: 2px solid var(--b-ink); }
 .n-todo { background: #fff1c7; color: inherit; padding: 0 3px; }
 .n-legal-q { margin-top: 32px; font-size: 14px; color: var(--b-muted); }
+
+/* AML balíky */
+.aml-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.aml-tier { background: #fff; border: 1px solid #e4e2ec; border-top: 3px solid var(--b-pur); padding: 24px 24px 26px; display: flex; flex-direction: column; gap: 10px; }
+.aml-tier h3 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+.aml-tier .lead { margin: 0; font-size: 15px; color: var(--b-body); }
+.aml-tier .plus { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--b-pur); }
+.aml-tier ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14.5px; line-height: 1.45; flex: 1; }
+.aml-tier .n-btn { align-self: flex-start; margin-top: 8px; }
+.aml-tier.dark { background: var(--b-night); color: #faf9fc; border-color: var(--b-night); border-top-color: var(--b-gold); }
+.aml-tier.dark .lead, .aml-tier.dark li { color: var(--b-night-text); }
+.aml-tier.dark .plus { color: var(--b-gold-light); }
+.aml-tier.dark .n-eyebrow { color: var(--b-gold-light); }

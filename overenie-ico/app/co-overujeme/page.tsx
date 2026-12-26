@@ -42,7 +42,8 @@ export default function WhatPage() {
               <p>Podľa Bulletinu Slovenskej komory daňových poradcov 03/2024: predmet obchodu oproti predmetu podnikania, účet partnera v zozname Finančnej správy, cena, platby v hotovosti, preprava, sprostredkovatelia, tlak na čas. Posúdi ich poverený zamestnanec a zapíšu sa do protokolu.</p>
             </div>
           </div>
-          <p className="n-note">Ak IČO v Registri právnických osôb neexistuje, preverenie sa zastaví – bez identifikácie subjektu sa v ďalších kontrolách nepokračuje a nič sa nezapíše do databázy preverení.</p>
+          <p className="n-note"><b>České firmy:</b> ak IČO nie je v Registri právnických osôb SR, ale je v ARES, preveríme ho podľa českých registrov – identifikácia a štatutári (ARES, obchodný rejstřík), spoľahlivosť platiteľa DPH a zverejnené účty (MF ČR), insolvenčný register (ISIR), sankčné zoznamy, PEP a médiá; závierky a exekúcie s odkazom na zdroj.</p>
+          <p className="n-note">Ak IČO neexistuje ani v Registri právnických osôb, ani v ARES, preverenie sa zastaví – bez identifikácie subjektu sa v ďalších kontrolách nepokračuje a nič sa nezapíše do databázy preverení.</p>
         </div>
       </section>
       <CtaBand title="Preverte prvého" accent="partnera ešte dnes." text="Jednorazové overenie bez zmluvy, alebo balík na zmluvu pre celú firmu."
