@@ -13,6 +13,7 @@ const SOURCES = [
   { id: "fs-ids", label: "FS – index daňovej spoľahlivosti" },
   { id: "fs-dppo", label: "FS – daňové priznanie PO" },
   { id: "exek", label: "Exekúcie – poverenia (MS SR, API Infosud)" },
+  { id: "courts", label: "Súdne konania – pojednávania a rozhodnutia (Infosud)" },
   { id: "firmapi", label: "FirmAPI – stav dlžníka (Dôvera a i.)" },
   { id: "ares", label: "ARES – obchodný register ČR (české IČO)" },
   { id: "cz", label: "Česká firma – ARES, DPH (MF ČR), insolvencie (ISIR)" },

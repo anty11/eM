@@ -113,6 +113,8 @@ async function viaApi(api: ExekApi, ico: string): Promise<{ url: string; judged:
   const post = api.post ? api.post.split("{ico}").join(ico) : undefined;
   const r = await fetchWithTimeout(url, { method: api.method || "GET", body: post, headers: { Accept: "application/json", ...(post ? { "Content-Type": /^\s*[[{]/.test(post) ? "application/json" : "application/x-www-form-urlencoded" } : {}) }, timeoutMs: 12000 });
   const body = await r.text();
+  // 204 No Content = aplikácia nenašla žiadne poverenie (overené 26. 12. 2026: poverenie/po?ico=… → 204 pri prázdnom výsledku)
+  if (r.status === 204 || (r.ok && !body.trim())) return { url, judged: { verdict: "clean", rows: [], evidence: "odpoveď aplikácie: žiadne poverenie (HTTP 204)", returned: 0, note: "odpoveď aplikácie (HTTP 204): 0 záznamov" }, status: r.status };
   return { url, judged: r.ok ? judgeExekJson(body, ico) : null, status: r.status };
 }
 

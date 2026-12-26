@@ -343,6 +343,52 @@ export const GET = handler(async (req) => {
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }
+    if (source === "courts") {
+      const { COURTS_BASE, checkCourts } = await import("@/lib/sources/courts");
+      const { fetchWithTimeout } = await import("@/lib/http");
+      const id = await runOne(ico, "rpo", {}).catch(() => null);
+      const name = id?.profile?.name || "";
+      // 1) názvy zdrojov priamo z aplikácie Infosud (JS balík stránky) – ktoré cesty …/ress-isu-service/v1/<zdroj> aplikácia volá
+      const found = new Set<string>();
+      const pages: Record<string, unknown> = {};
+      for (const page of ["https://obcan.justice.sk/pilot/isu/", "https://obcan.justice.sk/pilot/"]) {
+        try {
+          const r = await fetchWithTimeout(page, { timeoutMs: 12000 });
+          const html = await r.text();
+          const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], page).toString()).slice(0, 6);
+          pages[page] = { status: r.status, scripts };
+          for (const src of scripts) {
+            const js = await (await fetchWithTimeout(src, { timeoutMs: 15000 })).text().catch(() => "");
+            for (const m of js.matchAll(/ress-isu-service\/v1\/([A-Za-z_-]+)/g)) found.add(m[1]);
+            for (const m of js.matchAll(/["'`]\/(pojednavani[ea]?|rozhodnuti[ea]?|[a-z]*[Pp]ojednav[A-Za-z]*|[a-z]*[Rr]ozhodnut[A-Za-z]*)["'`?]/g)) found.add(m[1]);
+          }
+        } catch (e) {
+          pages[page] = { error: (e as Error).message };
+        }
+      }
+      result.isuPages = pages;
+      result.resourcesInApp = [...found];
+      // 2) pokusné dopyty na kandidátov (aj nájdené v aplikácii)
+      const cands = [...new Set([...found, "pojednavanie", "pojednavania", "rozhodnutie", "rozhodnutia"])].slice(0, 16);
+      const q = encodeURIComponent(name || ico);
+      result.probes = await Promise.all(
+        cands.map(async (c) => {
+          const url = `${COURTS_BASE}/${c}?query=${q}&page=1&size=5`;
+          try {
+            const r = await fetchWithTimeout(url, { headers: { Accept: "application/json" }, timeoutMs: 12000 });
+            const body = await r.text();
+            return { resource: c, status: r.status, excerpt: body.slice(0, 600) };
+          } catch (e) {
+            return { resource: c, error: (e as Error).message };
+          }
+        }),
+      );
+      // 3) výsledok kontroly tak, ako ju spustí preverenie
+      if (name) result.check = await checkCourts({ ico, profile: id!.profile, rpoDone: Promise.resolve() } as Ctx).catch((e) => ({ error: (e as Error).message }));
+      result.profile = { name, statutory: (id?.profile?.statutory || []).length };
+      result.ms = Date.now() - t0;
+      return NextResponse.json(result);
+    }
     if (source === "cz") {
       const cz = await import("@/lib/sources/cz");
       const f = await cz.czProfile(ico).catch((e) => ({ error: (e as Error).message }) as any);
