@@ -14,8 +14,13 @@ import type { CheckResult, Ctx, Finding, SearchLog } from "../types";
  * kreditoch (HTTP 402) alebo strope ostáva „Overiť manuálne“. Výsledok je označený `backup.source = "firmapi"` a nikdy sa neukladá
  * ako náš posledný úspešný výsledok.
  */
-export const PAID_IDS: readonly string[] = ["rpo", "fs-debtors", "fs-vat", "fs-ids", "socpoist", "vszp", "union"]; // Dôvera ide cez FirmAPI priamo – druhé volanie by nepomohlo
-const SCOPES = "debtor_status,tax,tax_reliability";
+export const PAID_IDS: readonly string[] = ["rpo", "fs-debtors", "fs-vat", "fs-ids", "socpoist", "vszp", "union", "exek", "insolvency"]; // Dôvera ide cez FirmAPI priamo – druhé volanie by nepomohlo
+/**
+ * Rozsahy v poradí pokusov: plný (aj index spoľahlivosti), overený (Diagnostika 26. 12. 2026 – HTTP 200 s plánom 2 000 kreditov),
+ * a nakoniec len stav dlžníka. Pri HTTP 403 (rozsah mimo plánu) sa skúsi ďalší.
+ */
+const SCOPE_TRIES = ["debtor_status,tax,execution_authorizations,insolvency,erased_vat,tax_reliability", "debtor_status,tax,execution_authorizations,insolvency,erased_vat", "debtor_status"];
+const SCOPES = SCOPE_TRIES[0];
 export const monthKey = (d = new Date()) => `firmapi:fallback:${d.toISOString().slice(0, 7)}`;
 export const paidEnabled = () => process.env.FIRMAPI_FALLBACK !== "0";
 export const paidMonthCap = () => Number(process.env.FIRMAPI_FALLBACK_MAX_MONTH || 300);
@@ -50,13 +55,14 @@ export async function firmapiShared(ctx: Ctx, purpose: "fallback" | "dovera"): P
       await kv().incr(callsKey(), 40 * 86400).catch(() => 0);
       if (purpose === "fallback") await kv().incr(monthKey(), 40 * 86400).catch(() => 0);
     };
-    await count();
-    let r = await firmapiCompany(ctx.ico, scopes).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
+    const orsr = scopes.endsWith(",orsr") ? ",orsr" : "";
+    let r: { data: FirmapiCompany | null; status: number; url: string; error?: string } = { data: null, status: 0, url: "" };
     let used2 = scopes;
-    if (r.status === 403) {
-      used2 = "debtor_status";
+    for (const sc of SCOPE_TRIES) {
+      used2 = sc + (sc === "debtor_status" ? "" : orsr);
       await count();
       r = await firmapiCompany(ctx.ico, used2).catch((e) => ({ data: null, status: 0, url: "", error: (e as Error).message.slice(0, 160) }));
+      if (r.status !== 403) break;
     }
     return { data: r.data, url: r.url, scopes: used2, status: r.status, error: r.error };
   })();
@@ -89,7 +95,8 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
   const asOfIso = c.meta?.enriched_at || c.meta?.rpo_updated_at || new Date().toISOString();
   const asOf = skd(asOfIso);
   const why = reason.replace(/\s+/g, " ").trim().slice(0, 120);
-  const head = `ZÁLOHA – platená databáza FirmAPI.sk${asOf ? ` (stav k ${asOf})` : ""}, lebo register neodpovedal${why ? ` (${why})` : ""} a vlastná záloha nebola k dispozícii.`;
+  const stale = c.meta?.stale ? " FirmAPI označuje tieto údaje ako staršie – ak sú pre rozhodnutie podstatné, overte ich v registri." : "";
+  const head = `ZÁLOHA – platená databáza FirmAPI.sk${asOf ? ` (stav k ${asOf})` : ""}, lebo register neodpovedal${why ? ` (${why})` : ""} a vlastná záloha nebola k dispozícii.${stale}`;
   const log = (dataset: string, found: number | null, note: string): SearchLog[] => [
     { dataset: `ZÁLOHA – FirmAPI.sk: ${dataset}`, asOf, queries: [sq("IČO", ctx.ico, found, found ?? 0, r.url.replace(/\?.*$/, `?scope=${r.scopes}`), note)], rule: "použité po zlyhaní registra a vlastnej zálohy; 1 volanie FirmAPI na preverenie" },
   ];
@@ -114,6 +121,36 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
     return { ...baseOf(id, ctx), status: "ok", summary: `${head} Subjekt v zozname (${label}) nie je.`, findings: [info], search, data: { via: "firmapi", definitive: true, penaltyIfFound: man?.penaltyIfFound, severityIfFound: man?.severityIfFound }, backup: tag, checkedAt: now, durationMs: 0 };
   }
 
+  // exekúcie – poverenia na vykonanie exekúcie
+  if (id === "exek") {
+    const e = (c as any).execution_authorizations as { has_active_authorizations?: boolean; total_count?: number; authorizations?: any[] } | undefined;
+    if (!e || !r.scopes.includes("execution_authorizations")) return null;
+    const n = Number(e.total_count ?? e.authorizations?.length ?? 0);
+    const active = Boolean(e.has_active_authorizations);
+    const search = log("poverenia na vykonanie exekúcie (execution_authorizations)", n, `aktívne poverenia: ${active ? "áno" : "nie"}, spolu ${n}`);
+    if (active) {
+      const text = `Exekúcie: ${n} ${n === 1 ? "poverenie" : "poverení"} na vykonanie exekúcie (podľa FirmAPI.sk)`;
+      return { ...baseOf(id, ctx), status: "warning", summary: `${head} ${text}.`, findings: [{ severity: "warning", text, penalty: 25 }, info], search, data: { via: "firmapi", rows: (e.authorizations || []).slice(0, 5).map((x: any) => JSON.stringify(x).slice(0, 160)) }, backup: tag, checkedAt: now, durationMs: 0 };
+    }
+    return { ...baseOf(id, ctx), status: "ok", summary: `${head} Bez aktívnych poverení na vykonanie exekúcie.`, findings: [info], search, data: { via: "firmapi", definitive: true }, backup: tag, checkedAt: now, durationMs: 0 };
+  }
+
+  // konkurz, reštrukturalizácia, likvidácia
+  if (id === "insolvency") {
+    const ins = (c as any).insolvency as { has_active_proceedings?: boolean; proceedings?: any[] } | undefined;
+    if (!ins || !r.scopes.includes("insolvency")) return null;
+    const list = ins.proceedings || [];
+    const search = log("insolvenčné konania (insolvency)", list.length, `aktívne konanie: ${ins.has_active_proceedings ? "áno" : "nie"}, spolu ${list.length}`);
+    if (ins.has_active_proceedings) {
+      const p0 = list[0] || {};
+      const kind = String(p0.type || p0.kind || "insolvenčné konanie");
+      const text = `${kind}${p0.number ? ` č. ${p0.number}` : ""} – prebieha (podľa FirmAPI.sk)`;
+      return { ...baseOf(id, ctx), status: "critical", summary: `${head} ${text}.`, findings: [{ severity: "critical", text, penalty: /likvid/i.test(kind) ? 60 : 80 }, info], search, data: { via: "firmapi" }, backup: tag, checkedAt: now, durationMs: 0 };
+    }
+    const past = list.length ? `; v minulosti ${list.length} ${list.length === 1 ? "konanie" : "konaní"}` : "";
+    return { ...baseOf(id, ctx), status: list.length ? "warning" : "ok", summary: `${head} Bez prebiehajúceho konkurzu, reštrukturalizácie ani likvidácie${past}.`, findings: list.length ? [{ severity: "warning", text: `V minulosti insolvenčné konanie (${list.length}) – podľa FirmAPI.sk`, penalty: 8 }, info] : [info], search, data: { via: "firmapi", definitive: true }, backup: tag, checkedAt: now, durationMs: 0 };
+  }
+
   // index daňovej spoľahlivosti
   if (id === "fs-ids") {
     const t = (c as any).tax_reliability as { index?: string; is_reliable?: boolean | null } | undefined;
@@ -132,11 +169,18 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
     if (t.ic_dph && !ctx.profile.icDph) ctx.profile.icDph = t.ic_dph;
     if (t.dic && !ctx.profile.dic) ctx.profile.dic = t.dic;
     const payer = t.is_vat_payer ?? Boolean(t.ic_dph);
+    const er = (c as any).erased_vat as { is_erased?: boolean; entries?: any[] } | undefined;
+    const erased = Boolean(er?.is_erased);
+    const vr = (c as any).vat_registration as { type?: string; vat_payer_since?: string; registered_at?: string } | undefined;
     return {
       ...baseOf(id, ctx),
       status: "manual",
-      summary: `${head} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}.` : "Nie je platiteľom DPH."} Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova.`,
-      findings: payer ? [{ severity: "positive", text: `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""} (FirmAPI)`, penalty: -2 }, info] : [info],
+      summary: `${head} ${payer ? `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""}${vr?.vat_payer_since ? ` od ${skd(vr.vat_payer_since)}` : ""}${vr?.type ? ` (${vr.type})` : ""}.` : "Nie je platiteľom DPH."}${erased ? " Registrácia bola zrušená z úradnej moci (vymazaný platiteľ podľa § 52 ods. 8 daňového poriadku)." : ""} Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova.`,
+      findings: [
+        ...(payer && !erased ? [{ severity: "positive" as const, text: `Registrovaný platiteľ DPH${t.ic_dph ? ` ${t.ic_dph}` : ""} (FirmAPI)`, penalty: -2 }] : []),
+        ...(erased ? [{ severity: "warning" as const, text: "Registrácia pre DPH zrušená z úradnej moci (FirmAPI)", penalty: 8 }] : []),
+        info,
+      ],
       search: log("DPH (tax)", payer ? 1 : 0, `is_vat_payer = ${String(t.is_vat_payer)}, ic_dph = ${t.ic_dph || "–"}`),
       data: { icDph: t.ic_dph, via: "firmapi" },
       backup: tag,

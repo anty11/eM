@@ -75,7 +75,7 @@ async function main() {
     const url = String(u);
     urls.push(url);
     if (forbid && /scope=debtor_status%2Ctax/.test(url)) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
-    return new Response(JSON.stringify({ data: { ico: "47244895", name: "URBAN & PARTNERS s.r.o.", address: { street: "Červeňova 15", postal_code: "811 03", city: "Bratislava" }, debtor_status: { is_debtor: true, sources: [{ source: "vszp", debt_amount: "120.50", listed_since: "2026-11-01" }] }, tax: { dic: "2023674466", ic_dph: "SK2023674466", is_vat_payer: true }, tax_reliability: { index: "menej spoľahlivý", is_reliable: false } }, meta: { enriched_at: "2026-12-20T08:00:00Z" } }), { status: 200 });
+    return new Response(JSON.stringify({ data: { ico: "47244895", name: "URBAN & PARTNERS s.r.o.", address: { street: "Červeňova 15", postal_code: "811 03", city: "Bratislava" }, debtor_status: { is_debtor: true, sources: [{ source: "vszp", debt_amount: "120.50", listed_since: "2026-11-01" }] }, tax: { dic: "2023674466", ic_dph: "SK2023674466", is_vat_payer: true }, tax_reliability: { index: "menej spoľahlivý", is_reliable: false }, execution_authorizations: { has_active_authorizations: true, total_count: 2, authorizations: [{}, {}] }, insolvency: { has_active_proceedings: false, proceedings: [] }, erased_vat: { is_erased: false, entries: [] }, vat_registration: { type: "§4", vat_payer_since: "2015-03-01" } }, meta: { enriched_at: "2026-12-20T08:00:00Z", stale: true } }), { status: 200 });
   }) as typeof fetch;
   delete process.env.FIRMAPI_KEY;
   const ctx: any = { ico: "47244895", profile: { ico: "47244895", name: "URBAN & PARTNERS s.r.o." } };
@@ -95,9 +95,14 @@ async function main() {
   assert.equal(ctx2.profile.name, "URBAN & PARTNERS s.r.o.", "RPO doplní profil");
   assert.equal(ctx2.profile.address, "Červeňova 15, 811 03 Bratislava");
   assert.equal(rp.status, "ok");
-  assert.equal(urls.length, 1, "jedno volanie FirmAPI na preverenie pre všetky zdroje");
-  assert.match(urls[0], /scope=debtor_status%2Ctax%2Ctax_reliability%2Corsr/, "bez mena z RPO aj rozsah orsr");
-  assert.equal(await paidFallback("exek", ctx2, "x"), null, "exekúcie FirmAPI v zálohe nepokrýva");
+  assert.match(urls[0], /scope=debtor_status%2Ctax%2Cexecution_authorizations%2Cinsolvency%2Cerased_vat%2Ctax_reliability%2Corsr/, "bez mena z RPO aj rozsah orsr");
+  const ex = (await paidFallback("exek", ctx2, "x"))!;
+  assert.deepEqual([ex.status, ex.findings[0].penalty], ["warning", 25], "exekúcie z FirmAPI");
+  assert.match(ex.summary, /staršie/, "FirmAPI označilo údaje ako staršie");
+  assert.equal((await paidFallback("insolvency", ctx2, "x"))!.status, "ok");
+  assert.match((await paidFallback("fs-vat", ctx2, "x"))!.summary, /od 1\. 3\. 2015 \(§4\)/);
+  assert.equal(urls.length, 1, "stále jedno volanie");
+  assert.equal(await paidFallback("diskv", ctx2, "x"), null, "diskvalifikácie FirmAPI v zálohe nepokrýva");
   assert.equal(await paidFallback("sanctions", ctx2, "x"), null);
   assert.equal(await paidFallback("vszp", { ...ctx2, paidFallback: undefined, asOf: "2024-01-01" }, "x"), null, "spätné preverenie bez zálohy");
   // 403 (rozsah mimo plánu) → druhý pokus len so stavom dlžníka
@@ -105,7 +110,7 @@ async function main() {
   urls.length = 0;
   const ctx3: any = { ico: "47244895", profile: { ico: "47244895", name: "X" } };
   assert.equal((await paidFallback("vszp", ctx3, "x"))!.status, "critical");
-  assert.equal(urls.length, 2);
+  assert.equal(urls.length, 3, "plný rozsah → overený rozsah → len stav dlžníka");
   assert.equal(await paidFallback("fs-ids", ctx3, "x"), null, "index spoľahlivosti mimo plánu");
   // mesačný strop
   await kv().set(monthKey(), 300);

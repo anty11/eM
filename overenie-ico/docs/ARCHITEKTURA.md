@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.18.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.18.2** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -155,8 +155,8 @@ automatický dopyt registrov bez API (exekúcie, diskvalifikácie, VšZP, Union,
 **Tretia úroveň zálohy – platená databáza FirmAPI.sk** (`lib/sources/firmapiFallback.ts`): ak register zlyhá a vlastná záloha nie je
 (alebo je príliš stará), `fallbackFor` v `lib/scan.ts` zavolá FirmAPI – najviac **jedno volanie na preverenie** (`ctx.paidFallback`,
 1 kredit), rozsah `debtor_status,tax,tax_reliability` (+ `orsr`, ak chýba meno z RPO); pri HTTP 403 (rozsah mimo plánu) ešte raz len
-`debtor_status`. Pokrýva: dlžníkov FS, Sociálnej poisťovne, VšZP, Union (zdroj v `debtor_status.sources`), index daňovej spoľahlivosti,
-registráciu DPH (len „Overiť manuálne“ – zoznam dôvodov na zrušenie nemá) a identifikáciu RPO (doplní profil). Nepokrýva exekúcie,
+`debtor_status`. Rozsahy (overené Diagnostikou 26. 12. 2026, HTTP 200): `debtor_status,tax,execution_authorizations,insolvency,erased_vat` (+ `tax_reliability`, pri 403 bez neho, potom len `debtor_status`); polia `execution_authorizations {has_active_authorizations, total_count, authorizations[]}`, `insolvency {has_active_proceedings, proceedings[]}`, `erased_vat {is_erased, entries[]}`, `tax {dic, ic_dph, is_vat_payer, vies_valid}`, `vat_registration {type, vat_payer_since}`, `meta {enriched_at, stale, stale_reason}` (pri `stale` poznámka v súhrne). Pokrýva: dlžníkov FS, Sociálnej poisťovne, VšZP, Union (zdroj v `debtor_status.sources`), exekúcie (`exek`), konkurz / reštrukturalizáciu / likvidáciu (`insolvency`), index daňovej spoľahlivosti,
+registráciu DPH (len „Overiť manuálne“ – zoznam dôvodov na zrušenie nemá) a identifikáciu RPO (doplní profil). Nepokrýva
 diskvalifikácie, ÚVO, OV, sankcie, PEP; Dôvera ide cez FirmAPI priamo. Výsledok má `backup.source = "firmapi"`, súhrn „ZÁLOHA – platená
 databáza FirmAPI.sk (stav k …)“ a neukladá sa ako vlastná záloha. Strop `FIRMAPI_FALLBACK_MAX_MONTH` (Redis `firmapi:fallback:<YYYY-MM>`);
 Administrácia → Prístupy ukazuje využitie a zostávajúce kredity (`GET /api/admin/firmapi` → `GET /v1/account/quota`, bezplatné).
