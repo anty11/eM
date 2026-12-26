@@ -4,42 +4,51 @@
   "regions": [
     "fra1"
   ],
-  "crons": [
-    {
+  "schedules": {
+    "retention": {
+      "schedule": "30 3 * * *",
       "path": "/api/cron/retention",
-      "schedule": "30 3 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "socpoist": {
+      "schedule": "20 4 * * *",
       "path": "/api/cron/socpoist",
-      "schedule": "20 4 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "ov": {
+      "schedule": "40 4 * * *",
       "path": "/api/cron/ov",
-      "schedule": "40 4 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "fs-exports": {
+      "schedule": "10 5 * * *",
       "path": "/api/cron/fs-exports",
-      "schedule": "10 5 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "sanctions": {
+      "schedule": "30 5 * * *",
       "path": "/api/cron/sanctions",
-      "schedule": "30 5 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "pep-1": {
+      "schedule": "50 5 * * *",
       "path": "/api/cron/pep",
-      "schedule": "50 5 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "pep-2": {
+      "schedule": "20 7 * * *",
       "path": "/api/cron/pep?run=2",
-      "schedule": "20 7 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "pep-3": {
+      "schedule": "40 9 * * *",
       "path": "/api/cron/pep?run=3",
-      "schedule": "40 9 * * *"
+      "requestMethod": "GET"
     },
-    {
+    "watch": {
+      "schedule": "20 6 * * *",
       "path": "/api/cron/watch",
-      "schedule": "20 6 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }

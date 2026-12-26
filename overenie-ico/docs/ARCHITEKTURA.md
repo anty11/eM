@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.29.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.29.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -551,6 +551,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `AML_AUTO`, `AML_CACHE_HOURS`, `AML_MONTHLY_LIMIT` | Vercel | AML: `1` = v každom preverení (inak na požiadanie); pamäť výsledkov podľa mena v hodinách (predvolene 24); mesačný strop spoplatnených volaní (predvolene 90) |
 | `DILISENSE_API_KEY` | Vercel | AML poskytovateľ dilisense (sankcie, PEP, kriminálne zoznamy) – bez kľúča sa kontrola `aml` nespúšťa |
 | `CHECK_CACHE_MIN` | Vercel | pamäť výsledkov (predvolene vypnutá) |
+| `FRANKFURT_STORE_ID`, `AML_BLOB_STORE_ID` | Vercel (Storage → Blob, store vo Frankfurte pripojený s predponou `FRANKFURT`) | úložisko príloh AML vo `fra1` – má prednosť pred `BLOB_STORE_ID` (pôvodný store `e-m-blob` vo Washingtone); `AML_BLOB_STORE_ID` = ručne zadané ID storu |
 | `BLOB_STORE_ID`, `BLOB_READ_WRITE_TOKEN` | Vercel (Storage → Blob, nastaví sa pripojením úložiska) | súkromné úložisko príloh AML (`lib/aml/files.ts`); prihlásenie cez Vercel OIDC (`BLOB_STORE_ID`), statický token len mimo Vercelu |
 | `RPO_BASE_URL` | voliteľné | pevná adresa API RPO (bez zálohy); predvolene do 31. 12. 2026 `api.statistics.sk/rpo/v1`, od 1. 1. 2027 `rpoapi.minv.sk/rpo/v1` (zmena podľa rpo.minv.sk/rpo-api-doc.html), pri chybe spojenia / 404 sa skúsi druhá (`lib/sources/rpoHost.ts`) |
 | `CZ_VAT_URL`, `CZ_ISIR_URL` | testy / voliteľné | adresy SOAP rozhraní MF ČR (registr plátců DPH – `rozhraniCRPDPH`) a ISIR (`IsirWsCuzkService`) pre preverenie českej firmy (`lib/sources/cz.ts`) |
@@ -562,14 +563,14 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
 | `SELF_ORIGIN`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL`, `VERCEL_REGION`, `AWS_LAMBDA_FUNCTION_NAME`, `NODE_ENV` | automaticky / lokálne | interné volania (/api/edgefetch, /api/browser/flow), detekcia prostredia, región v záťažovej skúške |
 
-Cron (vercel.json): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca) (UTC).
+Plánované úlohy (vercel.json → `schedules`, Vercel Schedules; predtým legacy `crons`, hlavička `Authorization: Bearer CRON_SECRET` rovnaká): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca) (UTC).
 
 ### Externé služby (účty mimo kódu)
 
 | Služba | Na čo | Kde je nastavená | Stav |
 |---|---|---|---|
 | Vercel (projekt `e-m`, región `fra1` vo `vercel.json`) | beh aplikácie | `vercel.json`, Vercel → Settings | funkcie bežia v AWS Frankfurt; zmena regiónu blokáciu justice.gov.sk nerieši (403 overené 6. 10. 2026 aj z `fra1`, priamo aj cez Edge) |
-| Upstash Redis | databáza | Vercel → Storage | – |
+| Upstash Redis | databáza | Vercel → Storage (`upstash-kv-gray-lantern`) | primárny región Dublin, Írsko (EÚ) |
 | **Webshare** – [zoznam proxy](https://dashboard.webshare.io/14492237/proxy/list?authenticationMethod=%22username_password%22&connectionMethod=%22direct%22&proxyControl=%220%22&removeType=%22refresh_all%22) | proxy pre registre, ktoré blokujú dátové centrá (Register diskvalifikácií na justice.gov.sk) | Administrácia → Prístupy (tvar `http://meno:heslo@IP:port`, prihlásenie meno/heslo, pripojenie „direct“) | **funguje** – proxy Poľsko (Varšava), 6. 10. 2026 „Otestovať proxy“: Register diskvalifikácií HTTP 200 za 1,1 s (výstupná IP sa nezobrazila). Ak by register v budúcnosti vrátil 403 aj cez Webshare, treba rezidenčnú proxy alebo VPS u slovenského hostingu (tinyproxy). Pri výmene proxy vo Webshare (refresh) treba novú adresu uložiť v Prístupoch. |
 | dilisense (dilisense GmbH, Švajčiarsko) | AML: sankcie, PEP, kriminálne zoznamy (100 volaní mesačne zadarmo, potom 0,10 €) | Vercel env `DILISENSE_API_KEY` | účet zakladá prevádzkovateľ; na protokoly pre zákazníkov treba dohodu o ďalšom predaji |
 | Anthropic / OpenAI / TypeSafe (Jev) | AI overenie | Vercel env alebo Administrácia → AI | – |

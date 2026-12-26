@@ -46,22 +46,29 @@ export function setFileStore(s: FileStore | null) {
   override = s;
 }
 
-export const filesEnabled = () => Boolean(override || process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+/**
+ * Úložisko: prednostne Blob store vo Frankfurte (pripojený s predponou FRANKFURT → `FRANKFURT_STORE_ID`), inak `BLOB_STORE_ID`
+ * (pôvodný store `e-m-blob` vo Washingtone) alebo statický token. Prihlásenie cez Vercel OIDC.
+ */
+const blobStoreId = () => process.env.FRANKFURT_STORE_ID || process.env.AML_BLOB_STORE_ID || undefined;
+export const filesEnabled = () => Boolean(override || blobStoreId() || process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 
 async function store(): Promise<FileStore> {
   if (override) return override;
   const blob = await import("@vercel/blob");
+  const sid = blobStoreId();
+  const where = sid ? { storeId: sid } : {};
   return {
     async put(pathname, body, contentType) {
-      await blob.put(pathname, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true });
+      await blob.put(pathname, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true, ...where });
     },
     async get(pathname) {
-      const r = await blob.get(pathname, { access: "private" });
+      const r = await blob.get(pathname, { access: "private", ...where });
       if (!r || !r.stream) return null;
       return { stream: r.stream as unknown as ReadableStream, contentType: r.blob.contentType || "application/octet-stream" };
     },
     async del(pathname) {
-      await blob.del(pathname);
+      await blob.del(pathname, where);
     },
   };
 }
