@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.2** – Úvod a ukážka protokolu: zhrnutie vo vzorovom výsledku vecne („Jedno zistenie na posúdenie…“) namiesto odporúčania.
 - **v2.36.1** – Cenník: školenia mimo Bratislavského kraja za cenu dohodou (namiesto „cestovné podľa dohody“).
 - **v2.36.0** – Web: **bezplatný náhľad firmy na úvode** (IČO → názov, sídlo, stav z RPO a ponuka kompletného preverenia),
   **ukážka protokolu na stiahnutie** (`public/ukazka-protokolu.pdf`, fiktívna firma) pod cenami, stránka **O nás a kontakt** (`/o-nas`,

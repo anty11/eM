@@ -106,7 +106,7 @@ export function ProtocolPreview() {
           <div className="n-score-lvl"><span className="n-pill caution">S výhradou</span><span className="n-gap">Do „Bez rizikových zistení“ chýba 1 bod.</span></div>
         </div>
         <SegBar score={84} />
-        <div className="n-ai"><small>✦ Zhrnutie</small><p>Spolupráca je možná. Pred podpisom si vyžiadajte závierku za rok 2025.</p></div>
+        <div className="n-ai"><small>✦ Zhrnutie</small><p>Jedno zistenie na posúdenie: chýba účtovná závierka za rok 2025. V ostatných 20 zdrojoch bez negatívneho záznamu.</p></div>
       </div>
       <div className="n-rows">
         <div><span style={{ fontWeight: 600 }}>Chýba účtovná závierka 2025</span><span className="w">−15</span></div>
