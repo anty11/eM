@@ -59,10 +59,10 @@ export default function AmlPage() {
       </section>
       <section className="n-sec last">
         <div className="n-wrap">
-          <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní základný alebo rozšírený balík na zmluvu. Ceny sú bez DPH." />
+          <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní AML od 29 € mesačne. Ceny sú bez DPH." />
           <PriceCards cta highlight="aml" />
           <div className="n-strip">
-            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML overovanie je súčasťou oboch balíkov – <Acc>cena na vyžiadanie.</Acc></b></div>
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>AML od 29 € mesačne, program vlastnej činnosti <Acc>199 € jednorazovo.</Acc></b></div>
             <a className="n-btn dark" href="/aml-baliky">AML balíky →</a>
           </div>
         </div>

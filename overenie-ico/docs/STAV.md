@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.33.0** – **Nové balíky a ceny na webe** (schválené 27. 12. 2026, dokument „Obozretne – balíky, ceny a úhrady“): Štart 10/25/50 za
+  39/79/129 €, Pro 249 €, Premium od 449 € (viazanosť 6 mesiacov), AML 5 za 29 €, AML 20 za 49 €, AML k balíku +39 €, AML podklady 199 €
+  jednorazovo, školenia Obozretne / AML / oboje (399/299/199 €, oboje 599/449/299 €), balík na mieru, ročne 2 mesiace zadarmo. Údaje
+  v `site/pricing.ts` (`TIERS`, `AML_PLANS`, `TRAININGS`, `BILLING_NOTE`); cenník, stránka AML balíky, FAQ, úvod. Objednávka: plány
+  start/pro/premium/aml/skolenie/namieru/jednorazove + `option`, `amlAddon`, `yearly` (staré standard/rozsirene ostávajú čitateľné).
 - **v2.32.7** – Preč pojem „neverejné registre“ (exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie, ÚVO sa overujú automaticky vo všetkých verziách): web, cenník, FAQ, objednávka; okno „Overte manuálne – n z 21 zdrojov sa nepodarilo overiť automaticky“.
 - **v2.32.6** – Web: počet zdrojov zjednotený na 21 (ako počítadlo v aplikácii) – „Čo overujeme“ má úplný zoznam 21 zdrojov (aj zdravotné poisťovne, Obchodný vestník, exekúcie, súdne konania, diskvalifikácie, ÚVO, sankcie a PEP osôb), predtým 17 / 10.
 - **v2.32.5** – „Prečo si preveriť partnera“ z úvodnej stránky preč (ostáva v cenníku).

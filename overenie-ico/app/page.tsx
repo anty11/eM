@@ -104,8 +104,8 @@ export default function Home() {
           <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
           <div className="n-strip">
-            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Základný alebo rozšírený balík vrátane AML – cena na vyžiadanie.</b></div>
-            <a className="n-btn dark" href="/objednavka?plan=standard#objednavka">Nezáväzná objednávka balíka →</a>
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Balíky od 39 € mesačne, AML od 29 € mesačne.</b></div>
+            <a className="n-btn dark" href="/objednavka#balik">Pozrieť balíky →</a>
           </div>
         </div>
       </section>

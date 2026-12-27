@@ -16,9 +16,15 @@ export interface Order {
   email: string;
   phone: string;
   users: number;
-  /** standard = základný balík, rozsirene = rozšírený balík (oba na zmluvu, cena po dohode), jednorazove = jedno overenie bez zmluvy
-   *  (kým nie je spustená platba kartou); aml = staršie objednávky AML balíka */
-  plan: "standard" | "rozsirene" | "aml" | "jednorazove";
+  /** Od 27. 12. 2026: start / pro / premium (balíky), aml (AML 5, AML 20, AML podklady), skolenie, namieru, jednorazove.
+   *  standard / rozsirene = staršie objednávky (Základný / Rozšírený balík). */
+  plan: "start" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove" | "standard" | "rozsirene";
+  /** voľba v rámci plánu: Štart 10/25/50, AML aml-5/aml-20/aml-docs, školenie obozretne/aml/oboje */
+  option?: string;
+  /** AML k balíku Štart alebo Pro */
+  amlAddon?: boolean;
+  /** ročná platba vopred (2 mesiace zadarmo) */
+  yearly?: boolean;
   /** pri jednorazovom overení: druh (aml / partner / complete) a koho preveriť */
   oneOff?: string;
   target?: string;
@@ -55,7 +61,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (phone && !/^[+\d][\d\s/()-]{5,}$/.test(phone)) throw new OrderError("Neplatné telefónne číslo.");
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
-  const plan: Order["plan"] = (["rozsirene", "aml", "jednorazove"] as const).find((p) => p === input.plan) || "standard";
+  const plan: Order["plan"] = (["start", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
 
   const o: Order = {
     id: `OBJ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
@@ -69,6 +75,9 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     plan,
     ...(plan === "jednorazove" ? { oneOff: (["aml", "partner", "complete"] as const).find((k) => k === input.oneOff) || "partner", target: str(input.target, 200) } : {}),
     ...(str(input.volume, 40) ? { volume: str(input.volume, 40) } : {}),
+    ...(str(input.option, 40) ? { option: str(input.option, 40) } : {}),
+    ...((input.amlAddon === true || input.amlAddon === "on") && (plan === "start" || plan === "pro") ? { amlAddon: true } : {}),
+    ...((input.yearly === true || input.yearly === "on") && ["start", "pro", "premium", "aml"].includes(plan) ? { yearly: true } : {}),
     ...(input.strazca === true || input.strazca === "on" ? { strazca: true } : {}),
     message: str(input.message, 2000),
     consent: true,
@@ -84,7 +93,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
   if (!url) return;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });
 }
 

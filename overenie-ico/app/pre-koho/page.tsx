@@ -35,10 +35,10 @@ export default function WhoPage() {
       </section>
       <section className="n-sec last" style={{ paddingTop: 24 }}>
         <div className="n-wrap">
-          <p className="n-note" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v rozšírenom balíku k dispozícii kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
+          <p className="n-note" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v balíku Premium k dispozícii prednostný kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
         </div>
       </section>
-      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní základný alebo rozšírený balík."
+      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní balík od 39 € mesačne."
         primary={{ href: "/objednavka", label: "Cenník a objednávka" }} secondary={{ href: "/pravny-zaklad", label: "Právny základ →" }} />
       <SiteFooter />
     </div>

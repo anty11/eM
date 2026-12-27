@@ -77,7 +77,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Kto a kam hlási neobvyklú obchodnú operáciu?",
-        a: "Zamestnanec ju nahlási určenej osobe vo vašej firme, tá rozhodne a podá hlásenie Finančnej spravodajskej jednotke elektronicky cez systém goAML bez zbytočného odkladu. Klientovi sa o hlásení nesmie povedať. Evidenciu interných hlásení, školení a program vlastnej činnosti ponúkame ako doplnok k balíku.",
+        a: "Zamestnanec ju nahlási určenej osobe vo vašej firme, tá rozhodne a podá hlásenie Finančnej spravodajskej jednotke elektronicky cez systém goAML bez zbytočného odkladu. Klientovi sa o hlásení nesmie povedať. Evidencia interných hlásení a školení je súčasťou AML predplatného, program vlastnej činnosti pripravíme jednorazovo.",
       },
     ],
   },
@@ -86,16 +86,16 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Koľko to stojí?",
-        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie obchodného partnera ${price("partner")}, kompletné preverenie ${price("complete")} (bez DPH). Pri pravidelnom overovaní ponúkame základný alebo rozšírený balík na zmluvu – cenu pošleme na vyžiadanie podľa počtu overení a zamestnancov.`,
+        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie obchodného partnera ${price("partner")}, kompletné preverenie ${price("complete")}. Balíky na zmluvu: Štart od 39 € mesačne (10, 25 alebo 50 preverení), Pro 249 € mesačne, Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH; pri ročnej platbe 2 mesiace zadarmo.`,
         home: true,
       },
       {
-        q: "Aký je rozdiel medzi základným a rozšíreným balíkom?",
-        a: "Základný balík obsahuje preverenie partnerov, AML overovanie klientov, protokoly a databázu preverení. Rozšírený navyše spätné preverenie k dátumu začiatku spolupráce, Strážcu (opakovaná kontrola partnerov), úvodné školenie a prednostný kontakt na advokáta. Za poplatok možno doplniť program vlastnej činnosti s AML agendou a k rozšírenému balíku prioritnú podporu.",
+        q: "Aký je rozdiel medzi balíkmi Štart, Pro a Premium?",
+        a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Štart je len preverenie partnerov, cena podľa počtu preverení. Pro pridáva Strážcu (opakovaná kontrola partnerov), spätné preverenie a prácu so zoznamami v Exceli. Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
       },
       {
         q: "Je v cene aj právna rada?",
-        a: "Nie. Pri rizikovom náleze vám v rozšírenom balíku sprostredkujeme kontakt na advokátsku kanceláriu; komunikácia s advokátom sa účtuje osobitne podľa hodinovej sadzby dohodnutej v zmluve.",
+        a: "Nie. Pri rizikovom náleze vám v balíku Premium sprostredkujeme prednostný kontakt na advokátsku kanceláriu; komunikácia s advokátom sa účtuje osobitne podľa hodinovej sadzby dohodnutej v zmluve.",
       },
       {
         q: "Môže s aplikáciou pracovať viac zamestnancov?",

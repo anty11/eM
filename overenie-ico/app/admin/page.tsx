@@ -308,7 +308,7 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: o.plan === "rozsirene" ? "advokat" : "firma", seats: o.users, orderId: o.id })} />
+        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id })} />
 
         <AiSettings />
         <AccessPanel />

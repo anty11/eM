@@ -449,3 +449,25 @@
 .n-faq-min summary::after { content: "+"; color: var(--b-muted); font-weight: 400; }
 .n-faq-min details[open] summary::after { content: "–"; }
 .n-faq-min details p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--b-body); }
+
+/* balíky 3 stĺpce, cena, varianty, AML karty, tabuľka školení */
+.n-pkgs.n-pkgs3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.n-pkg-price { margin: 6px 0 2px; }
+.n-pkg-price b { font-size: 40px; font-weight: 800; letter-spacing: -0.05em; }
+.n-pkg-price span { font-size: 15px; color: var(--b-muted); }
+.n-pkgs .ext .n-pkg-price span, .n-pkgs .ext .n-pkg-meta { color: var(--b-night-text); }
+.n-pkg-meta { display: block; font-size: 13px; color: var(--b-muted); margin-bottom: 6px; }
+.n-pkg-variants { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.n-pkg-variants button { font: 600 13px var(--b-sans); padding: 6px 10px; border: 1px solid var(--b-ink); background: #fff; color: var(--b-ink); cursor: pointer; }
+.n-pkg-variants button.on { background: var(--b-ink); color: #fff; }
+.n-aml-grid { margin-top: 8px; }
+.n-aml-card { padding: 20px; background: #fff; border-top: 3px solid var(--b-pur); }
+.n-aml-card b { font-size: 20px; letter-spacing: -0.02em; }
+.n-aml-price { font-size: 18px !important; font-weight: 700; color: var(--b-ink) !important; }
+.n-aml-card .n-btn { align-self: flex-start; margin-top: 8px; }
+.n-btn.sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.n-table-wrap { overflow-x: auto; background: #fff; border-top: 2px solid var(--b-ink); }
+.n-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.n-table th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--b-muted); padding: 12px 14px; border-bottom: 1px solid var(--b-line); }
+.n-table td { padding: 14px; border-bottom: 1px solid var(--b-line); vertical-align: middle; }
+.n-table td small { display: block; font-size: 13px; color: var(--b-muted); }

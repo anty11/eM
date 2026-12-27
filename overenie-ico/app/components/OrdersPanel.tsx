@@ -8,7 +8,7 @@ const STATUS: Record<Order["status"], { label: string; cls: string }> = {
   contacted: { label: "Oslovená", cls: "s-info" },
   done: { label: "Vybavená", cls: "s-ok" },
 };
-const PLAN: Record<Order["plan"], string> = { standard: "Základný balík", rozsirene: "Rozšírený balík", aml: "AML balík (staršie)", jednorazove: "Jednorazové" };
+const PLAN: Record<Order["plan"], string> = { start: "Štart", pro: "Pro", premium: "Premium", aml: "AML", skolenie: "Školenie", namieru: "Na mieru", jednorazove: "Jednorazové", standard: "Základný (starší)", rozsirene: "Rozšírený (starší)" };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" });
 
 /** Objednávky z verejného webu – administrátor ich tu vidí a mení stav. */
@@ -61,7 +61,7 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
                   <td className="src">{fmt(o.at)}<br />{o.id}</td>
                   <td><b>{o.company}</b>{o.ico && <> · <a href={`/app?ico=${o.ico}`}>{o.ico}</a></>}{o.message && <div className="src">{o.message}</div>}</td>
                   <td>{o.contactName}<br /><a href={`mailto:${o.email}`}>{o.email}</a>{o.phone && <><br />{o.phone}</>}</td>
-                  <td>{PLAN[o.plan]}{o.oneOff ? ` · ${o.oneOff}` : ""}<br /><span className="src">{o.plan === "jednorazove" ? (o.target || "–") : `${o.users} používateľov${o.volume ? ` · ${o.volume}/mes.` : ""}`}{o.strazca ? " · Strážca" : ""}</span></td>
+                  <td>{PLAN[o.plan] || o.plan}{o.option ? ` ${o.option}` : ""}{o.amlAddon ? " + AML" : ""}{o.yearly ? " · ročne" : ""}{o.oneOff ? ` · ${o.oneOff}` : ""}<br /><span className="src">{o.plan === "jednorazove" ? (o.target || "–") : `${o.users} používateľov${o.volume ? ` · ${o.volume}/mes.` : ""}`}{o.strazca ? " · Strážca" : ""}</span></td>
                   <td><span className={`pill ${STATUS[o.status].cls}`}>{STATUS[o.status].label}</span></td>
                   <td>
                     <div className="row-actions">

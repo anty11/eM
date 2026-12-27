@@ -115,8 +115,8 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                     <div><button className="linkbtn src" onClick={() => { const n = prompt(`Počet používateľských miest pre ${o.name}`, String(o.seats)); if (n !== null && Number(n) > 0) patch(o.id, { seats: Number(n) }); }}>zmeniť</button></div>
                   </td>
                   <td className="src">
-                    <label className="check-row" title="Program vlastnej činnosti, školenia a interné hlásenia (za poplatok)"><input type="checkbox" checked={Boolean(o.addons?.program)} onChange={(e) => patch(o.id, { addons: { program: e.target.checked } })} /><span>Program</span></label>
-                    <label className="check-row" title="Prioritná podpora (za poplatok, k rozšírenému balíku)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
+                    <label className="check-row" title="Program vlastnej činnosti, školenia a interné hlásenia (AML predplatné alebo Premium)"><input type="checkbox" checked={Boolean(o.addons?.program)} onChange={(e) => patch(o.id, { addons: { program: e.target.checked } })} /><span>Program</span></label>
+                    <label className="check-row" title="Prioritná podpora (súčasť balíka Premium)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
                   </td>
                   <td><span className={`pill ${o.disabled ? "s-critical" : "s-ok"}`}>{o.disabled ? "Pozastavená" : "Aktívna"}</span></td>
                   <td className="src">{dt(o.createdAt)}</td>

@@ -24,7 +24,7 @@ async function main() {
   assert.equal(o.status, "new");
 
   const o2 = await createOrder({ ...ok, plan: "cokolvek", users: "9999", ico: "" }, "1.1.1.1");
-  assert.equal(o2.plan, "standard");
+  assert.equal(o2.plan, "start");
   assert.equal(o2.users, 500);
   assert.equal(o2.ico, "");
 
