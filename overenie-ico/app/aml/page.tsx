@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { Acc, PageHero, PriceCards, SecHead } from "../components/site/ui";
+import { Acc, PageHero, PartnerVsAml, PriceCards, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "AML preverenie klienta pre povinné osoby",
@@ -26,9 +26,13 @@ export default function AmlPage() {
         <div className="n-actions" style={{ marginTop: 32 }}>
           <a className="n-btn" href="/objednat?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
           <a className="n-btn ghost" href="/aml-baliky">AML balíky so smernicou a školeniami</a>
+          <a href="/pravny-zaklad#aml" style={{ fontWeight: 600, alignSelf: "center" }}>Právny základ AML →</a>
         </div>
         <p style={{ marginTop: 18 }}><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Neviete, či ste povinná osoba? Urobte si test za minútu →</a></p>
       </PageHero>
+      <section style={{ paddingTop: 32 }}>
+        <div className="n-wrap"><PartnerVsAml /></div>
+      </section>
       <section className="n-sec">
         <div className="n-wrap">
           <SecHead title="Čo obsahuje" accent="AML záznam." />

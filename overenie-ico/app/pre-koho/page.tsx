@@ -25,17 +25,17 @@ export default function WhoPage() {
                 <span className="n-eyebrow" style={{ fontSize: 14 }}>{String(i + 1).padStart(2, "0")}</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <h3 style={{ fontSize: 26, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{a.title}</h3>
-                  <p style={{ margin: 0, fontSize: 16, fontWeight: 600, lineHeight: 1.45 }}>{a.text}</p>
+                  <p className="n-just" style={{ margin: 0, fontSize: 16, fontWeight: 600, lineHeight: 1.45 }}>{a.text}</p>
                 </div>
               </div>
-              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--b-body)" }}>{a.more}</p>
+              <p className="n-just" style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--b-body)" }}>{a.more}</p>
             </div>
           ))}
         </div>
       </section>
       <section className="n-sec last" style={{ paddingTop: 24 }}>
         <div className="n-wrap">
-          <p className="n-note" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v balíku Premium k dispozícii prednostný kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
+          <p className="n-note n-just" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v balíku Premium k dispozícii prednostný kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
         </div>
       </section>
       <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní balík od 39 € mesačne."

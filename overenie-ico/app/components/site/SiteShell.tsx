@@ -41,8 +41,8 @@ export const FIRMS = {
 export type NavKey = "home" | "law" | "order" | "objednat" | "what" | "how" | "who" | "aml" | "faq";
 
 const NAV: { key: NavKey; href: string; label: string }[] = [
-  { key: "what", href: "/co-overujeme", label: "Čo overujeme" },
-  { key: "aml", href: "/aml", label: "AML" },
+  { key: "what", href: "/co-overujeme", label: "Preverenie partnera" },
+  { key: "aml", href: "/aml", label: "AML overenie" },
   { key: "how", href: "/ako-to-funguje", label: "Ako to funguje" },
   { key: "who", href: "/pre-koho", label: "Pre koho" },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },
@@ -93,7 +93,7 @@ export function SiteFooter() {
           </div>
           <nav aria-label="Produkt">
             <h4>Produkt</h4>
-            <a href="/co-overujeme">Čo overujeme</a>
+            <a href="/co-overujeme">Preverenie partnera</a>
             <a href="/aml">AML overenie</a>
             <a href="/aml-baliky">AML balíky</a>
             <a href="/ako-to-funguje">Ako to funguje</a>

@@ -6,15 +6,15 @@ import { PageHero } from "../components/site/ui";
 export const metadata: Metadata = {
   title: "Právny základ – prečo si podnikateľ musí overiť dodávateľa a odberateľa",
   description:
-    "Judikatúra Súdneho dvora EÚ (Kittel, Mahagében a Dávid, Aquila), rozhodovacia prax slovenských súdov a § 69 ods. 13 zákona o DPH: čo sa od podnikateľa očakáva pri overení obchodného partnera.",
+    "Judikatúra Súdneho dvora EÚ (Kittel, Mahagében a Dávid, Aquila), § 69 ods. 13 zákona o DPH a povinnosti povinných osôb podľa AML zákona č. 297/2008 Z. z.: čo sa od podnikateľa očakáva pri overení partnera a klienta.",
 };
 
 export default function LawPage() {
   return (
     <div className="n-site">
       <SiteHeader active="law" />
-      <PageHero eyebrow="Právny základ" title="Prečo si overiť partnera" accent="pred obchodom."
-        lead="Zhrnutie pre podnikateľov, nie právne stanovisko. Konkrétny obchodný prípad vždy posúdi advokát alebo daňový poradca." />
+      <PageHero eyebrow="Právny základ" title="Prečo overovať partnera" accent="aj klienta."
+        lead="Dva právne dôvody: ručenie za DPH pri obchode s partnerom a povinnosti povinných osôb podľa AML zákona. Zhrnutie pre podnikateľov, nie právne stanovisko – konkrétny prípad vždy posúdi advokát alebo daňový poradca." />
       <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap n-article-wrap">
           <nav className="n-toc" aria-label="Obsah">
@@ -25,6 +25,9 @@ export default function LawPage() {
               <a href="#sudy">3. Rozhodovacia prax slovenských súdov</a>
               <a href="#rozhodnutia">4. Kľúčové rozhodnutia v skratke</a>
               <a href="#prax">5. Čo z toho vyplýva pre prax</a>
+              <span className="n-toc-sep">AML – povinné osoby</span>
+              <a href="#aml">6. Povinnosti podľa AML zákona</a>
+              <a href="#aml-prax">7. Ako to pokrýva aplikácia</a>
             </div>
           </nav>
           <article className="n-article">
@@ -121,14 +124,42 @@ export default function LawPage() {
               a nemožno ju delegovať. Rozsah overenia nastavili advokátske kancelárie poskytujúce projektu odbornú záštitu podľa toho, na čo sa pri kontrolách a v súdnych konaniach
               skutočne pýta.
             </p>
+            <h2 id="aml">6. AML: povinnosti povinných osôb</h2>
+            <p>
+              Zákon č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti ukladá povinnosti <b>povinným osobám podľa § 5</b> – okrem bánk
+              napríklad účtovníkom, daňovým poradcom, audítorom, realitným kanceláriám, advokátom a notárom pri vybraných činnostiach, ale aj každému
+              podnikateľovi pri obchode v hotovosti od 10 000 €. Či sa vás to týka, zistíte v teste <a href="/som-povinna-osoba">Som povinná osoba?</a>
+            </p>
+            <ul>
+              <li><b>Starostlivosť vo vzťahu ku klientovi (§ 10)</b> – identifikácia a overenie klienta, zistenie konečného užívateľa výhod, účel a povaha obchodného vzťahu, pôvod prostriedkov a priebežné sledovanie vzťahu; podľa rizika zjednodušená (§ 11) alebo zvýšená (§ 12), napríklad pri politicky exponovanej osobe alebo klientovi z vysokorizikovej krajiny.</li>
+              <li><b>Medzinárodné sankcie</b> – overenie, či klient alebo jeho konečný užívateľ výhod nie je osobou, voči ktorej platia sankcie (zákon č. 289/2016 Z. z.).</li>
+              <li><b>Neobvyklá obchodná operácia (§ 14 a § 17)</b> – posúdenie a hlásenie Finančnej spravodajskej jednotke bez zbytočného odkladu, elektronicky cez systém goAML; klientovi sa o hlásení nesmie povedať (§ 18).</li>
+              <li><b>Uchovávanie (§ 19)</b> – údaje a doklady o klientovi a obchode päť rokov od skončenia obchodného vzťahu.</li>
+              <li><b>Program vlastnej činnosti a odborná príprava zamestnancov (§ 20)</b> – písomný program s hodnotením rizík a určenou osobou, pravidelné školenie zamestnancov.</li>
+              <li><b>Registrácia v goAML (§ 21 ods. 2)</b> – do 30 dní odo dňa, keď sa subjekt stal povinnou osobou.</li>
+            </ul>
+            <p>
+              Za porušenie povinností môže Finančná spravodajská jednotka uložiť pokutu až do 200 000 € (§ 33). Od <b>10. 7. 2027</b> sa starostlivosť o klienta
+              v celej EÚ bude riadiť priamo nariadením (EÚ) 2024/1624 (AMLR).
+            </p>
+
+            <h2 id="aml-prax">7. Ako to pokrýva aplikácia</h2>
+            <ul>
+              <li><b>AML overenie klienta</b> – identifikácia, koneční užívatelia výhod, sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, negatívne správy a návrh úrovne rizika; dotazník, ktorý klient vyplní vopred.</li>
+              <li><b>Záznam o vykonaní starostlivosti</b> zapečatený odtlačkom SHA-256 a uchovaný 5 rokov s automatickým vymazaním po lehote.</li>
+              <li><b>Interné hlásenia</b> neobvyklých operácií určenej osobe a evidencia rozhodnutí o nahlásení FSJ.</li>
+              <li><b>AML podklady</b> – program vlastnej činnosti podľa šablóny vyplnený údajmi firmy; <b>školenie AML</b> s právnikom ako odborná príprava zamestnancov.</li>
+            </ul>
+            <p>Za splnenie povinností zodpovedá povinná osoba – aplikácia je nástroj, ktorý ich pomáha splniť a zdokumentovať.</p>
             <div className="n-actions" style={{ marginTop: 28 }}>
               <a className="n-btn" href="/objednavka">Cenník a objednávka</a>
-              <a className="n-btn ghost" href="/co-overujeme">Čo overujeme →</a>
+              <a className="n-btn ghost" href="/aml">AML overenie →</a>
+              <a className="n-btn ghost" href="/co-overujeme">Preverenie partnera →</a>
             </div>
             <p style={{ fontSize: 13, color: "var(--b-muted)", marginTop: 28, lineHeight: 1.55 }}>
               Zdroje: rozsudky Súdneho dvora EÚ C‑439/04 a C‑440/04 (Kittel a Recolta Recycling), C‑80/11 a C‑142/11 (Mahagében a Dávid), C‑277/14 (PPUH Stehcemp),
               C‑610/19 (Vikingo), C‑281/20 (Ferimet), C‑512/21 (Aquila Part Prod Com); zákon č. 222/2004 Z. z. o DPH, § 49 – 51, § 69 ods. 13, § 69b a § 69c (znenie účinné od 1. 1. 2026); rozhodnutia NS SR / NSS SR
-              sp. zn. 6Sžfk/52/2020 a 10Sžfk/26/2021. Text je informatívny a zodpovedá stavu právnej úpravy k dátumu zverejnenia.
+              sp. zn. 6Sžfk/52/2020 a 10Sžfk/26/2021; zákon č. 297/2008 Z. z. (§ 5, § 10 – 12, § 14, § 17 – 21, § 33), zákon č. 289/2016 Z. z., nariadenie (EÚ) 2024/1624; usmernenia Finančnej spravodajskej jednotky. Text je informatívny a zodpovedá stavu právnej úpravy k dátumu zverejnenia.
             </p>
           </article>
         </div>

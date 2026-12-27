@@ -32,7 +32,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     name: "AML podklady",
     price: "199 € jednorazovo",
     lead: "Keď ešte nemáte program vlastnej činnosti.",
-    items: ["Program vlastnej činnosti podľa šablóny vyplnený údajmi vašej firmy", "Hodnotenie rizík, určená osoba, schválenie a verzie v aplikácii", "Aktualizácia pri zmene zákona v rámci AML predplatného"],
+    items: ["Program vlastnej činnosti podľa šablóny vyplnený údajmi vašej firmy", "Hodnotenie rizík, určená osoba, schválenie a verzie v aplikácii"],
     href: "/objednat?plan=aml&variant=aml-docs",
   },
 ];
@@ -76,7 +76,7 @@ export default function AmlPackagesPage() {
             <div>
               <span className="n-eyebrow">Prečo teraz</span>
               <h2 className="n-h2 sm">AMLR mení pravidlá<br /><Acc>od 10. 7. 2027.</Acc></h2>
-              <p>Starostlivosť o klienta sa v celej EÚ bude riadiť priamo nariadením (EÚ) 2024/1624. Program vlastnej činnosti treba aktualizovať a rizikových klientov preverovať opakovane – s AML predplatným program aktualizujeme za vás.</p>
+              <p>Starostlivosť o klienta sa v celej EÚ bude riadiť priamo nariadením (EÚ) 2024/1624. Program vlastnej činnosti treba aktualizovať a rizikových klientov preverovať opakovane.</p>
             </div>
             <div>
               <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Dôležité</span>

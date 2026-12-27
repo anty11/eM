@@ -4,7 +4,7 @@ import { REGISTERS } from "../components/site/content";
 import { CtaBand, PageHero, SecHead, SegBar } from "../components/site/ui";
 
 export const metadata: Metadata = {
-  title: "Čo overujeme",
+  title: "Preverenie partnera – čo overujeme",
   description: "Dvadsaťjeden registrov a zdrojov, ktoré Obozretne preverí pri jednom zadaní IČO: obchodný register, Finančná správa, Sociálna poisťovňa, závierky, konkurzy, RPVS, sankčné zoznamy, PEP, médiá a bankové účty.",
 };
 
@@ -16,8 +16,10 @@ export default function WhatPage() {
   return (
     <div className="n-site">
       <SiteHeader active="what" />
-      <PageHero eyebrow="Čo overujeme" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
-        lead="Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť." />
+      <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
+        lead="Preverenie partnera je pre každú firmu – pred obchodom s dodávateľom alebo odberateľom. Všetky údaje pochádzajú z oficiálnych registrov SR a EÚ, každý nález má v protokole odkaz na zdroj." >
+        <p className="n-note" style={{ marginTop: 16 }}>Ste povinná osoba a overujete klientov podľa AML zákona? To je samostatná služba – <a href="/aml">AML overenie klienta →</a></p>
+      </PageHero>
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap n-list2">
           <div>{REGISTERS.slice(0, third).map((r, i) => item(r, i))}</div>

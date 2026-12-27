@@ -71,12 +71,12 @@ export const TIERS: Tier[] = [
 
 /** AML – overovanie klientov mesačne; podklady jednorazovo. */
 export const AML_PLANS: { key: string; name: string; price: string; text: string }[] = [
-  { key: "aml-5", name: "AML 5", price: "29 € mesačne", text: "5 AML overení mesačne, 2 používatelia – pre menšie kancelárie" },
-  { key: "aml-20", name: "AML 20", price: "49 € mesačne", text: "20 AML overení mesačne, 2 používatelia" },
-  { key: "aml-addon", name: "AML k balíku Štart alebo Pro", price: "+39 € mesačne", text: "20 AML overení mesačne" },
+  { key: "aml-5", name: "AML 5", price: "29 € mesačne", text: "5 AML overení mesačne, 2\u00a0používatelia – pre menšie kancelárie" },
+  { key: "aml-20", name: "AML 20", price: "49 € mesačne", text: "20 AML overení mesačne, 2\u00a0používatelia" },
+  { key: "aml-addon", name: "AML k balíku", price: "+39 € mesačne", text: "k balíku preverenia partnerov Štart alebo Pro · 20 AML overení mesačne" },
   { key: "aml-docs", name: "AML podklady", price: "199 € jednorazovo", text: "program vlastnej činnosti vyplnený údajmi vašej firmy, hodnotenie rizík, určená osoba" },
 ];
-export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, hodnotenie rizika, dotazník klienta, záznam na 5 rokov, evidencia interných hlásení a školení. AML overenie nad limit 1,90 €. Program vlastnej činnosti aktualizujeme pri zmene zákona v rámci predplatného; v prípade potreby ho právne prispôsobia aj advokáti podľa svojej hodinovej sadzby.";
+export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, hodnotenie rizika, dotazník klienta, záznam na 5 rokov, evidencia interných hlásení a školení. AML overenie nad limit 1,90 €. V prípade potreby program právne prispôsobia aj advokáti podľa svojej hodinovej sadzby.";
 
 /** Školenia – vždy osoba s právnickým vzdelaním; Bratislavský kraj alebo online. */
 export const TRAININGS: { name: string; length: string; alone: number; start: number; pro: number; premium: string }[] = [

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
-import { Acc, Kicker, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
+import { Acc, Kicker, PartnerVsAml, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
 const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
@@ -34,8 +34,13 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 44 }}>
+      <section style={{ paddingTop: 36 }}>
+        <div className="n-wrap"><PartnerVsAml /></div>
+      </section>
+
+      <section style={{ paddingTop: 44 }} id="jednorazovo">
         <div className="n-wrap">
+          <SecHead title="Jednorazové" accent="overenie." side="Bez zmluvy a bez registrácie – platíte len za jedno overenie. Ceny bez DPH." />
           <PriceCards cta />
           <p className="n-note" style={{ marginTop: 14 }}>Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.</p>
         </div>
@@ -75,7 +80,7 @@ export default function PricingPage() {
               );
             })}
           </div>
-          <p className="n-note" style={{ marginTop: 18 }}>{BILLING_NOTE}</p>
+          <p className="n-note" style={{ marginTop: 40 }}>{BILLING_NOTE}</p>
         </div>
       </section>
 
@@ -100,7 +105,7 @@ export default function PricingPage() {
                 <div>
                   <span className="n-eyebrow">Jednorazovo</span>
                   <b>{d.name} – program vlastnej činnosti</b>
-                  <span>Program podľa šablóny vyplnený údajmi vašej firmy, hodnotenie rizík a určená osoba – schválený a verzovaný v aplikácii. Pri zmene zákona ho aktualizujeme v rámci AML predplatného.</span>
+                  <span>Program podľa šablóny vyplnený údajmi vašej firmy, hodnotenie rizík a určená osoba – schválený a verzovaný v aplikácii.</span>
                 </div>
                 <div className="n-aml-docs-buy">
                   <span className="n-aml-price">199 €<small> jednorazovo</small></span>

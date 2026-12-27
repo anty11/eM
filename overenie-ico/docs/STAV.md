@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.34.0** – Web: **objednávka v troch krokoch** (čo potrebujete → výber → kontakt), pri jednorazovom overení IČO s ukážkou firmy
+  z registra (verejné `/api/nahlad`, 20/IP/h) alebo fyzická osoba pre AML; dlaždice balíkov, AML a školení, súhrn ceny, hviezdičky pri
+  povinných údajoch. Porovnanie **„Preverenie partnera alebo AML?“** (`PartnerVsAml`) na úvode, v cenníku a na stránke AML; menu
+  „Preverenie partnera“ a „AML overenie“. Jednorazové ceny označené „Jednorazovo · bez zmluvy“. Právny základ doplnený o AML
+  (§ 5, § 10 – 12, § 14, § 17 – 21, § 33 zákona č. 297/2008 Z. z., AMLR od 10. 7. 2027) – na posúdenie advokátom. Odseky do bloku.
 - **v2.33.2** – Web: kompaktnejšie „Čo overujeme“ (3 stĺpce), „Ako to funguje“ (menšie kroky a karty, zarovnaný text, karta „Keď register
   neodpovedá“ namiesto „Neverejné registre“), „Pre koho“ (zarovnanie hore), menšie nadpisy podstránok; cenník: AML ako prehľadná trojica
   mesačných plánov + odlíšené jednorazové AML podklady + zoznam, čo obsahuje každé overenie; „Prečo sa to oplatí“ kompaktne na konci.

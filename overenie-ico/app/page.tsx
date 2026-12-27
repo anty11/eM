@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
-import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
+import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
 
@@ -61,6 +61,10 @@ export default function Home() {
             <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
           </div>
         </div>
+      </section>
+
+      <section style={{ paddingTop: 56 }}>
+        <div className="n-wrap"><PartnerVsAml /></div>
       </section>
 
       <section className="n-sec">

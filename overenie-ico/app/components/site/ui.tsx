@@ -81,7 +81,8 @@ export function PriceCards({ cta = false, highlight = "partner" }: { cta?: boole
       {ONE_OFF_PRICES.map((p) => (
         <div key={p.key} className={p.key === highlight ? "hi" : undefined}>
           <span className="n">{p.key === "partner" ? "Preverenie partnera" : p.name}{p.key === highlight && p.key === "partner" ? " · najčastejšie" : ""}</span>
-          <span className="p">{eur(p.price)}</span>
+          <span className="n-once">Jednorazovo · bez zmluvy</span>
+          <span className="p">{eur(p.price)}<small className="n-per"> za overenie</small></span>
           <small>{SHORT[p.key].note}</small>
           {cta && <a className={`n-btn sm${p.key === highlight ? " light" : ""}`} href={`/objednat?plan=jednorazove&druh=${p.key}`}>{SHORT[p.key].cta}</a>}
         </div>
@@ -137,6 +138,36 @@ export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; comp
           <p>{w.text}</p>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Rozlíšenie dvoch služieb – preverenie partnera (každá firma, DPH) a AML overenie klienta (povinné osoby, AML zákon). */
+const VS_ROWS: [string, string, string][] = [
+  ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitky, advokáti, obchod v hotovosti od 10 000 €"],
+  ["Otázka", "Je partner spoľahlivý a neručím za jeho DPH?", "Smiem prijať klienta a splnil som starostlivosť podľa AML zákona?"],
+  ["Koho overíte", "Firmu podľa IČO – dodávateľa alebo odberateľa", "Klienta – firmu aj fyzickú osobu, jeho konečných užívateľov výhod"],
+  ["Čo overíme", "21 registrov: dlhy, DPH, závierky, konkurzy, exekúcie, súdy, médiá", "Identifikácia, sankcie, politicky exponované osoby, riziko, pôvod prostriedkov"],
+  ["Výstup", "Protokol s pečaťou pre daňovú kontrolu", "AML záznam na 5 rokov pre kontrolu FSJ"],
+  ["Cena", "14,90 € jednorazovo, balíky od 39 € mesačne", "9,90 € jednorazovo, AML od 29 € mesačne"],
+];
+export function PartnerVsAml({ title = true }: { title?: boolean }) {
+  return (
+    <div className="n-vs">
+      {title && <span className="n-eyebrow">Preverenie partnera alebo AML?</span>}
+      <div className="n-vs-grid">
+        <div className="n-vs-head" />
+        <div className="n-vs-head a"><b>Preverenie partnera</b><small>pre každú firmu</small><a href="/co-overujeme">Viac →</a></div>
+        <div className="n-vs-head b"><b>AML overenie klienta</b><small>pre povinné osoby</small><a href="/aml">Viac →</a></div>
+        {VS_ROWS.map(([k, a, b]) => (
+          <div className="n-vs-row" key={k}>
+            <span className="k">{k}</span>
+            <span className="a">{a}</span>
+            <span className="b">{b}</span>
+          </div>
+        ))}
+      </div>
+      <small className="n-vs-note">Ste povinná osoba a preverujete aj dodávateľov? Potrebujete oboje – <a href="/objednavka">kompletné preverenie alebo balík s AML</a>. Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test za minútu →</a></small>
     </div>
   );
 }
