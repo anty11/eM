@@ -94,7 +94,9 @@ async function main() {
   assert.equal(by("dovera").status, "ok", by("dovera").summary);
   assert.match(by("dovera").summary, /NIE JE v zozname dlžníkov Dôvery \(podľa FirmAPI\.sk, stav k 26\. 10\. 2026/);
   assert.equal(by("dovera").automated, true);
-  assert.match(by("exek").summary, /Bez záznamu.*UPOZORNENIE: zoznam obsahuje len poverenia .* od 1\. 4\. 2017 a len z prebiehajúcich konaní/);
+  assert.match(by("exek").summary, /^Bez poverenia na vykonanie exekúcie/);
+  // rozsah zoznamu nie je v súhrne, ale v poznámke pod protokolom
+  assert.match(by("exek").note || "", /len poverenia .* od 1\. 4\. 2017 a len z prebiehajúcich konaní/);
   assert.equal(by("exek").search![0].queries[0].url, "https://obcan.justice.sk/pilot/api/ress-isu-service/v1/poverenia?query=47244895&page=1&size=50");
   assert.equal((by("exek").data as any).via, "api");
   assert.equal(r.keyFacts.find((f) => f.id === "arrears")!.tone, "good", "daňové nedoplatky: hľadané celým menom, bez záznamu");

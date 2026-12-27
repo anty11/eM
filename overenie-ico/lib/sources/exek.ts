@@ -172,13 +172,15 @@ export async function checkExek(ctx: Ctx): Promise<CheckResult> {
   }
   if (judged.verdict === "found") {
     const f: Finding[] = [{ severity: def.severityIfFound, text: `Prebiehajúca exekúcia – poverenie na vykonanie exekúcie (${judged.rows.length}×): ${judged.rows[0]}`, penalty: def.penaltyIfFound }];
-    return { ...base, status: def.severityIfFound === "critical" ? "critical" : "warning", summary: `${judged.rows.length} ${judged.rows.length === 1 ? "poverenie" : judged.rows.length < 5 ? "poverenia" : "poverení"} na vykonanie exekúcie s IČO subjektu: ${judged.rows.slice(0, 3).join("; ")}. Pozn.: ${CAVEAT}.`, findings: f, search, data: { penaltyIfFound: def.penaltyIfFound, severityIfFound: def.severityIfFound, rows: judged.rows, queriedUrl, via }, durationMs: Date.now() - t0, automated: true };
+    return { ...base, status: def.severityIfFound === "critical" ? "critical" : "warning", summary: `${judged.rows.length} ${judged.rows.length === 1 ? "poverenie" : judged.rows.length < 5 ? "poverenia" : "poverení"} na vykonanie exekúcie s IČO subjektu: ${judged.rows.slice(0, 3).join("; ")}.`, note: `Exekúcie: ${CAVEAT.charAt(0).toUpperCase()}${CAVEAT.slice(1)}.`, findings: f, search, data: { penaltyIfFound: def.penaltyIfFound, severityIfFound: def.severityIfFound, rows: judged.rows, queriedUrl, via }, durationMs: Date.now() - t0, automated: true };
   }
   return {
     ...base,
     status: "ok",
-    summary: `Bez záznamu – žiadne poverenie na vykonanie exekúcie s IČO subjektu (${judged.evidence || judged.note}). UPOZORNENIE: ${CAVEAT}.`,
-    findings: [{ severity: "info", text: `Exekúcie: bez poverenia v zozname MS SR (len prebiehajúce konania s poverením od ${SINCE}; skončené a staršie exekúcie tu nie sú – pri významnom obchode overte v CRE)`, penalty: 0 }],
+    // klientovi len výsledok; rozsah zoznamu ide malým pod protokol (`note`), technická odpoveď aplikácie do „Ako sme hľadali“
+    summary: "Bez poverenia na vykonanie exekúcie (vyhľadané podľa IČO).",
+    note: `Exekúcie: ${CAVEAT.charAt(0).toUpperCase()}${CAVEAT.slice(1)}.`,
+    findings: [],
     search,
     data: { penaltyIfFound: def.penaltyIfFound, severityIfFound: def.severityIfFound, rows: [], queriedUrl, via, coverageSince: "2017-04-01" },
     durationMs: Date.now() - t0,

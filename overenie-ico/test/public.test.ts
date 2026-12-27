@@ -197,7 +197,7 @@ main().catch((e) => { console.error(e); process.exit(1); });
     globalThis.fetch = real;
     assert.ok(u.check, "ÚVO rozhodlo");
     assert.equal(u.check!.status, "warning");
-    assert.match(u.check!.summary, /^Bez záznamu – register na dopyt podľa IČO.*Podľa mien osôb \(Ján Novák, Mária Kováčová\): možná zhoda – Ján Novák/);
+    assert.match(u.check!.summary, /^Subjekt v zozname nie je \(vyhľadané podľa IČO\).*Podľa mien osôb \(Ján Novák, Mária Kováčová\): možná zhoda – Ján Novák/);
     assert.equal(u.check!.findings[0].cap, "caution");
     assert.ok(u.check!.findings[0].ask);
     const byPerson = u.check!.search![0].queries.filter((q) => q.by === "mena osoby");

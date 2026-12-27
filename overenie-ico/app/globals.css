@@ -1039,3 +1039,11 @@ textarea { width: 100%; min-height: 80px; }
 .help-pop { position: absolute; z-index: 40; left: -8px; top: 26px; width: min(320px, 80vw); background: #1d1a2b; color: #fff; font-size: 13px; line-height: 1.45; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); white-space: normal; font-style: normal; }
 .help-pop::before { content: ""; position: absolute; top: -6px; left: 12px; border: 6px solid transparent; border-top: 0; border-bottom-color: #1d1a2b; }
 .help-pop b { color: #e2c07a; }
+
+/* poznámky k rozsahu zdrojov pod protokolom (CheckResult.note) */
+.note-ref { margin-left: 2px; color: var(--muted); font-weight: 600; }
+.src-notes { margin: 18px 0 6px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.src-notes b { display: block; font-size: 12px; color: var(--ink, inherit); margin-bottom: 4px; }
+.src-notes p { margin: 2px 0; }
+.src-notes sup { font-weight: 600; }
+@media print { .src-notes { font-size: 9px; margin-top: 10px; } .src-notes b { font-size: 9px; } }

@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.38.1** – Súhrny bez technických detailov: Union/registre bez API „Subjekt v zozname nie je (vyhľadané podľa IČO)“, exekúcie a RPVS
+  krátko; rozsah zdroja (len poverenia od 1. 4. 2017, RPVS nad limity, CRZ) malým pod protokolom (`CheckResult.note`). Prestávka API FS
+  1 h po zhodení spojenia (`cb:fsapi`) – preverenie nečaká 30–50 s.
 - **v2.38.0** – Ranná kontrola zdrojov o 6:00 (`lib/health.ts`, cron 05:00 UTC, panel v Administrácii, e-mail pri probléme).
   AML fyzickej osoby: povinný dôvod a potvrdenie (aplikácia aj jednorazová objednávka, tá len s IČO objednávateľa), dôvod v zázname a audite.
   Druhá „slovenská proxy“ (domáce adresy) s vlastnými doménami pre VšZP, s testom; hlavná proxy ostáva pre justice.

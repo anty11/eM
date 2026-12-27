@@ -652,7 +652,8 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     summary = `Záznam nájdený: ${outcome.rows[0].slice(0, 240)}`;
   } else {
     const u = outcome.attempts.find((a) => a.verdict === "clean" && !a.person);
-    summary = `Bez záznamu – register na dopyt podľa ${/podľa názvu/.test(u?.info || "") ? "obchodného mena" : "IČO"} nevrátil žiadny záznam${u?.evidence ? ` (odpoveď registra: „${u.evidence.replace(/\s+/g, " ").trim().slice(0, 120)}“)` : ""}.`;
+    // technická odpoveď registra (napr. „totalRows = 0“) je v „Ako sme hľadali“, nie v súhrne
+    summary = `Subjekt v zozname nie je (vyhľadané podľa ${/podľa názvu/.test(u?.info || "") ? "obchodného mena" : "IČO"}).`;
   }
   if (id === "uvo" && persons.length) {
     const names = persons.map((pa) => pa.person).join(", ");

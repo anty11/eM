@@ -761,6 +761,20 @@ export default function Page() {
       }
     return { list, byUrl };
   }, [grouped]);
+  // poznámky k rozsahu zdrojov (čo zdroj nepokrýva) – malým pod protokolom, pri kontrole len číslo
+  const srcNotes = useMemo(() => {
+    const list: { n: number; text: string }[] = [];
+    const byId = new Map<string, number>();
+    for (const [, items] of grouped)
+      for (const c of items) {
+        if (!c.note) continue;
+        const have = list.find((x) => x.text === c.note);
+        if (have) { byId.set(c.id, have.n); continue; }
+        list.push({ n: list.length + 1, text: c.note });
+        byId.set(c.id, list.length);
+      }
+    return { list, byId };
+  }, [grouped]);
 
   return (
     <>
@@ -1124,12 +1138,12 @@ export default function Page() {
                     <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
                     {c.backup ? (
                       <>
-                        <div className="sum no-print">{c.summary}</div>
+                        <div className="sum no-print">{c.summary}{srcNotes.byId.has(c.id) && <sup className="pref note-ref">{srcNotes.byId.get(c.id)})</sup>}</div>
                         {/* tlač: bez dlhého dôvodu výpadku – zdroj a dátum zálohy sú v riadku nad tým */}
-                        <div className="sum print-only">{shortBackup(c.summary)}</div>
+                        <div className="sum print-only">{shortBackup(c.summary)}{srcNotes.byId.has(c.id) && <sup className="pref note-ref">{srcNotes.byId.get(c.id)})</sup>}</div>
                       </>
                     ) : (
-                      <div className="sum">{c.summary}</div>
+                      <div className="sum">{c.summary}{srcNotes.byId.has(c.id) && <sup className="pref note-ref">{srcNotes.byId.get(c.id)})</sup>}</div>
                     )}
                     <SearchLogView search={c.search} />
                     {c.id === "persons" && <PersonsTable persons={(c.data as any)?.persons} />}
@@ -1313,6 +1327,12 @@ export default function Page() {
                   ))}
                 </ol>
               </section>
+            )}
+            {srcNotes.list.length > 0 && (
+              <div className="src-notes">
+                <b>Poznámky k rozsahu zdrojov</b>
+                {srcNotes.list.map((x) => <p key={x.n}><sup>{x.n})</sup> {x.text}</p>)}
+              </div>
             )}
             <p className="disclaimer">
               Hodnotenie je automatizovaný súhrn záznamov dostupných vo verejných registroch k uvedenému času preverenia. Nie je

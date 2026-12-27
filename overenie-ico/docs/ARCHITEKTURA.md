@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.38.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.38.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -574,6 +574,10 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `TYPESAFE_API_KEY`, `TYPESAFE_MODEL`, `TYPESAFE_BASE_URL` | Vercel / Administrácia | Jev |
 | `BROWSER_DISABLED`, `BROWSER_WS_ENDPOINT`, `CHROMIUM_PATH`, `BROWSER_MAX_PER_INSTANCE` | Vercel / lokálne | prehliadač: vypnúť, vzdialený (CDP), lokálny; najviac N prehliadačov naraz v jednej inštancii (predvolene 4 – jedno preverenie má 3 behy: OV, Union, exekúcie; ďalšie čakajú) |
 | `REGISTRY_PROXY_URL`, `REGISTRY_PROXY_DOMAINS` | Vercel / Administrácia | proxy pre blokované registre |
+
+**Prestávka API Finančnej správy** – `fsJson` v `lib/sources/fs.ts`: keď API OpenData zhodí spojenie (ECONNRESET, `UND_ERR_SOCKET`) aj po opakovaní, kľúč `cb:fsapi` na 1 h – kontroly FS idú rovno na dennú kópiu exportu alebo zálohu (12/2026 API zhadzuje spojenie zo serverov aj cez slovenskú proxy).
+
+**Poznámka k rozsahu zdroja** – `CheckResult.note`: čo zdroj nepokrýva (exekúcie: len poverenia od 1. 4. 2017; RPVS: zápis len nad limity). V súhrne kontroly je len výsledok a číslo, text poznámky je malým pod protokolom („Poznámky k rozsahu zdrojov“). Súhrny registrov bez API sú bez technickej odpovede registra (tá je v „Ako sme hľadali“).
 
 **Slovenská proxy (domáce adresy)** – len v Administrácii → Prístupy (`settings:access.proxySk`, šifrovane): druhá proxy s vlastnými doménami (predvolene `vszp.sk`), ktorá má prednosť pred hlavnou (`proxyForHost` v `lib/access.ts`, používa ju `fetchWithTimeout` aj prehliadač). Uloženie zruší prestávku VšZP `cb:vszp`. Test `/api/admin/access/test?sk=1` skúša zoznam dlžníkov VšZP.
 

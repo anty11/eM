@@ -63,6 +63,8 @@ export interface CheckResult {
   verifyUrl?: string;
   status: CheckStatus;
   summary: string;
+  /** Poznámka k rozsahu zdroja (čo zdroj nepokrýva) – zobrazí sa malým pod protokolom s odkazom pri kontrole, nie v súhrne. */
+  note?: string;
   findings: Finding[];
   data?: Record<string, unknown>;
   checkedAt: string;

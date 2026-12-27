@@ -135,14 +135,42 @@ export interface SearchTrail {
 export type SearchRows = any[] & { trail?: SearchTrail[]; by?: string; log?: SearchLog };
 
 /** Dopyt do OpenData FS s jedným opakovaním pri prechodnej chybe (5xx, 429, výpadok spojenia, časový limit) – nie pri 400/404 (tie majú význam). */
+/**
+ * Prestávka API OpenData: keď API spojenie zhodí (ECONNRESET, „other side closed“ – 12/2026 zo serverov aj cez slovenskú proxy),
+ * 1 hodinu sa nepýtame a kontroly idú rovno na dennú kópiu exportu alebo zálohu – preverenie nečaká desiatky sekúnd.
+ */
+const FS_CB = "cb:fsapi";
+let fsCbMem: { at: number; v: string | null } | null = null;
+async function fsBreaker(): Promise<string | null> {
+  if (fsCbMem && Date.now() - fsCbMem.at < 60_000) return fsCbMem.v;
+  const { kv } = await import("../auth/kv");
+  const v = await kv().get<string>(FS_CB).catch(() => null);
+  fsCbMem = { at: Date.now(), v };
+  return v;
+}
+async function tripFsBreaker() {
+  const { kv } = await import("../auth/kv");
+  const v = new Date().toISOString().slice(0, 16).replace("T", " ");
+  fsCbMem = { at: Date.now(), v };
+  await kv().set(FS_CB, v, 3600).catch(() => undefined);
+}
+
 async function fsJson<T = any>(url: string): Promise<T> {
+  const cb = await fsBreaker();
+  if (cb) throw new Error(`API Finančnej správy naposledy zhodilo spojenie (${cb}) – ďalší pokus do hodiny`);
   try {
     return await getJson<T>(url, { headers: hdr(), timeoutMs: 12000 });
   } catch (e) {
     const st = e instanceof HttpError ? e.status : 0;
     if (st && st < 500 && st !== 429) throw e;
     await new Promise((r) => setTimeout(r, 800));
-    return await getJson<T>(url, { headers: hdr(), timeoutMs: 12000 });
+    try {
+      return await getJson<T>(url, { headers: hdr(), timeoutMs: 12000 });
+    } catch (e2) {
+      // spojenie zhodené na úrovni siete (nie odpoveď HTTP) → prestávka
+      if (!(e2 instanceof HttpError) && /ECONNRESET|UND_ERR_SOCKET|other side closed|socket hang up/i.test(errDetail(e2))) await tripFsBreaker();
+      throw e2;
+    }
   }
 }
 
