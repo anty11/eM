@@ -146,7 +146,7 @@ export default function PricingPage() {
               </tbody>
             </table>
           </div>
-          <p className="n-note" style={{ marginTop: 14 }}>Ceny jednorazovo bez DPH. Mimo Bratislavského kraja cestovné podľa dohody. Kto do 30 dní po školení objedná balík, rozdiel oproti cene s balíkom odpočítame. AML školenie môže slúžiť ako ročná odborná príprava zamestnancov.</p>
+          <p className="n-note" style={{ marginTop: 14 }}>Ceny jednorazovo bez DPH. Mimo Bratislavského kraja cena dohodou. Kto do 30 dní po školení objedná balík, rozdiel oproti cene s balíkom odpočítame. AML školenie môže slúžiť ako ročná odborná príprava zamestnancov.</p>
           <div className="n-strip">
             <div><span className="n-eyebrow">Balík na mieru</span><b>Neviete si vybrať alebo potrebujete niečo iné? Pripravíme balík podľa vašich požiadaviek.</b></div>
             <a className="n-btn dark" href="/objednat?plan=namieru">Kontaktujte nás →</a>
