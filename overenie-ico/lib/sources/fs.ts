@@ -749,24 +749,31 @@ export async function checkIncomeTax(ctx: Ctx): Promise<CheckResult> {
       const last = d.metrics?.[0];
       const taxTxt = last?.incomeTax !== undefined ? `${last.incomeTax.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u00a0\u202f]/g, " ")} €` : undefined;
       const filedOn = d.lastFiledOn ? new Date(d.lastFiledOn).toLocaleDateString("sk-SK") : undefined;
+      // nová firma (vznik v tomto alebo minulom roku, ešte bez závierky) – priznanie ešte nemohla podať
+      const estYear = String(ctx.profile.established || "").slice(0, 4);
+      const young = !d.lastFiledYear && /^\d{4}$/.test(estYear) && Number(estYear) >= new Date().getFullYear() - 1 && (!d.expectedYear || d.expectedYear < Number(estYear));
       const ruzLine = d.lastFiledYear
         ? last?.incomeTax !== undefined
           ? `Daň z príjmov za ${last.period} podľa účtovnej závierky${filedOn ? ` (uložená ${filedOn})` : ""}: ${taxTxt}.${d.expectedYear && d.lastFiledYear < d.expectedYear ? ` Závierka za rok ${d.expectedYear} v registri nie je.` : ""}`
           : `Závierka za rok ${d.lastFiledYear}${filedOn ? ` uložená ${filedOn}` : ""} (podáva sa s daňovým priznaním); výšku dane výkaz neuvádza.${d.expectedYear && d.lastFiledYear < d.expectedYear ? ` Závierka za rok ${d.expectedYear} v registri nie je.` : ""}`
         : ruz
-          ? apiDown ? "Register účtovných závierok neuvádza žiadnu uloženú závierku." : "V zozname FS (nenulová daň) nie je a Register účtovných závierok neuvádza žiadnu uloženú závierku."
+          ? young
+            ? `Firma vznikla v roku ${estYear}, prvú závierku a daňové priznanie podáva za rok ${estYear} (zvyčajne do 31. 3. ${Number(estYear) + 1}).`
+            : apiDown ? "Register účtovných závierok neuvádza žiadnu uloženú závierku." : "V zozname FS (nenulová daň) nie je a Register účtovných závierok neuvádza žiadnu uloženú závierku."
           : apiDown ? "" : "V zozname FS (nenulová daň) nie je; Register účtovných závierok neodpovedal – podanie overte v RÚZ.";
       // API FS zlyhalo a RÚZ neodpovedal (alebo je sám len zo zálohy) → chyba: prednosť má naša záloha tohto zdroja (presné údaje FS)
       if (apiDown && (!ruz || ruz.backup)) throw new Error(apiDown);
       const filedExpected = Boolean(d.expectedYear && d.lastFiledYear && d.lastFiledYear >= d.expectedYear);
       return {
         status: d.lastFiledYear && d.expectedYear && d.lastFiledYear < d.expectedYear ? "warning" : "info",
-        summary: apiDown ? `${ruzLine} (Zoznam FS neodpovedal – údaj z Registra účtovných závierok.)` : ruzLine,
+        // že zoznam FS neodpovedal, je v „Ako sme hľadali“, nie v súhrne
+        summary: ruzLine,
         findings: [],
         verifyUrl: FS_LIST_URL.incomeTax,
         data: { slug, filed: filedExpected ? true : undefined, year: d.lastFiledYear, tax: last?.incomeTax, via: d.lastFiledYear ? "ruz" : undefined, definitive: Boolean(ruz) },
         search: [
           ...(rows.log ? [rows.log] : []),
+          ...(apiDown ? [{ dataset: "Zoznam výšky dane z príjmov PO – OpenData Finančnej správy", queries: [], rule: `zoznam neodpovedal (${apiDown}); údaj z Registra účtovných závierok` }] : []),
           ...(ruz?.search?.length ? [{ ...ruz.search[0], dataset: `${ruz.search[0].dataset} – závierka sa podáva s daňovým priznaním; riadok „Daň z príjmov“ výkazu`, rule: "uložená závierka za očakávaný rok = priznanie podané; daň z výkazu ziskov a strát" }] : []),
         ],
       };
