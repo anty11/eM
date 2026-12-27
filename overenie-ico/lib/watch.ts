@@ -189,9 +189,10 @@ export async function checkWatched(orgId: string, w: Watched, now = Date.now(), 
 export async function runWatch(now = Date.now(), opts: { limit?: number; deadlineMs?: number } = {}) {
   const limit = opts.limit ?? 150;
   const deadline = Date.now() + (opts.deadlineMs ?? 240_000);
-  const out = { checked: 0, changed: 0, left: 0 };
+  const out = { checked: 0, changed: 0, left: 0, mailed: 0 };
   for (const org of await listOrgs()) {
     if (org.disabled) continue;
+    const digest: import("./notify").WatchDigestItem[] = [];
     for (const w of await all(org.id)) {
       if (w.lastDaily && now - +new Date(w.lastDaily) < DAY_MS) continue;
       if (out.checked >= limit || Date.now() > deadline) {
@@ -200,8 +201,12 @@ export async function runWatch(now = Date.now(), opts: { limit?: number; deadlin
       }
       const ch = await checkWatched(org.id, w, now).catch(() => []);
       out.checked++;
-      if (ch.length) out.changed++;
+      if (ch.length) {
+        out.changed++;
+        digest.push({ ico: w.ico, name: w.name, addedBy: w.addedBy, labels: ch.map((c) => c.label) });
+      }
     }
+    if (digest.length) out.mailed += await (await import("./notify")).mailWatchDigest(org.id, digest).catch(() => 0);
   }
   return out;
 }

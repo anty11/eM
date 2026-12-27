@@ -13,7 +13,16 @@ export async function countUsage(orgId: string, kind: UsageKind, now = new Date(
   try {
     const o = await getOrg(orgId);
     const period = periodStart(o?.plan?.activatedAt || "", now);
-    await kv().incr(key(orgId, period, kind), 400 * 86400);
+    const n = await kv().incr(key(orgId, period, kind), 400 * 86400);
+    // upozornenie správcom firmy raz pri 80 % a raz pri prvom preverení nad limit
+    if (o?.plan) {
+      const lim = limitsOf(o.plan);
+      const l = kind === "check" ? lim.checks : lim.aml;
+      if (l && l > 0 && (n === Math.ceil(l * 0.8) || n === l + 1)) {
+        const { mailUsage } = await import("./notify");
+        await mailUsage(orgId, kind, n, l, kind === "check" ? lim.overCheck : lim.overAml).catch(() => 0);
+      }
+    }
   } catch {
     /* počítanie nesmie zastaviť preverenie */
   }

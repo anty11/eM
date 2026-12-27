@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { OPERATOR } from "./SiteShell";
 import { AML_PLANS, ONE_OFF_PRICES, TIERS, TRAININGS, eur } from "./pricing";
@@ -103,6 +104,7 @@ export default function OrderForm() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
       setDone(j.id);
+      track("objednavka", { plan, option: option || "", rocne: yearly });
     } catch (e) {
       setErr((e as Error).message);
     } finally {

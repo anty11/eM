@@ -87,6 +87,7 @@ export function PriceCards({ cta = false, highlight = "partner" }: { cta?: boole
           {cta && <a className={`n-btn sm${p.key === highlight ? " light" : ""}`} href={`/objednat?plan=jednorazove&druh=${p.key}`}>{SHORT[p.key].cta}</a>}
         </div>
       ))}
+      <a className="n-sample" href="/ukazka-protokolu.pdf" target="_blank" rel="noreferrer">Pozrite si ukážku protokolu (PDF, 2 strany) ↗</a>
     </div>
   );
 }

@@ -38,7 +38,7 @@ export const FIRMS = {
   },
 } as const;
 
-export type NavKey = "home" | "law" | "order" | "objednat" | "what" | "how" | "who" | "aml" | "faq";
+export type NavKey = "home" | "law" | "order" | "objednat" | "what" | "how" | "who" | "aml" | "faq" | "about";
 
 const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "what", href: "/co-overujeme", label: "Preverenie partnera" },
@@ -72,10 +72,14 @@ export function SiteHeader({ active }: { active?: NavKey }) {
         <summary aria-label="Menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" strokeWidth="2" /></svg></summary>
         <div className="n-menu-list">
           {NAV.map((n) => <a key={n.key} href={n.href}>{n.label}</a>)}
+          <a href="/overit">Overiť protokol</a>
+          <a href="/o-nas">O nás a kontakt</a>
           <a href="/app">Klientska sekcia →</a>
         </div>
       </details>
+      <a className="n-verify" href="/overit" title="Overte pravosť protokolu podľa kódu alebo QR">Overiť protokol</a>
       <a className="n-cta" href="/app">Klientska sekcia →</a>
+      {active !== "objednat" && <a className="n-mcta" href="/objednat">Objednať overenie</a>}
     </header>
   );
 }
@@ -101,6 +105,8 @@ export function SiteFooter() {
             <a href="/som-povinna-osoba">Som povinná osoba?</a>
             <a href="/caste-otazky">Časté otázky</a>
             <a href="/overit">Overiť protokol</a>
+            <a href="/ukazka-protokolu.pdf">Ukážka protokolu (PDF)</a>
+            <a href="/o-nas">O nás a kontakt</a>
           </nav>
           <nav aria-label="Právne dokumenty">
             <h4>Právne</h4>

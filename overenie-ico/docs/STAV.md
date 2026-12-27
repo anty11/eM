@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.0** – Web: **bezplatný náhľad firmy na úvode** (IČO → názov, sídlo, stav z RPO a ponuka kompletného preverenia),
+  **ukážka protokolu na stiahnutie** (`public/ukazka-protokolu.pdf`, fiktívna firma) pod cenami, stránka **O nás a kontakt** (`/o-nas`,
+  mená a údaje s.r.o. ako zástupné texty), **Overiť protokol** v hlavičke, **stále tlačidlo Objednať na mobile**, `sitemap.xml`, `robots.txt`,
+  obrázok na zdieľanie a údaje Organization pre vyhľadávače. **Meranie bez cookies** (Vercel Web Analytics, `SiteAnalytics.tsx`): verejné
+  stránky bez parametrov okrem UTM, udalosti `nahlad_firmy` a `objednavka`; klientska sekcia sa nemeria; text o cookies upravený.
+  **E-maily:** `MAIL_REPLY_TO` (odpovede napr. na podpora@), **súhrn zmien zo Strážcu** po dennom behu správcom firmy a tomu, kto partnera
+  pridal, **upozornenie na 80 % a prekročenie limitu balíka** správcom firmy (`lib/notify.ts`). Úvod: počet registrov 21 (bolo 17).
 - **v2.35.0** – **Balíky v aplikácii**: zmluvný balík firmy (`lib/plans.ts` – Štart 10/25/50, Pro, Premium, AML 5/20, na mieru, doplnok AML +20)
   s dňom aktivácie, nastavuje správca v zozname firiem (pri založení firmy z objednávky sa predvyplní). **Počítanie využitia** za fakturačné obdobie
   od dňa aktivácie (`lib/usage.ts`, `/api/usage`): každé preverenie partnera a AML overenie; nad limit sa neblokuje, ukáže sa počet a cena na doúčtovanie.

@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.35.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.36.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -542,6 +542,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `FIRMAPI_KEY`, `FIRMAPI_BASE_URL` | voliteľné | kľúč FirmAPI.sk (inak z Administrácie → Prístupy, šifrovaný v Redise) a iná adresa API (testy) |
 | `CRON_SECRET` | Vercel | ochrana cron úloh |
 | `ORDER_WEBHOOK_URL` | Vercel | upozornenie na objednávku |
+| `MAIL_REPLY_TO` | Vercel (voliteľné) | adresa pre odpovede na e-maily z aplikácie (napr. `podpora@obozretne.sk`), keď `MAIL_FROM` je noreply |
 | `ORDER_NOTIFY_EMAIL` | Vercel (voliteľné) | kam poslať e-mail o novej objednávke (čiarkou oddelené, inak `ADMIN_EMAILS`); zákazník dostane potvrdenie objednávky – oboje len s nastaveným Resendom |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, `ANTHROPIC_BETA`, `ANTHROPIC_BASE_URL` | Vercel | Claude (workspace pre kľúč organizácie; base URL pre testy) |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Vercel | OpenAI |

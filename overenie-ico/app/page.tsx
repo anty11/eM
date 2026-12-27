@@ -3,6 +3,7 @@ import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
 import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
+import HomePreview from "./components/site/HomePreview";
 
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
@@ -16,6 +17,7 @@ const WORDS = ["dlhy.", "exekúcie.", "sankcie.", "konkurzy.", "PEP."];
 export default function Home() {
   return (
     <div className="n-site">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Obozretne", url: "https://obozretne.sk", email: "info@obozretne.sk", description: "Preverenie obchodných partnerov a AML overenie klientov z 21 registrov a zdrojov s protokolom s pečaťou." }) }} />
       <SiteHeader active="home" />
 
       <section className="n-hero">
@@ -30,15 +32,9 @@ export default function Home() {
                 </span>
               </h1>
               <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, PEP a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
-              <form className="n-search" action="/objednat" method="get">
-                <input type="hidden" name="plan" value="jednorazove" />
-                <label className="n-sr" htmlFor="home-q">IČO alebo názov firmy</label>
-                <input id="home-q" name="ciel" placeholder="IČO alebo názov firmy" autoComplete="off" />
-                <button type="submit">Preveriť</button>
-              </form>
-              <div className="n-search-note">Jednorazové overenie bez zmluvy od 9,90 €. Klienti s balíkom preverujú v <a href="/login">klientskej sekcii</a>.</div>
+              <HomePreview />
               <ul className="n-stats">
-                <li><b>17</b><span>registrov</span></li>
+                <li><b>21</b><span>registrov a zdrojov</span></li>
                 <li><b>20&nbsp;s</b><span>do výsledku</span></li>
                 <li><b>5&nbsp;r.</b><span>archív záznamov</span></li>
               </ul>

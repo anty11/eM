@@ -11,6 +11,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import "./brand.css";
+import SiteAnalytics from "./components/SiteAnalytics";
 
 export const metadata: Metadata = {
   title: { default: "Obozretne – overenie dodávateľa a odberateľa podľa IČO", template: "%s · Obozretne" },
@@ -21,7 +22,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sk">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }

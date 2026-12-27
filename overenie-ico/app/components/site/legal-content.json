@@ -1858,7 +1858,7 @@
      {
       "r": [
        {
-        "t": "Ak v budúcnosti začneme používať analytické alebo marketingové nástroje, požiadame vás vopred o súhlas cez lištu s možnosťou odmietnutia a tieto zásady aktualizujeme."
+        "t": "Návštevnosť verejných stránok webu meriame nástrojom Vercel Web Analytics, ktorý nepoužíva cookies ani iné úložisko v prehliadači a neidentifikuje konkrétneho návštevníka – vidíme len súhrnné počty (napríklad koľko ľudí otvorilo cenník alebo odoslalo objednávku). Klientsku sekciu a overovanie protokolov nemeriame. Ak začneme používať analytické alebo marketingové cookies, požiadame vás vopred o súhlas cez lištu s možnosťou odmietnutia a tieto zásady aktualizujeme."
        }
       ]
      },

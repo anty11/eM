@@ -6,7 +6,7 @@ import { COOKIE, verifySession } from "./lib/auth/session";
  * a všetky API sú za prihlásením. Proxy overí podpis relácie; úplné overenie účtu
  * (zablokovanie, zmena hesla, rola) robí každý API endpoint voči databáze.
  */
-const PUBLIC = ["/", "/api/edgefetch", "/api/browser/flow", "/overit", "/obchodne-podmienky", "/ochrana-osobnych-udajov", "/spracovanie-udajov", "/cookies", "/pravne-upozornenie", "/objednavka", "/objednat", "/aml", "/pravny-zaklad", "/co-overujeme", "/ako-to-funguje", "/pre-koho", "/som-povinna-osoba", "/aml-baliky", "/caste-otazky", "/login", "/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/2fa", "/api/auth/forgot", "/api/povinna-osoba", "/api/nahlad", "/api/order", "/api/lists-status", "/api/cron/socpoist"];
+const PUBLIC = ["/", "/api/edgefetch", "/api/browser/flow", "/overit", "/obchodne-podmienky", "/ochrana-osobnych-udajov", "/spracovanie-udajov", "/cookies", "/pravne-upozornenie", "/objednavka", "/objednat", "/aml", "/pravny-zaklad", "/co-overujeme", "/ako-to-funguje", "/pre-koho", "/som-povinna-osoba", "/aml-baliky", "/caste-otazky", "/o-nas", "/ukazka-protokolu.pdf", "/sitemap.xml", "/opengraph-image.png", "/login", "/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/2fa", "/api/auth/forgot", "/api/povinna-osoba", "/api/nahlad", "/api/order", "/api/lists-status", "/api/cron/socpoist"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -27,4 +27,4 @@ export async function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt|opengraph-image\\.png|ukazka-protokolu\\.pdf|sitemap\\.xml).*)"] };
