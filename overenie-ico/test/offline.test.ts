@@ -188,7 +188,7 @@ async function main() {
     const deb = rb.checks.find((c) => c.id === "fs-dppo")!;
     assert.ok(deb.backup, `daňové priznanie zo zálohy (${deb.status}: ${deb.summary.slice(0, 120)})`);
     assert.equal(deb.status, "ok");
-    assert.match(deb.summary, /^ZÁLOHA z /);
+    assert.match(deb.summary, /^Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z /);
     const ruzB = rb.checks.find((c) => c.id === "ruz")!;
     assert.ok(ruzB.backup, "závierky zo zálohy");
     const rs = await scan(GOOD, undefined, { asOf: "2024-01-01" }).catch(() => null);

@@ -1023,3 +1023,8 @@ textarea { width: 100%; min-height: 80px; }
 .usage-item.warn .usage-track > i { background: var(--warn); }
 .usage-item.over .usage-track > i { background: var(--crit); }
 .usage-item.over, .usage-item.over small { color: var(--crit); }
+/* „Ako sme hľadali“ – zbalené, otvorí sa až po kliknutí */
+.search-log > summary { white-space: nowrap !important; overflow: visible !important; color: var(--muted) !important; font-size: 12px; }
+.search-log[open] > summary { margin-bottom: 4px; }
+.search-log .sl-item { padding: 4px 0 4px 16px; border-top: 1px dashed var(--line, #e4e2ec); line-height: 1.45; }
+.search-log .sl-item ol { margin: 2px 0 2px 18px; padding: 0; }

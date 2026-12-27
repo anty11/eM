@@ -479,10 +479,10 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
   }
   return {
     status: rp ? (rp.hit ? "critical" : gone ? "warning" : cur ? "ok" : "info") : "manual",
-    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – ZÁLOHA: zoznamy Finančnej správy k ${asOf} (naša denná kópia), lebo API Finančnej správy neodpovedalo (${reason.slice(0, 100)}).${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
+    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – podľa dennej kópie zoznamov Finančnej správy k ${asOf} (API Finančnej správy pri preverení neodpovedalo).${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
     findings: f,
     verifyUrl: FS_LIST_URL.vatRisk,
-    data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },
+    data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date, reason: reason.slice(0, 300) }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },
     search: [
       {
         dataset: "ZÁLOHA – Finančná správa, export zoznamu platiteľov DPH (denná kópia v Obozretne)",

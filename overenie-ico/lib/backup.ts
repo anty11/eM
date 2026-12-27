@@ -65,7 +65,7 @@ export async function loadBackup(id: string, ico: string, reason: string, profil
   };
   return {
     ...rec.check,
-    summary: `ZÁLOHA z ${when} – register teraz neodpovedal${why ? ` (${why})` : ""}. Posledný úspešný výsledok: ${rec.check.summary}`,
+    summary: `Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z ${when}: ${rec.check.summary}`,
     findings: [
       ...(rec.check.findings || []),
       { severity: "info", text: `${rec.check.name}: údaj zo zálohy k ${when} – register pri preverení neodpovedal; ak je údaj pre rozhodnutie podstatný, overte ho v registri`, penalty: 0 },

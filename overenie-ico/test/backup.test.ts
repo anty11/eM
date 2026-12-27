@@ -42,7 +42,9 @@ async function main() {
   const b = (await loadBackup("fs-debtors", "47244895", "fetch failed (ECONNRESET)"))!;
   assert.equal(b.status, "ok", "hodnotenie ostáva");
   assert.equal(b.backup?.at, now);
-  assert.match(b.summary, /^ZÁLOHA z .* – register teraz neodpovedal \(fetch failed \(ECONNRESET\)\)\. Posledný úspešný výsledok: Subjekt nie je/);
+  assert.match(b.summary, /^Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z .*: Subjekt nie je/);
+  assert.doesNotMatch(b.summary, /ECONNRESET/, "technický dôvod nie je v texte pre klienta");
+  assert.match(b.backup?.reason || "", /ECONNRESET/);
   assert.equal(b.findings.length, 2);
   assert.equal(b.findings[1].severity, "info");
   assert.equal(b.findings[1].penalty, 0);
@@ -85,7 +87,8 @@ async function main() {
   const v = (await paidFallback("vszp", ctx2, "HTTP 500"))!;
   assert.equal(v.status, "critical");
   assert.equal(v.backup?.source, "firmapi");
-  assert.match(v.summary, /^ZÁLOHA – platená databáza FirmAPI\.sk \(stav k 20\. 12\. 2026\).*JE dlžníkom – 120,50 €/);
+  assert.match(v.summary, /^Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI\.sk \(aktualizované 20\. 12\. 2026\).*JE dlžníkom – 120,50 €/);
+  assert.equal(v.backup?.reason, "HTTP 500");
   assert.equal(isGood(v), false, "výsledok FirmAPI sa neukladá ako naša záloha");
   const u = (await paidFallback("union", ctx2, "x"))!;
   assert.equal(u.status, "ok");

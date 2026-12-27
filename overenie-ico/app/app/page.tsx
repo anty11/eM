@@ -320,12 +320,10 @@ export default function Page() {
     return !cs.active && !cs.personName && !cs.phone && !cs.email && !cs.note;
   };
   const printHideIf = (empty: boolean) => (empty ? "print-hide" : "");
-  const shortBackup = (t: string) => {
-    const a = t.indexOf("Posledný úspešný výsledok: ");
-    if (a >= 0) return t.slice(a + "Posledný úspešný výsledok: ".length);
-    const b = t.indexOf("nebola k dispozícii.");
-    return b >= 0 ? t.slice(b + "nebola k dispozícii.".length).trim() : t;
-  };
+  // tlač: bez úvodnej vety o výpadku registra (zdroj a dátum zálohy sú v riadku nad tým)
+  const shortBackup = (t: string) =>
+    t.replace(/^Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z [^:]+:\s*/, "")
+      .replace(/^Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI\.sk[^.]*?\)?\.\s*(Údaje môžu byť staršie[^.]*\.\s*)?/, "");
 
   async function run(value = ico, fresh = false) {
     const v = value.replace(/\s/g, "");

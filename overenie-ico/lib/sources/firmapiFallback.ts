@@ -95,13 +95,13 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
   const asOfIso = c.meta?.enriched_at || c.meta?.rpo_updated_at || new Date().toISOString();
   const asOf = skd(asOfIso);
   // dôvod len stručne (prvá veta bez zátvoriek) – celé zhrnutie zlyhaného zdroja by text zneprehľadnilo
-  const why = reason.replace(/\s+/g, " ").trim().split(/[(.]/)[0].trim().slice(0, 80);
-  const stale = c.meta?.stale ? " FirmAPI označuje tieto údaje ako staršie – ak sú pre rozhodnutie podstatné, overte ich v registri." : "";
-  const head = `ZÁLOHA – platená databáza FirmAPI.sk${asOf ? ` (stav k ${asOf})` : ""}, lebo register neodpovedal${why ? ` (${why})` : ""} a vlastná záloha nebola k dispozícii.${stale}`;
+  const stale = c.meta?.stale ? " Údaje môžu byť staršie – ak sú pre rozhodnutie podstatné, overte ich cez „Overiť v zdroji“." : "";
+  // klientovi stručne: odkiaľ údaj je a k akému dňu; technický dôvod výpadku je v „Ako sme hľadali“ a v diagnostike
+  const head = `Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI.sk${asOf ? ` (aktualizované ${asOf})` : ""}.${stale}`;
   const log = (dataset: string, found: number | null, note: string): SearchLog[] => [
-    { dataset: `ZÁLOHA – FirmAPI.sk: ${dataset}`, asOf, queries: [sq("IČO", ctx.ico, found, found ?? 0, r.url.replace(/\?.*$/, `?scope=${r.scopes}`), note)], rule: "použité po zlyhaní registra a vlastnej zálohy; 1 volanie FirmAPI na preverenie" },
+    { dataset: `ZÁLOHA – FirmAPI.sk: ${dataset}`, asOf, queries: [sq("IČO", ctx.ico, found, found ?? 0, r.url.replace(/\?.*$/, `?scope=${r.scopes}`), note)], rule: `použité po zlyhaní registra a vlastnej zálohy; dôvod výpadku registra: ${reason.replace(/\s+/g, " ").trim().slice(0, 300) || "neuvedený"}; dátum = posledná aktualizácia záznamu firmy vo FirmAPI` },
   ];
-  const tag = { at: asOfIso, reason: why, source: "firmapi" };
+  const tag = { at: asOfIso, reason: reason.replace(/\s+/g, " ").trim().slice(0, 400), source: "firmapi" };
   const now = new Date().toISOString();
   const info: Finding = { severity: "info", text: `${baseOf(id, ctx).name}: údaj z platenej databázy FirmAPI.sk${asOf ? ` k ${asOf}` : ""} – register pri preverení neodpovedal; ak je údaj pre rozhodnutie podstatný, overte ho v registri`, penalty: 0 };
 

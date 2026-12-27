@@ -494,7 +494,7 @@ export const GET = handler(async (req) => {
   const ico = new URL(req.url).searchParams.get("ico") || "47244895";
   try {
     const r = await scan(ico);
-    out.scan = r.checks.map((c) => ({ id: c.id, status: c.status, ms: c.durationMs, summary: c.summary.slice(0, 300) }));
+    out.scan = r.checks.map((c) => ({ id: c.id, status: c.status, ms: c.durationMs, summary: c.summary.slice(0, 300), ...(c.backup ? { backup: c.backup.source || "obozretne", reason: c.backup.reason } : {}) }));
     const news = r.checks.find((c) => c.id === "news")?.data as any;
     if (news) out.news = { query: news.query, variants: news.variants, sources: news.sources, articles: news.articles, rejected: news.rejected };
   } catch (e) {

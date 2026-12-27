@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.4** – Výsledok preverenia: **„Ako sme hľadali“ zbalené** pod jedným odkazom pri každom zdroji (rozbalí sa po kliknutí).
+  Texty pri zálohe pre klienta bez technického dôvodu výpadku („Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI.sk
+  (aktualizované …)“, „… posledný úspešný výsledok z …“, „… podľa dennej kópie zoznamov Finančnej správy …“); celý dôvod ostáva v `backup.reason`,
+  v „Ako sme hľadali“ a v `/api/diag` (pole `reason` pri zdrojoch zo zálohy). Dátum pri FirmAPI = posledná aktualizácia záznamu firmy vo FirmAPI.
 - **v2.36.3** – Web: opravená stupnica skóre vo vzorovom výsledku (trieda `n-seg` sa zrazila s prepínačom v objednávke → `n-segctl`),
   vzorový výsledok so zisteniami zmeny sídla (−10) a obchodného mena (−6) namiesto chýbajúcej závierky, jednorazové ceny zarovnané na stred
   na všetkých stránkach, kompaktné balíky na zmluvu (poznámky k Premium pod kartami), zoznam 21 zdrojov na jednu obrazovku (krátke názvy

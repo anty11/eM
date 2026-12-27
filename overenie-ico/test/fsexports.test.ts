@@ -68,7 +68,8 @@ async function main() {
   await kv().set("fsx:meta", { ...mt, at: new Date().toISOString() });
   const b1 = (await vatFromIndex(ctxOf("10000006"), "fetch failed"))!;
   assert.equal(b1.status, "manual");
-  assert.match(b1.summary, /Registrovaný platiteľ DPH SK1000000600.*ZÁLOHA.*fetch failed/);
+  assert.match(b1.summary, /Registrovaný platiteľ DPH SK1000000600.*dennej kópie zoznamov Finančnej správy/);
+  assert.doesNotMatch(b1.summary, /fetch failed/);
   assert.equal(b1.findings[0].severity, "positive");
   const b2 = (await vatFromIndex(ctxOf("10000005"), "x"))!;
   assert.match(b2.summary, /zanikla medzi 27\. 10\. 2026 a 28\. 10\. 2026/);
