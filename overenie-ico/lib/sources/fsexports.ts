@@ -32,6 +32,8 @@ const KEY_CUR = "fsx:vat:cur";
 const KEY_SET = "fsx:vat:set";
 const KEY_GONE = "fsx:vat:gone";
 const KEY_META = "fsx:meta";
+/** Ako dlho sa denná kópia exportu FS používa pri výpadku API (s dátumom „Posledný záznam z …“); predvolene 45 dní – výpadky FS trvajú aj 2 týždne. */
+export const copyMaxMs = () => (Number(process.env.FS_COPY_MAX_DAYS) || 45) * 864e5;
 
 export interface FsxMeta {
   at: string;
@@ -169,57 +171,63 @@ export async function buildFsExports(): Promise<FsxMeta> {
   const meta: FsxMeta = { at: new Date().toISOString(), date: today, vatCount: 0, firstSnapshot: prevMeta?.firstSnapshot || today, goneTotal: prevMeta?.goneTotal || 0 };
   if ((await kv().incr("fsx:lock", 900)) !== 1) throw new Error("obnova už beží");
   try {
-    // 1) platitelia DPH
-    const vat = await downloadExport(FS_EXPORT.vat);
-    const parsed = parseXmlRows(vat.text);
-    meta.vatRowTag = parsed.rowTag;
-    meta.vatFields = parsed.fields.slice(0, 20);
-    const cur = new Map<string, string>();
-    const names = new Map<string, string>();
-    for (const r of parsed.rows) {
-      const ico = icoOf(r);
-      if (!ico) continue;
-      const icdph = pick(r, /ic_?dph|icdph/) || "";
-      const reg = isoDate(pick(r, /datum_?reg|reg.*datum|dat_?reg|od$/));
-      const kind = pick(r, /druh|typ_?reg/) || "";
-      cur.set(ico, [icdph, reg, kind].join("|"));
-      const nm = pick(r, /(^|_)(nazov|obchodne_meno|meno)/);
-      if (nm && !names.has(ico)) names.set(ico, nameMember(nm, ico, pick(r, /(^|_)(obec|mesto)($|_)/) || ""));
-    }
-    if (cur.size < 100_000) throw new Error(`zoznam platiteľov DPH má neočakávane málo záznamov (${cur.size}; značka riadku „${parsed.rowTag}“, polia: ${parsed.fields.slice(0, 12).join(", ")})`);
-    meta.vatCount = cur.size;
-    // 2) história zrušení: včera v zozname, dnes nie
-    const prev = await loadSet(KEY_SET);
-    let goneAdded = 0;
-    if (prev && prev.length > 100_000 && prevMeta?.date && prevMeta.date < today) {
-      const prevCur = await kv().hgetall(KEY_CUR).catch(() => ({}) as Record<string, string>);
-      const gone: [string, string][] = [];
-      for (const ico of prev) {
-        if (cur.has(ico)) continue;
-        const [icdph = "", , kind = ""] = (prevCur[ico] || "").split("|");
-        gone.push([ico, [prevMeta.date, today, icdph, kind].join("|")]);
-      }
-      if (gone.length) await hsetChunked(KEY_GONE, gone);
-      goneAdded = gone.length;
-      // subjekt, ktorý sa do zoznamu vrátil (nová registrácia), z histórie zrušení nemažeme – ostáva záznam o prerušení
-    }
-    meta.goneAdded = goneAdded;
-    meta.goneTotal = (prevMeta?.goneTotal || 0) + goneAdded;
-    // 3) prepis aktuálneho indexu (nový kľúč, potom prepnutie)
-    const tmp = `${KEY_CUR}:${Date.now()}`;
-    await hsetChunked(tmp, [...cur.entries()]);
-    await kv().rename(tmp, KEY_CUR);
-    await saveSet(KEY_SET, [...cur.keys()]);
-    // 4) index názvov na návrhy pri písaní (chyba nezastaví index DPH)
+    // 1)–4) platitelia DPH, história zrušení, index názvov – zlyhanie (napr. výpadok FS) nezastaví ostatné kópie; ostáva posledný úspešný stav
     try {
-      if (names.size < 50_000) throw new Error(`málo názvov (${names.size}) – pole s názvom sa v exporte nenašlo (polia: ${parsed.fields.slice(0, 12).join(", ")})`);
-      const tmpN = `${KEY_NAMES}:${Date.now()}`;
-      const all = [...names.values()];
-      for (let i = 0; i < all.length; i += 1000) await kv().zaddLex(tmpN, all.slice(i, i + 1000));
-      await kv().rename(tmpN, KEY_NAMES);
-      meta.namesCount = names.size;
+      // 1) platitelia DPH
+      const vat = await downloadExport(FS_EXPORT.vat);
+      const parsed = parseXmlRows(vat.text);
+      meta.vatRowTag = parsed.rowTag;
+      meta.vatFields = parsed.fields.slice(0, 20);
+      const cur = new Map<string, string>();
+      const names = new Map<string, string>();
+      for (const r of parsed.rows) {
+        const ico = icoOf(r);
+        if (!ico) continue;
+        const icdph = pick(r, /ic_?dph|icdph/) || "";
+        const reg = isoDate(pick(r, /datum_?reg|reg.*datum|dat_?reg|od$/));
+        const kind = pick(r, /druh|typ_?reg/) || "";
+        cur.set(ico, [icdph, reg, kind].join("|"));
+        const nm = pick(r, /(^|_)(nazov|obchodne_meno|meno)/);
+        if (nm && !names.has(ico)) names.set(ico, nameMember(nm, ico, pick(r, /(^|_)(obec|mesto)($|_)/) || ""));
+      }
+      if (cur.size < 100_000) throw new Error(`zoznam platiteľov DPH má neočakávane málo záznamov (${cur.size}; značka riadku „${parsed.rowTag}“, polia: ${parsed.fields.slice(0, 12).join(", ")})`);
+      meta.vatCount = cur.size;
+      // 2) história zrušení: včera v zozname, dnes nie
+      const prev = await loadSet(KEY_SET);
+      let goneAdded = 0;
+      if (prev && prev.length > 100_000 && prevMeta?.date && prevMeta.date < today) {
+        const prevCur = await kv().hgetall(KEY_CUR).catch(() => ({}) as Record<string, string>);
+        const gone: [string, string][] = [];
+        for (const ico of prev) {
+          if (cur.has(ico)) continue;
+          const [icdph = "", , kind = ""] = (prevCur[ico] || "").split("|");
+          gone.push([ico, [prevMeta.date, today, icdph, kind].join("|")]);
+        }
+        if (gone.length) await hsetChunked(KEY_GONE, gone);
+        goneAdded = gone.length;
+        // subjekt, ktorý sa do zoznamu vrátil (nová registrácia), z histórie zrušení nemažeme – ostáva záznam o prerušení
+      }
+      meta.goneAdded = goneAdded;
+      meta.goneTotal = (prevMeta?.goneTotal || 0) + goneAdded;
+      // 3) prepis aktuálneho indexu (nový kľúč, potom prepnutie)
+      const tmp = `${KEY_CUR}:${Date.now()}`;
+      await hsetChunked(tmp, [...cur.entries()]);
+      await kv().rename(tmp, KEY_CUR);
+      await saveSet(KEY_SET, [...cur.keys()]);
+      // 4) index názvov na návrhy pri písaní (chyba nezastaví index DPH)
+      try {
+        if (names.size < 50_000) throw new Error(`málo názvov (${names.size}) – pole s názvom sa v exporte nenašlo (polia: ${parsed.fields.slice(0, 12).join(", ")})`);
+        const tmpN = `${KEY_NAMES}:${Date.now()}`;
+        const all = [...names.values()];
+        for (let i = 0; i < all.length; i += 1000) await kv().zaddLex(tmpN, all.slice(i, i + 1000));
+        await kv().rename(tmpN, KEY_NAMES);
+        meta.namesCount = names.size;
+      } catch (e) {
+        meta.namesError = (e as Error).message.slice(0, 300);
+      }
     } catch (e) {
-      meta.namesError = (e as Error).message.slice(0, 300);
+      meta.error = (e as Error).message.slice(0, 300);
+      if (prevMeta?.at) Object.assign(meta, { at: prevMeta.at, date: prevMeta.date, vatCount: prevMeta.vatCount, vatRowTag: prevMeta.vatRowTag, vatFields: prevMeta.vatFields, namesCount: prevMeta.namesCount });
     }
     // 5) zoznam s dôvodmi na zrušenie registrácie (záloha pri výpadku API FS; chyba nezastaví index DPH)
     try {
@@ -326,7 +334,7 @@ export async function vatHistory(ico: string): Promise<{ meta: FsxMeta | null; c
 export async function vatRiskFromIndex(ico: string): Promise<{ asOf: string; count: number; hit?: { icDph: string; since: string } } | null> {
   const meta = await fsExportsMeta();
   // zoznam sa mení pomaly (desiatky subjektov týždenne) – kópia do 10 dní stačí, dátum je vo výsledku
-  if (!meta?.riskAt || !meta.riskDate || Date.now() - +new Date(meta.riskAt) > 10 * 864e5) return null;
+  if (!meta?.riskAt || !meta.riskDate || Date.now() - +new Date(meta.riskAt) > copyMaxMs()) return null;
   const v = await kv().hget(KEY_RISK, ico).catch(() => undefined);
   if (v === undefined) return null;
   const out: { asOf: string; count: number; hit?: { icDph: string; since: string } } = { asOf: meta.riskDate, count: meta.riskCount || 0 };
@@ -340,7 +348,7 @@ export async function vatRiskFromIndex(ico: string): Promise<{ asOf: string; cou
 /** Daňový dlžník podľa dennej kópie zoznamu FS (podľa IČO, inak podľa názvov). Null = kópia nie je alebo je staršia ako 10 dní. */
 export async function debtorFromIndex(ico: string, names: string[]): Promise<{ asOf: string; count: number; hit?: { name: string; amount: string; by: "ico" | "name" } } | null> {
   const meta = await fsExportsMeta();
-  if (!meta?.debtAt || !meta.debtDate || !meta.debtCount || Date.now() - +new Date(meta.debtAt) > 10 * 864e5) return null;
+  if (!meta?.debtAt || !meta.debtDate || !meta.debtCount || Date.now() - +new Date(meta.debtAt) > copyMaxMs()) return null;
   const out: { asOf: string; count: number; hit?: { name: string; amount: string; by: "ico" | "name" } } = { asOf: meta.debtDate, count: meta.debtCount };
   const v = await kv().hget(KEY_DEBT, ico).catch(() => null);
   const split = (x: string, by: "ico" | "name") => { const [name = "", amount = ""] = x.split("|"); return { name, amount, by }; };
@@ -355,7 +363,7 @@ export async function debtorFromIndex(ico: string, names: string[]): Promise<{ a
 /** Index daňovej spoľahlivosti podľa dennej kópie FS. Null = kópia nie je alebo je staršia ako 10 dní. */
 export async function idsFromIndex(ico: string): Promise<{ asOf: string; value?: string } | null> {
   const meta = await fsExportsMeta();
-  if (!meta?.idsAt || !meta.idsDate || !meta.idsCount || Date.now() - +new Date(meta.idsAt) > 10 * 864e5) return null;
+  if (!meta?.idsAt || !meta.idsDate || !meta.idsCount || Date.now() - +new Date(meta.idsAt) > copyMaxMs()) return null;
   const v = await kv().hget(KEY_IDS, ico).catch(() => null);
   return { asOf: meta.idsDate, ...(v ? { value: v } : {}) };
 }

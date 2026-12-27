@@ -70,8 +70,10 @@ async function main() {
   assert.equal((await debtorFromIndex("12345678", ["Čistá firma s. r. o."]))?.hit, undefined);
   assert.equal((await idsFromIndex("10000003"))?.value, "menej spoľahlivý");
   assert.equal((await idsFromIndex("10000099"))?.value, undefined);
-  Date.now = () => +new Date("2026-11-20T08:00:00Z");
-  assert.equal(await debtorFromIndex("10000009", []), null, "kópia staršia ako 10 dní sa nepoužije");
+  Date.now = () => +new Date("2026-12-05T08:00:00Z");
+  assert.ok(await debtorFromIndex("10000009", []), "kópia do 45 dní sa použije (výpadky FS trvajú aj 2 týždne)");
+  Date.now = () => +new Date("2026-12-20T08:00:00Z");
+  assert.equal(await debtorFromIndex("10000009", []), null, "kópia staršia ako 45 dní sa nepoužije");
   Date.now = realNow;
   const h2 = await vatHistory("10000005");
   assert.equal(h2.current, undefined);
@@ -106,9 +108,13 @@ async function main() {
   assert.equal(r2.findings[0].penalty, 35);
   assert.match(r2.summary, /POZOR.*od 1\. 9\. 2026/);
 
-  // príliš malý zoznam = chyba (nie prázdny index)
+  // príliš malý zoznam (alebo výpadok FS) = chyba v meta, posledný úspešný index DPH ostáva a ostatné kópie sa obnovia
   vat = ["12345678"];
-  await assert.rejects(buildFsExports(), /neočakávane málo záznamov/);
+  const bad = await buildFsExports();
+  assert.match(bad.error || "", /neočakávane málo záznamov/);
+  assert.equal(bad.vatCount, 100_000, "ostáva posledný úspešný index");
+  assert.ok((await vatHistory("10000001")).current, "index DPH sa neprepísal");
+  assert.equal(bad.debtError, undefined, "kópia dlžníkov sa obnovila aj pri chybe DPH");
   console.log("OK – exporty FS: parser, denný index DPH, história zrušení, záloha DPH pri výpadku API (aj zoznam s dôvodmi na zrušenie).");
 }
 

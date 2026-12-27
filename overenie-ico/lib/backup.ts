@@ -26,7 +26,10 @@ export const backupEnabled = () => process.env.BACKUP_DISABLED !== "1";
 export function backupMaxHours(id: string): number {
   const env = Number(process.env.BACKUP_MAX_HOURS || 0);
   if (env > 0) return env;
-  return id === "fs-dppo" || id === "ruz" ? 30 * 24 : 7 * 24;
+  // závierky a priznania sa podávajú raz ročne; zoznamy dlžníkov zdravotných poisťovní sa zverejňujú raz mesačne (k 20. dňu)
+  if (id === "fs-dppo" || id === "ruz") return 365 * 24;
+  if (id === "vszp" || id === "union" || id === "dovera") return 35 * 24;
+  return 7 * 24;
 }
 
 /** Je výsledok spoľahlivý na uloženie ako záloha? (len jednoznačný výsledok registra, nie záloha, pamäť ani AI) */

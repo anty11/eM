@@ -33,7 +33,8 @@ async function main() {
   assert.equal(isGood(base({ cachedAt: "x" })), false, "výsledok z pamäte nie");
   assert.equal(isGood(base({ backup: { at: "x", reason: "y" } })), false, "záloha sa neukladá znova");
   assert.equal(backupMaxHours("fs-debtors"), 168);
-  assert.equal(backupMaxHours("fs-dppo"), 720, "daňové priznanie 30 dní");
+  assert.equal(backupMaxHours("fs-dppo"), 365 * 24, "daňové priznanie a závierky – 12 mesiacov");
+  assert.equal(backupMaxHours("vszp"), 35 * 24, "dlžníci zdravotných poisťovní – do ďalšieho mesačného zverejnenia");
 
   // uloženie a použitie
   const now = new Date().toISOString();

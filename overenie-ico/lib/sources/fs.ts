@@ -531,11 +531,12 @@ export async function vatRiskPart(ico: string): Promise<{ hit: boolean; text: st
 /**
  * Záloha DPH pri výpadku API Finančnej správy: denný index zo zoznamu platiteľov DPH (`lib/sources/fsexports.ts`, nočná úloha).
  * Výsledok je vždy „Overiť manuálne“ – registráciu a jej zánik index pozná (stav ku dňu snímky), zoznam platiteľov s dôvodmi na
- * zrušenie registrácie nie. Null, ak index nie je postavený alebo je starší ako 3 dni.
+ * zrušenie registrácie nie. Null, ak index nie je postavený alebo je starší ako FS_COPY_MAX_DAYS (45 dní).
  */
 export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody | null> {
   const hist = await vatHistory(ctx.ico);
-  if (!hist.meta?.at || Date.now() - +new Date(hist.meta.at) > 3 * 864e5) return null;
+  const { copyMaxMs } = await import("./fsexports");
+  if (!hist.meta?.at || Date.now() - +new Date(hist.meta.at) > copyMaxMs()) return null;
   const asOf = skDate(hist.meta.date);
   const cur = hist.current;
   const gone = !cur && hist.gone ? `registrácia pre DPH zanikla medzi ${skDate(hist.gone.lastSeen)} a ${skDate(hist.gone.firstMissing)}` : "";
@@ -552,7 +553,7 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
   }
   return {
     status: rp ? (rp.hit ? "critical" : gone ? "warning" : cur ? "ok" : "info") : "manual",
-    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"}.${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
+    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"}.${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."} Posledný záznam z ${asOf}.`,
     findings: f,
     verifyUrl: FS_LIST_URL.vatRisk,
     data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date, reason: reason.slice(0, 300) }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },

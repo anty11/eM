@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.39.0** – Vlastné zálohy pri dlhších výpadkoch (FS 22. 12. – 4. 1.): kópie exportov FS sa používajú až 45 dní (`FS_COPY_MAX_DAYS`) s dátumom
+  posledného záznamu, aj pre registráciu DPH; zlyhanie exportu DPH už nezastaví kópie dlžníkov, indexu a dôvodov zrušenia (ostáva posledný stav).
+  Záloha posledného výsledku: RÚZ a daň z príjmov 12 mesiacov, VšZP/Union/Dôvera 35 dní (zoznamy sa zverejňujú mesačne). Plán ďalších
+  vlastných kópií (ÚVO, RPVS, OV pre konkurzy, RPO) v dokumente „čo vyriešiť pred spustením“.
 - **v2.38.3** – VšZP cez slovenskú proxy odpovedá (200), formulár sa však nevyhodnotil: nový prvý pokus v relácii ako prehliadač
   (stránka → GET „deaktivovať ochranu formulárov“ → POST, cookies cez `pres`), diagnostika ukazuje HTML okolia formulára (`snips`).
 - **v2.38.2** – Daň z príjmov PO: súhrn bez vety o výpadku zoznamu FS (je v „Ako sme hľadali“); nová firma bez závierky dostane
