@@ -24,7 +24,7 @@ const DUTIES = [
   ["Uchovávanie záznamov", "5 rokov od skončenia vzťahu alebo obchodu (§ 19)"],
 ];
 
-type IcoRes = { ico: string; name: string; terminated?: string; activities: number; matches: { id: string; ref: string; label: string; activity: string }[]; cash: string[] };
+type IcoRes = { ico: string; name: string; terminated?: string; activities: number; matches: { id: string; ref: string; label: string; activity: string; byPerformance?: boolean }[]; cash: string[] };
 
 function IcoCheck() {
   const [ico, setIco] = useState("");
@@ -67,7 +67,16 @@ function IcoCheck() {
               <ul className="obl-refs">
                 {refs.map((m) => <li key={m.id}><b>{m.ref}</b> – {m.label}<br /><small>{(() => { const acts = r.matches.filter((x) => x.id === m.id).map((x) => x.activity); const fromName = acts.filter((x) => x.startsWith("obchodné meno")); const reg = acts.filter((x) => !x.startsWith("obchodné meno")); return reg.length ? `zapísané: „${reg.slice(0, 3).join("“, „")}“` : `podľa ${fromName[0]} – v predmetoch podnikania to výslovne nie je, overte, či činnosť vykonávate`; })()}</small></li>)}
               </ul>
-              <p>Rozhoduje, či tieto činnosti naozaj vykonávate – samotný zápis v registri povinnosť nezakladá. Ak áno, povinnosti podľa zákona sa vás týkajú.</p>
+              {refs.some((m) => !r.matches.some((x) => x.id === m.id && x.byPerformance)) ? (
+                <p>
+                  Podľa Finančnej spravodajskej jednotky ste povinnou osobou <b>už tým, že máte činnosť zapísanú</b> – aj keď ju nevykonávate
+                  (usmernenie FSJ zo 14. 10. 2026). Povinnosti (registrácia v goAML, program vlastnej činnosti, starostlivosť o klienta) sa vás teda týkajú.
+                  Ak činnosť nerobíte, druhou možnosťou je dať predmet podnikania vymazať.
+                  {refs.some((m) => r.matches.some((x) => x.id === m.id && x.byPerformance)) && " Pri organizačnom a ekonomickom poradenstve rozhoduje, či služby, ktoré zákon vymenúva, naozaj poskytujete."}
+                </p>
+              ) : (
+                <p>Pri organizačnom a ekonomickom poradenstve rozhoduje, či služby, ktoré zákon vymenúva, naozaj poskytujete – samotný zápis tu povinnosť nezakladá.</p>
+              )}
               <div className="obl-cta"><a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a><a className="n-btn ghost" href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">Krok za krokom – AML (PDF)</a></div>
             </>
           ) : (

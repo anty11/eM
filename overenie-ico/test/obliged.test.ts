@@ -9,6 +9,11 @@ assert.deepEqual(ids(["Sprostredkovanie predaja, prenájmu a kúpy nehnuteľnost
 assert.deepEqual(ids(["Poskytovanie úverov alebo pôžičiek z vlastných zdrojov", "Finančný prenájom (leasing)"]), ["fin"]);
 assert.deepEqual(ids(["Prevádzkovanie záložne", "Kúpa a predaj starožitností"]), ["art"]);
 assert.deepEqual(ids(["Kuriérske služby", "Zasielateľstvo"]), ["post"]);
+// organizačné a ekonomické poradenstvo: povinnou osobou len pri skutočnom výkone (FSJ, 14. 10. 2026)
+const porad = classifyActivities(["Organizačné a ekonomické poradenstvo"]).matches[0];
+assert.equal(porad.id, "porad");
+assert.equal(porad.byPerformance, true);
+assert.equal(classifyActivities(["Vedenie účtovníctva"]).matches[0].byPerformance, undefined, "účtovníctvo – stačí zápis");
 assert.deepEqual(ids(["Poskytovanie sídla – virtuálne sídlo", "Správa majetku iných osôb"]), ["tcsp"]);
 assert.deepEqual(ids(["Prevádzkovanie kurzových stávok"]), ["gamb"]);
 assert.deepEqual(ids(["Výroba a predaj nábytku", "Sprostredkovateľská činnosť v oblasti obchodu, služieb, výroby", "Reklamné a marketingové služby", "Prenájom nehnuteľností spojený s poskytovaním iných než základných služieb"]), [], "bežné činnosti nie sú povinné");

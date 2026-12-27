@@ -64,7 +64,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Som povinná osoba podľa AML zákona?",
-        a: "Povinnými osobami sú napríklad účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a notári pri vybraných činnostiach, ale aj predajcovia, ktorí prijímajú hotovosť od 10 000 €. Overte si to krátkym testom na stránke Som povinná osoba? – alebo zadajte IČO a podľa predmetu podnikania vám to vyhodnotíme.",
+        a: "Povinnými osobami sú napríklad účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a notári pri vybraných činnostiach, ale aj predajcovia, ktorí prijímajú hotovosť od 10 000 €. Podľa Finančnej spravodajskej jednotky stačí, že máte činnosť zapísanú v predmete podnikania, aj keď ju nevykonávate (výnimkou je organizačné a ekonomické poradenstvo). Overte si to krátkym testom na stránke Som povinná osoba? – alebo zadajte IČO a podľa predmetu podnikania vám to vyhodnotíme.",
         home: true,
       },
       {
