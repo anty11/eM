@@ -27,6 +27,8 @@ export interface Attempt {
   viaEdge?: boolean;
   /** Prípravný krok (napr. vypnutie ochrany formulára) – jeho cookies sa pošlú s hlavným dopytom */
   pre?: { url: string; method?: "GET" | "POST"; body?: string };
+  /** Viac prípravných krokov za sebou v jednej relácii (cookies sa zbierajú a posielajú ďalej), napr. stránka → vypnutie ochrany formulára */
+  pres?: { url: string; method?: "GET" | "POST"; body?: string }[];
   /** Len na diagnostiku – nie je to dopyt do registra (napr. hľadanie otvorených dát) */
   info?: string;
   /** Popis pokusu (zobrazí sa v diagnostike; pokus sa normálne vyhodnocuje) */
@@ -117,7 +119,7 @@ export interface ProbeOutcome {
   /** záznam vyhľadávania (do kontroly aj pri manuálnom výsledku) */
   search?: SearchLog[];
   rows: string[];
-  attempts: { url: string; status?: number; ms: number; error?: string; excerpt: string; verdict: "found" | "clean" | "unknown"; evidence?: string; searched?: { query: string; returned: number | null; matched: number; note?: string }; forms?: string[]; scripts?: string[]; links?: string[]; inlineScripts?: string[]; apiHints?: string[]; codeAround?: string[]; around?: string[]; mainText?: string; selects?: string[]; chunks?: string[]; raw?: string; contentType?: string; info?: string; /** dopyt podľa mena osoby (ÚVO) */ person?: string }[];
+  attempts: { url: string; status?: number; ms: number; error?: string; excerpt: string; verdict: "found" | "clean" | "unknown"; evidence?: string; searched?: { query: string; returned: number | null; matched: number; note?: string }; forms?: string[]; scripts?: string[]; links?: string[]; inlineScripts?: string[]; apiHints?: string[]; codeAround?: string[]; around?: string[]; snips?: string[]; mainText?: string; selects?: string[]; chunks?: string[]; raw?: string; contentType?: string; info?: string; /** dopyt podľa mena osoby (ÚVO) */ person?: string }[];
 }
 
 /** Text hlavného obsahu (od <main>/<h1>) – bez navigácie, na čítanie výsledkov v diagnostike. */
@@ -310,11 +312,18 @@ export async function probe(attempts: Attempt[], needles: string[], timeoutMsIn 
     const t0 = Date.now();
     try {
       let cookie = "";
-      if (a.pre) {
-        const pr = await fetchWithTimeout(a.pre.url, { method: a.pre.method || "GET", body: a.pre.body, headers: { ...BROWSER_HEADERS, ...(a.pre.body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, timeoutMs, redirect: "manual" });
+      const jar = new Map<string, string>();
+      for (const pre of [...(a.pres || []), ...(a.pre ? [a.pre] : [])]) {
+        const pr = await fetchWithTimeout(pre.url, { method: pre.method || "GET", body: pre.body, headers: { ...BROWSER_HEADERS, ...(pre.body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}), ...(jar.size ? { Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") } : {}) }, timeoutMs, redirect: "manual" });
         const setCookies = (pr.headers as any).getSetCookie?.() as string[] | undefined;
-        cookie = (setCookies && setCookies.length ? setCookies : [pr.headers.get("set-cookie") || ""]).map((c) => c.split(";")[0]).filter(Boolean).join("; ");
+        for (const c of setCookies && setCookies.length ? setCookies : [pr.headers.get("set-cookie") || ""]) {
+          const kv = c.split(";")[0];
+          const i = kv.indexOf("=");
+          if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1));
+        }
+        await pr.arrayBuffer().catch(() => undefined);
       }
+      cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
       let status: number, html: string, contentType: string | null;
       if (a.viaEdge) {
         const e = await fetchViaEdge(a.url, timeoutMs);
@@ -340,6 +349,11 @@ export async function probe(attempts: Attempt[], needles: string[], timeoutMsIn 
       const rec: ProbeOutcome["attempts"][number] = { url: a.url, status, ms: Date.now() - t0, excerpt: stripHtml(html).slice(0, opts.diag ? 3000 : 1500), verdict: j.verdict, evidence: j.evidence, forms: d.forms, scripts: d.scripts, links: d.links, raw: html.slice(0, opts.diag ? 3000 : 1500), contentType: contentType || undefined, info: [a.info, a.label, a.viaEdge ? "[cez Edge]" : ""].filter(Boolean).join(" ") || undefined };
       if (opts.diag) {
         rec.around = around(html, needles);
+        // HTML okolia formulára a hlásení (ochrana formulára, pole názvu, výsledok) – na doladenie bez prístupu k registru
+        rec.snips = ["ochran", "name=\"nazov", "name='nazov", "<form", "Nena", "Obchodn", "Vyh"].flatMap((k) => {
+          const i = html.indexOf(k);
+          return i >= 0 ? [`${k}: ${html.slice(Math.max(0, i - 200), i + 600).replace(/\s+/g, " ")}`] : [];
+        });
         rec.inlineScripts = inlineScripts(html);
         rec.mainText = mainText(html);
         rec.selects = selectOptions(html);
@@ -421,8 +435,11 @@ export function attemptsFor(id: string, ctx: Ctx): { attempts: Attempt[]; needle
       const base = "https://www.vszp.sk/platitelia/platenie-poistneho/zoznam-dlznikov.html";
       const body = `typ=1&nazov=${ico}&docid=227&proceed=true`;
       const pre = { url: `https://www.vszp.sk/components/form/spamprotectiondisable.jsp?backurl=${enc("/platitelia/platenie-poistneho/zoznam-dlznikov.html")}`, method: "POST" as const, body: "words=" };
+      // relácia ako v prehliadači: stránka (JSESSIONID) → odkaz „deaktivovať ochranu formulárov“ (GET) → odoslanie formulára
+      const session = [{ url: base }, { url: `https://www.vszp.sk/components/form/spamprotectiondisable.jsp?backurl=${enc("/platitelia/platenie-poistneho/zoznam-dlznikov.html")}` }];
       return {
         attempts: [
+          { url: base, method: "POST", body, pres: session, label: "relácia + POST" },
           { url: base, method: "POST", body, pre },
           { url: base, method: "POST", body },
           { url: `${base}?typ=1&nazov=${ico}&docid=227&proceed=true` },
