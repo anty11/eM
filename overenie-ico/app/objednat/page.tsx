@@ -12,7 +12,7 @@ export default function OrderPage() {
   return (
     <div className="n-site">
       <SiteHeader active="objednat" />
-      <section style={{ paddingTop: 40 }}>
+      <section style={{ paddingTop: 28 }}>
         <div className="n-wrap">
           <p className="n-note" style={{ margin: 0 }}>
             Ceny a porovnanie balíkov nájdete v <a href="/objednavka">cenníku</a>. Neviete si vybrať? Zvoľte „Na mieru“ a ozveme sa.

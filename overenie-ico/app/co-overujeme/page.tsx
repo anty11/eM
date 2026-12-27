@@ -10,22 +10,28 @@ export const metadata: Metadata = {
 
 export default function WhatPage() {
   const third = Math.ceil(REGISTERS.length / 3);
-  const item = (r: (typeof REGISTERS)[number], i: number) => (
-    <div className="n-li" key={r.name}><span className="k">{String(i + 1).padStart(2, "0")}</span><b>{r.name}</b><small>{r.src}</small></div>
-  );
+  // krátky názov (pred pomlčkou) a zdroj na jednom-dvoch riadkoch, aby sa celý zoznam zmestil na jednu obrazovku
+  const item = (r: (typeof REGISTERS)[number], i: number) => {
+    return (
+      <div className="r" key={r.name} title={r.name}>
+        <span className="k">{String(i + 1).padStart(2, "0")}</span>
+        <b>{r.short || r.name}</b>
+        <small>{r.src}</small>
+      </div>
+    );
+  };
   return (
     <div className="n-site">
       <SiteHeader active="what" />
       <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
-        lead="Preverenie partnera je pre každú firmu – pred obchodom s dodávateľom alebo odberateľom. Všetky údaje pochádzajú z oficiálnych registrov SR a EÚ, každý nález má v protokole odkaz na zdroj." >
-        <p className="n-note" style={{ marginTop: 16 }}>Ste povinná osoba a overujete klientov podľa AML zákona? To je samostatná služba – <a href="/aml">AML overenie klienta →</a></p>
-      </PageHero>
-      <section style={{ paddingTop: 44 }}>
-        <div className="n-wrap n-list2">
+        lead="Pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
+      <section style={{ paddingTop: 20 }}>
+        <div className="n-wrap n-list3">
           <div>{REGISTERS.slice(0, third).map((r, i) => item(r, i))}</div>
           <div>{REGISTERS.slice(third, 2 * third).map((r, i) => item(r, i + third))}</div>
           <div>{REGISTERS.slice(2 * third).map((r, i) => item(r, i + 2 * third))}</div>
         </div>
+        <div className="n-wrap"><p className="n-note" style={{ marginTop: 20 }}>Ste povinná osoba a overujete klientov podľa AML zákona? To je samostatná služba – <a href="/aml">AML overenie klienta →</a></p></div>
       </section>
       <section className="n-sec last">
         <div className="n-wrap">

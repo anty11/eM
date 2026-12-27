@@ -153,7 +153,7 @@ export default function OrderForm() {
 
               {kind === "jednorazove" && (
                 <div className="n-once-box">
-                  <div className="n-seg" role="radiogroup" aria-label="Firma alebo osoba">
+                  <div className="n-segctl" role="radiogroup" aria-label="Firma alebo osoba">
                     <button type="button" className={subject === "firma" ? "on" : undefined} onClick={() => setSubject("firma")}>Firma (IČO)</button>
                     <button type="button" className={subject === "osoba" ? "on" : undefined} onClick={() => { setSubject("osoba"); setOneOff("aml"); }}>Fyzická osoba (AML)</button>
                   </div>
@@ -208,7 +208,7 @@ export default function OrderForm() {
                     ))}
                   </div>
                   {plan === "start" && (
-                    <div className="n-seg small" role="radiogroup" aria-label="Počet preverení mesačne">
+                    <div className="n-segctl small" role="radiogroup" aria-label="Počet preverení mesačne">
                       {TIERS[0].variants.map((v) => (
                         <button type="button" key={String(v.checks)} className={option === String(v.checks) ? "on" : undefined} onClick={() => setOption(String(v.checks))}>{v.checks} preverení · {e0(v.price)}</button>
                       ))}

@@ -26,9 +26,11 @@ export default function AmlPage() {
         <div className="n-actions" style={{ marginTop: 32 }}>
           <a className="n-btn" href="/objednat?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
           <a className="n-btn ghost" href="/aml-baliky">AML balíky so smernicou a školeniami</a>
-          <a href="/pravny-zaklad#aml" style={{ fontWeight: 600, alignSelf: "center" }}>Právny základ AML →</a>
         </div>
-        <p style={{ marginTop: 18 }}><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Neviete, či ste povinná osoba? Urobte si test za minútu →</a></p>
+        <div className="n-sublinks">
+          <a href="/pravny-zaklad#aml">Právny základ AML →</a>
+          <a href="/som-povinna-osoba">Neviete, či ste povinná osoba? Urobte si test za minútu →</a>
+        </div>
       </PageHero>
       <section style={{ paddingTop: 32 }}>
         <div className="n-wrap"><PartnerVsAml /></div>
@@ -56,7 +58,7 @@ export default function AmlPage() {
             </div>
             <div>
               <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Čo aplikácia nerobí</span>
-              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nerozhoduje za vás. Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.) si v aplikácii pripravíte podľa šablóny, hlásenie neobvyklej obchodnej operácie podáva povinná osoba. Výsledok je odporúčanie na základe verejných zdrojov a údajov, ktoré zadáte; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
+              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nerozhoduje za vás. Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.) si v aplikácii pripravíte podľa šablóny, hlásenie neobvyklej obchodnej operácie podáva povinná osoba. Výsledok je podklad na základe verejných zdrojov a údajov, ktoré zadáte, nie odporúčanie; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
             </div>
           </div>
         </div>

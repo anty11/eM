@@ -46,7 +46,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="n-sec" id="balik">
+      <section className="n-sec n-compact" id="balik">
         <div className="n-wrap">
           <SecHead title="Balíky" accent="na zmluvu." side="Všetky balíky preverujú všetkých 21 registrov a zdrojov – líšia sa objemom a funkciami. Ceny mesačne bez DPH." />
           <div className="n-pkgs n-pkgs3">
@@ -71,8 +71,6 @@ export default function PricingPage() {
                   </small>
                   <p>{t.lead}</p>
                   {t.items.map((it) => <div key={it} className={`n-check${dark ? " plus" : ""}`}>{it}</div>)}
-                  {t.key === "premium" && <div className="n-fee">{LAWYER_FEE_NOTE}</div>}
-                  {t.note && <small className="n-pkg-meta">{t.note}</small>}
                   <a className={`n-btn${dark ? " light" : " dark"} n-pkg-cta`} href={`/objednat?plan=${t.key}${t.key === "start" ? `&variant=${t.variants[startVariant].checks}` : ""}`}>
                     Nezáväzná objednávka →
                   </a>
@@ -80,7 +78,7 @@ export default function PricingPage() {
               );
             })}
           </div>
-          <p className="n-note" style={{ marginTop: 40 }}>{BILLING_NOTE}</p>
+          <p className="n-note" style={{ marginTop: 18 }}>{BILLING_NOTE} Pri balíku Premium: {(TIERS.find((x) => x.key === "premium")?.note || "").replace(/^./, (c) => c.toLowerCase())} {LAWYER_FEE_NOTE}</p>
         </div>
       </section>
 
