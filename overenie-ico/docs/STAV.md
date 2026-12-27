@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.32.4** – **Oprava exportov FS:** parser XML bral ako riadok prvý prvok pod koreňom – FS má pred zoznamom
+  `<DatumAktualizacieZoznamu>`, takže index platiteľov DPH (a tým záloha DPH, história zrušení aj návrhy firiem z FS) sa nikdy nepostavil
+  („0 záznamov“). Riadok = najčastejší prvok s vnorenými prvkami (`ITEM`). Diagnostika „FS exporty – náhľad“ ukazuje aj zoznam s dôvodmi
+  na zrušenie registrácie (`riskPreview`).
 - **v2.32.3** – Časté otázky len v päte (z menu a z úvodnej stránky preč), stránka minimalistická. Kópia zoznamu s dôvodmi na zrušenie
   registrácie DPH sa ako záloha použije do 10 dní (predtým 3). Prístupy: export Obchodného vestníka bez nastavenia = „Nepovinné … (funguje)“
   s vysvetlením (nie chyba).

@@ -244,6 +244,13 @@ export const GET = handler(async (req) => {
         } catch (e) {
           result.vatPreview = { error: (e as Error).message };
         }
+        try {
+          const rx = await downloadExport(FS_EXPORT.vatRisk);
+          const rp = parseXmlRows(rx.text);
+          result.riskPreview = { file: rx.name, bytes: rx.bytes, rowTag: rp.rowTag, fields: rp.fields, count: rp.rows.length, rows: rp.rows.slice(0, 2), head: rx.text.slice(0, 400) };
+        } catch (e) {
+          result.riskPreview = { error: (e as Error).message };
+        }
       }
       result.ms = Date.now() - t0;
       return NextResponse.json(result);

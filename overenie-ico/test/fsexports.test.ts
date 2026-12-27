@@ -18,6 +18,12 @@ async function main() {
   assert.equal(p.rows.length, 2);
   assert.equal(p.rows[0].nazov, "Firma 12345678 & spol.", "CDATA a entity");
   assert.deepEqual(p.fields.sort(), ["datum_registracie", "druh_registracie", "ic_dph", "ico", "nazov"]);
+  // skutočná štruktúra FS (27. 12. 2026): dátum aktualizácie pred zoznamom, riadky <ITEM> vnorené v <DS_DPHS>
+  const fsXml = `<?xml version="1.0" encoding="UTF-8"?>\r\n<ZoznamSubjektovRegistrovanychkDPH>\r\n  <DatumAktualizacieZoznamu>26122026</DatumAktualizacieZoznamu>\r\n  <DS_DPHS>\r\n    <ITEM>\r\n      <IC_DPH>SK1020000135</IC_DPH>\r\n      <ICO>36151475</ICO>\r\n      <NAZOV_DS>JUDr. Beáta Krausová</NAZOV_DS>\r\n      <DATUM_REG>01.08.1998</DATUM_REG>\r\n    </ITEM>\r\n    <ITEM>\r\n      <IC_DPH>SK1020000146</IC_DPH>\r\n      <ICO>36151476</ICO>\r\n      <NAZOV_DS>Iná</NAZOV_DS>\r\n    </ITEM>\r\n  </DS_DPHS>\r\n</ZoznamSubjektovRegistrovanychkDPH>`;
+  const fp = parseXmlRows(fsXml);
+  assert.equal(fp.rowTag, "ITEM", "riadok FS = ITEM, nie DatumAktualizacieZoznamu");
+  assert.equal(fp.rows.length, 2);
+  assert.equal(fp.rows[0].ICO, "36151475");
 
   // deň 1: 100 001 platiteľov; deň 2: jeden vypadne → história zrušenia s oknom dní
   const many = Array.from({ length: 100_001 }, (_, i) => String(10_000_000 + i));

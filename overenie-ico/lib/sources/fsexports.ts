@@ -63,7 +63,7 @@ export async function downloadExport(url: string): Promise<{ name: string; text:
 }
 
 /**
- * Riadky z XML bez znalosti schémy: značka riadku = prvý prvok pod koreňom, polia = listové prvky riadku (CDATA a entity rozbalené).
+ * Riadky z XML bez znalosti schémy: značka riadku = najčastejší prvok s vnorenými prvkami, polia = listové prvky riadku (CDATA a entity rozbalené).
  * Nezávisí od názvov FS (menia sa) – diagnostika `fs-exports` ukáže zistenú značku a polia.
  */
 export function parseXmlRows(xml: string, max = 2_000_000): { rowTag: string; rows: Record<string, string>[]; fields: string[] } {
@@ -71,9 +71,20 @@ export function parseXmlRows(xml: string, max = 2_000_000): { rowTag: string; ro
   const root = body.match(/<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>/);
   if (!root) return { rowTag: "", rows: [], fields: [] };
   const afterRoot = body.slice((root.index || 0) + root[0].length);
+  // značka riadku = najčastejší prvok, ktorý obsahuje ďalšie prvky (FS: <ITEM> v <DS_DPHS>; pred ním býva napr.
+  // <DatumAktualizacieZoznamu> – 27. 12. 2026 sa omylom bral ako riadok a index sa nepostavil)
+  const sample = afterRoot.slice(0, 400_000);
+  const counts = new Map<string, number>();
+  const contRe = /<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>\s*<(?![\/!?])/g;
+  let cm: RegExpExecArray | null;
+  while ((cm = contRe.exec(sample))) {
+    counts.set(cm[1], (counts.get(cm[1]) || 0) + 1);
+    contRe.lastIndex = cm.index + cm[0].length - 1;
+  }
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   const first = afterRoot.match(/<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>/);
-  if (!first) return { rowTag: "", rows: [], fields: [] };
-  const rowTag = first[1];
+  if (!best && !first) return { rowTag: "", rows: [], fields: [] };
+  const rowTag = best && best[1] > 1 ? best[0] : best ? best[0] : first![1];
   const rowRe = new RegExp(`<${rowTag}(?:\\s[^>]*)?>([\\s\\S]*?)</${rowTag}>`, "g");
   const leafRe = /<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/\1>/g;
   const unesc = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).trim();
