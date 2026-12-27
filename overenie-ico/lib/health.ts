@@ -3,6 +3,7 @@ import { scan } from "./scan";
 import { listsStatus } from "./aml/status";
 import { fsExportsMeta } from "./sources/fsexports";
 import { ovMeta } from "./sources/ov";
+import { rpvsCopyMeta } from "./sources/rpvscopy";
 import { sendMail, mailEnabled } from "./mail";
 import { parseEmailList } from "./auth/users";
 
@@ -41,7 +42,7 @@ export async function runHealth(): Promise<HealthReport> {
   } catch (e) {
     items.push({ id: "scan", name: "Preverenie testovacej firmy", state: "error", note: (e as Error).message.slice(0, 200) });
   }
-  const [ls, fx, ov] = await Promise.all([listsStatus().catch(() => null), fsExportsMeta().catch(() => null), ovMeta().catch(() => null)]);
+  const [ls, fx, ov, rp] = await Promise.all([listsStatus().catch(() => null), fsExportsMeta().catch(() => null), ovMeta().catch(() => null), rpvsCopyMeta().catch(() => null)]);
   const indexes: HealthItem[] = [
     idx("sanctions", "Sankčné zoznamy (denná kópia)", ls?.sanctionsAt, 36),
     idx("pep", "PEP (denná kópia)", ls?.pepAt, 72),
@@ -50,6 +51,7 @@ export async function runHealth(): Promise<HealthReport> {
     idx("fsx-debt", "Daňoví dlžníci – export FS", fx?.debtAt, 36, fx?.debtError || ""),
     idx("fsx-ids", "Index spoľahlivosti – export FS", fx?.idsAt, 36, fx?.idsError || ""),
     idx("ov", "Obchodný vestník (kópia)", ov?.updatedAt, 72),
+    idx("rpvs", "RPVS (nočná kópia)", rp?.at, 36, rp?.error || ""),
   ];
   const all = [...items, ...indexes];
   const report: HealthReport = { at: new Date().toISOString(), ico, ms: Date.now() - t0, items, indexes, problems: all.filter((i) => i.state !== "ok").length };

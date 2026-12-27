@@ -119,7 +119,7 @@ export interface ProbeOutcome {
   /** záznam vyhľadávania (do kontroly aj pri manuálnom výsledku) */
   search?: SearchLog[];
   rows: string[];
-  attempts: { url: string; status?: number; ms: number; error?: string; excerpt: string; verdict: "found" | "clean" | "unknown"; evidence?: string; searched?: { query: string; returned: number | null; matched: number; note?: string }; forms?: string[]; scripts?: string[]; links?: string[]; inlineScripts?: string[]; apiHints?: string[]; codeAround?: string[]; around?: string[]; snips?: string[]; mainText?: string; selects?: string[]; chunks?: string[]; raw?: string; contentType?: string; info?: string; /** dopyt podľa mena osoby (ÚVO) */ person?: string }[];
+  attempts: { url: string; status?: number; ms: number; error?: string; excerpt: string; verdict: "found" | "clean" | "unknown"; evidence?: string; searched?: { query: string; returned: number | null; matched: number; note?: string }; forms?: string[]; scripts?: string[]; links?: string[]; inlineScripts?: string[]; apiHints?: string[]; codeAround?: string[]; around?: string[]; snips?: string[]; mainHtml?: string; frames?: string[]; mainText?: string; selects?: string[]; chunks?: string[]; raw?: string; contentType?: string; info?: string; /** dopyt podľa mena osoby (ÚVO) */ person?: string }[];
 }
 
 /** Text hlavného obsahu (od <main>/<h1>) – bez navigácie, na čítanie výsledkov v diagnostike. */
@@ -350,6 +350,12 @@ export async function probe(attempts: Attempt[], needles: string[], timeoutMsIn 
       if (opts.diag) {
         rec.around = around(html, needles);
         // HTML okolia formulára a hlásení (ochrana formulára, pole názvu, výsledok) – na doladenie bez prístupu k registru
+        // VšZP: obsah stránky okolo zoznamu (bez skriptov) – kde je formulár, odkaz alebo súbor so zoznamom
+        if (a.source === "vszp") {
+          const i0 = Math.max(0, html.indexOf("580/2004") - 3000);
+          rec.mainHtml = html.slice(i0, i0 + 20000).replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\s+/g, " ");
+          rec.frames = (html.match(/<iframe[^>]*>/gi) || []).slice(0, 5);
+        }
         rec.snips = ["ochran", "name=\"nazov", "name='nazov", "<form", "Nena", "Obchodn", "Vyh"].flatMap((k) => {
           const i = html.indexOf(k);
           return i >= 0 ? [`${k}: ${html.slice(Math.max(0, i - 200), i + 600).replace(/\s+/g, " ")}`] : [];
@@ -461,6 +467,12 @@ export function attemptsFor(id: string, ctx: Ctx): { attempts: Attempt[]; needle
     default:
       return { attempts: [], needles: [] };
   }
+}
+
+/** Posledné zverejnenie zoznamu dlžníkov zdravotnej poisťovne – k 20. dňu mesiaca (zákon č. 580/2004 Z. z., § 25). */
+export function lastPublication(now: Date): Date {
+  const d = new Date(now.getFullYear(), now.getMonth(), 20);
+  return d.getTime() <= now.getTime() ? d : new Date(now.getFullYear(), now.getMonth() - 1, 20);
 }
 
 export const PUBLIC_QUERY_IDS = ["diskv", "uvo", "vszp", "union"] as const;
@@ -626,6 +638,14 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
   }
   // ÚVO: pomalý web nesmie držať celé preverenie – kratší limit na pokus a strop 15 s na celý dopyt (potom manuálne s dôvodom)
   // VšZP neodpovedá serverom dátových centier (všetky pokusy vypršia) – po neúspechu 6 hodín rovno záloha, nech preverenie nečaká
+  // VšZP zverejňuje zoznam raz mesačne (k 20. dňu) – výsledok overený po poslednom zverejnení platí do ďalšieho (šetrí platenú proxy)
+  if (id === "vszp" && !opts.diag) {
+    const m = await kv().get<{ check: CheckResult; at: string }>(`vszpm:${ctx.ico}`).catch(() => null);
+    if (m?.check && +new Date(m.at) >= +lastPublication(new Date())) {
+      const d = new Date(m.at).toLocaleDateString("sk-SK", { timeZone: "Europe/Bratislava" });
+      return { check: { ...m.check, summary: `${m.check.summary.replace(/\s*Overené .*$/, "")} Overené ${d} v zozname zverejnenom k ${lastPublication(new Date()).toLocaleDateString("sk-SK")}.`, checkedAt: new Date().toISOString(), durationMs: 0 }, outcome: { result: m.check.status === "ok" ? "clean" : "found", rows: (m.check.data?.rows as string[]) || [], attempts: [] } };
+    }
+  }
   const breaker = id === "vszp" && !opts.diag ? await kv().get<string>(`cb:${id}`).catch(() => null) : null;
   if (breaker) {
     const attempt = { url: attempts[0].url, ms: 0, error: `register naposledy neodpovedal (${breaker}) – ďalší pokus o niekoľko hodín`, excerpt: "", verdict: "unknown" as const };
@@ -633,7 +653,8 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     return { check: null, outcome: { ...outcome, search: searchFromOutcome(id, ctx, outcome) } };
   }
   // VšZP býva pomalá aj nedostupná zo serverov – najviac 18 s spolu (8 s na pokus), potom záloha FirmAPI
-  const probeP = probe(attempts.map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
+  // VšZP mimo diagnostiky len prvé 2 pokusy – každý ide cez platenú proxy
+  const probeP = probe((id === "vszp" && !opts.diag ? attempts.slice(0, 2) : attempts).map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
   // ÚVO: súbežne aj podľa mien osôb (štatutári, spoločníci – FO): zákaz účasti môže mať aj fyzická osoba – podnikateľ;
   // zhoda mena = možná zhoda (overiť totožnosť), nie nález s IČO
   const personsP = id === "uvo" ? uvoPersonProbes(ctx) : Promise.resolve([] as UvoPersonAttempt[]);
@@ -655,8 +676,12 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     }
   }
   if (outcome.result === "unknown") {
-    if (id === "vszp" && outcome.attempts.length && outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error)))
-      await kv().set(`cb:${id}`, new Date().toISOString().slice(0, 16).replace("T", " "), 6 * 3600).catch(() => undefined);
+    // VšZP: vypršanie → 6 h prestávka; odpoveď bez rozpoznaného výsledku (formulár sa zmenil) → 12 h – každý pokus ide cez platenú
+    // slovenskú proxy (stránka má ~300 kB), opakovanie bez šance na výsledok by míňalo dáta; diagnostika prestávku obchádza
+    if (id === "vszp" && outcome.attempts.length) {
+      const timeouts = outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error));
+      await kv().set(`cb:${id}`, new Date().toISOString().slice(0, 16).replace("T", " "), (timeouts ? 6 : 12) * 3600).catch(() => undefined);
+    }
     return { check: null, outcome: { ...outcome, search: searchFromOutcome(id, ctx, outcome) } };
   }
   const now = new Date().toISOString();
@@ -680,7 +705,7 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
       summary += ` Podľa mien osôb (${names}): možná zhoda – ${who}, overte totožnosť.`;
     } else summary += ` Podľa mien osôb (${names}): ${personsUnknown.length ? `bez záznamu (${persons.length - personsUnknown.length}), neodpovedalo (${personsUnknown.length})` : "bez záznamu"}.`;
   }
-  return {
+  const result: { check: CheckResult; outcome: ProbeOutcome } = {
     check: {
       id: def.id,
       category: def.category,
@@ -699,4 +724,6 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     },
     outcome,
   };
+  if (id === "vszp" && !opts.diag) await kv().set(`vszpm:${ctx.ico}`, { check: result.check, at: now }, 40 * 86400).catch(() => undefined);
+  return result;
 }

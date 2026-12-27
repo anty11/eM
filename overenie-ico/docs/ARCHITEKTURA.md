@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.39.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.40.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -575,6 +575,10 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `BROWSER_DISABLED`, `BROWSER_WS_ENDPOINT`, `CHROMIUM_PATH`, `BROWSER_MAX_PER_INSTANCE` | Vercel / lokálne | prehliadač: vypnúť, vzdialený (CDP), lokálny; najviac N prehliadačov naraz v jednej inštancii (predvolene 4 – jedno preverenie má 3 behy: OV, Union, exekúcie; ďalšie čakajú) |
 | `REGISTRY_PROXY_URL`, `REGISTRY_PROXY_DOMAINS` | Vercel / Administrácia | proxy pre blokované registre |
 
+**Nočná kópia RPVS** – `lib/sources/rpvscopy.ts`, cron `/api/cron/rpvs`: celý zoznam `PartneriVerejnehoSektora` (`$expand=Partner`, po 1000, `@odata.nextLink` alebo `$skip`) → `rpvsx:ico` (IČO → id partnera | vložka | platnosť), `rpvsx:meta`; pri chybe ostáva posledný stav. `checkRpvs` pri chybe API použije kópiu (do 45 dní, „Posledný záznam z …“). Diagnostika `rpvs-copy`, `rpvs-copy-build`; ranná kontrola sleduje vek kópie.
+
+**VšZP a platená proxy** – zoznam sa zverejňuje k 20. dňu: výsledok overený po poslednom zverejnení sa použije znova (`vszpm:{ičo}`, 40 dní, `lastPublication`); mimo diagnostiky len 2 pokusy; odpoveď bez rozpoznaného výsledku → prestávka `cb:vszp` 12 h (vypršanie 6 h). Diagnostika ukazuje `mainHtml` (obsah stránky bez skriptov) a `frames`.
+
 **Prestávka API Finančnej správy** – `fsJson` v `lib/sources/fs.ts`: keď API OpenData zhodí spojenie (ECONNRESET, `UND_ERR_SOCKET`) aj po opakovaní, kľúč `cb:fsapi` na 1 h – kontroly FS idú rovno na dennú kópiu exportu alebo zálohu (12/2026 API zhadzuje spojenie zo serverov aj cez slovenskú proxy).
 
 **Poznámka k rozsahu zdroja** – `CheckResult.note`: čo zdroj nepokrýva (exekúcie: len poverenia od 1. 4. 2017; RPVS: zápis len nad limity). V súhrne kontroly je len výsledok a číslo, text poznámky je malým pod protokolom („Poznámky k rozsahu zdrojov“). Súhrny registrov bez API sú bez technickej odpovede registra (tá je v „Ako sme hľadali“).
@@ -602,7 +606,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
 | `SELF_ORIGIN`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL`, `VERCEL_REGION`, `AWS_LAMBDA_FUNCTION_NAME`, `NODE_ENV` | automaticky / lokálne | interné volania (/api/edgefetch, /api/browser/flow), detekcia prostredia, región v záťažovej skúške |
 
-Plánované úlohy (vercel.json → `schedules`, Vercel Schedules; predtým legacy `crons`, hlavička `Authorization: Bearer CRON_SECRET` rovnaká): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca), `/api/cron/health` 05:00 (ranná kontrola zdrojov) (UTC).
+Plánované úlohy (vercel.json → `schedules`, Vercel Schedules; predtým legacy `crons`, hlavička `Authorization: Bearer CRON_SECRET` rovnaká): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca), `/api/cron/health` 05:00 (ranná kontrola zdrojov), `/api/cron/rpvs` 04:00 (nočná kópia RPVS) (UTC).
 
 ### Externé služby (účty mimo kódu)
 

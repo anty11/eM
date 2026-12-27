@@ -258,6 +258,13 @@ export const GET = handler(async (req) => {
       result.ms = Date.now() - t0;
       return NextResponse.json(result);
     }
+    if (sourceRaw === "rpvs-copy" || sourceRaw === "rpvs-copy-build") {
+      const { buildRpvsCopy, rpvsCopyMeta, rpvsFromCopy } = await import("@/lib/sources/rpvscopy");
+      result.before = await rpvsCopyMeta();
+      if (sourceRaw === "rpvs-copy-build") result.build = await buildRpvsCopy();
+      if (ico) result.lookup = await rpvsFromCopy(ico);
+      return NextResponse.json(result);
+    }
     if (source === "sanctions") {
       // vlastné sankčné zoznamy: stav indexu; náhľad = stiahne súbory a ukáže začiatok, počet záznamov a 2 ukážky; build = obnova teraz
       const { LISTS, buildLists, listsMeta, parseList, loadIndex, searchIndex, download } = await import("@/lib/aml/lists");

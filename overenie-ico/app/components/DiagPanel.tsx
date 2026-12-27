@@ -22,6 +22,8 @@ const SOURCES = [
   { id: "socpoist", label: "Sociálna poisťovňa – dlžníci (index)" },
   { id: "insolvency", label: "REPLIK – konkurzy a likvidácie" },
   { id: "rpvs", label: "RPVS – partneri verejného sektora" },
+  { id: "rpvs-copy", label: "RPVS – nočná kópia: stav (a vyhľadanie IČO)" },
+  { id: "rpvs-copy-build", label: "RPVS – nočná kópia: postaviť teraz" },
   { id: "news", label: "Médiá" },
   { id: "sanctions", label: "Sankčné zoznamy – stav indexu a náhľad stiahnutých súborov (EÚ, OSN, OFAC, UK)" },
   { id: "sanctions-build", label: "Sankčné zoznamy – postaviť index teraz" },
