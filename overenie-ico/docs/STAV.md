@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.7** – **Návody na stiahnutie** (`public/navod-preverenie-partnera.pdf`, `public/navod-aml-overenie.pdf`, po 2 strany): kedy overovať,
+  postup krok za krokom, čo je povinné / odporúčané / nepovinné, čo robiť pri zisteniach. Odkazy v aplikácii (Preverenie, AML) a v päte webu.
 - **v2.36.6** – **Vysvetlivky „i“** pri políčkach (`app/components/Help.tsx`): údaje o obchode, kontaktná osoba, Vypracoval v preverení a
   takmer všetky políčka AML (čo vyplniť, kedy, či je povinné; po kliknutí). **AML formulár v jednotnej mriežke** – vždy dva rovnako široké
   stĺpce (na mobile jeden), políčka v riadku zarovnané; „Oprávnenie konať“ v páre s „Doklad platný do“.

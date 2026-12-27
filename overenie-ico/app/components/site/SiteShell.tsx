@@ -106,6 +106,8 @@ export function SiteFooter() {
             <a href="/caste-otazky">Časté otázky</a>
             <a href="/overit">Overiť protokol</a>
             <a href="/ukazka-protokolu.pdf">Ukážka protokolu (PDF)</a>
+            <a href="/navod-preverenie-partnera.pdf">Návod – preverenie (PDF)</a>
+            <a href="/navod-aml-overenie.pdf">Návod – AML (PDF)</a>
             <a href="/o-nas">O nás a kontakt</a>
           </nav>
           <nav aria-label="Právne dokumenty">

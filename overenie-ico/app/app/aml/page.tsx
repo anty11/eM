@@ -471,6 +471,7 @@ export default function AmlPage() {
             </a>
           )}
           <h1>AML preverenie klienta</h1>
+          <p className="hint no-print" style={{ marginTop: 4 }}><a href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">Návod krok za krokom (PDF)</a> – čo vyplniť, čo je povinné a čo robiť pri zhode.</p>
           {me && <UsageBar kind="aml" isAdmin={me.role === "admin"} />}
           <p>
             Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z. (§ 10 – § 12): identifikácia, koneční užívatelia výhod,
