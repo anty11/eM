@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.6** – **Vysvetlivky „i“** pri políčkach (`app/components/Help.tsx`): údaje o obchode, kontaktná osoba, Vypracoval v preverení a
+  takmer všetky políčka AML (čo vyplniť, kedy, či je povinné; po kliknutí). **AML formulár v jednotnej mriežke** – vždy dva rovnako široké
+  stĺpce (na mobile jeden), políčka v riadku zarovnané; „Oprávnenie konať“ v páre s „Doklad platný do“.
 - **v2.36.5** – Záloha bez textu pre klienta: pri zdroji zo zálohy (FirmAPI, naša záloha, denná kópia FS) je v zhrnutí len výsledok;
   odkiaľ údaj je, k akému dňu, že môže byť starší a prečo register neodpovedal, je iba v „Ako sme hľadali“ (pravidlo prvého záznamu). Na obrazovke
   v riadku zdroja „automaticky“, v tlačenom protokole ostáva značka „záloha … z …“ (v tlači sa „Ako sme hľadali“ neuvádza). Bez info-zistení „údaj zo zálohy“.

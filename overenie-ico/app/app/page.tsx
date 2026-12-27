@@ -28,6 +28,7 @@ import { AI_SPECS, aiCapable } from "@/lib/ai/specs";
 import { keyFacts as computeKeyFacts } from "@/lib/keyfacts";
 import type { CompanyProfile } from "@/lib/types";
 import UsageBar from "../components/UsageBar";
+import Help from "../components/Help";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
@@ -1257,6 +1258,7 @@ export default function Page() {
                   onChange={(e) => { setAuthor(e.target.value); safeSet("author", e.target.value); }}
                   className="no-print author-input"
                 />
+                <Help title="Vypracoval">Meno zamestnanca, ktorý preverenie urobil a posúdil. <b>Povinné</b> – protokol tak preukazuje, kto a kedy partnera preveril. Uložiť môžete aj protokol s rizikovými zisteniami; rozhodnutie o obchode je na vás.</Help>
                 <button className="btn no-print" disabled={sealing} onClick={() => sealAndPrint()}>{sealing ? "Pečatím protokol…" : "Uložiť PDF protokol"}</button>
                 <button className="btn ghost no-print" disabled={sealing} title="Zapečatí preverenie partnera a otvorí AML preverenie toho istého IČO – výsledok sa vytlačí ako jeden protokol" onClick={() => sealAndAml()}>Doplniť AML → spoločný protokol</button>
                 {me?.orgRole !== "citatel" && (

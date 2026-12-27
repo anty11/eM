@@ -1,5 +1,6 @@
 "use client";
 
+import Help from "./Help";
 import { useEffect, useRef, useState } from "react";
 import type { BankAccountResult, DealInput, IndicatorAnswer } from "@/lib/deal";
 import { INDICATORS, ibanValid, normalizeIban, regulatedFor, subjectMatchesActivities } from "@/lib/deal";
@@ -78,22 +79,22 @@ export default function DealCard({
       <div className="no-print">
         <div className="contact-grid">
           <div className="field">
-            <label htmlFor="deal-dir">Smer obchodu</label>
+            <label htmlFor="deal-dir">Smer obchodu<Help title="Smer obchodu">Či od partnera <b>nakupujete</b> (je váš dodávateľ), alebo mu <b>predávate</b> (je váš odberateľ). Pri dodávateľovi sa sleduje najmä riziko ručenia za DPH, pri odberateľovi riziko, že nezaplatí.</Help></label>
             <select id="deal-dir" value={deal.direction} onChange={(e) => set("direction", e.target.value as DealInput["direction"])}>
               <option value="buy">Nakupujeme od partnera (dodávateľ)</option>
               <option value="sell">Dodávame partnerovi (odberateľ)</option>
             </select>
           </div>
           <div className="field">
-            <label htmlFor="deal-subject">Predmet obchodu (tovar / služba)</label>
+            <label htmlFor="deal-subject">Predmet obchodu (tovar / služba)<Help title="Predmet obchodu (tovar / služba)">Čo kupujete alebo predávate – stačí pár slov, napr. „stavebný materiál“. Porovná sa s predmetom podnikania partnera; ak nesedí, je to varovný signál. Nepovinné, ale odporúčame.</Help></label>
             <input id="deal-subject" value={deal.subject} onChange={(e) => set("subject", e.target.value)} placeholder="napr. stavebné práce, IT služby, kovový odpad, pohonné látky" />
           </div>
           <div className="field">
-            <label htmlFor="deal-iban">IBAN partnera z faktúry / zmluvy</label>
+            <label htmlFor="deal-iban">IBAN partnera z faktúry / zmluvy<Help title="IBAN partnera z faktúry / zmluvy">Účet, na ktorý budete platiť. Overí sa, či je v zozname účtov platiteľov DPH Finančnej správy – platba na iný účet zakladá ručenie za DPH (§ 69 ods. 13 písm. c) zákona o DPH). Vyplňte pri nákupe od platiteľa DPH.</Help></label>
             <input id="deal-iban" value={deal.iban} onChange={(e) => set("iban", e.target.value)} placeholder="SK.. .... .... .... .... ...." style={{ fontVariantNumeric: "tabular-nums" }} />
           </div>
           <div className="field">
-            <label htmlFor="deal-value">Hodnota obchodu (nepovinné)</label>
+            <label htmlFor="deal-value">Hodnota obchodu (nepovinné)<Help title="Hodnota obchodu (nepovinné)">Približná hodnota bez DPH alebo „rámcová zmluva“. Nepovinné – zapíše sa do protokolu a pomôže posúdiť, či cena zodpovedá trhu.</Help></label>
             <input id="deal-value" value={deal.value} onChange={(e) => set("value", e.target.value)} placeholder="napr. 25 000 € / rámcová zmluva" />
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Help from "./Help";
 import { withOrg } from "./org";
 import { useEffect, useState } from "react";
 import type { CompanyProfile } from "@/lib/types";
@@ -101,7 +102,7 @@ export default function ContactCard({ ico, profile, meEmail, onChange }: { ico: 
 
       <div className="contact-grid">
         <div className="field">
-          <label htmlFor="cp-name">Kontaktná osoba u partnera</label>
+          <label htmlFor="cp-name">Kontaktná osoba u partnera<Help title="Kontaktná osoba u partnera">Kto za partnera rokuje alebo podpisuje. Ak nie je zapísaný v obchodnom registri ako konateľ, vyžiadajte si plnú moc – súdy skúmajú aj oprávnenie osoby konať za partnera. Nepovinné.</Help></label>
           <input id="cp-name" list="stat-names" value={c.personName} onChange={(e) => set("personName", e.target.value)} placeholder="Meno a priezvisko" />
           <datalist id="stat-names">{statutoryNames.map((n) => <option key={n} value={n} />)}</datalist>
         </div>
@@ -163,7 +164,7 @@ export default function ContactCard({ ico, profile, meEmail, onChange }: { ico: 
       </div>
 
       <div className="field">
-        <label htmlFor="cp-note">Poznámka ku komunikácii</label>
+        <label htmlFor="cp-note">Poznámka ku komunikácii<Help title="Poznámka ku komunikácii">Čokoľvek, čo by mal vedieť kolega alebo kontrolór – napr. kedy a ako ste si overili totožnosť konateľa. Nepovinné.</Help></label>
         <textarea id="cp-note" rows={2} value={c.note} onChange={(e) => set("note", e.target.value)} placeholder="napr. dohodnuté podmienky, história komunikácie" />
       </div>
 

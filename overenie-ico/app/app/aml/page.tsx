@@ -1,5 +1,6 @@
 "use client";
 
+import Help from "../../components/Help";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
@@ -537,11 +538,11 @@ export default function AmlPage() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); screen(); }}>
               <div className="aml-grid">
-                <div className="field"><label>Meno a priezvisko *</label><input required value={fo.name} onChange={(e) => setFo({ ...fo, name: e.target.value })} placeholder="Ján Novák" /></div>
-                <div className="field"><label>Dátum narodenia (spresní porovnanie)</label><input type="date" value={fo.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFo({ ...fo, dob: e.target.value })} /></div>
-                <div className="field"><label>Štátna príslušnosť</label><input value={fo.nationality} onChange={(e) => setFo({ ...fo, nationality: e.target.value })} /></div>
-                <div className="field"><label>Adresa trvalého pobytu</label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
-                <div className="field"><label>Doklad totožnosti (druh a číslo)</label><input value={fo.idDocument} onChange={(e) => setFo({ ...fo, idDocument: e.target.value })} placeholder="OP EA123456" /></div>
+                <div className="field"><label>Meno a priezvisko *<Help title="Meno a priezvisko">Celé meno klienta presne podľa dokladu totožnosti. <b>Povinné.</b></Help></label><input required value={fo.name} onChange={(e) => setFo({ ...fo, name: e.target.value })} placeholder="Ján Novák" /></div>
+                <div className="field"><label>Dátum narodenia (spresní porovnanie)<Help title="Dátum narodenia (spresní porovnanie)">Odlíši klienta od menovcov v sankčných zoznamoch a zozname politicky exponovaných osôb. Odporúčame vyplniť.</Help></label><input type="date" value={fo.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFo({ ...fo, dob: e.target.value })} /></div>
+                <div className="field"><label>Štátna príslušnosť<Help title="Štátna príslušnosť">Podľa dokladu totožnosti. Krajiny so zvýšeným rizikom (zoznamy FATF a EÚ) vyžadujú dôkladnejšiu starostlivosť.</Help></label><input value={fo.nationality} onChange={(e) => setFo({ ...fo, nationality: e.target.value })} /></div>
+                <div className="field"><label>Adresa trvalého pobytu<Help title="Adresa trvalého pobytu">Z dokladu totožnosti. Patrí do identifikácie klienta podľa § 7 zákona č. 297/2008 Z. z.</Help></label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
+                <div className="field"><label>Doklad totožnosti (druh a číslo)<Help title="Doklad totožnosti (druh a číslo)">Druh a číslo dokladu, ktorý ste videli, napr. „OP EA123456“. Patrí do identifikácie klienta.</Help></label><input value={fo.idDocument} onChange={(e) => setFo({ ...fo, idDocument: e.target.value })} placeholder="OP EA123456" /></div>
               </div>
               <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
             </form>
@@ -603,12 +604,12 @@ export default function AmlPage() {
                 <input type="checkbox" checked={ans.kuvVerified} onChange={(e) => set("kuvVerified", e.target.checked)} />
                 <span>{sc.profile ? "Koneční užívatelia výhod sú zistení a overení (vyhlásenie klienta porovnané s registrom / dokladmi)" : "Klient je konečným užívateľom výhod (koná sám za seba a pre seba)"}</span>
               </label>
-              <div className="field" style={{ marginTop: 8 }}><label>KUV – mená a spôsob overenia (do záznamu)</label><input value={ans.kuvNote} onChange={(e) => set("kuvNote", e.target.value)} placeholder="napr. Ján Novák, 100 % podiel – výpis z OR a vyhlásenie klienta z 21. 12. 2026" /></div>
+              <div className="field" style={{ marginTop: 8 }}><label>KUV – mená a spôsob overenia (do záznamu)<Help title="KUV – mená a spôsob overenia (do záznamu)"><b>Konečný užívateľ výhod</b> je človek, ktorý firmu reálne vlastní alebo ovláda (spravidla viac ako 25 %). Aplikácia ich načíta z registra; sem napíšte, ako ste ich overili – napr. výpis z registra partnerov verejného sektora alebo vyhlásenie klienta.</Help></label><input value={ans.kuvNote} onChange={(e) => set("kuvNote", e.target.value)} placeholder="napr. Ján Novák, 100 % podiel – výpis z OR a vyhlásenie klienta z 21. 12. 2026" /></div>
               {highRiskOwners.length > 0 && <p className="err" style={{ marginTop: 8 }}>Spoločník z vysokorizikovej tretej krajiny podľa zoznamu EÚ: {highRiskOwners.join(", ")} – zvýšená starostlivosť.</p>}
 
               <h3 className="aml-sub">Osoba, ktorá za klienta koná</h3>
               <div className="aml-grid">
-                <div className="field"><label>Kto koná</label>
+                <div className="field"><label>Kto koná<Help title="Kto koná">Osoba, ktorá je pri obchode prítomná alebo podpisuje – štatutár firmy alebo splnomocnenec. Jej totožnosť treba overiť rovnako ako totožnosť klienta.</Help></label>
                   <select value={ans.acting?.role || "statutory"} onChange={(e) => setActing({ role: e.target.value as ActingRole })}>
                     {(sc.profile ? (["statutory", "proxy", "legal_rep"] as ActingRole[]) : (["client", "proxy", "legal_rep"] as ActingRole[])).map((r) => <option key={r} value={r}>{ACTING_LABEL[r]}</option>)}
                   </select>
@@ -621,9 +622,9 @@ export default function AmlPage() {
                 )}
                 {ans.acting?.role !== "client" && <div className="field"><label>Dátum narodenia</label><input type="date" value={ans.acting?.dob || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setActing({ dob: e.target.value })} /></div>}
                 {ans.acting?.role !== "client" && <div className="field"><label>Doklad totožnosti (druh a číslo)</label><input value={ans.acting?.idDocument || ""} onChange={(e) => setActing({ idDocument: e.target.value })} placeholder="OP EA123456" /></div>}
-                <div className="field"><label>Doklad platný do</label><input type="date" value={ans.acting?.idValidUntil || ""} onChange={(e) => setActing({ idValidUntil: e.target.value })} /></div>
+                <div className="field"><label>Doklad platný do<Help title="Doklad platný do">Platnosť dokladu totožnosti. Neplatný doklad na overenie totožnosti nestačí.</Help></label><input type="date" value={ans.acting?.idValidUntil || ""} onChange={(e) => setActing({ idValidUntil: e.target.value })} /></div>
                 {ans.acting?.role !== "client" && (
-                  <div className="field" style={{ gridColumn: "1 / -1" }}><label>Oprávnenie konať za klienta {ans.acting?.role === "statutory" ? "" : "*"}</label>
+                  <div className="field"><label>Oprávnenie konať za klienta {ans.acting?.role === "statutory" ? "" : "*"}</label>
                     <input value={ans.acting?.authority || ""} onChange={(e) => setActing({ authority: e.target.value })} placeholder={ans.acting?.role === "proxy" ? "plná moc zo dňa …, rozsah …" : ans.acting?.role === "legal_rep" ? "rozhodnutie súdu / rodný list …" : "výpis z obchodného registra"} />
                   </div>
                 )}
@@ -633,10 +634,10 @@ export default function AmlPage() {
               )}
 
               <div className="aml-grid" style={{ marginTop: 8 }}>
-                <div className="field"><label>Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)</label>
+                <div className="field"><label>Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)<Help title="Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)">Ako ste totožnosť overili: osobne s dokladom, na diaľku (napr. videohovor so zachytením dokladu) alebo prostredníctvom inej povinnej osoby.</Help></label>
                   <select value={ans.idMethod || "physical"} onChange={(e) => set("idMethod", e.target.value as IdMethod)}>{Object.entries(ID_METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                 </div>
-                <div className="field"><label>Koná klient vo vlastnom mene a na vlastný účet?</label>
+                <div className="field"><label>Koná klient vo vlastnom mene a na vlastný účet?<Help title="Koná klient vo vlastnom mene a na vlastný účet?">Ak klient koná za niekoho iného (napr. ako sprostredkovateľ), treba identifikovať aj osobu, v ktorej mene koná.</Help></label>
                   <select value={ans.ownBehalf || "yes"} onChange={(e) => set("ownBehalf", e.target.value as "yes" | "no")}><option value="yes">áno – koná vo vlastnom mene</option><option value="no">nie – koná v mene alebo na účet inej osoby</option></select>
                 </div>
                 {ans.ownBehalf === "no" && <div className="field" style={{ gridColumn: "1 / -1" }}><label>V mene koho koná (meno / názov, IČO alebo dátum narodenia) *</label><input value={ans.onBehalfOf || ""} onChange={(e) => set("onBehalfOf", e.target.value)} /></div>}
@@ -681,7 +682,7 @@ export default function AmlPage() {
                 </ul>
               )}
               <div className="field" style={{ marginTop: 10 }}>
-                <label>Čestné vyhlásenie klienta o PEP</label>
+                <label>Čestné vyhlásenie klienta o PEP<Help title="Čestné vyhlásenie klienta o PEP">Klient vyhlási, či je <b>politicky exponovaná osoba</b> (napr. poslanec, sudca, riaditeľ štátnej firmy) alebo jej blízky. Aplikácia to kontroluje aj v zoznamoch; vyhlásenie je doplnkový doklad.</Help></label>
                 <select value={ans.pepDeclared} onChange={(e) => set("pepDeclared", e.target.value as AmlAnswers["pepDeclared"])}>
                   <option value="no">nie je politicky exponovanou osobou</option>
                   <option value="pep">je politicky exponovanou osobou</option>
@@ -726,18 +727,18 @@ export default function AmlPage() {
             <div className="card">
               <h2>6. Obchodný vzťah</h2>
               <div className="aml-grid">
-                <div className="field" style={{ gridColumn: "1 / -1" }}><label>Účel a zamýšľaná povaha obchodného vzťahu *</label><textarea rows={2} value={ans.purpose} onChange={(e) => set("purpose", e.target.value)} placeholder="napr. vedenie účtovníctva od 1/2027, mesačná odmena, platby prevodom z účtu klienta" /></div>
-                <div className="field"><label>Druh vzťahu</label><select value={ans.relation || "business"} onChange={(e) => set("relation", e.target.value as "business" | "occasional")}><option value="business">obchodný vzťah (trvalejší)</option><option value="occasional">príležitostný obchod (jednorazový)</option></select></div>
+                <div className="field" style={{ gridColumn: "1 / -1" }}><label>Účel a zamýšľaná povaha obchodného vzťahu *<Help title="Účel a zamýšľaná povaha obchodného vzťahu">Prečo klient vašu službu potrebuje, napr. „vedenie účtovníctva s.r.o. v stavebníctve“. <b>Povinné</b> – § 10 ods. 1 písm. c) zákona č. 297/2008 Z. z.</Help></label><textarea rows={2} value={ans.purpose} onChange={(e) => set("purpose", e.target.value)} placeholder="napr. vedenie účtovníctva od 1/2027, mesačná odmena, platby prevodom z účtu klienta" /></div>
+                <div className="field"><label>Druh vzťahu<Help title="Druh vzťahu">Jednorazový obchod alebo trvalý vzťah. Pri trvalom vzťahu treba starostlivosť pravidelne opakovať.</Help></label><select value={ans.relation || "business"} onChange={(e) => set("relation", e.target.value as "business" | "occasional")}><option value="business">obchodný vzťah (trvalejší)</option><option value="occasional">príležitostný obchod (jednorazový)</option></select></div>
                 <div className="field"><label>Predmet obchodu</label><select value={ans.businessType} onChange={(e) => set("businessType", e.target.value as BusinessType)}>{Object.entries(BUSINESS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-                <div className="field"><label>Predpokladaná hodnota / ročný objem (€)</label><input type="number" min={0} value={ans.value ?? ""} onChange={(e) => set("value", e.target.value === "" ? undefined : Number(e.target.value))} /></div>
-                <div className="field"><label>Krajina sídla / pobytu klienta</label><select value={ans.country} onChange={(e) => set("country", e.target.value as CountryRisk)}>{Object.entries(COUNTRY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div className="field"><label>Predpokladaná hodnota / ročný objem (€)<Help title="Predpokladaná hodnota / ročný objem (€)">Približný objem obchodov za rok. Vysoké sumy alebo platby v hotovosti zvyšujú riziko. Nepovinné.</Help></label><input type="number" min={0} value={ans.value ?? ""} onChange={(e) => set("value", e.target.value === "" ? undefined : Number(e.target.value))} /></div>
+                <div className="field"><label>Krajina sídla / pobytu klienta<Help title="Krajina sídla / pobytu klienta">Kde klient sídli alebo býva. Rizikové krajiny vyžadujú zosilnenú starostlivosť.</Help></label><select value={ans.country} onChange={(e) => set("country", e.target.value as CountryRisk)}>{Object.entries(COUNTRY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
               </div>
               <h3 className="aml-sub">Pôvod finančných prostriedkov alebo majetku {highRisk ? "*" : "(pri zvýšenej starostlivosti povinný)"}</h3>
               <div className="aml-grid">
-                <div className="field"><label>Druh pôvodu</label>
+                <div className="field"><label>Druh pôvodu<Help title="Druh pôvodu">Z čoho pochádzajú peniaze klienta – podnikanie, mzda, dedičstvo, pôžička. Pri vyššom riziku si vyžiadajte doklad.</Help></label>
                   <select value={ans.fundsType || ""} onChange={(e) => set("fundsType", (e.target.value || undefined) as FundsType | undefined)}><option value="">– nevyplnené –</option>{Object.entries(FUNDS_LABEL).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
                 </div>
-                <div className="field"><label>Podporný doklad {highRisk && ans.fundsType ? "*" : ""}</label><input value={ans.fundsEvidence || ""} onChange={(e) => set("fundsEvidence", e.target.value)} placeholder={ans.fundsType ? FUNDS_LABEL[ans.fundsType].evidence : "napr. účtovná závierka, kúpna zmluva"} /></div>
+                <div className="field"><label>Podporný doklad {highRisk && ans.fundsType ? "*" : ""}<Help title="Podporný doklad">Napr. daňové priznanie, zmluva alebo výpis z účtu, ktorý dokladá pôvod peňazí. Pri vysokom riziku <b>povinné</b>, inak nepovinné.</Help></label><input value={ans.fundsEvidence || ""} onChange={(e) => set("fundsEvidence", e.target.value)} placeholder={ans.fundsType ? FUNDS_LABEL[ans.fundsType].evidence : "napr. účtovná závierka, kúpna zmluva"} /></div>
                 <div className="field" style={{ gridColumn: "1 / -1" }}><label>Popis (napr. pri pôžičke: kto požičal a či výška zodpovedá jeho pomerom)</label><input value={ans.sourceOfFunds} onChange={(e) => set("sourceOfFunds", e.target.value)} placeholder="napr. príjmy z podnikania za roky 2024 – 2025" /></div>
               </div>
               {ans.fundsType === "loan" && <p className="hint">Zmluva o pôžičke vysvetľuje právny dôvod, nie pôvod peňazí – posúďte aj, či výška zodpovedá známym pomerom veriteľa.</p>}
@@ -760,7 +761,7 @@ export default function AmlPage() {
                 {risk.level === "low" && (
                   <div style={{ marginTop: 10 }}>
                     <label className="check-row"><input type="checkbox" checked={Boolean(ans.simplified?.on)} onChange={(e) => set("simplified", { ...(ans.simplified || {}), on: e.target.checked })} /><span>Uplatniť zjednodušenú starostlivosť (§ 11) – len pri preukázateľne nízkom riziku</span></label>
-                    {ans.simplified?.on && <div className="field" style={{ marginTop: 6 }}><label>Odôvodnenie nízkeho rizika *</label><input value={ans.simplified?.reason || ""} onChange={(e) => set("simplified", { on: true, reason: e.target.value })} placeholder="napr. orgán verejnej moci, kótovaná spoločnosť, nízka hodnota a overený pôvod" /></div>}
+                    {ans.simplified?.on && <div className="field" style={{ marginTop: 6 }}><label>Odôvodnenie nízkeho rizika *<Help title="Odôvodnenie nízkeho rizika">Ak uplatňujete zjednodušenú starostlivosť, napíšte, prečo je riziko nízke – napr. dlhoročný klient s transparentnou štruktúrou. <b>Povinné</b> pri nízkom riziku.</Help></label><input value={ans.simplified?.reason || ""} onChange={(e) => set("simplified", { on: true, reason: e.target.value })} placeholder="napr. orgán verejnej moci, kótovaná spoločnosť, nízka hodnota a overený pôvod" /></div>}
                   </div>
                 )}
 
@@ -801,7 +802,7 @@ export default function AmlPage() {
 
                 {(highRisk || risk.level === "high") && (
                   <div className="aml-grid" style={{ marginTop: 10 }}>
-                    <div className="field"><label>Súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu (§ 12) – kto *</label><input value={ans.approval?.name || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), name: e.target.value })} placeholder="meno a funkcia" /></div>
+                    <div className="field"><label>Súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu (§ 12) – kto *<Help title="Súhlas štatutárneho orgánu so vznikom / pokračovaním vzťahu (§ 12) – kto">Pri zosilnenej starostlivosti (napr. klient je PEP alebo z rizikovej krajiny) musí vznik alebo pokračovanie vzťahu schváliť štatutár vašej firmy. Zapíšte kto a kedy.</Help></label><input value={ans.approval?.name || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), name: e.target.value })} placeholder="meno a funkcia" /></div>
                     <div className="field"><label>Dátum súhlasu</label><input type="date" value={ans.approval?.date || ""} onChange={(e) => set("approval", { ...(ans.approval || {}), date: e.target.value })} /></div>
                   </div>
                 )}
@@ -832,7 +833,7 @@ export default function AmlPage() {
                   každé preverenie (aj odmietnutého klienta) a uchovať ho 5 rokov; uložený záznam je váš doklad. Povinné je len meno toho, kto preverenie vypracoval (*).
                 </p>
                 <div className="aml-save">
-                  <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca) *</label><input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="napr. Mária Nováková" aria-required="true" /></div>
+                  <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca) *<Help title="Vypracoval (meno povereného zamestnanca)">Meno zamestnanca, ktorý overenie urobil. <b>Povinné</b> – záznam musí ukázať, kto a kedy starostlivosť vykonal. Uložiť môžete aj záznam s rizikovým výsledkom.</Help></label><input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="napr. Mária Nováková" aria-required="true" /></div>
                   {me?.orgRole !== "citatel" && (
                     <button className="btn ghost" disabled={draftBusy} title="Uloží rozpracované AML preverenie so všetkými odpoveďami – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={saveConcept}>{draftBusy ? "Ukladám koncept…" : amlDraftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
                   )}

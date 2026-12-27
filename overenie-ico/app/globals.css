@@ -696,7 +696,11 @@ textarea { width: 100%; min-height: 80px; }
 
 /* ---------- AML preverenie klienta (/app/aml) a záznam ---------- */
 .aml-type { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
-.aml-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+/* jednotná mriežka formulára AML: vždy dva rovnako široké stĺpce (na mobile jeden), políčka v riadku zarovnané dole */
+.aml-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: end; }
+.aml-grid > .field { min-width: 0; }
+.aml-grid > .field input, .aml-grid > .field select, .aml-grid > .field textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 700px) { .aml-grid { grid-template-columns: 1fr; } }
 .aml-id { margin: 0 0 10px; font-size: 15px; }
 .aml-status { margin: 0 0 8px; line-height: 1.5; }
 .aml-matches { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
@@ -1028,3 +1032,10 @@ textarea { width: 100%; min-height: 80px; }
 .search-log[open] > summary { margin-bottom: 4px; }
 .search-log .sl-item { padding: 4px 0 4px 16px; border-top: 1px dashed var(--line, #e4e2ec); line-height: 1.45; }
 .search-log .sl-item ol { margin: 2px 0 2px 18px; padding: 0; }
+/* vysvetlivky „i“ pri políčkach */
+.help { position: relative; display: inline-block; margin-left: 6px; vertical-align: middle; line-height: 1; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.help-i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--brand, #4419a8); background: #fff; color: var(--brand, #4419a8); font: italic 700 12px/1 Georgia, serif; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.help-i:hover, .help-i[aria-expanded="true"] { background: var(--brand, #4419a8); color: #fff; }
+.help-pop { position: absolute; z-index: 40; left: -8px; top: 26px; width: min(320px, 80vw); background: #1d1a2b; color: #fff; font-size: 13px; line-height: 1.45; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); white-space: normal; font-style: normal; }
+.help-pop::before { content: ""; position: absolute; top: -6px; left: 12px; border: 6px solid transparent; border-top: 0; border-bottom-color: #1d1a2b; }
+.help-pop b { color: #e2c07a; }
