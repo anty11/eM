@@ -1,22 +1,31 @@
 /** Obsah verejného webu na jednom mieste – zdieľajú ho úvodná strana, podstránky a objednávka. */
 
 export const REGISTERS: { name: string; src: string }[] = [
-  { name: "Obchodný register a Register právnických osôb", src: "Štatistický úrad SR, Ministerstvo spravodlivosti SR" },
+  { name: "Obchodný register a Register právnických osôb – štatutári, spoločníci, zmeny, predmet podnikania", src: "Štatistický úrad SR, Ministerstvo spravodlivosti SR" },
   { name: "Zoznam daňových dlžníkov", src: "Finančná správa SR" },
   { name: "Registrácia pre DPH a zoznam platiteľov s dôvodmi na zrušenie registrácie", src: "Finančná správa SR, EÚ VIES" },
   { name: "Index daňovej spoľahlivosti", src: "Finančná správa SR" },
   { name: "Podanie daňového priznania k dani z príjmov", src: "Finančná správa SR" },
   { name: "Register účtovných závierok – tržby, zisk, vlastné imanie, záväzky", src: "Ministerstvo financií SR" },
   { name: "Dlžníci Sociálnej poisťovne", src: "Sociálna poisťovňa" },
+  { name: "Dlžníci Všeobecnej zdravotnej poisťovne", src: "VšZP" },
+  { name: "Dlžníci zdravotnej poisťovne Dôvera", src: "Dôvera" },
+  { name: "Dlžníci zdravotnej poisťovne Union", src: "Union" },
   { name: "Konkurz, reštrukturalizácia, likvidácia", src: "Register úpadcov REPLIK" },
+  { name: "Obchodný vestník – právne skutočnosti a oznámenia", src: "Ministerstvo spravodlivosti SR" },
+  { name: "Exekúcie – poverenia na vykonanie exekúcie", src: "Ministerstvo spravodlivosti SR" },
+  { name: "Súdne konania – pojednávania a rozhodnutia", src: "Ministerstvo spravodlivosti SR" },
+  { name: "Register diskvalifikácií štatutárov", src: "Ministerstvo spravodlivosti SR" },
   { name: "Register partnerov verejného sektora a koneční užívatelia výhod", src: "Ministerstvo spravodlivosti SR" },
+  { name: "Zákaz účasti vo verejnom obstarávaní", src: "Úrad pre verejné obstarávanie" },
   { name: "Sankčné zoznamy EÚ, OSN, USA (OFAC) a Spojeného kráľovstva", src: "denne obnovovaný vlastný index oficiálnych zoznamov" },
   { name: "Politicky exponované osoby", src: "denne obnovovaný zoznam (Wikidata, CC0)" },
+  { name: "Sankcie a PEP pri osobách vo firme – štatutári, spoločníci, koneční užívatelia", src: "sankčné zoznamy a zoznam PEP" },
   { name: "Médiá a internet – správy o spoločnosti a jej štatutároch", src: "slovenské a zahraničné spravodajské weby" },
-  { name: "Vek spoločnosti, zmeny vlastníkov a štatutárov, predmet podnikania", src: "Obchodný register" },
-  { name: "Zoznam bankových účtov platiteľov DPH – overenie IBAN z faktúry", src: "Finančná správa SR" },
-  { name: "Neverejné registre – exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie", src: "kontrolný zoznam na manuálne overenie – rozšírený balík" },
 ];
+
+/** Počet zdrojov pri jednom preverení – rovnaký ako počítadlo „x / 21 zdrojov“ v aplikácii. */
+export const SOURCE_COUNT = REGISTERS.length;
 
 export interface Feature {
   name: string;
@@ -28,7 +37,7 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  { name: "Všetkých 10 automatických zdrojov", note: "obchodný register, Finančná správa (dlžníci, DPH, index spoľahlivosti, daň z príjmov), Sociálna poisťovňa, závierky, konkurzy a likvidácie, RPVS, médiá", ext: true, std: true, key: true },
+  { name: "Všetkých 21 registrov a zdrojov", note: "obchodný register, Finančná správa (dlžníci, DPH, index spoľahlivosti, daň z príjmov), Sociálna a zdravotné poisťovne, závierky, konkurzy, Obchodný vestník, exekúcie, súdne konania, diskvalifikácie, RPVS, sankcie, PEP, médiá", ext: true, std: true, key: true },
   { name: "Výsledok, skóre a 9 kľúčových otázok k partnerovi", note: "vrátane chýbajúcich závierok za 2+ období ako dôvodu na zrušenie súdom", ext: true, std: true },
   { name: "Indikátory rizika", note: "podľa Bulletinu SKDP 03/2024: predmet obchodu vs. predmet podnikania, overenie IBAN v zozname účtov Finančnej správy, posúdenie indikátorov povereným zamestnancom", ext: true, std: true, key: true },
   { name: "Dvojstranový PDF protokol s pečaťou", note: "čas preverenia, meno povereného zamestnanca, odtlačok SHA-256 a verejná overovacia stránka s kódom z protokolu", ext: true, std: true, key: true },

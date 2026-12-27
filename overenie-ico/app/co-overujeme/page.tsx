@@ -5,7 +5,7 @@ import { CtaBand, PageHero, SecHead, SegBar } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Čo overujeme",
-  description: "Sedemnásť registrov a zdrojov, ktoré Obozretne preverí pri jednom zadaní IČO: obchodný register, Finančná správa, Sociálna poisťovňa, závierky, konkurzy, RPVS, sankčné zoznamy, PEP, médiá a bankové účty.",
+  description: "Dvadsaťjeden registrov a zdrojov, ktoré Obozretne preverí pri jednom zadaní IČO: obchodný register, Finančná správa, Sociálna poisťovňa, závierky, konkurzy, RPVS, sankčné zoznamy, PEP, médiá a bankové účty.",
 };
 
 export default function WhatPage() {
@@ -16,7 +16,7 @@ export default function WhatPage() {
   return (
     <div className="n-site">
       <SiteHeader active="what" />
-      <PageHero eyebrow="Čo overujeme" title="Sedemnásť registrov," accent="jeden výsledok."
+      <PageHero eyebrow="Čo overujeme" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
         lead="Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť." />
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap n-list2">

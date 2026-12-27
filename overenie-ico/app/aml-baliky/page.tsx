@@ -32,7 +32,7 @@ const TIERS: { key: string; name: string; tag: string; lead: string; items: stri
     plus: "Všetko z balíka Štart a navyše:",
     items: [
       "Viac používateľov s rolami (správca, preverovateľ, len na čítanie) a voliteľné dvojstupňové overenie",
-      "Preverenie obchodných partnerov v 17 registroch s protokolom",
+      "Preverenie obchodných partnerov v 21 registroch a zdrojoch s protokolom",
       "Strážca – opakovaná kontrola klientov a partnerov (dlžníci a sankcie denne, register mesačne)",
       "Upozornenia v aplikácii: školenie po termíne, klient na opätovné preverenie, chýbajúce doklady",
       "Aktualizácia šablóny programu na nariadenie (EÚ) 2024/1624 (AMLR) od 10. 7. 2027",

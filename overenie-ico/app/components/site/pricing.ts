@@ -4,7 +4,7 @@
  */
 export const ONE_OFF_PRICES = [
   { key: "aml", name: "AML overenie klienta", price: 9.9, note: "firma alebo fyzická osoba: sankčné zoznamy, PEP, koneční užívatelia výhod, hodnotenie rizika, záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z." },
-  { key: "partner", name: "Preverenie obchodného partnera", price: 14.9, note: "17 registrov a zdrojov, skóre, kľúčové otázky, protokol s pečaťou" },
+  { key: "partner", name: "Preverenie obchodného partnera", price: 14.9, note: "21 registrov a zdrojov, skóre, kľúčové otázky, protokol s pečaťou" },
   { key: "complete", name: "Kompletné preverenie", price: 19.9, note: "preverenie partnera aj AML overenie v jednom" },
 ] as const;
 
@@ -16,7 +16,7 @@ export const PACKAGES = {
     name: "Základný",
     lead: "Pravidelné preverovanie dodávateľov a odberateľov s protokolom.",
     items: [
-      "Preverenie partnerov – 10 automatických zdrojov, skóre a kľúčové otázky",
+      "Preverenie partnerov – 21 registrov a zdrojov, skóre a kľúčové otázky",
       "AML overovanie klientov – sankcie, PEP, KUV, riziko",
       "Indikátory rizika a overenie IBAN v zozname Finančnej správy",
       "Dvojstranový PDF protokol s pečaťou a overovacou stránkou",

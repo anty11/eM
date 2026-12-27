@@ -7,7 +7,7 @@ import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
   description:
-    "Pred podpisom overte dlhy, exekúcie, sankcie, konkurzy a PEP. Sedemnásť registrov, sankčné zoznamy EÚ, OSN, USA a UK a médiá v jednom výsledku so skóre a protokolom s pečaťou. Odborná záštita URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o.",
+    "Pred podpisom overte dlhy, exekúcie, sankcie, konkurzy a PEP. Dvadsaťjeden registrov a zdrojov – aj sankčné zoznamy EÚ, OSN, USA a UK a médiá v jednom výsledku so skóre a protokolom s pečaťou. Odborná záštita URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o.",
   alternates: { canonical: "/" },
 };
 
@@ -29,7 +29,7 @@ export default function Home() {
                   <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
                 </span>
               </h1>
-              <p>Jedno zadanie IČO alebo mena. Sedemnásť registrov, sankčné zoznamy, PEP a médiá. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
+              <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, PEP a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
               <form className="n-search" action="/objednavka" method="get">
                 <input type="hidden" name="plan" value="jednorazove" />
                 <label className="n-sr" htmlFor="home-q">IČO alebo názov firmy</label>
