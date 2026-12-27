@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function WhatPage() {
-  const half = Math.ceil(REGISTERS.length / 2);
+  const third = Math.ceil(REGISTERS.length / 3);
   const item = (r: (typeof REGISTERS)[number], i: number) => (
     <div className="n-li" key={r.name}><span className="k">{String(i + 1).padStart(2, "0")}</span><b>{r.name}</b><small>{r.src}</small></div>
   );
@@ -20,8 +20,9 @@ export default function WhatPage() {
         lead="Všetky údaje pochádzajú z oficiálnych verejných registrov Slovenskej republiky a EÚ. Každý nález má v protokole odkaz na zdroj, kde si ho môžete overiť." />
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap n-list2">
-          <div>{REGISTERS.slice(0, half).map((r, i) => item(r, i))}</div>
-          <div>{REGISTERS.slice(half).map((r, i) => item(r, i + half))}</div>
+          <div>{REGISTERS.slice(0, third).map((r, i) => item(r, i))}</div>
+          <div>{REGISTERS.slice(third, 2 * third).map((r, i) => item(r, i + third))}</div>
+          <div>{REGISTERS.slice(2 * third).map((r, i) => item(r, i + 2 * third))}</div>
         </div>
       </section>
       <section className="n-sec last">

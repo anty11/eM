@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { AML_INCLUDES, AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
+import { AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
 import { Acc, Kicker, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
@@ -38,13 +38,6 @@ export default function PricingPage() {
         <div className="n-wrap">
           <PriceCards cta />
           <p className="n-note" style={{ marginTop: 14 }}>Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.</p>
-        </div>
-      </section>
-
-      <section className="n-sec">
-        <div className="n-wrap">
-          <SecHead title="Prečo sa" accent="to oplatí." side="Preverenie stojí pár eur. Chyba pri výbere partnera alebo pri AML kontrole stojí násobne viac." />
-          <WhyBuy />
         </div>
       </section>
 
@@ -88,18 +81,41 @@ export default function PricingPage() {
 
       <section className="n-sec" id="aml">
         <div className="n-wrap">
-          <SecHead title="AML pre" accent="povinné osoby." side="Overovanie klientov mesačne – samostatne alebo k balíku. Program vlastnej činnosti jednorazovo." />
-          <div className="n-addons-grid n-aml-grid">
-            {AML_PLANS.map((a) => (
-              <div key={a.key} className="n-aml-card">
+          <SecHead title="AML pre" accent="povinné osoby." side="Overovanie klientov platíte mesačne – samostatne alebo k balíku. Program vlastnej činnosti pripravíme jednorazovo." />
+          <span className="n-eyebrow">Overovanie klientov · mesačne</span>
+          <div className="n-aml3">
+            {AML_PLANS.filter((a) => a.key !== "aml-docs").map((a) => (
+              <div key={a.key} className={a.key === "aml-20" ? "on" : undefined}>
                 <b>{a.name}</b>
-                <span className="n-aml-price">{a.price}</span>
-                <span>{a.text}</span>
-                <a className="n-btn ghost sm" href={a.key === "aml-addon" ? "/objednat?plan=start&aml=1" : `/objednat?plan=aml&variant=${a.key}`}>Objednať →</a>
+                <span className="n-aml-price">{a.price.replace(" mesačne", "")}<small> / mesiac</small></span>
+                <span className="n-aml-meta">{a.text}</span>
+                <a className={`n-btn sm${a.key === "aml-20" ? "" : " ghost"}`} href={a.key === "aml-addon" ? "/objednat?plan=start&aml=1" : `/objednat?plan=aml&variant=${a.key}`}>Objednať →</a>
               </div>
             ))}
           </div>
-          <p className="n-note" style={{ marginTop: 18 }}>{AML_INCLUDES} <a href="/aml-baliky">Viac o AML →</a></p>
+          {(() => {
+            const d = AML_PLANS.find((a) => a.key === "aml-docs")!;
+            return (
+              <div className="n-aml-docs">
+                <div>
+                  <span className="n-eyebrow">Jednorazovo</span>
+                  <b>{d.name} – program vlastnej činnosti</b>
+                  <span>Program podľa šablóny vyplnený údajmi vašej firmy, hodnotenie rizík a určená osoba – schválený a verzovaný v aplikácii. Pri zmene zákona ho aktualizujeme v rámci AML predplatného.</span>
+                </div>
+                <div className="n-aml-docs-buy">
+                  <span className="n-aml-price">199 €<small> jednorazovo</small></span>
+                  <a className="n-btn dark sm" href="/objednat?plan=aml&variant=aml-docs">Objednať →</a>
+                </div>
+              </div>
+            );
+          })()}
+          <div className="n-aml-incl">
+            <span className="n-eyebrow">Každé AML overenie obsahuje</span>
+            <ul>
+              {["Identifikácia klienta a dotazník vopred", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "Overenie nad limit 1,90 €"].map((x) => <li key={x}>{x}</li>)}
+            </ul>
+            <small>V prípade potreby program právne prispôsobia advokáti podľa svojej hodinovej sadzby. <a href="/aml-baliky">Viac o AML →</a></small>
+          </div>
         </div>
       </section>
 
@@ -135,6 +151,8 @@ export default function PricingPage() {
 
       <section className="n-sec last">
         <div className="n-wrap">
+          <span className="n-eyebrow">Prečo sa to oplatí</span>
+          <WhyBuy compact />
           <div className="n-strip n-strip-cta">
             <div><span className="n-eyebrow">Pripravení objednať?</span><b>Vyberte balík, AML alebo školenie a odošlite nezáväznú objednávku.</b></div>
             <a className="n-btn" href="/objednat">Objednať →</a>

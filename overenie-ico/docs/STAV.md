@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.33.2** – Web: kompaktnejšie „Čo overujeme“ (3 stĺpce), „Ako to funguje“ (menšie kroky a karty, zarovnaný text, karta „Keď register
+  neodpovedá“ namiesto „Neverejné registre“), „Pre koho“ (zarovnanie hore), menšie nadpisy podstránok; cenník: AML ako prehľadná trojica
+  mesačných plánov + odlíšené jednorazové AML podklady + zoznam, čo obsahuje každé overenie; „Prečo sa to oplatí“ kompaktne na konci.
+  Oprava: chýbajúce štýly `.n-why` (zmazané pri úprave FAQ v 2.32.3).
 - **v2.33.1** – Objednávka na samostatnej stránke `/objednat` (formulár `site/OrderForm.tsx`, v menu „Objednať“); cenník `/objednavka`
   končí výzvou „Pripravení objednať?“, tlačidlá balíkov/AML/školení vedú na `/objednat?plan=…`; staré odkazy `/objednavka?plan=…` presmeruje.
   VOP upravené na nové balíky (Štart/Pro/Premium/AML, AML podklady, školenia, fakturačné obdobie od aktivácie, 2 mesiace zadarmo pri ročnej

@@ -20,12 +20,12 @@ export default function WhoPage() {
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           {list.map((a, i) => (
-            <div key={a.title} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "16px 48px", padding: "36px 0", borderTop: "2px solid var(--b-ink)" }}>
-              <div style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
+            <div key={a.title} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))", gap: "12px 48px", padding: "26px 0", borderTop: "1px solid var(--b-ink)", alignItems: "start" }}>
+              <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
                 <span className="n-eyebrow" style={{ fontSize: 14 }}>{String(i + 1).padStart(2, "0")}</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  <h3 style={{ fontSize: 34, letterSpacing: "-0.035em", lineHeight: 1 }}>{a.title}</h3>
-                  <p style={{ margin: 0, fontSize: 18, fontWeight: 600, lineHeight: 1.45 }}>{a.text}</p>
+                  <h3 style={{ fontSize: 26, letterSpacing: "-0.03em", lineHeight: 1.05 }}>{a.title}</h3>
+                  <p style={{ margin: 0, fontSize: 16, fontWeight: 600, lineHeight: 1.45 }}>{a.text}</p>
                 </div>
               </div>
               <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--b-body)" }}>{a.more}</p>

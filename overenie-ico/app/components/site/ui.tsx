@@ -127,9 +127,9 @@ export const WHY_BUY: { title: string; text: string }[] = [
   { title: "Pár eur oproti veľkej strate", text: "Jednorazové preverenie za pár eur oproti DPH z jedinej faktúry, pokute pri AML kontrole alebo nezaplatenej dodávke. Metodiku pripravujú advokátske kancelárie." },
 ];
 
-export function WhyBuy({ dark = false }: { dark?: boolean }) {
+export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
   return (
-    <div className={`n-why${dark ? " dark" : ""}`}>
+    <div className={`n-why${dark ? " dark" : ""}${compact ? " compact" : ""}`}>
       {WHY_BUY.map((w, i) => (
         <div key={w.title}>
           <span className="no">{String(i + 1).padStart(2, "0")}</span>

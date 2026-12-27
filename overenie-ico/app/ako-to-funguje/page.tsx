@@ -13,7 +13,7 @@ const FEATURES = [
   ["Pečať a overenie protokolu", "Pri uložení PDF sa z obsahu protokolu vypočíta odtlačok SHA-256 a zapíše sa s presným časom. Ktokoľvek – aj správca dane – si s kódom z protokolu alebo cez QR kód overí, že obsah nebol zmenený."],
   ["Databáza preverení", "Každá preverená spoločnosť sa uloží do zoznamu spoločného pre celú firmu: kto, kedy, s akým výsledkom. Po 180 dňoch od posledného preverenia zoznam upozorní a jedným klikom preveríte znova."],
   ["Existujúca spolupráca", "Pri partneroch, s ktorými spolupracujete dlhšie, zadáte dátum začiatku spolupráce. Protokol doplní, čo bolo k tomu dňu zistiteľné, a výslovne uvedie, čo overiť nemožno. Dátum vyhotovenia je vždy skutočný."],
-  ["Neverejné registre", "Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie a verejné obstarávanie nemajú verejné rozhranie. Aplikácia pripraví presný odkaz, poverený zamestnanec výsledok označí a skóre sa prepočíta."],
+  ["Keď register neodpovedá", "Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie aj verejné obstarávanie overíme automaticky. Ak niektorý register práve neodpovedá, aplikácia pripraví presný odkaz, poverený zamestnanec výsledok označí a skóre sa prepočíta."],
   ["Údaje a bezpečnosť", "Pracujeme s údajmi o právnických osobách a podnikateľoch z verejných registrov. Osobné údaje spracúvame len v rozsahu prihlásenia zamestnancov a kontaktov, ktoré si k partnerovi sami zapíšete. Dáta sú uložené v EÚ."],
 ];
 
