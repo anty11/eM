@@ -83,7 +83,7 @@ export function PriceCards({ cta = false, highlight = "partner" }: { cta?: boole
           <span className="n">{p.key === "partner" ? "Preverenie partnera" : p.name}{p.key === highlight && p.key === "partner" ? " · najčastejšie" : ""}</span>
           <span className="p">{eur(p.price)}</span>
           <small>{SHORT[p.key].note}</small>
-          {cta && <a className={`n-btn sm${p.key === highlight ? " light" : ""}`} href={`/objednavka?plan=jednorazove&druh=${p.key}`}>{SHORT[p.key].cta}</a>}
+          {cta && <a className={`n-btn sm${p.key === highlight ? " light" : ""}`} href={`/objednat?plan=jednorazove&druh=${p.key}`}>{SHORT[p.key].cta}</a>}
         </div>
       ))}
     </div>

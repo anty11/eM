@@ -18,7 +18,7 @@ export default function FaqPage() {
       <SiteHeader />
       <main className="n-wrap n-faq-min">
         <h1>Časté otázky</h1>
-        <p className="lead">Nenašli ste odpoveď? Napíšte nám cez <a href="/objednavka#objednavka">formulár</a>.</p>
+        <p className="lead">Nenašli ste odpoveď? Napíšte nám cez <a href="/objednat">formulár</a>.</p>
         {FAQ_GROUPS.map((g) => (
           <section key={g.title}>
             <h2>{g.title}</h2>

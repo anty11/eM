@@ -24,7 +24,7 @@ export default function AmlPage() {
       <PageHero eyebrow="AML pre povinné osoby" title="Starostlivosť o klienta" accent="za pár minút."
         lead="Účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a ďalšie povinné osoby musia klienta identifikovať, zistiť konečného užívateľa výhod, preveriť sankcie a PEP a výsledok zaznamenať. Obozretne to urobí v jednom kroku a pripraví záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z.">
         <div className="n-actions" style={{ marginTop: 32 }}>
-          <a className="n-btn" href="/objednavka?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
+          <a className="n-btn" href="/objednat?plan=jednorazove&druh=aml">Overiť klienta · 9,90 €</a>
           <a className="n-btn ghost" href="/aml-baliky">AML balíky so smernicou a školeniami</a>
         </div>
         <p style={{ marginTop: 18 }}><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Neviete, či ste povinná osoba? Urobte si test za minútu →</a></p>

@@ -38,7 +38,7 @@ export const FIRMS = {
   },
 } as const;
 
-export type NavKey = "home" | "law" | "order" | "what" | "how" | "who" | "aml" | "faq";
+export type NavKey = "home" | "law" | "order" | "objednat" | "what" | "how" | "who" | "aml" | "faq";
 
 const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "what", href: "/co-overujeme", label: "Čo overujeme" },
@@ -47,6 +47,7 @@ const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "who", href: "/pre-koho", label: "Pre koho" },
   { key: "law", href: "/pravny-zaklad", label: "Právny základ" },
   { key: "order", href: "/objednavka", label: "Cenník" },
+  { key: "objednat", href: "/objednat", label: "Objednať" },
 ];
 
 /** Právne dokumenty v päte – obsah sa doplní; zatiaľ stránky s informáciou, že sa pripravujú. */

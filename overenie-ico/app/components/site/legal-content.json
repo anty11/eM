@@ -140,7 +140,29 @@
            "t": "Balík"
           },
           {
-           "t": " – opakované poskytovanie Služby na základe samostatnej zmluvy (Základný alebo Rozšírený balík)."
+           "t": " – opakované poskytovanie Služby na základe zmluvy: Štart, Pro, Premium, AML alebo balík na mieru; rozsah a ceny sú uvedené na webe alebo v zmluve."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "AML podklady"
+          },
+          {
+           "t": " – program vlastnej činnosti podľa šablóny Poskytovateľa vyplnený údajmi Objednávateľa."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
+           "t": "Školenie"
+          },
+          {
+           "t": " – výklad používania Služby alebo povinností podľa zákona č. 297/2008 Z. z. v rozsahu 60 alebo 90 minút, ktorý vedie osoba s právnickým vzdelaním."
           }
          ]
         },
@@ -209,7 +231,7 @@
      {
       "r": [
        {
-        "t": "AML preverenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza program vlastnej činnosti, hlásenie neobvyklej obchodnej operácie, školenie zamestnancov ani ďalšie povinnosti povinnej osoby. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
+        "t": "AML preverenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza hlásenie neobvyklej obchodnej operácie ani ďalšie povinnosti povinnej osoby. AML podklady sú vzor vyplnený podľa údajov Objednávateľa; ich súlad so skutočnou činnosťou posúdi Objednávateľ, prípadne advokát na základe samostatnej dohody. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
        }
       ]
      },
@@ -247,22 +269,21 @@
      {
       "r": [
        {
-        "b": true,
-        "t": "Jednorazové overenie"
-       },
-       {
-        "t": " si Objednávateľ objednáva cez objednávkový formulár na webe, po spustení platby kartou aj priamo v aplikácii. Zmluva vzniká potvrdením objednávky Poskytovateľom, pri platbe kartou úspešným zaplatením."
+        "t": "Jednorazové overenie si Objednávateľ objednáva cez objednávkový formulár na webe, po spustení okamžitej platby aj priamo na webe. Zmluva vzniká potvrdením objednávky Poskytovateľom, pri okamžitej platbe úspešným zaplatením."
        }
       ]
      },
      {
       "r": [
        {
-        "b": true,
-        "t": "Balík"
-       },
+        "t": "Balík si Objednávateľ objednáva nezáväznou objednávkou. Cena, počet Preverení a Používateľov sú podľa cenníka na webe, pri balíku na mieru podľa dohody. Zmluva o Balíku vzniká podpisom zmluvy alebo písomným (aj e-mailovým) potvrdením ponuky Objednávateľom. Prístup sa aktivuje do jedného pracovného dňa od uzavretia zmluvy."
+       }
+      ]
+     },
+     {
+      "r": [
        {
-        "t": " (Základný alebo Rozšírený) si Objednávateľ objednáva nezáväznou objednávkou. Rozsah, cena a počet Používateľov sa dohodnú individuálne. Zmluva o Balíku vzniká podpisom zmluvy alebo písomným (aj e-mailovým) potvrdením ponuky Objednávateľom."
+        "t": "Školenie a AML podklady si Objednávateľ objednáva formulárom na webe. Termín a miesto školenia dohodnú zmluvné strany; školenie sa fakturuje po jeho uskutočnení, AML podklady po ich sprístupnení v aplikácii."
        }
       ]
      },
@@ -296,7 +317,7 @@
      {
       "r": [
        {
-        "t": "Ceny Jednorazových overení sú uvedené na webe. Ceny Balíkov sa dohodnú v zmluve."
+        "t": "Ceny Jednorazových overení, Balíkov, AML podkladov a školení sú uvedené na webe. Cena balíka na mieru sa dohodne v zmluve."
        }
       ]
      },
@@ -310,28 +331,35 @@
      {
       "r": [
        {
-        "t": "Jednorazové overenie sa platí vopred kartou alebo na základe faktúry so splatnosťou 14 dní. Balík sa fakturuje mesačne vopred, ak sa zmluvné strany nedohodnú inak."
+        "t": "Jednorazové overenie sa platí vopred okamžitou platbou alebo na základe faktúry so splatnosťou 14 dní. Balík sa fakturuje vopred za fakturačné obdobie, ktoré začína dňom aktivácie Balíka a potom vždy v ten istý deň mesiaca; pri ročnej platbe vopred sa neúčtujú dva mesiace. Preverenia nad limit Balíka sa doúčtujú v nasledujúcej faktúre, nevyčerpané Preverenia sa neprenášajú. Splatnosť faktúr je 14 dní, ak zmluva neurčuje inak."
        }
       ]
      },
      {
       "r": [
        {
-        "t": "Pri omeškaní s úhradou môže Poskytovateľ pozastaviť prístup do aplikácie až do zaplatenia a uplatniť úrok z omeškania podľa Obchodného zákonníka."
+        "t": "Pri omeškaní s úhradou dlhšom ako 21 dní môže Poskytovateľ po predchádzajúcom upozornení pozastaviť prístup do aplikácie až do zaplatenia a uplatniť úrok z omeškania podľa Obchodného zákonníka. Údaje Objednávateľa počas pozastavenia ostávajú uložené."
        }
       ]
      },
      {
       "r": [
        {
-        "t": "Komunikácia s advokátom v rámci Rozšíreného balíka "
-       },
+        "t": "Komunikácia s advokátom (najmä prednostný kontakt v Balíku Premium alebo právne prispôsobenie AML podkladov) nie je súčasťou ceny Balíka. Advokát ju poskytuje priamo Objednávateľovi na základe samostatnej dohody podľa svojej hodinovej sadzby a fakturuje ju sám."
+       }
+      ]
+     },
+     {
+      "r": [
        {
-        "b": true,
-        "t": "nie je súčasťou ceny Balíka"
-       },
+        "t": "Ak Objednávateľ do 30 dní od Jednorazového overenia uzavrie zmluvu o Balíku, cena Jednorazového overenia sa odpočíta z prvej faktúry za Balík. Rovnako sa odpočíta rozdiel ceny školenia bez Balíka a s Balíkom, ak Objednávateľ uzavrie zmluvu o Balíku do 30 dní od školenia."
+       }
+      ]
+     },
+     {
+      "r": [
        {
-        "t": ". Advokát ju poskytuje priamo Objednávateľovi na základe samostatnej dohody podľa svojej hodinovej sadzby."
+        "t": "Neobmedzený počet Preverení v Balíku Premium znamená primerané používanie pre vlastnú potrebu Objednávateľa. Pri zjavne neprimeranom používaní (najmä automatizovanom alebo pre tretie osoby) môže Poskytovateľ po upozornení počet Preverení obmedziť."
        }
       ]
      },
@@ -775,7 +803,7 @@
      {
       "r": [
        {
-        "t": "Zmluvné strany zachovávajú mlčanlivosť o dôverných informáciách druhej strany, najmä o tom, ktoré subjekty Objednávateľ preveruje, o obsahu Záznamov AML a o cenách Balíka. Povinnosť trvá aj po skončení zmluvy vrátane zmluvy o Jednorazovom overení."
+        "t": "Zmluvné strany zachovávajú mlčanlivosť o dôverných informáciách druhej strany, najmä o tom, ktoré subjekty Objednávateľ preveruje, o obsahu Záznamov AML a o individuálne dohodnutých cenách. Povinnosť trvá aj po skončení zmluvy vrátane zmluvy o Jednorazovom overení."
        }
       ]
      },
@@ -836,7 +864,14 @@
      {
       "r": [
        {
-        "t": "Zmluva o Balíku sa uzaviera na dobu neurčitú, ak nie je dohodnuté inak. Každá strana ju môže vypovedať aj bez udania dôvodu s výpovednou lehotou jeden mesiac, ktorá začína prvým dňom mesiaca nasledujúceho po doručení výpovede."
+        "t": "Zmluva o Balíku sa uzaviera na dobu neurčitú, ak nie je dohodnuté inak. Každá strana ju môže vypovedať aj bez udania dôvodu s výpovednou lehotou jeden mesiac, ktorá skončí posledným dňom fakturačného obdobia. Pri ročnej platbe zmluva skončí najskôr koncom zaplateného roka."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Balík Premium sa uzaviera s viazanosťou 6 mesiacov. Ak ho Objednávateľ vypovie tak, že skončí skôr, doplatí cenu školenia čerpaného v cene Balíka podľa cien školení pre Balík Pro."
        }
       ]
      },
@@ -1228,7 +1263,7 @@
       "EÚ / USA"
      ],
      [
-      "Stripe Payments Europe, Ltd. (po spustení platby kartou)",
+      "[platobná brána – doplní sa po výbere] (po spustení okamžitej platby)",
       "platby",
       "EÚ / USA"
      ],

@@ -27,28 +27,7 @@ export const REGISTERS: { name: string; src: string }[] = [
 /** Počet zdrojov pri jednom preverení – rovnaký ako počítadlo „x / 21 zdrojov“ v aplikácii. */
 export const SOURCE_COUNT = REGISTERS.length;
 
-export interface Feature {
-  name: string;
-  note?: string;
-  ext: boolean;
-  std: boolean;
-  /** Zobraziť aj v skrátenej tabuľke na úvodnej strane */
-  key?: boolean;
-}
 
-export const FEATURES: Feature[] = [
-  { name: "Všetkých 21 registrov a zdrojov", note: "obchodný register, Finančná správa (dlžníci, DPH, index spoľahlivosti, daň z príjmov), Sociálna a zdravotné poisťovne, závierky, konkurzy, Obchodný vestník, exekúcie, súdne konania, diskvalifikácie, RPVS, sankcie, PEP, médiá", ext: true, std: true, key: true },
-  { name: "Výsledok, skóre a 9 kľúčových otázok k partnerovi", note: "vrátane chýbajúcich závierok za 2+ období ako dôvodu na zrušenie súdom", ext: true, std: true },
-  { name: "Indikátory rizika", note: "podľa Bulletinu SKDP 03/2024: predmet obchodu vs. predmet podnikania, overenie IBAN v zozname účtov Finančnej správy, posúdenie indikátorov povereným zamestnancom", ext: true, std: true, key: true },
-  { name: "Dvojstranový PDF protokol s pečaťou", note: "čas preverenia, meno povereného zamestnanca, odtlačok SHA-256 a verejná overovacia stránka s kódom z protokolu", ext: true, std: true, key: true },
-  { name: "Databáza preverených spoločností s pripomienkou po 180 dňoch", note: "zdieľaná v rámci firmy, opakované preverenie jedným klikom", ext: true, std: true, key: true },
-  { name: "Karta kontaktu", note: "s kým u partnera komunikujete, kto od vás, overenie oprávnenia konať", ext: true, std: true },
-  { name: "Neobmedzený počet preverení", ext: true, std: true },
-  { name: "Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie a verejné obstarávanie v skóre", note: "overené automaticky spolu s ostatnými registrami; keď register neodpovedá, aplikácia ponúkne manuálne overenie s odkazom", ext: true, std: true },
-  { name: "Spätné preverenie existujúcej spolupráce k rozhodnému dátumu", note: "čo bolo z registrov zistiteľné pri začiatku spolupráce; protokol je vždy vyhotovený k dnešku", ext: true, std: false, key: true },
-  { name: "Úvodné školenie poverených zamestnancov", ext: true, std: false },
-  { name: "Komunikácia s advokátom obratom pri rizikovom náleze", note: "prednostný kontakt na advokátske kancelárie poskytujúce odbornú záštitu; právne služby nie sú v cene a účtujú sa osobitne", ext: true, std: false, key: true },
-];
 
 export const CASES: { title: string; text: string }[] = [
   { title: "Kittel a Recolta Recycling (C‑439/04, C‑440/04)", text: "Odpočet DPH možno odoprieť, ak platiteľ vedel alebo mal vedieť, že sa plnením zúčastňuje na podvode; kto prijme opatrenia, ktoré od neho možno rozumne požadovať, je chránený." },
@@ -79,44 +58,3 @@ export const AUDIENCES: { title: string; text: string; more: string }[] = [
   { title: "Daňová kontrola", text: "Predložíte protokoly s časom preverenia, menom zamestnanca a pečaťou, ktorú si kontrolór overí na verejnej stránke.", more: "Každý protokol má odtlačok a overovaciu stránku, kde si správca dane sám overí, kedy preverenie prebehlo a že obsah nebol zmenený. Pri partneroch, s ktorými spolupracujete dlhšie, než máte aplikáciu, vyhotovíte spätné preverenie k dátumu začiatku spolupráce – protokol pritom vždy uvádza skutočný dátum vyhotovenia." },
 ];
 
-/** Porovnávacia tabuľka verzií; `compact` zobrazí len kľúčové riadky. */
-export function CompareTable({ compact = false, moreHref }: { compact?: boolean; moreHref?: string }) {
-  const rows = compact ? FEATURES.filter((f) => f.key) : FEATURES;
-  return (
-    <>
-      <div className={`s-compare-wrap${compact ? " compact" : ""}`}>
-        <table className="s-compare">
-          <thead>
-            <tr>
-              <th className="feat"><span>Čo je súčasťou</span></th>
-              <th className="plan hi">
-                <span className="pn">Rozšírené</span>
-                <span className="pd">pre väčšie obchody a regulované odvetvia</span>
-                <a className="s-btn gold" href="/objednavka?plan=rozsirene">{compact ? "Objednať" : "Objednať Rozšírené"}</a>
-              </th>
-              <th className="plan">
-                <span className="pn">Štandard</span>
-                <span className="pd">pre bežný obchodný styk</span>
-                <a className="s-btn ghost" href="/objednavka?plan=standard">{compact ? "Objednať" : "Objednať Štandard"}</a>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((f) => (
-              <tr key={f.name}>
-                <td className="feat">{f.name}{!compact && f.note && <small>{f.note}</small>}</td>
-                <td className="plan hi">{f.ext ? <span className="yes">✓</span> : <span className="no">–</span>}</td>
-                <td className="plan">{f.std ? <span className="yes">✓</span> : <span className="no">–</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {compact && moreHref && (
-        <p className="s-compare-more" style={{ marginTop: 14, fontSize: 15 }}>
-          <a href={moreHref}>Úplné porovnanie verzií ({FEATURES.length} položiek) →</a>
-        </p>
-      )}
-    </>
-  );
-}

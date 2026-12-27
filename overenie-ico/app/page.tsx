@@ -30,7 +30,7 @@ export default function Home() {
                 </span>
               </h1>
               <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, PEP a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
-              <form className="n-search" action="/objednavka" method="get">
+              <form className="n-search" action="/objednat" method="get">
                 <input type="hidden" name="plan" value="jednorazove" />
                 <label className="n-sr" htmlFor="home-q">IČO alebo názov firmy</label>
                 <input id="home-q" name="ciel" placeholder="IČO alebo názov firmy" autoComplete="off" />
@@ -65,7 +65,7 @@ export default function Home() {
 
       <section className="n-sec">
         <div className="n-wrap">
-          <SecHead title="Ako to" accent="funguje." side="Bez inštalácie a bez školenia. Prvé preverenie zvládnete skôr, ako dočítate túto stránku." />
+          <SecHead title="Ako to" accent="funguje." side="Bez inštalácie. Prvé preverenie zvládnete skôr, ako dočítate túto stránku – a ak chcete, všetko vám ukážeme na školení." />
           <div className="n-ruled">
             <div><span className="num">1</span><h3>Zadáte IČO alebo meno</h3><p>Firmu nájdete už pri písaní názvu. Pri AML preverení zadáte aj fyzickú osobu s dátumom narodenia.</p></div>
             <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, PEP a médiá – súbežne, za pár sekúnd.</p></div>

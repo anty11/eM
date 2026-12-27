@@ -66,7 +66,7 @@ export default function AmlProgramPage() {
             <h3>Doplnok za poplatok</h3>
             <p>
               Program vlastnej činnosti podľa šablóny, určená osoba, evidencia školení a interné hlásenia neobvyklých operácií sú doplnok k balíku.
-              Aktivujeme ho po dohode – <a href="/objednavka?balik=aml#objednavka">napíšte nám</a>.
+              Aktivujeme ho po dohode – <a href="/objednat?balik=aml">napíšte nám</a>.
             </p>
           </div>
         ) : err && <div className="err">{err}</div>}

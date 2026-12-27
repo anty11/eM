@@ -13,7 +13,7 @@ export default function LawPage() {
   return (
     <div className="n-site">
       <SiteHeader active="law" />
-      <PageHero eyebrow="Právny základ" title="Prečo si partnera" accent="overiť pred obchodom."
+      <PageHero eyebrow="Právny základ" title="Prečo si overiť partnera" accent="pred obchodom."
         lead="Zhrnutie pre podnikateľov, nie právne stanovisko. Konkrétny obchodný prípad vždy posúdi advokát alebo daňový poradca." />
       <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap n-article-wrap">

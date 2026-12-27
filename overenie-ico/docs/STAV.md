@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.33.1** – Objednávka na samostatnej stránke `/objednat` (formulár `site/OrderForm.tsx`, v menu „Objednať“); cenník `/objednavka`
+  končí výzvou „Pripravení objednať?“, tlačidlá balíkov/AML/školení vedú na `/objednat?plan=…`; staré odkazy `/objednavka?plan=…` presmeruje.
+  VOP upravené na nové balíky (Štart/Pro/Premium/AML, AML podklady, školenia, fakturačné obdobie od aktivácie, 2 mesiace zadarmo pri ročnej
+  platbe, odpočet jednorazového overenia, pozastavenie po 21 dňoch, Premium viazanosť 6 mesiacov, primerané používanie) – na posúdenie
+  advokátom; v zásadách ochrany údajov platobná brána ako „doplní sa po výbere“. Opravy: „Preveriť partnera – 14,90 €“ v teste povinnej
+  osoby, úvod „bez školenia“, nadpis Právny základ; odstránená nepoužívaná porovnávacia tabuľka so starými balíkmi.
 - **v2.33.0** – **Nové balíky a ceny na webe** (schválené 27. 12. 2026, dokument „Obozretne – balíky, ceny a úhrady“): Štart 10/25/50 za
   39/79/129 €, Pro 249 €, Premium od 449 € (viazanosť 6 mesiacov), AML 5 za 29 €, AML 20 za 49 €, AML k balíku +39 €, AML podklady 199 €
   jednorazovo, školenia Obozretne / AML / oboje (399/299/199 €, oboje 599/449/299 €), balík na mieru, ročne 2 mesiace zadarmo. Údaje

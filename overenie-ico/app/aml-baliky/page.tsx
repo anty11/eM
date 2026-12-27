@@ -16,7 +16,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     price: "29 € mesačne",
     lead: "Pre menšie kancelárie, ktoré prijímajú pár klientov mesačne.",
     items: ["5 AML overení mesačne, 2 používatelia", "Dotazník klienta vopred, sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
-    href: "/objednavka?plan=aml&variant=aml-5#objednavka",
+    href: "/objednat?plan=aml&variant=aml-5",
   },
   {
     key: "aml-20",
@@ -24,7 +24,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     price: "49 € mesačne",
     lead: "Pre kancelárie s pravidelným prílevom klientov.",
     items: ["20 AML overení mesačne, 2 používatelia", "Všetko z AML 5", "AML overenie nad limit 1,90 €"],
-    href: "/objednavka?plan=aml&variant=aml-20#objednavka",
+    href: "/objednat?plan=aml&variant=aml-20",
     dark: true,
   },
   {
@@ -33,7 +33,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     price: "199 € jednorazovo",
     lead: "Keď ešte nemáte program vlastnej činnosti.",
     items: ["Program vlastnej činnosti podľa šablóny vyplnený údajmi vašej firmy", "Hodnotenie rizík, určená osoba, schválenie a verzie v aplikácii", "Aktualizácia pri zmene zákona v rámci AML predplatného"],
-    href: "/objednavka?plan=aml&variant=aml-docs#objednavka",
+    href: "/objednat?plan=aml&variant=aml-docs",
   },
 ];
 
@@ -44,7 +44,7 @@ export default function AmlPackagesPage() {
       <PageHero eyebrow="AML balíky pre povinné osoby" title="Nielen overenie –" accent="celé AML v poriadku."
         lead="Program vlastnej činnosti, školenia, dotazník klienta, preverenie klientov, interné hlásenia a záznamy na 5 rokov. Pre účtovníkov, daňových poradcov, realitné kancelárie, audítorov a ďalšie povinné osoby podľa zákona č. 297/2008 Z. z.">
         <div className="n-actions" style={{ marginTop: 24 }}>
-          <a className="n-btn" href="/objednavka?plan=aml#objednavka">Objednať AML</a>
+          <a className="n-btn" href="/objednat?plan=aml">Objednať AML</a>
           <a className="n-btn ghost" href="/som-povinna-osoba">Som povinná osoba?</a>
         </div>
       </PageHero>

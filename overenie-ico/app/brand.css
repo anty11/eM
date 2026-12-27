@@ -471,3 +471,4 @@
 .n-table th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--b-muted); padding: 12px 14px; border-bottom: 1px solid var(--b-line); }
 .n-table td { padding: 14px; border-bottom: 1px solid var(--b-line); vertical-align: middle; }
 .n-table td small { display: block; font-size: 13px; color: var(--b-muted); }
+.n-strip-cta { margin-top: 0; border-width: 2px; }

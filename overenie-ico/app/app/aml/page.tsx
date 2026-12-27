@@ -480,7 +480,7 @@ export default function AmlPage() {
             ) : (
               <span className="addon-lock">
                 Program vlastnej činnosti, školenia a interné hlásenia – <b>doplnok za poplatok</b>.{" "}
-                <a href="/objednavka?balik=aml#objednavka">Mám záujem →</a>
+                <a href="/objednat?balik=aml">Mám záujem →</a>
               </span>
             )}
           </p>
