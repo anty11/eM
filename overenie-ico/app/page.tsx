@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
-import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead, WhyBuy } from "./components/site/ui";
+import { Acc, Kicker, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
 
@@ -60,13 +60,6 @@ export default function Home() {
             <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti.</p></div>
             <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
           </div>
-        </div>
-      </section>
-
-      <section className="n-sec">
-        <div className="n-wrap">
-          <SecHead title="Prečo si" accent="preveriť partnera." side="Jedno zlé rozhodnutie o partnerovi stojí viac než roky preverovania. Čo získate:" />
-          <WhyBuy />
         </div>
       </section>
 
