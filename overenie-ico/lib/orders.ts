@@ -1,4 +1,5 @@
 import { audit } from "./audit";
+import { foPurpose, foPurposeLabel } from "./aml/purpose";
 import { mailEnabled, sendMail } from "./mail";
 import { kv } from "./auth/kv";
 import { normalizeIco } from "./ico";
@@ -29,6 +30,8 @@ export interface Order {
   /** pri jednorazovom overení: druh (aml / partner / complete) a koho preveriť */
   oneOff?: string;
   target?: string;
+  /** jednorazové AML overenie fyzickej osoby: dôvod (`lib/aml/purpose.ts`) – len pre podnikateľov s IČO */
+  purpose?: string;
   /** odhad počtu overení mesačne (balíky) */
   volume?: string;
   /** záujem o Strážcu (opakovaná kontrola partnerov) */
@@ -63,6 +66,11 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
   const plan: Order["plan"] = (["start", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
+  // jednorazové overenie fyzickej osoby: len podnikateľ (IČO), s dôvodom a potvrdením – ochrana pred lustráciou súkromných osôb
+  const foOrder = plan === "jednorazove" && input.subject === "osoba";
+  const purpose = foOrder ? foPurpose(input.purpose) : undefined;
+  if (foOrder && !ico) throw new OrderError("Overenie fyzickej osoby objednáva len podnikateľ – zadajte IČO objednávateľa.");
+  if (foOrder && (!purpose || (input.confirmFo !== true && input.confirmFo !== "on"))) throw new OrderError("Pri fyzickej osobe vyberte dôvod overenia a potvrďte, že ide o obchodný vzťah.");
 
   const o: Order = {
     id: `OBJ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
@@ -75,6 +83,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     users,
     plan,
     ...(plan === "jednorazove" ? { oneOff: (["aml", "partner", "complete"] as const).find((k) => k === input.oneOff) || "partner", target: str(input.target, 200) } : {}),
+    ...(purpose ? { purpose } : {}),
     ...(str(input.volume, 40) ? { volume: str(input.volume, 40) } : {}),
     ...(str(input.option, 40) ? { option: str(input.option, 40) } : {}),
     ...((input.amlAddon === true || input.amlAddon === "on") && (plan === "start" || plan === "pro") ? { amlAddon: true } : {}),
@@ -108,7 +117,7 @@ async function mailOrder(o: Order, text: string) {
 
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await mailOrder(o, text);
   if (!url) return;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });

@@ -67,11 +67,11 @@ export default function AboutPage() {
           <SecHead title="Kontakt a" accent="prevádzkovateľ." />
           <div className="n-about-contact">
             <div><span className="n-eyebrow">E-mail</span><a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a></div>
-            <div><span className="n-eyebrow">Telefón</span><span>{OPERATOR.phone || "[doplní sa]"}</span></div>
+            <div><span className="n-eyebrow">Podpora</span><span>e-mailom, pracovné dni 8:00–17:00</span><small><a href="/podpora">Ako nás kontaktovať</a></small></div>
             <div><span className="n-eyebrow">Prevádzkovateľ</span><span>{OPERATOR.name}</span><small>{OPERATOR.nameNote}</small></div>
             <div><span className="n-eyebrow">Sídlo a IČO</span><span>{OPERATOR.address || "[sídlo]"} · IČO [doplní sa]</span></div>
           </div>
-          <p className="n-note">Odpovedáme v pracovné dni, najneskôr nasledujúci pracovný deň. Ak ste klient a register v aplikácii neodpovedá, napíšte nám a overenie dokončíme ručne.</p>
+          <p className="n-note">Odpovedáme v pracovné dni, najneskôr nasledujúci pracovný deň. Ak ste klient a register v aplikácii neodpovedá, napíšte nám s predmetom „Výpadok registra“ a overenie dokončíme. Ak sa vás týka výstup aplikácie, postup je na stránke <a href="/oprava-udajov">Oprava údajov</a>.</p>
         </div>
       </section>
 

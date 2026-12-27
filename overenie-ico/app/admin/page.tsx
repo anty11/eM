@@ -7,6 +7,7 @@ import AiLogPanel from "../components/AiLogPanel";
 import ErrorLogPanel from "../components/ErrorLogPanel";
 import AiSettings from "../components/AiSettings";
 import DiagPanel from "../components/DiagPanel";
+import HealthPanel from "../components/HealthPanel";
 import LoadTestPanel from "../components/LoadTestPanel";
 import OrdersPanel from "../components/OrdersPanel";
 import OrgsPanel, { type OrgPrefill, type OrgRow } from "../components/OrgsPanel";
@@ -324,6 +325,7 @@ export default function AdminPage() {
         <AiSettings />
         <AccessPanel />
 
+        <HealthPanel />
         <DiagPanel />
         <LoadTestPanel />
         <AiLogPanel />

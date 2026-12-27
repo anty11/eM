@@ -28,6 +28,8 @@ export interface AmlClientInput {
   address?: string;
   /** FO: druh a číslo dokladu totožnosti (do záznamu) */
   idDocument?: string;
+  /** FO: dôvod overenia (vzťah ku klientovi, `lib/aml/purpose.ts`) – povinný, ochrana pred zneužitím na súkromné účely */
+  purpose?: string;
   /** PO: "CZ" = česká právnická osoba (obchodný register ČR cez ARES); inak sa hľadá v RPO SR a pri nenájdení v ARES */
   country?: "SK" | "CZ";
   /** osoba, ktorá za klienta koná (ak ju poznáme pred preverením) – preverí sa v sankciách a PEP spolu s ostatnými */

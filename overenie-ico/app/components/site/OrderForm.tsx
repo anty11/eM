@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@vercel/analytics";
+import { FO_CONFIRM, FO_PURPOSES } from "@/lib/aml/purpose";
 import { useEffect, useState } from "react";
 import { OPERATOR } from "./SiteShell";
 import { AML_PLANS, ONE_OFF_PRICES, TIERS, TRAININGS, eur } from "./pricing";
@@ -38,6 +39,8 @@ export default function OrderForm() {
   const [tIco, setTIco] = useState("");
   const [tName, setTName] = useState("");
   const [tDob, setTDob] = useState("");
+  const [tPurpose, setTPurpose] = useState("");
+  const [tConfirm, setTConfirm] = useState(false);
   const [preview, setPreview] = useState<Preview>(null);
   const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -97,9 +100,10 @@ export default function OrderForm() {
     e.preventDefault();
     setErr("");
     if (plan === "jednorazove" && !target.trim()) return setErr(subject === "firma" ? "Zadajte IČO firmy, ktorú chcete overiť." : "Zadajte meno a dátum narodenia osoby.");
+    if (plan === "jednorazove" && subject === "osoba" && !f.ico.replace(/\D/g, "")) return setErr("Overenie fyzickej osoby objednáva len podnikateľ – zadajte IČO objednávateľa.");
     setBusy(true);
     try {
-      const body = { ...f, plan, option, amlAddon, yearly, ...(plan === "jednorazove" ? { oneOff: subject === "osoba" ? "aml" : oneOff, target, users: "1" } : {}) };
+      const body = { ...f, plan, option, amlAddon, yearly, ...(plan === "jednorazove" ? { oneOff: subject === "osoba" ? "aml" : oneOff, target, users: "1", subject, ...(subject === "osoba" ? { purpose: tPurpose, confirmFo: tConfirm } : {}) } : {}) };
       const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
@@ -193,6 +197,14 @@ export default function OrderForm() {
                       <div className="n-field" style={{ flex: "0 1 200px", justifyContent: "flex-end" }}><span className="n-once-price">AML overenie · {eur(ONE_OFF_PRICES.find((p) => p.key === "aml")!.price)}</span></div>
                     </div>
                   )}
+                  {subject === "osoba" && (
+                    <>
+                      <div className="n-row">
+                        <div className="n-field"><label htmlFor="o-tpurpose">Vzťah osoby k vašej firme *</label><select id="o-tpurpose" required value={tPurpose} onChange={(e) => setTPurpose(e.target.value)}><option value="">Vyberte…</option>{FO_PURPOSES.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
+                      </div>
+                      <label className="n-cb" style={{ marginTop: 10 }}><input type="checkbox" required checked={tConfirm} onChange={(e) => setTConfirm(e.target.checked)} /><span>{FO_CONFIRM} Overenie fyzickej osoby je len pre podnikateľov – vyplňte IČO objednávateľa nižšie.</span></label>
+                    </>
+                  )}
                 </div>
               )}
 
@@ -251,7 +263,7 @@ export default function OrderForm() {
               <div className="n-step"><span>3</span>Kontakt a fakturácia</div>
               <div className="n-row">
                 <div className="n-field"><label htmlFor="o-company">Objednávateľ (firma) *</label><input id="o-company" required value={f.company} onChange={set("company")} placeholder="Názov podľa obchodného registra" /></div>
-                <div className="n-field" style={{ flex: "0 1 200px" }}><label htmlFor="o-ico">IČO objednávateľa</label><input id="o-ico" inputMode="numeric" value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></div>
+                <div className="n-field" style={{ flex: "0 1 200px" }}><label htmlFor="o-ico">IČO objednávateľa{plan === "jednorazove" && subject === "osoba" ? " *" : ""}</label><input id="o-ico" inputMode="numeric" required={plan === "jednorazove" && subject === "osoba"} value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></div>
               </div>
               <div className="n-row">
                 <div className="n-field"><label htmlFor="o-name">Kontaktná osoba *</label><input id="o-name" required value={f.contactName} onChange={set("contactName")} placeholder="Meno a priezvisko" /></div>

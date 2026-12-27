@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withOrg } from "../components/org";
 import Header, { useMe } from "../components/Header";
 import TeamPanel, { ROLE_LABEL } from "../components/TeamPanel";
 import TwoFactorCard from "../components/TwoFactorCard";
@@ -52,6 +53,18 @@ export default function AccountPage() {
         <CompanyList me={me} />
 
         <SealArchive />
+
+        {me && (me.role === "admin" || me.orgRole === "spravca") && (
+          <section className="card">
+            <h2>Export údajov</h2>
+            <p className="hint">
+              Všetky údaje firmy v jednom súbore ZIP: preverené firmy, zapečatené protokoly, záznamy AML, program vlastnej činnosti a školenia,
+              dotazníky klientov, Strážca a protokol činností. Hodí sa na vlastnú archiváciu, pre audítora alebo pri ukončení spolupráce.
+              Prílohy k záznamom AML stiahnete priamo zo záznamu.
+            </p>
+            <a className="btn" href={withOrg("/api/account/export")} download>Stiahnuť všetky údaje (ZIP)</a>
+          </section>
+        )}
 
         <div className="card" style={{ maxWidth: 480 }}>
           <h2>Zmena hesla</h2>

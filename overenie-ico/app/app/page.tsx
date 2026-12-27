@@ -1319,6 +1319,7 @@ export default function Page() {
               záväzné, nie je odporúčaním ani stanoviskom prevádzkovateľa a nenahrádza právne posúdenie – o obchodnom vzťahu rozhoduje
               výlučne používateľ bez ohľadu na výsledok. Údaje v registroch môžu byť oneskorené{lawyer ? "; kontroly označené ako manuálne je potrebné overiť priamo v zdroji" : ""}.
               Zdroje: RPO (ŠÚ SR), RÚZ (MF SR), OpenData Finančnej správy SR, Sociálna poisťovňa, REPLIK a RPVS (MS SR), Google News.
+              Námietky k údajom: obozretne.sk/oprava-udajov.
             </p>
             {lawyer && showManual && openManual > 0 && (
               <div className="modal-bg no-print" role="dialog" aria-modal="true" aria-labelledby="mtitle" onClick={(e) => e.target === e.currentTarget && setShowManual(false)}>

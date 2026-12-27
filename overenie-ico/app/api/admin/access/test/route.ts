@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getProxyConfig } from "@/lib/access";
+import { getProxyConfig, getSkProxyConfig } from "@/lib/access";
 import { handler, requireUser } from "@/lib/auth/guard";
 
 export const runtime = "nodejs";
@@ -10,10 +10,12 @@ export const maxDuration = 60;
  * Test proxy: výstupná IP adresa a krajina (ipinfo.io cez proxy) a dopyt do Registra diskvalifikácií cez proxy –
  * či justice.gov.sk odpovedá (200) namiesto 403.
  */
-export const POST = handler(async () => {
+export const POST = handler(async (req) => {
   await requireUser({ admin: true });
-  const px = await getProxyConfig();
-  if (!px) return NextResponse.json({ ok: false, error: "Proxy nie je nastavená alebo je vypnutá." }, { status: 409 });
+  // ?sk=1 → slovenská (rezidenčná) proxy a test na zozname dlžníkov VšZP
+  const sk = new URL(req.url).searchParams.get("sk") === "1";
+  const px = sk ? await getSkProxyConfig() : await getProxyConfig();
+  if (!px) return NextResponse.json({ ok: false, error: sk ? "Slovenská proxy nie je nastavená alebo je vypnutá." : "Proxy nie je nastavená alebo je vypnutá." }, { status: 409 });
   if (!/^https?:/.test(px.url)) return NextResponse.json({ ok: false, error: "Test servera podporuje len http/https proxy (socks5 použije len prehliadač)." }, { status: 400 });
   const { fetch: uf, ProxyAgent } = await import("undici");
   const dispatcher = new ProxyAgent(px.url);
@@ -61,7 +63,7 @@ export const POST = handler(async () => {
   } catch {
     /* nie JSON */
   }
-  const diskv = await timed("https://www.justice.gov.sk/registre/registerDiskvalifikacii/?pageNum=1&size=10");
+  const diskv = await timed(sk ? "https://www.vszp.sk/platitelia/platenie-poistneho/zoznam-dlznikov.html" : "https://www.justice.gov.sk/registre/registerDiskvalifikacii/?pageNum=1&size=10");
   const blocked = diskv.status === 403 || /403 Forbidden/i.test(diskv.body || "");
   return NextResponse.json({
     ok: diskv.status === 200 && !blocked,
@@ -72,6 +74,7 @@ export const POST = handler(async () => {
     exitOrg: exit.org,
     ipError: ip.error,
     tcp,
+    target: sk ? "VšZP – zoznam dlžníkov" : "Register diskvalifikácií",
     diskv: { status: diskv.status, ms: diskv.ms, blocked, error: diskv.error, title: (diskv.body || "").match(/<title>([^<]*)/i)?.[1]?.trim() },
   });
 });

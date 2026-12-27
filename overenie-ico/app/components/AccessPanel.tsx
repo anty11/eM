@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 interface Status {
   proxy: { active: boolean; origin: "env" | "admin" | null; server?: string; domains: string[]; enabled: boolean; envLocked: boolean };
+  proxySk?: { active: boolean; configured: boolean; server?: string; domains: string[]; enabled: boolean };
   ov: { configured: boolean; origin: "env" | "admin" | null; exportUrl: string; user: string; hasPassword: boolean; envLocked: boolean };
   firmapi?: { configured: boolean; origin: "env" | "admin" | null; hint: string; envLocked: boolean };
   updatedAt?: string;
@@ -21,6 +22,10 @@ export default function AccessPanel() {
   // výsledok testu proxy sa zobrazuje hneď pod tlačidlom (test trvá až 30 s)
   const [testing, setTesting] = useState(false);
   const [testMsg, setTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [testSk, setTestSk] = useState(false);
+  const [skUrl, setSkUrl] = useState("");
+  const [skDomains, setSkDomains] = useState("vszp.sk");
+  const [skEnabled, setSkEnabled] = useState(true);
   const [fa, setFa] = useState<{ usage?: { month: string; used: number; cap: number; enabled: boolean; calls?: number }; quota?: { ok: boolean; data?: unknown; error?: string } } | null>(null);
   const [domains, setDomains] = useState("");
   const [enabled, setEnabled] = useState(true);
@@ -33,6 +38,7 @@ export default function AccessPanel() {
   const apply = (s: Status) => {
     setSt(s);
     setDomains(s.proxy.domains.join(", "));
+    if (s.proxySk) { setSkDomains(s.proxySk.domains.join(", ")); setSkEnabled(s.proxySk.enabled); }
     setEnabled(s.proxy.enabled);
     setOvUrl(s.ov.exportUrl);
     setOvUser(s.ov.user);
@@ -51,6 +57,7 @@ export default function AccessPanel() {
       if (!r.ok) throw new Error(j.error);
       apply(j);
       setProxyUrl("");
+      setSkUrl("");
       setOvPass("");
       setMsg({ ok: true, text: okText });
     } catch (e) {
@@ -59,12 +66,13 @@ export default function AccessPanel() {
       setBusy(false);
     }
   }
-  async function test() {
+  async function test(sk = false) {
     setBusy(true);
     setTesting(true);
+    setTestSk(sk);
     setTestMsg(null);
     try {
-      const r = await fetch("/api/admin/access/test", { method: "POST" });
+      const r = await fetch(`/api/admin/access/test${sk ? "?sk=1" : ""}`, { method: "POST" });
       const j = await r.json().catch(() => ({ error: `server neodpovedal včas (HTTP ${r.status})` }));
       if (!j.diskv) throw new Error(j.error || `HTTP ${r.status}`);
       const exit = j.exitIp ? `výstupná IP ${j.exitIp}${j.exitCountry ? ` (${j.exitCountry}${j.exitOrg ? `, ${j.exitOrg}` : ""})` : ""}` : `výstupná IP neznáma${j.ipError ? ` – ${j.ipError}` : ""}`;
@@ -78,8 +86,8 @@ export default function AccessPanel() {
       setTestMsg({
         ok: j.ok,
         text: j.ok
-          ? `Proxy funguje – ${exit}; Register diskvalifikácií odpovedá: ${d}. Pri ďalšom preverení sa overí automaticky.`
-          : `Proxy ${j.proxy}: ${tcpTxt ? `${tcpTxt}; ` : ""}${exit}; Register diskvalifikácií: ${d}${j.diskv.blocked ? " – stále blokované, skúste proxy so slovenskou rezidenčnou IP adresou" : ""}.${hint}`,
+          ? `Proxy funguje – ${exit}; ${j.target || "Register diskvalifikácií"} odpovedá: ${d}. Pri ďalšom preverení sa overí automaticky.`
+          : `Proxy ${j.proxy}: ${tcpTxt ? `${tcpTxt}; ` : ""}${exit}; ${j.target || "Register diskvalifikácií"}: ${d}${j.diskv.blocked ? " – stále blokované, skúste proxy so slovenskou rezidenčnou IP adresou" : ""}.${hint}`,
       });
     } catch (e) {
       setTestMsg({ ok: false, text: `Test zlyhal: ${(e as Error).message}` });
@@ -138,11 +146,11 @@ export default function AccessPanel() {
           <label className="check-row"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /><span>Používať proxy</span></label>
           <div className="toolbar">
             <button className="btn" disabled={busy} onClick={() => save({ proxy: { url: proxyUrl, domains, enabled } }, "Proxy uložená.")}>Uložiť proxy</button>
-            <button className="btn ghost" disabled={busy || !st.proxy.active} onClick={test}>{testing ? "Testujem… (do 30 s)" : "Otestovať proxy"}</button>
+            <button className="btn ghost" disabled={busy || !st.proxy.active} onClick={() => test(false)}>{testing ? "Testujem… (do 30 s)" : "Otestovať proxy"}</button>
             {st.proxy.origin === "admin" && <button className="btn ghost" disabled={busy} onClick={() => confirm("Zmazať uloženú proxy?") && save({ proxy: { clear: true } }, "Proxy zmazaná.")}>Zmazať</button>}
           </div>
           {testing && <p className="hint">Overujem výstupnú IP adresu proxy a dopyt do Registra diskvalifikácií…</p>}
-          {testMsg && <div className={testMsg.ok ? "okmsg" : "err"} role="status">{testMsg.text}</div>}
+          {testMsg && !testSk && <div className={testMsg.ok ? "okmsg" : "err"} role="status">{testMsg.text}</div>}
         </>
       )}
       <p className="hint">
@@ -150,6 +158,34 @@ export default function AccessPanel() {
         alebo malý virtuálny server u slovenského hostingu so službou proxy. „Otestovať proxy“ ukáže výstupnú IP a krajinu a skúsi Register diskvalifikácií –
         ak vráti 403 aj cez proxy, register blokuje aj danú sieť a treba rezidenčnú IP.
       </p>
+
+      <h3 style={{ margin: "16px 0 4px" }}>Slovenská proxy – domáce adresy (VšZP)</h3>
+      <p>
+        Stav:{" "}
+        {st.proxySk?.active ? <span className="pill s-ok">Aktívna · {st.proxySk.server} · {st.proxySk.domains.join(", ")}</span> : st.proxySk?.configured ? <span className="pill s-manual">Vypnutá</span> : <span className="pill s-manual">Nenastavená</span>}
+      </p>
+      <p className="hint">
+        Pre registre, ktoré odmietajú aj bežné proxy z dátových centier (VšZP). Rezidenčná proxy so slovenskými adresami sa platí za prenesené dáta,
+        preto ide cez ňu len tento krátky zoznam domén a má prednosť pred hlavnou proxy. Nastavenie u poskytovateľa: krajina Slovensko, rotácia
+        „Custom TTL“ 10 minút, prihlásenie menom a heslom.
+      </p>
+      <div className="contact-grid">
+        <div className="field">
+          <label htmlFor="sk-url">Adresa proxy{st.proxySk?.configured ? ` (uložená ${st.proxySk.server} – vyplňte len pri zmene)` : ""}</label>
+          <input id="sk-url" type="password" autoComplete="off" value={skUrl} onChange={(e) => setSkUrl(e.target.value)} placeholder="http://meno:heslo@host:port" />
+        </div>
+        <div className="field">
+          <label htmlFor="sk-d">Domény cez slovenskú proxy</label>
+          <input id="sk-d" value={skDomains} onChange={(e) => setSkDomains(e.target.value)} placeholder="vszp.sk" />
+        </div>
+      </div>
+      <label className="check-row"><input type="checkbox" checked={skEnabled} onChange={(e) => setSkEnabled(e.target.checked)} /><span>Používať slovenskú proxy</span></label>
+      <div className="toolbar">
+        <button className="btn" disabled={busy} onClick={() => save({ proxySk: { url: skUrl, domains: skDomains, enabled: skEnabled } }, "Slovenská proxy uložená.")}>Uložiť slovenskú proxy</button>
+        <button className="btn ghost" disabled={busy || !st.proxySk?.active} onClick={() => test(true)}>{testing && testSk ? "Testujem… (do 30 s)" : "Otestovať (VšZP)"}</button>
+        {st.proxySk?.configured && <button className="btn ghost" disabled={busy} onClick={() => confirm("Zmazať slovenskú proxy?") && save({ proxySk: { clear: true } }, "Slovenská proxy zmazaná.")}>Zmazať</button>}
+      </div>
+      {testMsg && testSk && <div className={testMsg.ok ? "okmsg" : "err"} role="status">{testMsg.text}</div>}
 
       <h3 style={{ margin: "16px 0 4px" }}>Export Obchodného vestníka (MS SR)</h3>
       <p>

@@ -51,6 +51,13 @@ async function main() {
   assert.ok(await proxyFor("https://obcan.justice.sk/pilot/api/ress-isu-service/v1/diskvalifikacia"), "API registra diskvalifikácií cez proxy");
   assert.equal(await proxyFor("https://obchodnyvestnik.justice.gov.sk/x"), null, "Obchodný vestník funguje priamo – nie cez proxy");
   assert.equal(await proxyFor("https://replik.justice.sk/"), null, "REPLIK priamo");
+  // slovenská (rezidenčná) proxy: len svoje domény a má prednosť pred hlavnou
+  const stSk = await saveAccess({ proxySk: { url: "http://sk:heslo@10.9.8.7:8080", domains: "vszp.sk" } }, "admin@x.sk");
+  assert.equal(stSk.proxySk.active, true);
+  assert.equal((await proxyFor("https://www.vszp.sk/platitelia/x"))?.server, "http://10.9.8.7:8080", "VšZP cez slovenskú proxy");
+  assert.equal((await proxyFor("https://www.justice.gov.sk/registre/"))?.server, `http://127.0.0.1:${pPort}`, "justice ďalej cez hlavnú proxy");
+  await saveAccess({ proxySk: { enabled: false } }, "admin@x.sk");
+  assert.equal(await proxyFor("https://www.vszp.sk/x"), null, "vypnutá slovenská proxy → VšZP priamo");
   assert.equal(await proxyFor("https://www.uvo.gov.sk/"), null, "iné domény priamo");
 
   // dopyt servera na nastavenú doménu ide cez proxy (s prihlásením)

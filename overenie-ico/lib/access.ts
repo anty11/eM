@@ -12,6 +12,11 @@ import { kv } from "./auth/kv";
  */
 export interface AccessSettings {
   proxy?: { enc?: string; hint?: string; domains?: string[]; enabled?: boolean };
+  /**
+   * Druhá proxy so slovenskými domácimi (rezidenčnými) adresami – len pre registre, ktoré odmietajú aj bežné proxy dátových centier
+   * (VšZP). Platí sa za prenesené dáta, preto má vlastný krátky zoznam domén a má prednosť pred hlavnou proxy.
+   */
+  proxySk?: { enc?: string; hint?: string; domains?: string[]; enabled?: boolean };
   ov?: { exportUrl?: string; user?: string; passEnc?: string };
   /** FirmAPI.sk – licencovaný agregátor (dlžníci zdravotných poisťovní vrátane Dôvery, exekúcie…): kľúč API, šifrovaný */
   firmapi?: { keyEnc?: string; hint?: string };
@@ -29,6 +34,7 @@ export interface ProxyConfig {
 
 const KEY = "settings:access";
 export const DEFAULT_PROXY_DOMAINS = ["justice.gov.sk", "obcan.justice.sk"];
+export const DEFAULT_SK_PROXY_DOMAINS = ["vszp.sk"];
 /** Domény, ktoré idú cez proxy vždy (Register diskvalifikácií: stránka na justice.gov.sk, dáta z obcan.justice.sk). */
 const withDefaults = (d: string[]) => Array.from(new Set([...d, ...DEFAULT_PROXY_DOMAINS]));
 
@@ -127,6 +133,32 @@ export async function getProxyConfig(): Promise<ProxyConfig | null> {
   return value;
 }
 
+let cacheSk: { at: number; value: ProxyConfig | null } | null = null;
+/** Slovenská (rezidenčná) proxy z Administrácie, ak je zapnutá. */
+export async function getSkProxyConfig(): Promise<ProxyConfig | null> {
+  if (cacheSk && Date.now() - cacheSk.at < 30000) return cacheSk.value;
+  let value: ProxyConfig | null = null;
+  const s = await stored();
+  if (s.proxySk?.enc && s.proxySk.enabled !== false) {
+    try {
+      const p = parseProxy(decrypt(s.proxySk.enc));
+      if (p) value = { ...p, domains: s.proxySk.domains?.length ? s.proxySk.domains : DEFAULT_SK_PROXY_DOMAINS, origin: "admin" };
+    } catch {
+      value = null;
+    }
+  }
+  cacheSk = { at: Date.now(), value };
+  return value;
+}
+
+/** Proxy pre hostiteľa: najprv slovenská (jej domény), potom hlavná. */
+export async function proxyForHost(host: string): Promise<ProxyConfig | null> {
+  const sk = await getSkProxyConfig().catch(() => null);
+  if (sk && needsProxy(host, sk.domains)) return sk;
+  const p = await getProxyConfig().catch(() => null);
+  return p && needsProxy(host, p.domains) ? p : null;
+}
+
 export const hostMatches = (host: string, domains: string[]) => {
   const h = host.toLowerCase().replace(/^www\./, "");
   return domains.some((d) => h === d || h.endsWith(`.${d}`));
@@ -145,8 +177,7 @@ export async function proxyFor(url: string): Promise<ProxyConfig | null> {
   } catch {
     return null;
   }
-  const p = await getProxyConfig().catch(() => null);
-  return p && needsProxy(host, p.domains) ? p : null;
+  return proxyForHost(host);
 }
 
 /** Prístup k exportu Obchodného vestníka: prostredie → administrácia. */
@@ -188,6 +219,13 @@ export async function accessStatus() {
       enabled: s.proxy?.enabled !== false,
       envLocked: envProxy,
     },
+    proxySk: {
+      active: Boolean(await getSkProxyConfig().catch(() => null)),
+      configured: Boolean(s.proxySk?.enc),
+      server: s.proxySk?.hint,
+      domains: s.proxySk?.domains?.length ? s.proxySk.domains : DEFAULT_SK_PROXY_DOMAINS,
+      enabled: s.proxySk?.enabled !== false,
+    },
     ov: {
       configured: Boolean(process.env.OV_EXPORT_URL || s.ov?.exportUrl),
       origin: process.env.OV_EXPORT_URL ? "env" : s.ov?.exportUrl ? "admin" : null,
@@ -216,6 +254,7 @@ export class AccessError extends Error {
 export async function saveAccess(
   input: {
     proxy?: { url?: string; domains?: string[] | string; enabled?: boolean; clear?: boolean };
+    proxySk?: { url?: string; domains?: string[] | string; enabled?: boolean; clear?: boolean };
     ov?: { exportUrl?: string; user?: string; password?: string; clear?: boolean };
     firmapi?: { key?: string; clear?: boolean };
   },
@@ -247,6 +286,31 @@ export async function saveAccess(
     }
     if (input.proxy.enabled !== undefined) px.enabled = Boolean(input.proxy.enabled);
     next.proxy = px;
+  }
+  if (input.proxySk) {
+    const px = { ...(prev.proxySk || {}) };
+    if (input.proxySk.clear) {
+      delete px.enc;
+      delete px.hint;
+      notes.push("slovenská proxy zmazaná");
+    }
+    const url = (input.proxySk.url || "").trim();
+    if (url) {
+      const p = parseProxy(url);
+      if (!p) throw new AccessError("Adresa slovenskej proxy musí mať tvar http://meno:heslo@host:port.");
+      px.enc = encrypt(url);
+      px.hint = p.server;
+      notes.push(`slovenská proxy ${p.server}`);
+    }
+    if (input.proxySk.domains !== undefined) {
+      const d = normDomains(input.proxySk.domains);
+      px.domains = d.length ? d : DEFAULT_SK_PROXY_DOMAINS;
+      notes.push(`domény slovenskej proxy ${px.domains.join(", ")}`);
+    }
+    if (input.proxySk.enabled !== undefined) px.enabled = Boolean(input.proxySk.enabled);
+    next.proxySk = px;
+    // nová cesta k registru → zrušiť 6-hodinovú prestávku po výpadku VšZP (`lib/sources/public.ts`), aby sa hneď skúsil znova
+    await kv().del("cb:vszp").catch(() => undefined);
   }
   if (input.ov) {
     if (process.env.OV_EXPORT_URL && (input.ov.exportUrl || input.ov.password || input.ov.clear)) throw new AccessError("Prístup k Obchodnému vestníku je v premenných prostredia (OV_EXPORT_URL) – zmeny robte tam.", 409);
@@ -281,6 +345,7 @@ export async function saveAccess(
   }
   await kv().set(KEY, next);
   cache = null;
+  cacheSk = null;
   await audit({ type: "ai_settings", by, detail: `Prístupy k registrom: ${notes.join(" · ") || "uložené"}` });
   return accessStatus();
 }

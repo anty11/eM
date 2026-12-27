@@ -423,7 +423,7 @@
         {
          "r": [
           {
-           "t": "preverovať fyzické osoby bez právneho základu podľa GDPR alebo na účely, ktoré s obchodným vzťahom nesúvisia,"
+           "t": "preverovať fyzické osoby bez právneho základu podľa GDPR, na súkromné účely (napr. susedov, rodinných príslušníkov, bývalých partnerov) alebo na účely, ktoré s obchodným vzťahom nesúvisia,"
           }
          ]
         },
@@ -450,6 +450,20 @@
         }
        ]
       }
+     },
+     {
+      "r": [
+       {
+        "t": "Pri AML preverení fyzickej osoby Používateľ v aplikácii uvedie dôvod overenia (vzťah osoby k Objednávateľovi) a potvrdí, že overenie súvisí s obchodným vzťahom alebo obchodom. Dôvod sa zapíše do Záznamu AML a do protokolu činností. "
+       },
+       {
+        "b": true,
+        "t": "Jednorazové overenie fyzickej osoby môže objednať len podnikateľ alebo právnická osoba s IČO."
+       },
+       {
+        "t": " Poskytovateľ môže pri dôvodnom podozrení zo zneužitia vyžiadať vysvetlenie a prístup obmedziť podľa bodu 7."
+       }
+      ]
      },
      {
       "r": [
@@ -525,6 +539,13 @@
       "r": [
        {
         "t": "Protokol zodpovedá stavu Zdrojov v čase Preverenia uvedenom v Protokole. Poskytovateľ nemá povinnosť Objednávateľa informovať o neskorších zmenách, ak to výslovne nevyplýva zo zmluvy o Balíku (napr. služba Strážca)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Osoba, ktorej sa výstup týka (napr. preverená firma alebo menovec), môže Poskytovateľa požiadať o prešetrenie na e-maile info@obozretne.sk. Poskytovateľ do 30 dní overí záznam v Zdroji a odpovie. Ak chybu spôsobilo spracovanie v aplikácii, opraví ho; ak je chybný záznam v Zdroji, odkáže osobu na jeho správcu. Výstup Služby je súhrnom záznamov Zdrojov a nie je hodnotením ani názorom Poskytovateľa. Postup je na stránke obozretne.sk/oprava-udajov."
        }
       ]
      }
@@ -620,14 +641,35 @@
      {
       "r": [
        {
-        "t": "Poskytovateľ uchováva zapečatené Protokoly a Záznamy AML počas trvania zmluvy a najmenej 5 rokov od ich vyhotovenia, ak sa zmluvné strany nedohodnú inak. Povinnosť uchovávať doklady podľa § 19 zákona č. 297/2008 Z. z. má Objednávateľ. Poskytovateľ odporúča uchovávať si vlastné kópie Protokolov."
+        "t": "Poskytovateľ uchováva zapečatené Protokoly a Záznamy AML počas trvania zmluvy a "
+       },
+       {
+        "b": true,
+        "t": "5 rokov od skončenia obchodného vzťahu Objednávateľa s jeho klientom alebo od vykonania príležitostného obchodu"
+       },
+       {
+        "t": ", najmenej však 5 rokov od ich vyhotovenia, a to "
+       },
+       {
+        "b": true,
+        "t": "aj po skončení zmluvy medzi Objednávateľom a Poskytovateľom"
+       },
+       {
+        "t": ", ak sa zmluvné strany nedohodnú inak (napr. na odovzdaní exportu a výmaze). Povinnosť uchovávať doklady podľa § 19 zákona č. 297/2008 Z. z. má Objednávateľ; Poskytovateľ ju pri uchovávaní vykonáva ako sprostredkovateľ. Poskytovateľ odporúča uchovávať si vlastné kópie Protokolov."
        }
       ]
      },
      {
       "r": [
        {
-        "t": "Po skončení zmluvy Poskytovateľ na žiadosť Objednávateľa podanú do 60 dní sprístupní export jeho Protokolov a Záznamov AML. Potom ich spracúva len v rozsahu potrebnom na plnenie zákonných povinností a na ochranu právnych nárokov a následne ich vymaže."
+        "t": "Objednávateľ si môže kedykoľvek počas trvania zmluvy stiahnuť "
+       },
+       {
+        "b": true,
+        "t": "export všetkých svojich údajov"
+       },
+       {
+        "t": " (preverenia, Protokoly, Záznamy AML, odpovede klientov, prílohy, protokol činností) v aplikácii v časti Účet. Po skončení zmluvy Poskytovateľ na žiadosť podanú do 60 dní sprístupní export ešte raz. Po skončení zmluvy už do aplikácie nemožno vytvárať nové preverenia; uložené Záznamy AML Poskytovateľ uchováva podľa bodu 2 a po uplynutí lehoty ich vymaže. Ostatné údaje vymaže do 90 dní od skončenia zmluvy, ak ich nemusí uchovávať podľa zákona alebo na ochranu právnych nárokov."
        }
       ]
      }

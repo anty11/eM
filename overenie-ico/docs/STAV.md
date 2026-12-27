@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.38.0** – Ranná kontrola zdrojov o 6:00 (`lib/health.ts`, cron 05:00 UTC, panel v Administrácii, e-mail pri probléme).
+  AML fyzickej osoby: povinný dôvod a potvrdenie (aplikácia aj jednorazová objednávka, tá len s IČO objednávateľa), dôvod v zázname a audite.
+  Druhá „slovenská proxy“ (domáce adresy) s vlastnými doménami pre VšZP, s testom; hlavná proxy ostáva pre justice.
+  Export všetkých údajov firmy (ZIP) v Môj účet. Stránky Podpora a Oprava údajov, odkaz na námietky v protokole, nové časté otázky.
+  VOP: zákaz lustrácie súkromných osôb, dôvod pri FO, uchovanie AML záznamov 5 rokov aj po skončení zmluvy, export, námietky do 30 dní.
 - **v2.37.0** – Daňoví dlžníci a index spoľahlivosti: keď API OpenData FS spojenie zhodí (ECONNRESET aj priamo zo servera), použije sa
   nočná kópia exportu zoznamu (`fsx:debt`, `fsx:ids`), až potom záloha FirmAPI. Pri každej zálohe (FirmAPI aj vlastná) zhrnutie končí
   „Posledný záznam z …“ – bez ručného overenia. „Overiť v zdroji“ pri chybe/zálohe otvára konkrétny zoznam FS, nie úvodnú stránku OpenData.

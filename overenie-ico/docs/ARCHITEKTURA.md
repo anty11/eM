@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.37.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.38.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -442,6 +442,26 @@ ponechať s dôvodom (`org:{id}:retention:hold`). Prílohy sa mažú aj z Vercel
 partnerov za beh). Denne: `fs-debtors`, `socpoist`, `sanctions`; raz za 30 dní aj `rpo`, `fs-vat`, `insolvency` (cez `runOne`). Zmena
 oproti poslednej snímke = udalosť (`org:{id}:watch:events`) a záznam v audite; chyba zdroja sa ignoruje. E-mailové upozornenia zatiaľ nie.
 
+### Ranná kontrola zdrojov
+
+`lib/health.ts`, cron `/api/cron/health` 05:00 UTC (06:00 v zime v Bratislave), v Administrácii panel „Ranná kontrola zdrojov“
+(`/api/health`, GET posledný výsledok a história, POST spustiť hneď). Celé preverenie testovacieho IČO `HEALTH_ICO` (predvolene 35757442,
+`fresh`) – každý automatický zdroj dostane stav `ok`, `backup` (výsledok zo zálohy, `CheckResult.backup`), `manual` alebo `error`; k tomu vek
+denných kópií (sankcie ≤ 36 h, PEP ≤ 72 h, exporty FS – DPH, dôvody zrušenia, dlžníci, index – ≤ 36 h, Obchodný vestník ≤ 72 h). Výsledok v
+`health:last`, história 30 dní v `health:log`. Pri akomkoľvek probléme e-mail na `HEALTH_EMAIL` (inak `ADMIN_EMAILS`); `HEALTH_MAIL_ALWAYS=1`
+pošle e-mail aj keď je všetko v poriadku. Pri výpadku registra môže kontrola minúť 1 kredit FirmAPI (záloha).
+
+### Export údajov firmy a fyzické osoby v AML
+
+- **Export** (`lib/exportorg.ts`, `/api/account/export`, tlačidlo v Môj účet – správca firmy a správca platformy): ZIP s JSON – preverené
+  firmy, zapečatené protokoly s pečaťou (`getSealedDoc`), záznamy AML (`getRecord`), program a školenia, dotazníky, Strážca, protokol
+  činností, `CITAJ-MA.txt`. Prílohy (Blob) sa neprikladajú. Audit `export`. VOP čl. 7 bod 3.
+- **Fyzická osoba v AML** (`lib/aml/purpose.ts`): `/api/aml/screen` pri `type: "FO"` vyžaduje `purpose` (nový / existujúci klient,
+  príležitostný obchod, KUV alebo štatutár klienta, osoba konajúca za klienta) a `confirmFo: true`, inak 400; dôvod je v `input.purpose`
+  záznamu a v audite. Dotazník klienta → `new`, aktualizácia → pôvodný alebo `existing`. Jednorazová objednávka fyzickej osoby
+  (`subject: "osoba"`) vyžaduje IČO objednávateľa, dôvod a potvrdenie (`lib/orders.ts`). VOP čl. 5.
+- **Námietky preverených** – stránka `/oprava-udajov` (odpoveď do 30 dní, VOP čl. 6), podpora `/podpora` (e-mail, pracovné dni 8–17).
+
 ### Prihlásenie, roly a 2FA
 
 - **Účty** zakladá správca platformy (firma + prvý používateľ = *správca firmy*) a ďalej správca firmy v časti Môj účet → Tím (`/api/team`), vždy v rámci počtu miest balíka. Pozvánka = jednorazový kód (7 dní); s nastaveným e-mailom ho dostane používateľ e-mailom (`lib/auth/invites.ts`), inak ho správca odovzdá sám.
@@ -541,6 +561,9 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `FS_API_KEY` | Vercel | OpenData Finančnej správy |
 | `FIRMAPI_KEY`, `FIRMAPI_BASE_URL` | voliteľné | kľúč FirmAPI.sk (inak z Administrácie → Prístupy, šifrovaný v Redise) a iná adresa API (testy) |
 | `CRON_SECRET` | Vercel | ochrana cron úloh |
+| `HEALTH_ICO` | Vercel (voliteľné) | IČO testovacej firmy pre rannú kontrolu zdrojov (predvolene 35757442) |
+| `HEALTH_EMAIL` | Vercel (voliteľné) | kam poslať výsledok rannej kontroly pri probléme (čiarkou oddelené; predvolene `ADMIN_EMAILS`) |
+| `HEALTH_MAIL_ALWAYS` | Vercel (voliteľné) | `1` = e-mail z rannej kontroly každý deň, aj keď všetko funguje |
 | `ORDER_WEBHOOK_URL` | Vercel | upozornenie na objednávku |
 | `PDF_ORIGIN` | Vercel (voliteľné) | adresa, ktorú otvorí serverový prehliadač pri tvorbe PDF protokolu (`/api/protocol/pdf`); predvolene pôvod požiadavky |
 | `MAIL_REPLY_TO` | Vercel (voliteľné) | adresa pre odpovede na e-maily z aplikácie (napr. `podpora@obozretne.sk`), keď `MAIL_FROM` je noreply |
@@ -551,6 +574,9 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `TYPESAFE_API_KEY`, `TYPESAFE_MODEL`, `TYPESAFE_BASE_URL` | Vercel / Administrácia | Jev |
 | `BROWSER_DISABLED`, `BROWSER_WS_ENDPOINT`, `CHROMIUM_PATH`, `BROWSER_MAX_PER_INSTANCE` | Vercel / lokálne | prehliadač: vypnúť, vzdialený (CDP), lokálny; najviac N prehliadačov naraz v jednej inštancii (predvolene 4 – jedno preverenie má 3 behy: OV, Union, exekúcie; ďalšie čakajú) |
 | `REGISTRY_PROXY_URL`, `REGISTRY_PROXY_DOMAINS` | Vercel / Administrácia | proxy pre blokované registre |
+
+**Slovenská proxy (domáce adresy)** – len v Administrácii → Prístupy (`settings:access.proxySk`, šifrovane): druhá proxy s vlastnými doménami (predvolene `vszp.sk`), ktorá má prednosť pred hlavnou (`proxyForHost` v `lib/access.ts`, používa ju `fetchWithTimeout` aj prehliadač). Uloženie zruší prestávku VšZP `cb:vszp`. Test `/api/admin/access/test?sk=1` skúša zoznam dlžníkov VšZP.
+
 | `OV_EXPORT_URL`, `OV_USER`, `OV_PASSWORD` | Vercel / Administrácia | export Obchodného vestníka |
 | `AML_EU_BACKUP` | Vercel | `0` vypne zálohu za nedostupný zoznam EÚ cez dilisense (predvolene zapnutá, ak je `DILISENSE_API_KEY`) |
 | `AML_AUTO`, `AML_CACHE_HOURS`, `AML_MONTHLY_LIMIT` | Vercel | AML: `1` = v každom preverení (inak na požiadanie); pamäť výsledkov podľa mena v hodinách (predvolene 24); mesačný strop spoplatnených volaní (predvolene 90) |
@@ -571,7 +597,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `MANUAL_DEADLINE_MS` | testy | limit pre registre bez API (predvolene 55 000 ms) |
 | `SELF_ORIGIN`, `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL`, `VERCEL_REGION`, `AWS_LAMBDA_FUNCTION_NAME`, `NODE_ENV` | automaticky / lokálne | interné volania (/api/edgefetch, /api/browser/flow), detekcia prostredia, región v záťažovej skúške |
 
-Plánované úlohy (vercel.json → `schedules`, Vercel Schedules; predtým legacy `crons`, hlavička `Authorization: Bearer CRON_SECRET` rovnaká): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca) (UTC).
+Plánované úlohy (vercel.json → `schedules`, Vercel Schedules; predtým legacy `crons`, hlavička `Authorization: Bearer CRON_SECRET` rovnaká): `/api/cron/retention` 03:30 (mazanie po lehotách), `/api/cron/socpoist` 04:20, `/api/cron/ov` 04:40, `/api/cron/fs-exports` 05:10, `/api/cron/sanctions` 05:30, `/api/cron/pep` 05:50, 07:20 a 09:40, `/api/cron/watch` 06:20 (Strážca), `/api/cron/health` 05:00 (ranná kontrola zdrojov) (UTC).
 
 ### Externé služby (účty mimo kódu)
 

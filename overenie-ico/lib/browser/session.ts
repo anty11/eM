@@ -271,13 +271,15 @@ export class BrowserSession {
     const b = await launch();
     s.browser = b;
     // registre blokujúce dátové centrá → kontext prehliadača cez proxy (Administrácia → Prístupy k registrom)
-    const { getProxyConfig, needsProxy } = await import("../access");
-    const px = await getProxyConfig().catch(() => null);
+    const { proxyForHost } = await import("../access");
     let startHost = "";
     try {
       startHost = startUrl ? new URL(startUrl).hostname : "";
     } catch {}
-    const useProxy = px && (startHost ? needsProxy(startHost, px.domains) : allowedHosts.some((h) => needsProxy(h, px.domains)));
+    // slovenská proxy (VšZP) má prednosť pred hlavnou – `proxyForHost`
+    let px = startHost ? await proxyForHost(startHost).catch(() => null) : null;
+    if (!startHost) for (const h of allowedHosts) if (!px) px = await proxyForHost(h).catch(() => null);
+    const useProxy = Boolean(px);
     if (useProxy) s.proxied = px!.server;
     s.ctx = await b.newContext({
       ...(useProxy ? { proxy: { server: px!.server, username: px!.username, password: px!.password } } : {}),

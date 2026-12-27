@@ -629,3 +629,6 @@
 #objednavka.n-sec { padding-top: 24px; }
 .n-formbox > form, .n-formbox > .main { padding: 32px; gap: 18px; }
 .n-formbox > aside { padding: 32px; }
+
+/* päta: 5 stĺpcov vedľa seba na širokej obrazovke (Na stiahnutie) */
+@media (min-width: 1200px) { .n-foot .cols { grid-template-columns: 1.3fr 1fr 1.25fr 1fr 1fr; gap: 32px; } }

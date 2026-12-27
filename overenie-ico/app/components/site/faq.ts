@@ -76,6 +76,10 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         a: "Áno. Pošlete mu odkaz na dotazník – vyplní identifikáciu, konečných užívateľov výhod, pôvod prostriedkov a vyhlásenie o politickej exponovanosti. Vy potom preverenie len skontrolujete a dokončíte.",
       },
       {
+        q: "Môžem cez Obozretne overiť akúkoľvek fyzickú osobu?",
+        a: "Nie. Fyzickú osobu overíte len v súvislosti s obchodným vzťahom alebo obchodom – pri overení vyberiete dôvod (napríklad nový klient alebo konečný užívateľ výhod) a potvrdíte ho. Dôvod sa zapíše do záznamu a do protokolu činností. Jednorazové overenie fyzickej osoby môže objednať len podnikateľ s IČO.",
+      },
+      {
         q: "Kto a kam hlási neobvyklú obchodnú operáciu?",
         a: "Zamestnanec ju nahlási určenej osobe vo vašej firme, tá rozhodne a podá hlásenie Finančnej spravodajskej jednotke elektronicky cez systém goAML bez zbytočného odkladu. Klientovi sa o hlásení nesmie povedať. Evidencia interných hlásení a školení je súčasťou AML predplatného, program vlastnej činnosti pripravíme jednorazovo.",
       },
@@ -98,6 +102,14 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         a: "Nie. Pri rizikovom náleze vám v balíku Premium sprostredkujeme prednostný kontakt na advokátsku kanceláriu; komunikácia s advokátom sa účtuje osobitne podľa hodinovej sadzby dohodnutej v zmluve.",
       },
       {
+        q: "Ako funguje podpora a čo keď register neodpovedá?",
+        a: "Podporu poskytujeme e-mailom v pracovné dni od 8:00 do 17:00, odpovedáme najneskôr nasledujúci pracovný deň. Stav všetkých zdrojov kontrolujeme každé ráno o 6:00. Keď register neodpovedá, aplikácia použije zálohu a uvedie, z akého dňa je posledný záznam; ak vám to nestačí, napíšte nám a overenie dokončíme.",
+      },
+      {
+        q: "Čo s mojimi údajmi, keď skončím?",
+        a: "Správca firmy si môže kedykoľvek stiahnuť všetky údaje v jednom súbore ZIP (preverenia, protokoly, AML záznamy, program, školenia). Záznamy AML uchovávame aj po skončení zmluvy 5 rokov od skončenia vzťahu s vaším klientom, ako to vyžaduje zákon; ostatné údaje zmažeme do 90 dní.",
+      },
+      {
         q: "Môže s aplikáciou pracovať viac zamestnancov?",
         a: "Áno. Každý poverený zamestnanec má vlastné prihlásenie a rolu (správca, preverovateľ, len čítanie), voliteľne aj dvojstupňové overenie. Všetky preverenia a koncepty vidí celá firma.",
       },
@@ -113,6 +125,10 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       {
         q: "Odkiaľ beriete údaje?",
         a: "Z verejných registrov Slovenskej republiky (napríklad obchodný register, Finančná správa, Sociálna poisťovňa, Register účtovných závierok, Ministerstvo spravodlivosti), z medzinárodných sankčných zoznamov a zoznamov politicky exponovaných osôb a z verejných médií. Pri každom zistení je odkaz na zdroj.",
+      },
+      {
+        q: "Som v protokole a údaj nesedí. Čo môžem urobiť?",
+        a: "Napíšte nám na info@obozretne.sk s predmetom „Námietka k údajom“. Do 30 dní záznam overíme priamo v registri, chybu v aplikácii opravíme a pri chybe v registri vám povieme, na koho sa obrátiť. Postup je na stránke Oprava údajov.",
       },
       {
         q: "Viete preveriť aj českú firmu?",

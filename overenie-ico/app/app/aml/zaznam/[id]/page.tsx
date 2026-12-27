@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { foPurposeLabel } from "@/lib/aml/purpose";
 import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
 import { DOC_STATUS_LABEL } from "@/lib/aml/docs";
@@ -188,6 +189,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                 <tr><th>Štátna príslušnosť</th><td>{sc.input.nationality || "–"}</td></tr>
                 <tr><th>Trvalý pobyt</th><td>{sc.input.address || "–"}</td></tr>
                 <tr><th>Doklad totožnosti</th><td>{sc.input.idDocument || "–"}</td></tr>
+                {sc.input.purpose && <tr><th>Dôvod overenia</th><td>{foPurposeLabel(sc.input.purpose)}</td></tr>}
               </>
             )}
             <tr><th>Overenie totožnosti (§ 8)</th><td>{r.answers.idMethod ? ID_METHOD_LABEL[r.answers.idMethod as keyof typeof ID_METHOD_LABEL] : r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>

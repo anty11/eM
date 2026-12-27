@@ -124,6 +124,8 @@ export function SiteFooter() {
             <a href={l.web} target="_blank" rel="noreferrer">{l.legal}</a>
             <h4 style={{ marginTop: 8 }}>Kontakt</h4>
             <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+            <a href="/podpora">Podpora</a>
+            <a href="/oprava-udajov">Oprava údajov</a>
             {OPERATOR.phone && <span>{OPERATOR.phone}</span>}
           </div>
         </div>

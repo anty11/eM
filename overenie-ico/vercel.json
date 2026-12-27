@@ -49,6 +49,11 @@
       "schedule": "20 6 * * *",
       "path": "/api/cron/watch",
       "requestMethod": "GET"
+    },
+    "health": {
+      "schedule": "0 5 * * *",
+      "path": "/api/cron/health",
+      "requestMethod": "GET"
     }
   }
 }

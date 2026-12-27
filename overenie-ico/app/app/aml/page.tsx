@@ -1,6 +1,7 @@
 "use client";
 
 import Help from "../../components/Help";
+import { FO_CONFIRM, FO_PURPOSES, foPurposeLabel } from "@/lib/aml/purpose";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Header, { useMe } from "../../components/Header";
 import { selectedOrg, withOrg } from "../../components/org";
@@ -19,7 +20,7 @@ type Check = { status: string; summary: string; data?: { matches?: Match[] } };
 type Screening = {
   id: string;
   at: string;
-  input: { type: "PO" | "FO"; name?: string; dob?: string; nationality?: string; address?: string; idDocument?: string };
+  input: { type: "PO" | "FO"; name?: string; dob?: string; nationality?: string; address?: string; idDocument?: string; purpose?: string };
   profile?: { ico: string; name?: string; address?: string; legalForm?: string; established?: string; statutory?: { name: string; role: string; entity?: boolean }[]; owners?: { name: string; role: string; entity?: boolean; country?: string }[] };
   kuv: string[];
   subjects: { name: string; kind: "P" | "E"; roles: string[] }[];
@@ -54,14 +55,14 @@ function readDraft<T extends { savedAt: number }>(key: string): T | null {
     return null;
   }
 }
-type AmlDraft = { savedAt: number; ico: string; sc: Screening; res: Record<string, "cleared" | "confirmed">; ans: AmlAnswers; author: string; proxyIn: { on: boolean; name: string; dob: string; role: ActingRole }; type?: "PO" | "FO"; fo?: { name: string; dob: string; nationality: string; address: string; idDocument: string }; partnerKey?: string; draftId?: string | null };
+type AmlDraft = { savedAt: number; ico: string; sc: Screening; res: Record<string, "cleared" | "confirmed">; ans: AmlAnswers; author: string; proxyIn: { on: boolean; name: string; dob: string; role: ActingRole }; type?: "PO" | "FO"; fo?: { name: string; dob: string; nationality: string; address: string; idDocument: string; purpose?: string; confirmFo?: boolean }; partnerKey?: string; draftId?: string | null };
 
 export default function AmlPage() {
   const me = useMe();
   const [type, setType] = useState<"PO" | "FO">("PO");
   const [ico, setIco] = useState("");
   const [cz, setCz] = useState(false);
-  const [fo, setFo] = useState({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "" });
+  const [fo, setFo] = useState<{ name: string; dob: string; nationality: string; address: string; idDocument: string; purpose?: string; confirmFo?: boolean }>({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "", purpose: "", confirmFo: false });
   // splnomocnenec / zástupca známy pred preverením – preverí sa v sankciách a PEP spolu s ostatnými osobami
   const [proxyIn, setProxyIn] = useState({ on: false, name: "", dob: "", role: "proxy" as ActingRole });
   const typeState = type;
@@ -167,7 +168,8 @@ export default function AmlPage() {
             setIco(inp.ico);
             screen(inp.ico, { type: "PO", proxy: px });
           } else {
-            const f2 = { name: inp.name, dob: inp.dob, nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "" };
+            // klient vyplnil dotazník sám – nový obchodný vzťah
+            const f2 = { name: inp.name, dob: inp.dob, nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "", purpose: "new", confirmFo: true };
             setType("FO");
             setFo(f2);
             screen("", { type: "FO", fo: f2, proxy: px });
@@ -192,7 +194,8 @@ export default function AmlPage() {
             setIco(rec.screening.profile?.ico || inp.ico || "");
             screen(rec.screening.profile?.ico || inp.ico || "", { type: "PO", proxy: px });
           } else {
-            const f2 = { name: inp.name || "", dob: inp.dob || "", nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "" };
+            // aktualizácia existujúceho záznamu – existujúci klient
+            const f2 = { name: inp.name || "", dob: inp.dob || "", nationality: inp.nationality || "", address: inp.address || "", idDocument: inp.idDocument || "", purpose: inp.purpose || "existing", confirmFo: true };
             setType("FO");
             setFo(f2);
             screen("", { type: "FO", fo: f2, proxy: px });
@@ -543,8 +546,10 @@ export default function AmlPage() {
                 <div className="field"><label>Dátum narodenia (spresní porovnanie)<Help title="Dátum narodenia (spresní porovnanie)">Odlíši klienta od menovcov v sankčných zoznamoch a zozname politicky exponovaných osôb. Odporúčame vyplniť.</Help></label><input type="date" value={fo.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFo({ ...fo, dob: e.target.value })} /></div>
                 <div className="field"><label>Štátna príslušnosť<Help title="Štátna príslušnosť">Podľa dokladu totožnosti. Krajiny so zvýšeným rizikom (zoznamy FATF a EÚ) vyžadujú dôkladnejšiu starostlivosť.</Help></label><input value={fo.nationality} onChange={(e) => setFo({ ...fo, nationality: e.target.value })} /></div>
                 <div className="field"><label>Adresa trvalého pobytu<Help title="Adresa trvalého pobytu">Z dokladu totožnosti. Patrí do identifikácie klienta podľa § 7 zákona č. 297/2008 Z. z.</Help></label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
+                <div className="field"><label>Dôvod overenia *<Help title="Dôvod overenia">Vzťah osoby k vašej firme. Fyzickú osobu môžete overiť len v súvislosti s obchodným vzťahom alebo obchodom – nie na súkromné účely (zakazujú to obchodné podmienky). Dôvod sa zapíše do záznamu a do protokolu činností. <b>Povinné.</b></Help></label><select required value={fo.purpose || ""} onChange={(e) => setFo({ ...fo, purpose: e.target.value })}><option value="">Vyberte…</option>{FO_PURPOSES.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
                 <div className="field"><label>Doklad totožnosti (druh a číslo)<Help title="Doklad totožnosti (druh a číslo)">Druh a číslo dokladu, ktorý ste videli, napr. „OP EA123456“. Patrí do identifikácie klienta.</Help></label><input value={fo.idDocument} onChange={(e) => setFo({ ...fo, idDocument: e.target.value })} placeholder="OP EA123456" /></div>
               </div>
+              <label className="check-row" style={{ margin: "4px 0 12px" }}><input type="checkbox" required checked={Boolean(fo.confirmFo)} onChange={(e) => setFo({ ...fo, confirmFo: e.target.checked })} /><span>{FO_CONFIRM}</span></label>
               <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
             </form>
           )}
@@ -599,7 +604,7 @@ export default function AmlPage() {
                   </table>
                 </>
               ) : (
-                <p className="aml-id"><b>{sc.input.name}</b>{sc.input.dob ? ` · nar. ${d(sc.input.dob)}` : ""}{sc.input.nationality ? ` · ${sc.input.nationality}` : ""}{sc.input.address ? ` · ${sc.input.address}` : ""}{sc.input.idDocument ? ` · ${sc.input.idDocument}` : ""}</p>
+                <p className="aml-id"><b>{sc.input.name}</b>{sc.input.dob ? ` · nar. ${d(sc.input.dob)}` : ""}{sc.input.nationality ? ` · ${sc.input.nationality}` : ""}{sc.input.address ? ` · ${sc.input.address}` : ""}{sc.input.idDocument ? ` · ${sc.input.idDocument}` : ""}{sc.input.purpose ? ` · dôvod: ${foPurposeLabel(sc.input.purpose)}` : ""}</p>
               )}
               <label className="check-row big" style={{ marginTop: 10 }}>
                 <input type="checkbox" checked={ans.kuvVerified} onChange={(e) => set("kuvVerified", e.target.checked)} />
