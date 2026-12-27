@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.32.7** – Preč pojem „neverejné registre“ (exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie, ÚVO sa overujú automaticky vo všetkých verziách): web, cenník, FAQ, objednávka; okno „Overte manuálne – n z 21 zdrojov sa nepodarilo overiť automaticky“.
 - **v2.32.6** – Web: počet zdrojov zjednotený na 21 (ako počítadlo v aplikácii) – „Čo overujeme“ má úplný zoznam 21 zdrojov (aj zdravotné poisťovne, Obchodný vestník, exekúcie, súdne konania, diskvalifikácie, ÚVO, sankcie a PEP osôb), predtým 17 / 10.
 - **v2.32.5** – „Prečo si preveriť partnera“ z úvodnej stránky preč (ostáva v cenníku).
 - **v2.32.4** – **Oprava exportov FS:** parser XML bral ako riadok prvý prvok pod koreňom – FS má pred zoznamom

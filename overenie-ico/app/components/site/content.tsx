@@ -44,7 +44,7 @@ export const FEATURES: Feature[] = [
   { name: "Databáza preverených spoločností s pripomienkou po 180 dňoch", note: "zdieľaná v rámci firmy, opakované preverenie jedným klikom", ext: true, std: true, key: true },
   { name: "Karta kontaktu", note: "s kým u partnera komunikujete, kto od vás, overenie oprávnenia konať", ext: true, std: true },
   { name: "Neobmedzený počet preverení", ext: true, std: true },
-  { name: "Kontrolný zoznam neverejných registrov so zápisom výsledku do protokolu", note: "exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie, verejné obstarávanie – výsledok sa premietne do skóre", ext: true, std: false, key: true },
+  { name: "Exekúcie, zdravotné poisťovne, Obchodný vestník, diskvalifikácie a verejné obstarávanie v skóre", note: "overené automaticky spolu s ostatnými registrami; keď register neodpovedá, aplikácia ponúkne manuálne overenie s odkazom", ext: true, std: true },
   { name: "Spätné preverenie existujúcej spolupráce k rozhodnému dátumu", note: "čo bolo z registrov zistiteľné pri začiatku spolupráce; protokol je vždy vyhotovený k dnešku", ext: true, std: false, key: true },
   { name: "Úvodné školenie poverených zamestnancov", ext: true, std: false },
   { name: "Komunikácia s advokátom obratom pri rizikovom náleze", note: "prednostný kontakt na advokátske kancelárie poskytujúce odbornú záštitu; právne služby nie sú v cene a účtujú sa osobitne", ext: true, std: false, key: true },

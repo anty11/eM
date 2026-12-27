@@ -752,7 +752,7 @@ export default function Page() {
           <h1>Koho <span className="acc">preveríme?</span></h1>
           <p>
             {lawyer
-              ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Čo nie je verejne dostupné, aplikácia ponúkne poverenému zamestnancovi na manuálne overenie s odkazom na register. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
+              ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Ak niektorý register práve neodpovedá, aplikácia ponúkne poverenému zamestnancovi manuálne overenie s odkazom priamo do registra. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
               : "Zadajte IČO a do pol minúty uvidíte, čo o spoločnosti uvádzajú verejné registre: obchodný register, dane a DPH, poisťovne, konkurzy, závierky aj médiá. Výsledok si uložíte ako PDF."}
           </p>
           {restored && report && (
@@ -952,7 +952,7 @@ export default function Page() {
               onOpenManual={lawyer ? () => setShowManual(true) : undefined}
               onRescan={() => run(report.ico, true)}
               saveHref="#ulozit-protokol"
-              note={!lawyer ? <div className="hint">Hodnotenie vychádza z verejne dostupných registrov. Exekúcie a zdravotné poisťovne nie sú verejne prístupné – nájdete ich v časti Ďalšie odporúčané overenia.</div> : undefined}
+              note={!lawyer ? <div className="hint">Hodnotenie vychádza z verejných registrov a zoznamov ku dňu a času preverenia.</div> : undefined}
             />
             </div>
             )}
@@ -1301,7 +1301,7 @@ export default function Page() {
             {lawyer && showManual && openManual > 0 && (
               <div className="modal-bg no-print" role="dialog" aria-modal="true" aria-labelledby="mtitle" onClick={(e) => e.target === e.currentTarget && setShowManual(false)}>
                 <div className="modal">
-                  <h2 id="mtitle">Overte manuálne – {openManual}/{totalChecks} {openManual === 1 ? "položka nie je" : openManual < 5 ? "položky nie sú" : "položiek nie je"} verejne dostupných</h2>
+                  <h2 id="mtitle">Overte manuálne – {openManual} z {totalChecks} {openManual === 1 ? "zdroja sa nepodarilo" : "zdrojov sa nepodarilo"} overiť automaticky</h2>
                   <p className="hint">Tieto registre sa nedajú overiť automaticky. Otvorte odkaz, skontrolujte subjekt a označte výsledok – verdikt sa hneď prepočíta a zapíše do protokolu.</p>
                   <ul className="mlist">
                     {pendingManual.map((c) => (

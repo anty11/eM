@@ -91,7 +91,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Aký je rozdiel medzi základným a rozšíreným balíkom?",
-        a: "Základný balík obsahuje preverenie partnerov, AML overovanie klientov, protokoly a databázu preverení. Rozšírený navyše neverejné registre so zápisom do skóre, spätné preverenie k dátumu začiatku spolupráce, Strážcu (opakovaná kontrola partnerov), úvodné školenie a prednostný kontakt na advokáta. Za poplatok možno doplniť program vlastnej činnosti s AML agendou a k rozšírenému balíku prioritnú podporu.",
+        a: "Základný balík obsahuje preverenie partnerov, AML overovanie klientov, protokoly a databázu preverení. Rozšírený navyše spätné preverenie k dátumu začiatku spolupráce, Strážcu (opakovaná kontrola partnerov), úvodné školenie a prednostný kontakt na advokáta. Za poplatok možno doplniť program vlastnej činnosti s AML agendou a k rozšírenému balíku prioritnú podporu.",
       },
       {
         q: "Je v cene aj právna rada?",

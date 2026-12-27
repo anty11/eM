@@ -150,7 +150,7 @@ export default function OrderPage() {
                 </div>
                 <div className="n-plans">
                   {planCard("standard", "Základný balík", "preverenie partnerov, AML, protokol, databáza preverení")}
-                  {planCard("rozsirene", "Rozšírený balík", "+ neverejné registre, spätné preverenie, školenie; advokát podľa hodinovej sadzby")}
+                  {planCard("rozsirene", "Rozšírený balík", "+ Strážca, spätné preverenie, školenie; advokát podľa hodinovej sadzby")}
                   {planCard("jednorazove", "Jednorazové overenie", `bez zmluvy, od ${eur(ONE_OFF_PRICES[0].price)} bez DPH`)}
                 </div>
                 {plan === "jednorazove" && (

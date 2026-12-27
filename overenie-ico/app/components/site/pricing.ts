@@ -28,7 +28,6 @@ export const PACKAGES = {
     name: "Rozšírený",
     lead: "Všetko zo základného balíka a navyše:",
     items: [
-      "Neverejné registre so zápisom výsledku do skóre",
       "Spätné preverenie k dátumu začiatku spolupráce",
       "Úvodné školenie poverených zamestnancov",
       "Strážca – opakovaná kontrola partnerov (dlžníci a sankcie denne, register mesačne)",
