@@ -16,4 +16,10 @@ const c = classifyActivities(["Kúpa tovaru na účely jeho predaja konečnému 
 assert.equal(c.matches.length, 0);
 assert.equal(c.cash.length, 2, "upozornenie na hotovosť");
 assert.equal(classifyActivities(["Vedenie účtovníctva"]).matches[0].ref, "§ 5 ods. 1 písm. h)");
+// advokátska s.r.o. má často jediný predmet „poskytovanie právnych služieb“ (LEXNERA Legal, 12/2026)
+assert.deepEqual(ids(["Poskytovanie právnych služieb"]), ["adv"]);
+const byName = classifyActivities(["Prenájom nehnuteľností bez poskytovania iných než základných služieb"], "LEXNERA Legal s. r. o.");
+assert.equal(byName.matches[0]?.id, "adv", "advokátska kancelária podľa obchodného mena");
+assert.match(byName.matches[0].activity, /^obchodné meno/);
+assert.equal(classifyActivities(["Výroba nábytku"], "Taxi Bratislava s.r.o.").matches.length, 0, "Taxi nie je daňový poradca");
 console.log("OK – test povinnej osoby: predmety podnikania → § 5 zákona č. 297/2008 Z. z.");

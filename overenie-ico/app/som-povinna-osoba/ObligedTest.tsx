@@ -65,7 +65,7 @@ function IcoCheck() {
             <>
               <h3>Predmety podnikania <em>naznačujú povinnú osobu.</em></h3>
               <ul className="obl-refs">
-                {refs.map((m) => <li key={m.id}><b>{m.ref}</b> – {m.label}<br /><small>zapísané: „{r.matches.filter((x) => x.id === m.id).map((x) => x.activity).slice(0, 3).join("“, „")}“</small></li>)}
+                {refs.map((m) => <li key={m.id}><b>{m.ref}</b> – {m.label}<br /><small>{(() => { const acts = r.matches.filter((x) => x.id === m.id).map((x) => x.activity); const fromName = acts.filter((x) => x.startsWith("obchodné meno")); const reg = acts.filter((x) => !x.startsWith("obchodné meno")); return reg.length ? `zapísané: „${reg.slice(0, 3).join("“, „")}“` : `podľa ${fromName[0]} – v predmetoch podnikania to výslovne nie je, overte, či činnosť vykonávate`; })()}</small></li>)}
               </ul>
               <p>Rozhoduje, či tieto činnosti naozaj vykonávate – samotný zápis v registri povinnosť nezakladá. Ak áno, povinnosti podľa zákona sa vás týkajú.</p>
               <div className="obl-cta"><a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a><a className="n-btn ghost" href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">Krok za krokom – AML (PDF)</a></div>

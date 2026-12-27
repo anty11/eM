@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.40.1** – Test povinnej osoby: „poskytovanie právnych služieb“, právna pomoc a poradenstvo = advokácia (§ 5 ods. 1 písm. j));
+  ak predmety podnikania nič neukážu, rozhoduje aj obchodné meno (advokátska, Legal, Law, notár, účtovníctvo, audit, reality) s poznámkou.
 - **v2.40.0** – Nočná kópia RPVS (záloha pri výpadku API, `/api/cron/rpvs` 04:00 UTC). VšZP šetrí platenú proxy: výsledok platí do ďalšieho
   mesačného zverejnenia (k 20.), len 2 pokusy, pri nerozpoznanej odpovedi prestávka 12 h. Diagnostika VšZP ukazuje celý obsah stránky
   (formulár sa na stránke v HTML nenašiel – treba vidieť, kam sa presunul).

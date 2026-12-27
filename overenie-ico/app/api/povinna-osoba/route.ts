@@ -19,6 +19,6 @@ export const GET = handler(async (req) => {
   const p = r?.profile;
   if (!p?.name || p.notFound) return NextResponse.json({ error: r?.check.status === "error" ? "Register právnických osôb neodpovedal – skúste to o chvíľu." : "Subjekt sa v Registri právnických osôb nenašiel." }, { status: r?.check.status === "error" ? 502 : 404 });
   const acts = p.activities || [];
-  const { matches, cash } = classifyActivities(acts);
+  const { matches, cash } = classifyActivities(acts, p.name);
   return NextResponse.json({ ico: p.ico, name: p.name, terminated: p.terminated, activities: acts.length, matches, cash }, { headers: { "Cache-Control": "no-store" } });
 });
