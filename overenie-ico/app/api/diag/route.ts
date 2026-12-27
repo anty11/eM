@@ -1,6 +1,7 @@
 import { accessStatus, getOvAccess } from "@/lib/access";
 import { NextResponse, after } from "next/server";
-import { fetchWithTimeout } from "@/lib/http";
+import { errDetail, fetchWithTimeout } from "@/lib/http";
+import { proxyFor } from "@/lib/access";
 import { handler, requireUser } from "@/lib/auth/guard";
 import { kv } from "@/lib/auth/kv";
 import { runOne, scan } from "@/lib/scan";
@@ -223,7 +224,9 @@ export const GET = handler(async (req) => {
           const body = await r.text();
           raw[u] = { status: r.status, ms: Date.now() - t, contentType: r.headers.get("content-type"), body: body.slice(0, 2500) };
         } catch (e) {
-          raw[u] = { error: (e as Error).message, ms: Date.now() - t };
+          // presná príčina (ECONNREFUSED, certifikát, proxy …) a či adresa ide cez proxy – „fetch failed“ samo nič nepovie
+          const px = await proxyFor(u).catch(() => null);
+          raw[u] = { error: errDetail(e), viaProxy: Boolean(px), ms: Date.now() - t };
         }
       }),
     );

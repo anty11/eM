@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.9** – VšZP: keď všetky pokusy vypršia (server dátového centra VšZP neodpovedá), 6 hodín sa register nepýta a ide rovno záloha
+  (kľúč `cb:vszp`) – preverenie nečaká. Diagnostika: pri chybe dopytu presná príčina (`errDetail`) a príznak `viaProxy`. Návody: obálka bez orezania.
 - **v2.36.8** – Výsledok: „Najviac skóre znižuje zistenie „…“ – bez neho by skóre bolo …“ namiesto „Po vyriešení zistenia…“ (niektoré zistenia, napr. krátka história, sa vyriešiť nedajú).
 - **v2.36.7** – **Návody na stiahnutie** (`public/navod-preverenie-partnera.pdf`, `public/navod-aml-overenie.pdf`, po 2 strany): kedy overovať,
   postup krok za krokom, čo je povinné / odporúčané / nepovinné, čo robiť pri zisteniach. Odkazy v aplikácii (Preverenie, AML) a v päte webu.

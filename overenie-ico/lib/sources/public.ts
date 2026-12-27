@@ -3,6 +3,7 @@ import { fetchWithTimeout, fold, stripHtml } from "../http";
 import type { CheckResult, Ctx, Finding, SearchLog } from "../types";
 import { sq } from "../searchlog";
 import { MANUAL } from "./manual";
+import { kv } from "../auth/kv";
 import { describeStep } from "../browser/steps";
 import { classifyNotice } from "./ov";
 
@@ -607,6 +608,13 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     }
   }
   // ÚVO: pomalý web nesmie držať celé preverenie – kratší limit na pokus a strop 15 s na celý dopyt (potom manuálne s dôvodom)
+  // VšZP neodpovedá serverom dátových centier (všetky pokusy vypršia) – po neúspechu 6 hodín rovno záloha, nech preverenie nečaká
+  const breaker = id === "vszp" && !opts.diag ? await kv().get<string>(`cb:${id}`).catch(() => null) : null;
+  if (breaker) {
+    const attempt = { url: attempts[0].url, ms: 0, error: `register naposledy neodpovedal (${breaker}) – ďalší pokus o niekoľko hodín`, excerpt: "", verdict: "unknown" as const };
+    const outcome: ProbeOutcome = { result: "unknown", rows: [], attempts: [attempt] };
+    return { check: null, outcome: { ...outcome, search: searchFromOutcome(id, ctx, outcome) } };
+  }
   // VšZP býva pomalá aj nedostupná zo serverov – najviac 18 s spolu (8 s na pokus), potom záloha FirmAPI
   const probeP = probe(attempts.map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
   // ÚVO: súbežne aj podľa mien osôb (štatutári, spoločníci – FO): zákaz účasti môže mať aj fyzická osoba – podnikateľ;
@@ -629,7 +637,11 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
       outcome.rows = r.rows;
     }
   }
-  if (outcome.result === "unknown") return { check: null, outcome: { ...outcome, search: searchFromOutcome(id, ctx, outcome) } };
+  if (outcome.result === "unknown") {
+    if (id === "vszp" && outcome.attempts.length && outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error)))
+      await kv().set(`cb:${id}`, new Date().toISOString().slice(0, 16).replace("T", " "), 6 * 3600).catch(() => undefined);
+    return { check: null, outcome: { ...outcome, search: searchFromOutcome(id, ctx, outcome) } };
+  }
   const now = new Date().toISOString();
   const used = outcome.attempts.find((a) => a.verdict !== "unknown");
   const f: Finding[] = [];
