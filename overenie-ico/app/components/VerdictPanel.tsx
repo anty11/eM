@@ -257,7 +257,7 @@ export default function VerdictPanel({
           )}
           {whatIf && (
             <div className="vp-whatif">
-              Po vyriešení zistenia „{splitFinding(whatIf.finding).title}“ by skóre bolo <b>{whatIf.score} – {LEVEL_SHORT[whatIf.level]}</b>.
+              Najviac skóre znižuje zistenie „{splitFinding(whatIf.finding).title}“ – bez neho by skóre bolo <b>{whatIf.score} – {LEVEL_SHORT[whatIf.level]}</b>.
             </div>
           )}
           {(minus > 0 || bonus > 0) && (
