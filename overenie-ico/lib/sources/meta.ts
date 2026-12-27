@@ -18,6 +18,18 @@ export const META: Record<string, { name: string; category: CategoryId; source: 
 
 export const AUTO_ORDER = Object.keys(META);
 
+/**
+ * Konkrétna stránka zoznamu pre „Overiť v zdroji“, keď výsledok nepochádza z registra (chyba, záloha FirmAPI). Úvodná stránka
+ * OpenData nie je vyhľadávanie – klient by zoznam nenašiel.
+ */
+const FSZ = "https://www.financnasprava.sk/sk/elektronicke-sluzby/verejne-sluzby/zoznamy";
+export const VERIFY_URL: Record<string, string> = {
+  "fs-debtors": `${FSZ}/zoznam-danovych-dlznikov`,
+  "fs-vat": `${FSZ}/detail/_b6188880-e315-47f0-895d-a275008afcf2`,
+  "fs-ids": `${FSZ}/detail/_3ae2281c-3b96-40d9-86c3-af1d00cfb1df`,
+  "fs-dppo": `${FSZ}/detail/_b8ef7dea-48c9-4dfd-880b-a90e00e611f0`,
+};
+
 /** Zástupný výsledok počas overovania. */
 export function pendingCheck(id: string): CheckResult {
   return { id, ...META[id], status: "pending", summary: "Overuje sa…", findings: [], checkedAt: new Date().toISOString(), durationMs: 0, automated: true };

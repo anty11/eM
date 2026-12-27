@@ -20,7 +20,13 @@ export const FS_EXPORT = {
   vat: "https://report.financnasprava.sk/ds_dphs.zip",
   /** Zoznam platiteľov DPH, u ktorých nastali dôvody na zrušenie registrácie (rovnaký zoznam ako OpenData `ds_dphz`) */
   vatRisk: "https://report.financnasprava.sk/ds_dphz.zip",
+  /** Zoznam daňových dlžníkov a index daňovej spoľahlivosti – záloha, keď API OpenData server odmieta (ECONNRESET) */
+  debtors: process.env.FS_EXPORT_DEBTORS || "https://report.financnasprava.sk/ds_dsdd.zip",
+  ids: process.env.FS_EXPORT_IDS || "https://report.financnasprava.sk/ds_ids.zip",
 };
+const KEY_DEBT = "fsx:debt"; // IČO → „názov|suma“
+const KEY_DEBTN = "fsx:debtn"; // názov bez diakritiky → „názov|suma“ (zoznam nemusí mať IČO)
+const KEY_IDS = "fsx:ids"; // IČO → hodnotenie
 const KEY_RISK = "fsx:vatrisk";
 const KEY_CUR = "fsx:vat:cur";
 const KEY_SET = "fsx:vat:set";
@@ -45,6 +51,15 @@ export interface FsxMeta {
   riskDate?: string;
   riskCount?: number;
   riskError?: string;
+  /** zoznam daňových dlžníkov (`fsx:debt`, `fsx:debtn`) a index daňovej spoľahlivosti (`fsx:ids`) */
+  debtAt?: string;
+  debtDate?: string;
+  debtCount?: number;
+  debtError?: string;
+  idsAt?: string;
+  idsDate?: string;
+  idsCount?: number;
+  idsError?: string;
 }
 
 /** Zoradená množina „názov bez diakritiky|IČO|názov|obec“ – návrhy firiem podľa začiatku názvu (`lib/suggest.ts`). */
@@ -228,6 +243,54 @@ export async function buildFsExports(): Promise<FsxMeta> {
       meta.riskError = (e as Error).message.slice(0, 300);
       if (prevMeta?.riskAt) Object.assign(meta, { riskAt: prevMeta.riskAt, riskDate: prevMeta.riskDate, riskCount: prevMeta.riskCount });
     }
+    await kv().set(KEY_META, meta); // ak by ďalšie (väčšie) exporty nestihli limit funkcie, index DPH ostane uložený
+    // 6) zoznam daňových dlžníkov a 7) index daňovej spoľahlivosti – záloha pri výpadku API (chyba nezastaví ostatné)
+    try {
+      const r = await downloadExport(FS_EXPORT.debtors);
+      const pr = parseXmlRows(r.text);
+      const byIco: [string, string][] = [];
+      const byName: [string, string][] = [];
+      for (const row of pr.rows) {
+        const name = pick(row, /nazov|obchodne|meno|subjekt/) || "";
+        const amount = pick(row, /suma|nedoplat|dlh|vysk|eur/) || "";
+        const val = `${name.replace(/\|/g, "/").slice(0, 160)}|${amount}`;
+        const ico = icoOf(row);
+        if (ico) byIco.push([ico, val]);
+        if (name) byName.push([foldName(name).slice(0, 120), val]);
+      }
+      if (pr.rows.length > 0 && !byIco.length && !byName.length) throw new Error(`v zozname sa nenašlo IČO ani názov (značka „${pr.rowTag}“, polia: ${pr.fields.slice(0, 12).join(", ")})`);
+      for (const [key, rows] of [[KEY_DEBT, byIco], [KEY_DEBTN, byName]] as const) {
+        const tmp = `${key}:${Date.now()}`;
+        if (rows.length) {
+          await hsetChunked(tmp, rows);
+          await kv().rename(tmp, key);
+        } else await kv().del(key);
+      }
+      Object.assign(meta, { debtAt: new Date().toISOString(), debtDate: today, debtCount: Math.max(byIco.length, byName.length) });
+    } catch (e) {
+      meta.debtError = (e as Error).message.slice(0, 300);
+      if (prevMeta?.debtAt) Object.assign(meta, { debtAt: prevMeta.debtAt, debtDate: prevMeta.debtDate, debtCount: prevMeta.debtCount });
+    }
+    try {
+      const r = await downloadExport(FS_EXPORT.ids);
+      const pr = parseXmlRows(r.text);
+      const ids: [string, string][] = [];
+      for (const row of pr.rows) {
+        const ico = icoOf(row);
+        const v = pick(row, /^ids$|index|hodnot|spolahliv|kategor/) || Object.values(row).find((x) => /spo[lľ]ahliv/i.test(x)) || "";
+        if (ico && v) ids.push([ico, v.slice(0, 60)]);
+      }
+      if (pr.rows.length > 0 && !ids.length) throw new Error(`v indexe sa nenašlo IČO s hodnotením (značka „${pr.rowTag}“, polia: ${pr.fields.slice(0, 12).join(", ")})`);
+      const tmp = `${KEY_IDS}:${Date.now()}`;
+      if (ids.length) {
+        await hsetChunked(tmp, ids);
+        await kv().rename(tmp, KEY_IDS);
+      } else await kv().del(KEY_IDS);
+      Object.assign(meta, { idsAt: new Date().toISOString(), idsDate: today, idsCount: ids.length });
+    } catch (e) {
+      meta.idsError = (e as Error).message.slice(0, 300);
+      if (prevMeta?.idsAt) Object.assign(meta, { idsAt: prevMeta.idsAt, idsDate: prevMeta.idsDate, idsCount: prevMeta.idsCount });
+    }
     await kv().set(KEY_META, meta);
     return meta;
   } finally {
@@ -272,4 +335,27 @@ export async function vatRiskFromIndex(ico: string): Promise<{ asOf: string; cou
     out.hit = { icDph, since };
   }
   return out;
+}
+
+/** Daňový dlžník podľa dennej kópie zoznamu FS (podľa IČO, inak podľa názvov). Null = kópia nie je alebo je staršia ako 10 dní. */
+export async function debtorFromIndex(ico: string, names: string[]): Promise<{ asOf: string; count: number; hit?: { name: string; amount: string; by: "ico" | "name" } } | null> {
+  const meta = await fsExportsMeta();
+  if (!meta?.debtAt || !meta.debtDate || !meta.debtCount || Date.now() - +new Date(meta.debtAt) > 10 * 864e5) return null;
+  const out: { asOf: string; count: number; hit?: { name: string; amount: string; by: "ico" | "name" } } = { asOf: meta.debtDate, count: meta.debtCount };
+  const v = await kv().hget(KEY_DEBT, ico).catch(() => null);
+  const split = (x: string, by: "ico" | "name") => { const [name = "", amount = ""] = x.split("|"); return { name, amount, by }; };
+  if (v) return { ...out, hit: split(v, "ico") };
+  for (const n of names.filter(Boolean)) {
+    const w = await kv().hget(KEY_DEBTN, foldName(n).slice(0, 120)).catch(() => null);
+    if (w) return { ...out, hit: split(w, "name") };
+  }
+  return out;
+}
+
+/** Index daňovej spoľahlivosti podľa dennej kópie FS. Null = kópia nie je alebo je staršia ako 10 dní. */
+export async function idsFromIndex(ico: string): Promise<{ asOf: string; value?: string } | null> {
+  const meta = await fsExportsMeta();
+  if (!meta?.idsAt || !meta.idsDate || !meta.idsCount || Date.now() - +new Date(meta.idsAt) > 10 * 864e5) return null;
+  const v = await kv().hget(KEY_IDS, ico).catch(() => null);
+  return { asOf: meta.idsDate, ...(v ? { value: v } : {}) };
 }

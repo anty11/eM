@@ -105,10 +105,14 @@ export function SiteFooter() {
             <a href="/som-povinna-osoba">Som povinná osoba?</a>
             <a href="/caste-otazky">Časté otázky</a>
             <a href="/overit">Overiť protokol</a>
-            <a href="/ukazka-protokolu.pdf">Ukážka protokolu (PDF)</a>
-            <a href="/navod-preverenie-partnera.pdf">Návod – preverenie (PDF)</a>
-            <a href="/navod-aml-overenie.pdf">Návod – AML (PDF)</a>
             <a href="/o-nas">O nás a kontakt</a>
+          </nav>
+          <nav aria-label="Na stiahnutie">
+            <h4>Na stiahnutie</h4>
+            <a href="/navod-preverenie-partnera.pdf" target="_blank" rel="noreferrer">Preverenie partnera krok za krokom (PDF)</a>
+            <a href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">AML overenie krok za krokom (PDF)</a>
+            <a href="/ukazka-protokolu.pdf" target="_blank" rel="noreferrer">Ukážka protokolu (PDF)</a>
+            <a href="/som-povinna-osoba">Test: som povinná osoba?</a>
           </nav>
           <nav aria-label="Právne dokumenty">
             <h4>Právne</h4>

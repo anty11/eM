@@ -10,7 +10,7 @@
   --b-pur: #4419a8;
   --b-pur-2: #3a1592;
   --b-pur-soft: #efeaf9;
-  --b-deep: #240f5e;
+  --b-deep: #36148f; /* tmavšia fialová – pôvodná #240f5e pôsobila modro */
   --b-night: #1d1530;
   --b-night-line: #3a2f55;
   --b-night-text: #c3bcd8;
@@ -211,7 +211,7 @@
 /* ceny a balíky */
 .n-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 24px; }
 .n-prices > div { padding: 28px 0; border-top: 2px solid var(--b-ink); display: flex; flex-direction: column; }
-.n-prices > div.hi { padding: 28px; background: var(--b-deep); color: #fff; border-bottom: 3px solid var(--b-gold); }
+.n-prices > div.hi { padding: 28px; background: var(--b-night); color: #fff; border-bottom: 3px solid var(--b-gold); }
 .n-prices .n { font-size: 15px; font-weight: 600; }
 .n-prices .hi .n { color: var(--b-gold-light); }
 .n-prices .p { font-size: clamp(44px, 4.6vw, 56px); font-weight: 800; letter-spacing: -0.06em; margin-top: 8px; line-height: 1.1; }

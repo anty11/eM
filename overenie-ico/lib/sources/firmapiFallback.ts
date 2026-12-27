@@ -1,7 +1,7 @@
 import { kv } from "../auth/kv";
 import { getFirmapiKey } from "../access";
 import { sq } from "../searchlog";
-import { META } from "./meta";
+import { META, VERIFY_URL } from "./meta";
 import { MANUAL } from "./manual";
 import { debtorRows, eur, firmapiCompany, skd, type DebtorSource, type FirmapiCompany } from "./firmapi";
 import type { CheckResult, Ctx, Finding, SearchLog } from "../types";
@@ -80,7 +80,7 @@ const DEBTOR_RE: Record<string, RegExp> = {
 const baseOf = (id: string, ctx: Ctx) => {
   const man = MANUAL.find((m) => m.id === id);
   if (man) return { id, category: man.category, name: man.name, source: `${man.name} – cez FirmAPI.sk (záloha)`, sourceUrl: man.sourceUrl, verifyUrl: man.verifyUrl(ctx.ico, ctx.profile.name), automated: true };
-  return { id, ...META[id], source: `${META[id].source} – cez FirmAPI.sk (záloha)`, verifyUrl: META[id].sourceUrl, automated: true };
+  return { id, ...META[id], source: `${META[id].source} – cez FirmAPI.sk (záloha)`, verifyUrl: VERIFY_URL[id] || META[id].sourceUrl, automated: true };
 };
 
 /**
@@ -88,6 +88,14 @@ const baseOf = (id: string, ctx: Ctx) => {
  * údaje (RPO). `reason` = prečo register a záloha nepomohli.
  */
 export async function paidFallback(id: string, ctx: Ctx, reason: string): Promise<CheckResult | null> {
+  const res = await paidFallbackRaw(id, ctx, reason);
+  // klient vidí, k akému dňu údaj je (bez technických poznámok – tie sú v „Ako sme hľadali“)
+  const d = res?.backup?.at ? skd(res.backup.at) : "";
+  if (res && d) res.summary = `${res.summary.trim().replace(/\.$/, "")}. Posledný záznam z ${d}.`;
+  return res;
+}
+
+async function paidFallbackRaw(id: string, ctx: Ctx, reason: string): Promise<CheckResult | null> {
   if (!paidEnabled() || ctx.asOf || !PAID_IDS.includes(id)) return null;
   const r = await firmapiShared(ctx, "fallback");
   if (!r.data) return null;

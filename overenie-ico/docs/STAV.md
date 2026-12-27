@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.37.0** – Daňoví dlžníci a index spoľahlivosti: keď API OpenData FS spojenie zhodí (ECONNRESET aj priamo zo servera), použije sa
+  nočná kópia exportu zoznamu (`fsx:debt`, `fsx:ids`), až potom záloha FirmAPI. Pri každej zálohe (FirmAPI aj vlastná) zhrnutie končí
+  „Posledný záznam z …“ – bez ručného overenia. „Overiť v zdroji“ pri chybe/zálohe otvára konkrétny zoznam FS, nie úvodnú stránku OpenData.
+  Päta webu: stĺpec „Na stiahnutie“ (návody krok za krokom, ukážka protokolu, test); test povinnej osoby odkazuje na návod.
 - **v2.36.9** – VšZP: keď všetky pokusy vypršia (server dátového centra VšZP neodpovedá), 6 hodín sa register nepýta a ide rovno záloha
   (kľúč `cb:vszp`) – preverenie nečaká. Diagnostika: pri chybe dopytu presná príčina (`errDetail`) a príznak `viaProxy`. Návody: obálka bez orezania.
 - **v2.36.8** – Výsledok: „Najviac skóre znižuje zistenie „…“ – bez neho by skóre bolo …“ namiesto „Po vyriešení zistenia…“ (niektoré zistenia, napr. krátka história, sa vyriešiť nedajú).

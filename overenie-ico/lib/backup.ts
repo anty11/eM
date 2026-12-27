@@ -66,7 +66,7 @@ export async function loadBackup(id: string, ico: string, reason: string, profil
   return {
     ...rec.check,
     // klientovi len výsledok; že ide o zálohu, z kedy a prečo, je v „Ako sme hľadali“ (a v riadku zdroja v tlačenom protokole)
-    summary: rec.check.summary,
+    summary: `${rec.check.summary.trim().replace(/\.$/, "")}. Posledný záznam z ${new Intl.DateTimeFormat("sk-SK", { timeZone: "Europe/Bratislava", day: "numeric", month: "numeric", year: "numeric" }).format(new Date(rec.at))}.`,
     findings: [...(rec.check.findings || [])],
     search: [log, ...(rec.check.search || [])],
     backup: { at: rec.at, reason: why },

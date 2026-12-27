@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { zipSync } from "fflate";
 import { useMemoryKV } from "../lib/auth/kv";
-import { buildFsExports, parseXmlRows, vatHistory, KEY_NAMES } from "../lib/sources/fsexports";
+import { buildFsExports, parseXmlRows, vatHistory, KEY_NAMES, debtorFromIndex, idsFromIndex } from "../lib/sources/fsexports";
 import { kv } from "../lib/auth/kv";
 import { vatFromIndex } from "../lib/sources/fs";
 
@@ -33,8 +33,12 @@ async function main() {
   let vat = many;
   globalThis.fetch = (async (input: any) => {
     const u = String(input);
-    assert.ok(u.includes("ds_dphs") || u.includes("ds_dphz"), `sťahujú sa len exporty DPH (${u})`);
-    const xml = u.includes("ds_dphz")
+    assert.ok(/ds_dphs|ds_dphz|ds_dsdd|ds_ids/.test(u), `sťahujú sa len exporty FS (${u})`);
+    const xml = u.includes("ds_dsdd")
+      ? `<?xml version="1.0"?><zoznam><zaznam><nazov_subjektu>Dlžník s. r. o.</nazov_subjektu><obec>Nitra</obec><suma>1 234,50</suma></zaznam><zaznam><ico>10000009</ico><nazov_subjektu>Iný dlžník a. s.</nazov_subjektu><suma>99</suma></zaznam></zoznam>`
+      : u.includes("ds_ids")
+      ? `<?xml version="1.0"?><zoznam><zaznam><ico>10000003</ico><ids>menej spoľahlivý</ids></zaznam><zaznam><ico>10000004</ico><ids>vysoko spoľahlivý</ids></zaznam></zoznam>`
+      : u.includes("ds_dphz")
       ? `<?xml version="1.0"?><zoznam><zaznam><ic_dph>SK1000000700</ic_dph><nazov>Riziková</nazov><ico>10000007</ico><datum_zverejnenia>2026-09-01</datum_zverejnenia></zaznam></zoznam>`
       : vatXml(vat);
     return new Response(zipSync({ "export.xml": enc(xml) }), { status: 200 });
@@ -55,6 +59,20 @@ async function main() {
   const m2 = await buildFsExports();
   assert.equal(m2.goneAdded, 1);
   assert.equal(m2.firstSnapshot, "2026-10-27");
+  // nočné kópie zoznamu daňových dlžníkov a indexu spoľahlivosti (záloha pri ECONNRESET API OpenData)
+  assert.equal(m2.debtError, undefined, m2.debtError);
+  assert.equal(m2.idsError, undefined, m2.idsError);
+  const realNow = Date.now;
+  Date.now = () => +new Date("2026-10-28T08:00:00Z");
+  assert.deepEqual((await debtorFromIndex("10000009", []))?.hit, { name: "Iný dlžník a. s.", amount: "99", by: "ico" });
+  assert.equal((await debtorFromIndex("12345678", ["DLŽNÍK s.r.o."]))?.hit?.by, "name", "zápis formy a veľkosť písmen nerozhodujú (foldName)");
+  assert.deepEqual((await debtorFromIndex("12345678", ["Dlžník s. r. o."]))?.hit, { name: "Dlžník s. r. o.", amount: "1 234,50", by: "name" });
+  assert.equal((await debtorFromIndex("12345678", ["Čistá firma s. r. o."]))?.hit, undefined);
+  assert.equal((await idsFromIndex("10000003"))?.value, "menej spoľahlivý");
+  assert.equal((await idsFromIndex("10000099"))?.value, undefined);
+  Date.now = () => +new Date("2026-11-20T08:00:00Z");
+  assert.equal(await debtorFromIndex("10000009", []), null, "kópia staršia ako 10 dní sa nepoužije");
+  Date.now = realNow;
   const h2 = await vatHistory("10000005");
   assert.equal(h2.current, undefined);
   assert.deepEqual(h2.gone, { lastSeen: "2026-10-27", firstMissing: "2026-10-28", icDph: "SK1000000500", kind: "platiteľ DPH" });

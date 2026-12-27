@@ -1,6 +1,7 @@
 import { runCheck, type CheckBody, type CheckMeta } from "../check";
 import { cached, errDetail, fold, getJson, HttpError } from "../http";
 import { sq } from "../searchlog";
+import { VERIFY_URL } from "./meta";
 import type { CheckResult, Ctx, Finding, SearchLog, SearchQuery } from "../types";
 
 /**
@@ -370,16 +371,60 @@ const meta = (id: string, name: string): CheckMeta => ({
   category: "tax",
   name,
   source: "Finančná správa SR – OpenData",
-  sourceUrl: "https://opendata.financnasprava.sk",
+  // pri chybe je to odkaz „Overiť v zdroji“ – konkrétny zoznam, nie úvodná stránka OpenData
+  sourceUrl: VERIFY_URL[id] || ZOZNAMY,
 });
+
+/** Zoznam daňových dlžníkov z dennej kópie exportu FS (`fsexports.ts`). Null = kópia nie je čerstvá. */
+async function debtorsFromCopy(ctx: Ctx, reason: string): Promise<CheckBody | null> {
+  const { debtorFromIndex } = await import("./fsexports");
+  const r = await debtorFromIndex(ctx.ico, [ctx.profile.name || ""]);
+  if (!r) return null;
+  const d = skDate(r.asOf);
+  const log: SearchLog = { dataset: `Zoznam daňových dlžníkov – denná kópia exportu Finančnej správy z ${d}`, asOf: d, queries: [sq("IČO a celé obchodné meno", ctx.ico, r.hit ? 1 : 0, r.hit ? 1 : 0, undefined, `kópia obsahuje ${r.count} záznamov`)], rule: `API OpenData neodpovedalo (${reason.slice(0, 200)}); hľadané v dennej kópii celého zoznamu podľa IČO a celého obchodného mena` };
+  if (r.hit) {
+    const amount = r.hit.amount;
+    return {
+      status: "critical",
+      summary: `Subjekt JE v zozname daňových dlžníkov Finančnej správy${amount ? ` – nedoplatok ${amount} €` : ""} (záznam: ${r.hit.name}). Posledný záznam z ${d}.`,
+      findings: [{ severity: "critical", text: `Daňový dlžník (Finančná správa)${amount ? `, nedoplatok ${amount} €` : ""} – ${r.hit.name}`, penalty: 45 }],
+      verifyUrl: FS_LIST_URL.debtors,
+      data: { via: "fs-export", asOf: r.asOf },
+      search: [log],
+    };
+  }
+  return { status: "ok", summary: `Subjekt NIE JE v zozname daňových dlžníkov Finančnej správy. Posledný záznam z ${d}.`, findings: [], verifyUrl: FS_LIST_URL.debtors, data: { via: "fs-export", asOf: r.asOf, definitive: true }, search: [log] };
+}
+
+/** Index daňovej spoľahlivosti z dennej kópie exportu FS. Null = kópia nie je čerstvá. */
+async function idsFromCopy(ctx: Ctx, reason: string): Promise<CheckBody | null> {
+  const { idsFromIndex } = await import("./fsexports");
+  const r = await idsFromIndex(ctx.ico);
+  if (!r) return null;
+  const d = skDate(r.asOf);
+  const log: SearchLog = { dataset: `Index daňovej spoľahlivosti – denná kópia exportu Finančnej správy z ${d}`, asOf: d, queries: [sq("IČO", ctx.ico, r.value ? 1 : 0, r.value ? 1 : 0)], rule: `API OpenData neodpovedalo (${reason.slice(0, 200)}); hľadané v dennej kópii indexu podľa IČO` };
+  if (!r.value) return { status: "info", summary: `Subjekt nie je hodnotený v indexe daňovej spoľahlivosti. Posledný záznam z ${d}.`, findings: [], verifyUrl: FS_LIST_URL.ids, data: { via: "fs-export" }, search: [log] };
+  const fv = fold(r.value);
+  const f: Finding[] = [fv.includes("menej") ? { severity: "warning", text: `Index daňovej spoľahlivosti: ${r.value}`, penalty: 20 } : fv.includes("vysoko") ? { severity: "positive", text: `Index daňovej spoľahlivosti: ${r.value}`, penalty: -5 } : { severity: "info", text: `Index daňovej spoľahlivosti: ${r.value}`, penalty: 0 }];
+  return { status: fv.includes("menej") ? "warning" : "ok", summary: `Hodnotenie: ${r.value}. Posledný záznam z ${d}.`, findings: f, verifyUrl: FS_LIST_URL.ids, data: { via: "fs-export", row: { ids: r.value } }, search: [log] };
+}
 
 export async function checkTaxDebtors(ctx: Ctx): Promise<CheckResult> {
   const m = meta("fs-debtors", "Zoznam daňových dlžníkov");
   if (!key()) return noKey(m, "Daňoví dlžníci");
   return runCheck(m, async () => {
-    const slug = await resolve("debtors");
-    if (!slug) throw new Error("zoznam daňových dlžníkov sa v API nenašiel");
-    const rows = await search(slug, ctx);
+    let slug: string | null | undefined;
+    let rows: Awaited<ReturnType<typeof search>>;
+    try {
+      slug = await resolve("debtors");
+      if (!slug) throw new Error("zoznam daňových dlžníkov sa v API nenašiel");
+      rows = await search(slug, ctx);
+    } catch (e) {
+      // API OpenData server odmieta (ECONNRESET) → denná kópia zoznamu z exportu FS, inak záloha (scan.ts)
+      const fromCopy = await debtorsFromCopy(ctx, errDetail(e)).catch(() => null);
+      if (fromCopy) return fromCopy;
+      throw e;
+    }
     const how = rows.by === "ico" ? `podľa IČO ${ctx.ico}` : rows.by === "dic" ? `podľa DIČ ${ctx.profile.dic}` : rows.by === "ic_dph" ? "podľa IČ DPH" : `podľa obchodného mena „${rows.trail?.find((t) => t.kind === "name")?.value || ctx.profile.name || ""}“`;
     if (!rows.length) {
       // Zoznam nemá IČO – hľadá sa celým obchodným menom vo všetkých zápisoch právnej formy aj menom bez právnej formy (API hľadá
@@ -610,9 +655,17 @@ export async function checkIds(ctx: Ctx): Promise<CheckResult> {
   const m = meta("fs-ids", "Index daňovej spoľahlivosti");
   if (!key()) return noKey(m, "Index daňovej spoľahlivosti");
   return runCheck(m, async () => {
-    const slug = await resolve("ids");
-    if (!slug) return notPublished("Index daňovej spoľahlivosti");
-    const rows = await search(slug, ctx);
+    let slug: string | null | undefined;
+    let rows: Awaited<ReturnType<typeof search>>;
+    try {
+      slug = await resolve("ids");
+      if (!slug) return notPublished("Index daňovej spoľahlivosti");
+      rows = await search(slug, ctx);
+    } catch (e) {
+      const fromCopy = await idsFromCopy(ctx, errDetail(e)).catch(() => null);
+      if (fromCopy) return fromCopy;
+      throw e;
+    }
     const url = FS_LIST_URL.ids;
     if (!rows.length) return { status: "info", summary: "Subjekt nie je hodnotený v indexe daňovej spoľahlivosti.", findings: [], verifyUrl: url, search: rows.log ? [rows.log] : undefined };
     // skutočný záznam API: { ico, dic, ids: "vysoko spoľahlivý", nazov_subjektu, obec, … }
