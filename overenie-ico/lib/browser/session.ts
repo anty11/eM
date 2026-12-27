@@ -138,7 +138,7 @@ async function launchRaw(): Promise<Browser> {
 }
 
 /** Spustenie prehliadača so slotom – slot sa uvoľní pri zatvorení prehliadača. */
-async function launch(): Promise<Browser> {
+export async function launch(): Promise<Browser> {
   const release = await slot();
   try {
     const b = await launchRaw();

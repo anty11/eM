@@ -106,6 +106,25 @@ function readScanDraft(): ScanDraft | null {
   }
 }
 
+/** Stiahne PDF zapečateného protokolu vytvorené na serveri. Vráti false, keď server PDF nevytvoril (napr. bez prehliadača). */
+async function downloadProtocolPdf(scanId: string, seq: number): Promise<boolean> {
+  try {
+    const r = await fetch(withOrg(`/api/protocol/pdf?scanId=${encodeURIComponent(scanId)}&seq=${seq}`));
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("pdf")) return false;
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `protokol-${scanId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function Page() {
   const me = useMe();
   const [ico, setIco] = useState("");
@@ -504,7 +523,8 @@ export default function Page() {
       setDraftId(null);
       setDraftMsg("");
     }
-    // nech sa pečať stihne vykresliť do tlačovej hlavičky
+    // PDF vytvorí server (rovnaké na Mac aj Windows); keď sa nepodarí, otvorí sa tlač prehliadača ako doteraz
+    if (sealed && (await downloadProtocolPdf(sealed.scanId, sealed.seq))) return;
     setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
   }
 
@@ -1098,7 +1118,7 @@ export default function Page() {
                         {c.name}
                         {c.verifyUrl && refs.byUrl.has(c.verifyUrl) && <sup className="pref">[{refs.byUrl.get(c.verifyUrl)}]</sup>}
                       </div>
-                      <div className="src">{c.source} · {c.backup ? <b className="bk-tag">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b> : c.ai && c.status !== "manual" ? "AI vyhľadávanie" : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
+                      <div className="src">{c.source} · {c.backup ? <><span className="no-print">automaticky</span><b className="bk-tag print-only">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b></> : c.ai && c.status !== "manual" ? "AI vyhľadávanie" : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
                     </div>
                     <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
                     {c.backup ? (

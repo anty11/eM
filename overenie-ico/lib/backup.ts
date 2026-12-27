@@ -65,11 +65,9 @@ export async function loadBackup(id: string, ico: string, reason: string, profil
   };
   return {
     ...rec.check,
-    summary: `Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z ${when}: ${rec.check.summary}`,
-    findings: [
-      ...(rec.check.findings || []),
-      { severity: "info", text: `${rec.check.name}: údaj zo zálohy k ${when} – register pri preverení neodpovedal; ak je údaj pre rozhodnutie podstatný, overte ho v registri`, penalty: 0 },
-    ],
+    // klientovi len výsledok; že ide o zálohu, z kedy a prečo, je v „Ako sme hľadali“ (a v riadku zdroja v tlačenom protokole)
+    summary: rec.check.summary,
+    findings: [...(rec.check.findings || [])],
     search: [log, ...(rec.check.search || [])],
     backup: { at: rec.at, reason: why },
     checkedAt: new Date().toISOString(),

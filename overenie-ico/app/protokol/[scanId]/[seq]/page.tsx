@@ -44,7 +44,8 @@ export default function SealedProtocol({ params }: { params: Promise<{ scanId: s
                 prepočítal z uloženého obsahu. Tlač vytvorí PDF s tou istou pečaťou a overovacím kódom.
               </p>
               <div className="toolbar">
-                <button className="btn" onClick={() => window.print()}>Stiahnuť PDF znova</button>
+                <a className="btn" href={withOrg(`/api/protocol/pdf?scanId=${encodeURIComponent(seal.scanId)}&seq=${seq}`)}>Stiahnuť PDF znova</a>
+                <button className="btn ghost" onClick={() => window.print()}>Tlačiť</button>
                 <a className="btn ghost" href={`/overit/${seal.scanId}/${seal.code}`} target="_blank" rel="noreferrer">Verejné overenie ↗</a>
                 <a className="btn ghost" href="/account">← Archív</a>
               </div>

@@ -298,9 +298,14 @@ export function judge(html: string, needles: string[]): { verdict: "found" | "cl
   return { verdict: "unknown", rows: [] };
 }
 
-export async function probe(attempts: Attempt[], needles: string[], timeoutMs = 12000, opts: { diag?: boolean } = {}): Promise<ProbeOutcome> {
+export async function probe(attempts: Attempt[], needles: string[], timeoutMsIn = 12000, opts: { diag?: boolean; budgetMs?: number } = {}): Promise<ProbeOutcome> {
   const out: ProbeOutcome = { result: "unknown", rows: [], attempts: [] };
+  // celkový čas na všetky pokusy – pomalý register (napr. VšZP) nesmie zdržať preverenie, po vypršaní ide záloha
+  const start = Date.now();
   for (const a of attempts) {
+    const left = opts.budgetMs ? opts.budgetMs - (Date.now() - start) : Infinity;
+    if (left < 1500) break;
+    const timeoutMs = Math.min(timeoutMsIn, left);
     const t0 = Date.now();
     try {
       let cookie = "";
@@ -602,7 +607,8 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     }
   }
   // ÚVO: pomalý web nesmie držať celé preverenie – kratší limit na pokus a strop 15 s na celý dopyt (potom manuálne s dôvodom)
-  const probeP = probe(attempts.map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : undefined, opts);
+  // VšZP býva pomalá aj nedostupná zo serverov – najviac 18 s spolu (8 s na pokus), potom záloha FirmAPI
+  const probeP = probe(attempts.map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
   // ÚVO: súbežne aj podľa mien osôb (štatutári, spoločníci – FO): zákaz účasti môže mať aj fyzická osoba – podnikateľ;
   // zhoda mena = možná zhoda (overiť totožnosť), nie nález s IČO
   const personsP = id === "uvo" ? uvoPersonProbes(ctx) : Promise.resolve([] as UvoPersonAttempt[]);

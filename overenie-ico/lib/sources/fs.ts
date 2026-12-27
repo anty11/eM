@@ -442,8 +442,8 @@ export async function vatRiskPart(ico: string): Promise<{ hit: boolean; text: st
   return {
     hit: Boolean(r.hit),
     text: r.hit
-      ? `POZOR: v zozname platiteľov s dôvodmi na zrušenie registrácie${r.hit.since ? ` (od ${skDate(r.hit.since)})` : ""} – podľa dennej kópie zoznamu FS k ${asOf}.`
-      : `V zozname platiteľov s dôvodmi na zrušenie registrácie nie je (denná kópia zoznamu FS k ${asOf}).`,
+      ? `POZOR: v zozname platiteľov s dôvodmi na zrušenie registrácie${r.hit.since ? ` (od ${skDate(r.hit.since)})` : ""}.`
+      : `V zozname platiteľov s dôvodmi na zrušenie registrácie nie je.`,
     finding: r.hit ? { severity: "critical", text: "Platiteľ DPH v zozname Finančnej správy „dôvody na zrušenie registrácie“ – varovný signál pre ručenie odberateľa za DPH (§ 69 ods. 13 ZDPH)", penalty: 35 } : undefined,
     log: {
       dataset: "ZÁLOHA – Finančná správa, export zoznamu platiteľov DPH s dôvodmi na zrušenie registrácie (denná kópia v Obozretne)",
@@ -479,7 +479,7 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
   }
   return {
     status: rp ? (rp.hit ? "critical" : gone ? "warning" : cur ? "ok" : "info") : "manual",
-    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"} – podľa dennej kópie zoznamov Finančnej správy k ${asOf} (API Finančnej správy pri preverení neodpovedalo).${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
+    summary: `${cur ? `Registrovaný platiteľ DPH${cur.icDph ? ` ${cur.icDph}` : ""}${cur.registeredFrom ? ` od ${skDate(cur.registeredFrom)}` : ""}` : gone ? `Nie je platiteľom DPH – ${gone}` : "V zozname platiteľov DPH nie je"}.${rp ? ` ${rp.text}` : " Zoznam platiteľov s dôvodmi na zrušenie registrácie overte manuálne alebo skúste znova."}`,
     findings: f,
     verifyUrl: FS_LIST_URL.vatRisk,
     data: { icDph: cur?.icDph, registeredFrom: cur?.registeredFrom, registrationKind: cur?.kind, backup: { source: "fs-export", asOf: hist.meta.date, reason: reason.slice(0, 300) }, cancelledWindow: hist.gone ? [hist.gone.lastSeen, hist.gone.firstMissing] : undefined },
@@ -489,7 +489,7 @@ export async function vatFromIndex(ctx: Ctx, reason: string): Promise<CheckBody 
         total: hist.meta.vatCount,
         asOf,
         queries: [sq("IČO", ctx.ico, cur ? 1 : 0, cur ? 1 : 0, FS_LIST_URL.vat, cur ? `v zozname (registrovaný od ${skDate(cur.registeredFrom) || "?"})` : gone || "v zozname nie je")],
-        rule: "použité, lebo API Finančnej správy neodpovedalo",
+        rule: `použité, lebo API Finančnej správy neodpovedalo (${reason.replace(/\s+/g, " ").trim().slice(0, 300)})`,
       },
       ...(rp ? [rp.log] : []),
     ],

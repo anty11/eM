@@ -42,12 +42,10 @@ async function main() {
   const b = (await loadBackup("fs-debtors", "47244895", "fetch failed (ECONNRESET)"))!;
   assert.equal(b.status, "ok", "hodnotenie ostáva");
   assert.equal(b.backup?.at, now);
-  assert.match(b.summary, /^Register pri preverení neodpovedal, zobrazený je posledný úspešný výsledok z .*: Subjekt nie je/);
-  assert.doesNotMatch(b.summary, /ECONNRESET/, "technický dôvod nie je v texte pre klienta");
+  assert.match(b.summary, /^Subjekt nie je/, "klientovi len výsledok – záloha a dôvod sú v „Ako sme hľadali“");
   assert.match(b.backup?.reason || "", /ECONNRESET/);
-  assert.equal(b.findings.length, 2);
-  assert.equal(b.findings[1].severity, "info");
-  assert.equal(b.findings[1].penalty, 0);
+  assert.match(b.search?.[0].rule || "", /ECONNRESET/);
+  assert.equal(b.findings.length, 1);
   assert.match(b.search?.[0].dataset || "", /^ZÁLOHA/);
 
   // profil: RPO doplní len chýbajúce údaje
@@ -87,7 +85,9 @@ async function main() {
   const v = (await paidFallback("vszp", ctx2, "HTTP 500"))!;
   assert.equal(v.status, "critical");
   assert.equal(v.backup?.source, "firmapi");
-  assert.match(v.summary, /^Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI\.sk \(aktualizované 20\. 12\. 2026\).*JE dlžníkom – 120,50 €/);
+  assert.match(v.summary, /JE dlžníkom – 120,50 €/);
+  assert.doesNotMatch(v.summary, /FirmAPI|neodpovedal/, "v texte pre klienta nič o zálohe");
+  assert.match(v.search?.[0].rule || "", /aktualizované 20\. 12\. 2026.*HTTP 500/);
   assert.equal(v.backup?.reason, "HTTP 500");
   assert.equal(isGood(v), false, "výsledok FirmAPI sa neukladá ako naša záloha");
   const u = (await paidFallback("union", ctx2, "x"))!;
@@ -101,7 +101,7 @@ async function main() {
   assert.match(urls[0], /scope=debtor_status%2Ctax%2Cexecution_authorizations%2Cinsolvency%2Cerased_vat%2Ctax_reliability%2Corsr/, "bez mena z RPO aj rozsah orsr");
   const ex = (await paidFallback("exek", ctx2, "x"))!;
   assert.deepEqual([ex.status, ex.findings[0].penalty], ["warning", 25], "exekúcie z FirmAPI");
-  assert.match(ex.summary, /staršie/, "FirmAPI označilo údaje ako staršie");
+  assert.match(ex.search?.[0].rule || "", /staršie/, "FirmAPI označilo údaje ako staršie – v „Ako sme hľadali“");
   assert.equal((await paidFallback("insolvency", ctx2, "x"))!.status, "ok");
   assert.match((await paidFallback("fs-vat", ctx2, "x"))!.summary, /od 1\. 3\. 2015 \(§4\)/);
   assert.equal(urls.length, 1, "stále jedno volanie");

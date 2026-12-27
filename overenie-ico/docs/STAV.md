@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.36.5** – Záloha bez textu pre klienta: pri zdroji zo zálohy (FirmAPI, naša záloha, denná kópia FS) je v zhrnutí len výsledok;
+  odkiaľ údaj je, k akému dňu, že môže byť starší a prečo register neodpovedal, je iba v „Ako sme hľadali“ (pravidlo prvého záznamu). Na obrazovke
+  v riadku zdroja „automaticky“, v tlačenom protokole ostáva značka „záloha … z …“ (v tlači sa „Ako sme hľadali“ neuvádza). Bez info-zistení „údaj zo zálohy“.
+  **PDF protokolu na serveri** (`/api/protocol/pdf`, Chromium tlačí `/protokol/{scanId}/{seq}` s reláciou používateľa) – na Macu sa PDF
+  z prehliadača orezávalo; pri zlyhaní ostáva tlač prehliadača. **VšZP** najviac 18 s spolu (8 s na pokus), potom záloha – predtým až ~60 s.
 - **v2.36.4** – Výsledok preverenia: **„Ako sme hľadali“ zbalené** pod jedným odkazom pri každom zdroji (rozbalí sa po kliknutí).
   Texty pri zálohe pre klienta bez technického dôvodu výpadku („Register pri preverení neodpovedal, údaj je zo záložnej databázy FirmAPI.sk
   (aktualizované …)“, „… posledný úspešný výsledok z …“, „… podľa dennej kópie zoznamov Finančnej správy …“); celý dôvod ostáva v `backup.reason`,
