@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.34.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.35.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -498,6 +498,7 @@ flowchart LR
 | `retention.test.ts` | lehoty uchovávania (`lib/retention.ts`): AML 5 rokov od skončenia vzťahu pre všetky verzie klienta (prílohy, vyhlásenia, dotazník, verejné overenie, zoznam), protokoly 5 rokov od zapečatenia, upozornenie 30 dní vopred, ponechanie s dôvodom, audit starší ako 5 rokov, nepoužité dotazníky po roku |
 | `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom |
 | `drafts.test.ts` | Koncepty (`lib/drafts.ts`): uloženie a prepis, oddelenie firiem, zoznam podľa druhu, limit veľkosti 900 kB, dočistenie konceptov bez úpravy 30 dní, zmazanie |
+| `plans.test.ts` | Balíky a využitie (`lib/plans.ts`, `lib/usage.ts`): fakturačné obdobie od dňa aktivácie (kratší mesiac, prvé obdobie), limity s doplnkom AML a na mieru, počítanie preverení a AML, nad limit, neznámy balík, IČO zo súboru pre hromadné preverenie |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
 | `intake.test.ts` | dotazník klienta vopred (`lib/aml/intake.ts`): odkaz 14 dní, verejný pohľad bez internej poznámky a e-mailu, povinné polia (PO/FO, KUV, hotovosť, PEP, vlastné meno, potvrdenie, dátumy), jednorazové odoslanie s odtlačkom, expirácia, oddelenie firiem, pripojenie k AML záznamu len raz, predvyplnenie preverenia (`intakeToScreen`) |
 | `twofactor.test.ts` | dvojstupňové overenie (`lib/auth/totp.ts`: TOTP podľa RFC 6238/4226 – testovacie vektory, ±1 krok, zákaz opakovania kódu, šifrovanie tajomstva, záložné kódy ako odtlačok), lístok druhého kroku (nezameniteľný s reláciou), roly vo firme (prvý používateľ = správca firmy, vždy aspoň jeden správca, oprávnenia `check` / `team`), zabudnuté heslo (súčasné heslo platí do použitia kódu, 60 min, raz, limit žiadostí), e-maily cez Resend (bez nastavenia sa neposiela, hlavička, telo, odkaz) |
@@ -541,6 +542,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `FIRMAPI_KEY`, `FIRMAPI_BASE_URL` | voliteľné | kľúč FirmAPI.sk (inak z Administrácie → Prístupy, šifrovaný v Redise) a iná adresa API (testy) |
 | `CRON_SECRET` | Vercel | ochrana cron úloh |
 | `ORDER_WEBHOOK_URL` | Vercel | upozornenie na objednávku |
+| `ORDER_NOTIFY_EMAIL` | Vercel (voliteľné) | kam poslať e-mail o novej objednávke (čiarkou oddelené, inak `ADMIN_EMAILS`); zákazník dostane potvrdenie objednávky – oboje len s nastaveným Resendom |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, `ANTHROPIC_BETA`, `ANTHROPIC_BASE_URL` | Vercel | Claude (workspace pre kľúč organizácie; base URL pre testy) |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Vercel | OpenAI |
 | `AI_PROVIDER`, `AI_MODEL`, `AI_SPEED`, `AI_AUTO_FALLBACK`, `AI_NO_API_SOURCES`, `AI_ALLOW_ADMIN_KEY` | Vercel / Administrácia | východiskové voľby AI; administrácia má prednosť |

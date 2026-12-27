@@ -68,7 +68,7 @@ function IcoCheck() {
                 {refs.map((m) => <li key={m.id}><b>{m.ref}</b> – {m.label}<br /><small>zapísané: „{r.matches.filter((x) => x.id === m.id).map((x) => x.activity).slice(0, 3).join("“, „")}“</small></li>)}
               </ul>
               <p>Rozhoduje, či tieto činnosti naozaj vykonávate – samotný zápis v registri povinnosť nezakladá. Ak áno, povinnosti podľa zákona sa vás týkajú.</p>
-              <div className="obl-cta"><a className="n-btn" href="/aml">AML preverenie klienta – od 9,90 €</a></div>
+              <div className="obl-cta"><a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a></div>
             </>
           ) : (
             <>
@@ -133,8 +133,8 @@ export default function ObligedTest() {
               </div>
               <p>Obozretne vám s tým pomôže: AML preverenie klienta so sankciami, PEP a konečnými užívateľmi výhod, záznam s pečaťou na 5 rokov, program vlastnej činnosti, evidencia školení a interné hlásenia v jednej aplikácii.</p>
               <div className="obl-cta">
-                <a className="n-btn" href="/aml">AML preverenie klienta – od 9,90 €</a>
-                <a className="n-btn ghost" href="/aml-baliky">AML od 29 € mesačne</a>
+                <a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a>
+                <a className="n-btn ghost" href="/objednavka#aml">AML balík od 29 € mesačne</a>
               </div>
             </>
           ) : (
@@ -142,7 +142,7 @@ export default function ObligedTest() {
               <span className="n-eyebrow">Výsledok</span>
               <h3>Pravdepodobne <em>nie ste povinná osoba.</em></h3>
               <p>Podľa vašich odpovedí sa na vás § 5 zákona č. 297/2008 Z. z. zrejme nevzťahuje. Pozor však: povinnosti vznikajú pri každom obchode v hotovosti od 10 000 € a pri zmene činnosti. Preverenie obchodných partnerov pred podpisom zmluvy sa oplatí aj tak – kvôli DPH, dlhom a sankciám.</p>
-              <div className="obl-cta"><a className="n-btn" href="/">Preveriť partnera – 14,90 €</a></div>
+              <div className="obl-cta"><a className="n-btn" href="/objednat?druh=partner">Jednorazové preverenie partnera – 14,90 €</a></div>
             </>
           )}
         </div>

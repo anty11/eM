@@ -88,6 +88,17 @@ async function api(url: string, method = "GET", body?: unknown) {
   return j;
 }
 
+/** Zmluvný balík podľa objednávky (Štart s variantom, Pro, Premium, AML 5/20) */
+function planOfOrder(o: Order): { tier: string; amlAddon?: boolean } | undefined {
+  const opt = String((o as any).option || "");
+  if (o.plan === "start") return { tier: ["10", "25", "50"].includes(opt) ? `start${opt}` : "start10", amlAddon: Boolean((o as any).amlAddon) };
+  if (o.plan === "pro") return { tier: "pro", amlAddon: Boolean((o as any).amlAddon) };
+  if (o.plan === "premium") return { tier: "premium" };
+  if (o.plan === "aml") return opt === "aml-5" ? { tier: "aml5" } : opt === "aml-20" ? { tier: "aml20" } : undefined;
+  if (o.plan === "namieru") return { tier: "namieru" };
+  return undefined;
+}
+
 export default function AdminPage() {
   const me = useMe();
   const [org, setOrg] = useState("");
@@ -308,7 +319,7 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id })} />
+        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id, plan: planOfOrder(o) })} />
 
         <AiSettings />
         <AccessPanel />

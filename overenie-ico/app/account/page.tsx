@@ -4,6 +4,7 @@ import { useState } from "react";
 import Header, { useMe } from "../components/Header";
 import TeamPanel, { ROLE_LABEL } from "../components/TeamPanel";
 import TwoFactorCard from "../components/TwoFactorCard";
+import UsageBar from "../components/UsageBar";
 import CompanyList from "../components/CompanyList";
 import SealArchive from "../components/SealArchive";
 
@@ -35,8 +36,16 @@ export default function AccountPage() {
       <main className="wrap">
         <section className="hero" style={{ paddingBottom: 0 }}>
           <h1>Môj účet</h1>
-          <p>{me ? `${me.name ? `${me.name} · ` : ""}${me.email} · ${me.role === "admin" ? "správca platformy" : `${me.orgName || "firma"} · ${ROLE_LABEL[me.orgRole || "preverovatel"].toLowerCase()}`} · balík ${me.mode === "advokat" ? "Rozšírené" : "Štandard"}` : "…"}</p>
+          <p>{me ? `${me.name ? `${me.name} · ` : ""}${me.email} · ${me.role === "admin" ? "správca platformy" : `${me.orgName || "firma"} · ${ROLE_LABEL[me.orgRole || "preverovatel"].toLowerCase()}`} ${me.planName ? ` · balík ${me.planName}` : ""}` : "…"}</p>
         </section>
+
+        {me && me.role !== "admin" && me.planName && (
+          <section className="card">
+            <h2>Využitie balíka</h2>
+            <UsageBar />
+            <p className="hint">Preverenia nad limit balíka sa doúčtujú v nasledujúcej faktúre; nevyčerpané sa neprenášajú.</p>
+          </section>
+        )}
 
         {me && me.role !== "admin" && <TeamPanel meEmail={me.email} manager={me.orgRole === "spravca"} />}
 

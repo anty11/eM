@@ -7,6 +7,7 @@ import { useWarm, WarmBadge } from "../../components/useWarm";
 import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
 import IntakePanel from "../../components/IntakePanel";
 import RetentionPanel from "../../components/RetentionPanel";
+import UsageBar from "../../components/UsageBar";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
@@ -469,6 +470,7 @@ export default function AmlPage() {
             </a>
           )}
           <h1>AML preverenie klienta</h1>
+          {me && <UsageBar kind="aml" isAdmin={me.role === "admin"} />}
           <p>
             Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z. (§ 10 – § 12): identifikácia, koneční užívatelia výhod,
             sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, účel obchodu a hodnotenie rizika. Výsledkom je záznam

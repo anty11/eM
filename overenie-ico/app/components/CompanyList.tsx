@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CompanyRecord } from "@/lib/companies";
 import { STALE_DAYS, agoLabel } from "@/lib/ago";
 import type { Me } from "./Header";
+import BulkCheck, { downloadXlsx } from "./BulkCheck";
 
 type Row = CompanyRecord & { days: number; stale: boolean };
 
@@ -72,6 +73,8 @@ export default function CompanyList({ me }: { me?: Me | null }) {
   }
 
   return (
+    <>
+    {me?.addons?.bulk && me.orgRole !== "citatel" && <BulkCheck onDone={load} />}
     <section className="card companies">
       <h2>Preverené spoločnosti</h2>
       <p className="hint" style={{ marginTop: 0 }}>
@@ -83,6 +86,11 @@ export default function CompanyList({ me }: { me?: Me | null }) {
         <label className="check-row"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /><span>Len moje preverenia</span></label>
         <label className="check-row"><input type="checkbox" checked={onlyStale} onChange={(e) => setOnlyStale(e.target.checked)} /><span>Len na opakované preverenie</span></label>
         <button className="mbtn" onClick={load}>Obnoviť zoznam</button>
+        {me?.addons?.bulk && shown.length > 0 && (
+          <button className="mbtn" onClick={() => downloadXlsx(`preverene-spolocnosti-${new Date().toISOString().slice(0, 10)}.xlsx`, ["Spoločnosť", "IČO", "Výsledok", "Skóre", "Posledné preverenie", "Preveril", "Počet preverení", "Číslo preverenia", "Na opakované preverenie"], shown.map((r) => [r.name || "", r.ico, VERDICT[r.verdict]?.short || r.verdict || "", r.score, fmt(r.lastAt), who(r.lastBy), r.count, r.scanId, r.stale ? "áno" : ""]))}>
+            Export do Excelu
+          </button>
+        )}
       </div>
       {err && <div className="err">{err}</div>}
       {rows === null ? (
@@ -132,5 +140,6 @@ export default function CompanyList({ me }: { me?: Me | null }) {
         </div>
       )}
     </section>
+    </>
   );
 }

@@ -48,7 +48,7 @@ export const TIERS: Tier[] = [
     items: [
       "Strážca – opakovaná kontrola partnerov (dlžníci a sankcie denne, register mesačne)",
       "Spätné preverenie k dátumu začiatku spolupráce",
-      "Hromadné preverenie zoznamu partnerov z Excelu a export do Excelu (pripravujeme)",
+      "Hromadné preverenie zoznamu partnerov z Excelu a export do Excelu",
       "Zľava na školenia",
     ],
   },

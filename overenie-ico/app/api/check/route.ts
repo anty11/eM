@@ -5,6 +5,7 @@ import { normalizeIco } from "@/lib/ico";
 import { scan, scanIdFor } from "@/lib/scan";
 import { getAiConfig } from "@/lib/ai/config";
 import { recordScan } from "@/lib/companies";
+import { countUsage } from "@/lib/usage";
 import { effectiveMode, getOrg } from "@/lib/orgs";
 import { warmUp } from "@/lib/warm";
 
@@ -69,6 +70,7 @@ export const GET = handler(async (req) => {
           const report = await scan(ico, (check, profile) => send({ type: "check", check, profile }), { asOf, fresh, scannedAt });
           if (!loadtest) {
             if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
+            if (!report.notFound && !asOf) await countUsage(orgId, "check");
             await audit({ type: "scan", by: me.email, orgId, ico, company: report.profile.name || (report.notFound ? "IČO nenájdené" : undefined), verdict: report.notFound ? "not_found" : report.verdict.level, score: report.verdict.score, scanId: report.scanId });
           }
           send({ type: "done", report: { ...report, scannedBy, orgName, ai: aiInfo } });
@@ -86,6 +88,7 @@ export const GET = handler(async (req) => {
 
   const report = await scan(ico, undefined, { asOf, fresh });
   if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
+  if (!report.notFound && !asOf) await countUsage(orgId, "check");
   await audit({
     type: "scan",
     by: me.email,

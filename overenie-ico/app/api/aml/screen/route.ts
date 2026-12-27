@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
+import { countUsage } from "@/lib/usage";
 import { screenClient } from "@/lib/aml/record";
 import { warmUp } from "@/lib/warm";
 
@@ -34,6 +35,7 @@ export const POST = handler(async (req) => {
     idDocument: b.idDocument ? String(b.idDocument).slice(0, 80) : undefined,
     acting: b.acting && typeof b.acting === "object" ? { name: String(b.acting.name || "").slice(0, 160), role: b.acting.role, dob: b.acting.dob ? String(b.acting.dob).slice(0, 10) : undefined } : undefined,
   });
+  await countUsage(orgId, "aml");
   await audit({ type: "aml_record", by: me.email, orgId, ico: s.profile?.ico, detail: `AML preverenie ${s.id}: ${s.profile?.name || s.input.name} (sankcie: ${s.sanctions.status}, PEP: ${s.pep.status})` });
   return NextResponse.json(s);
 });

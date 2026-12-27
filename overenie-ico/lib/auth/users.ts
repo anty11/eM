@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from "node:crypto";
+import { TIER_DEFS } from "../plans";
 import { promisify } from "node:util";
 import { audit } from "../audit";
 import { kv } from "./kv";
@@ -43,7 +44,7 @@ export interface User {
   totp?: { sealed: string; on: boolean; rec: string[]; last?: number; since?: string };
 }
 
-export type PublicUser = Omit<User, "passwordHash" | "invite" | "reset" | "totp"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean; twoFactor: boolean; recoveryLeft?: number; addons?: { program?: boolean; priority?: boolean } };
+export type PublicUser = Omit<User, "passwordHash" | "invite" | "reset" | "totp"> & { status: "active" | "invited" | "disabled"; inviteExpires?: string; orgName?: string; orgDisabled?: boolean; twoFactor: boolean; recoveryLeft?: number; addons?: { program?: boolean; priority?: boolean; bulk?: boolean }; planName?: string };
 
 export const MIN_PASSWORD = 10;
 const INVITE_DAYS = 7;
@@ -122,7 +123,11 @@ export function toPublic(u: User, org?: Org | null): PublicUser {
     orgName: org?.name,
     orgDisabled: org?.disabled || undefined,
     // správca platformy vidí všetky moduly (podpora a nastavenie u klienta)
-    addons: u.role === "admin" ? { program: true, priority: true } : { program: Boolean(org?.addons?.program), priority: Boolean(org?.addons?.priority) },
+    // hromadné preverenie z Excelu: Pro, Premium, na mieru (alebo staršie firmy v rozsahu Rozšírené bez zmluvného balíka)
+    addons: u.role === "admin"
+      ? { program: true, priority: true, bulk: true }
+      : { program: Boolean(org?.addons?.program), priority: Boolean(org?.addons?.priority), bulk: org?.plan ? ["pro", "premium", "namieru"].includes(org.plan.tier) : org?.mode === "advokat" },
+    planName: org?.plan ? `${TIER_DEFS[org.plan.tier]?.name || org.plan.tier}${org.plan.amlAddon ? " + AML" : ""}` : undefined,
     status: u.disabled ? "disabled" : passwordHash ? "active" : "invited",
     inviteExpires: invite && !passwordHash ? new Date(invite.exp).toISOString() : undefined,
   };

@@ -15,7 +15,8 @@ export interface Me {
   twoFactor?: boolean;
   recoveryLeft?: number;
   /** doplnky za poplatok aktivované pre firmu */
-  addons?: { program?: boolean; priority?: boolean };
+  addons?: { program?: boolean; priority?: boolean; bulk?: boolean };
+  planName?: string;
 }
 
 interface OrgRow { id: string; name: string; mode: "firma" | "advokat"; disabled?: boolean; used: number; seats: number }

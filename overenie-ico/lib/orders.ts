@@ -1,4 +1,5 @@
 import { audit } from "./audit";
+import { mailEnabled, sendMail } from "./mail";
 import { kv } from "./auth/kv";
 import { normalizeIco } from "./ico";
 
@@ -90,10 +91,26 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   return o;
 }
 
+const PLAN_NAME: Record<string, string> = { start: "Štart", pro: "Pro", premium: "Premium", aml: "AML", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
+
+/** E-maily k objednávke: potvrdenie zákazníkovi a upozornenie na ORDER_NOTIFY_EMAIL (inak ADMIN_EMAILS). Bez Resendu sa neposiela nič. */
+async function mailOrder(o: Order, text: string) {
+  if (!mailEnabled()) return;
+  const what = `${PLAN_NAME[o.plan] || o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}`;
+  await sendMail({
+    to: o.email,
+    subject: `Prijali sme vašu objednávku ${o.id} – Obozretne`,
+    text: `Dobrý deň${o.contactName ? `, ${o.contactName}` : ""},\n\nďakujeme, prijali sme vašu nezáväznú objednávku ${o.id}: ${what}${o.target ? ` (${o.target})` : ""}.\n\nOzveme sa vám najneskôr nasledujúci pracovný deň – potvrdíme rozsah a cenu a pošleme zmluvu alebo faktúru. Ak sa medzitým niečo zmení, stačí odpovedať na tento e-mail.\n\nS pozdravom\ntím Obozretne\nhttps://obozretne.sk`,
+  }).catch(() => undefined);
+  const to = (process.env.ORDER_NOTIFY_EMAIL || process.env.ADMIN_EMAILS || "").split(/[,;\s]+/).filter(Boolean);
+  for (const t of to.slice(0, 5)) await sendMail({ to: t, subject: `Nová objednávka ${o.id}: ${o.company} – ${what}`, text }).catch(() => undefined);
+}
+
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
-  if (!url) return;
   const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  await mailOrder(o, text);
+  if (!url) return;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });
 }
 

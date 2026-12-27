@@ -14,9 +14,10 @@ export interface OrgRow {
   orderId?: string;
   createdAt: string;
   addons?: { program?: boolean; priority?: boolean };
+  plan?: { tier: string; amlAddon?: boolean; activatedAt: string; checks?: number | null; aml?: number | null };
 }
 
-export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string }
+export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string; plan?: { tier: string; amlAddon?: boolean } }
 
 const dt = (s?: string) => (s ? new Date(s).toLocaleDateString("sk-SK") : "–");
 const selStyle = { font: "inherit", fontSize: 13, padding: "4px 8px", border: "1px solid var(--line)", borderRadius: 6, background: "var(--surface)", color: "var(--ink)" } as const;
@@ -33,6 +34,7 @@ async function api(url: string, method = "GET", body?: unknown) {
  * Zakladá a spravuje ich len správca platformy; po založení sa v časti Používatelia pridajú poverení zamestnanci.
  */
 export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, onChanged }: { selected: string; onSelect: (id: string) => void; prefill?: OrgPrefill | null; onPrefillUsed?: () => void; onChanged?: () => void }) {
+  const [planFromOrder, setPlanFromOrder] = useState<OrgPrefill["plan"] | null>(null);
   const [orgs, setOrgs] = useState<OrgRow[]>([]);
   const [err, setErr] = useState("");
   const [f, setF] = useState({ name: "", ico: "", mode: "advokat" as "firma" | "advokat", seats: "3", note: "", orderId: "" });
@@ -43,6 +45,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
   useEffect(() => {
     if (prefill) {
       setF({ name: prefill.name, ico: prefill.ico || "", mode: prefill.mode, seats: String(prefill.seats || 3), note: "", orderId: prefill.orderId || "" });
+      setPlanFromOrder(prefill.plan || null);
       onPrefillUsed?.();
       document.getElementById("org-new")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -54,6 +57,8 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     setBusy(true);
     try {
       const o = await api("/api/admin/orgs", "POST", { ...f, seats: Number(f.seats) });
+      if (planFromOrder) await api("/api/admin/orgs", "PATCH", { id: o.id, plan: { ...planFromOrder, activatedAt: new Date().toISOString().slice(0, 10) } }).catch(() => {});
+      setPlanFromOrder(null);
       setF({ name: "", ico: "", mode: "advokat", seats: "3", note: "", orderId: "" });
       await load();
       onSelect(o.id);
@@ -105,9 +110,34 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                     </div>
                   </td>
                   <td>
-                    <select value={o.mode} onChange={(e) => patch(o.id, { mode: e.target.value })} style={selStyle}>
-                      <option value="firma">Štandard</option>
-                      <option value="advokat">Rozšírené</option>
+                    <select value={o.plan?.tier || ""} onChange={(e) => patch(o.id, { plan: e.target.value ? { ...(o.plan || {}), tier: e.target.value, activatedAt: o.plan?.activatedAt || new Date().toISOString().slice(0, 10) } : null })} style={selStyle} title="Zmluvný balík – podľa neho sa počíta využitie za fakturačné obdobie">
+                      <option value="">– bez balíka –</option>
+                      <option value="start10">Štart 10</option>
+                      <option value="start25">Štart 25</option>
+                      <option value="start50">Štart 50</option>
+                      <option value="pro">Pro</option>
+                      <option value="premium">Premium</option>
+                      <option value="aml5">AML 5</option>
+                      <option value="aml20">AML 20</option>
+                      <option value="namieru">Na mieru</option>
+                    </select>
+                    {o.plan && (
+                      <div className="src">
+                        {(o.plan.tier.startsWith("start") || o.plan.tier === "pro") && (
+                          <label className="check-row"><input type="checkbox" checked={Boolean(o.plan.amlAddon)} onChange={(e) => patch(o.id, { plan: { ...o.plan, amlAddon: e.target.checked } })} /><span>+ AML (20)</span></label>
+                        )}
+                        <button className="linkbtn src" onClick={() => { const n = prompt("Deň aktivácie (RRRR-MM-DD) – od neho sa počíta fakturačné obdobie", o.plan!.activatedAt); if (n) patch(o.id, { plan: { ...o.plan, activatedAt: n } }); }}>od {o.plan.activatedAt}</button>
+                        {o.plan.tier === "namieru" && (
+                          <>
+                            {" · "}
+                            <button className="linkbtn src" onClick={() => { const c = prompt("Mesačný limit preverení (prázdne = bez limitu)", o.plan!.checks == null ? "" : String(o.plan!.checks)); if (c === null) return; const a = prompt("Mesačný limit AML (prázdne = bez limitu)", o.plan!.aml == null ? "" : String(o.plan!.aml)); if (a === null) return; patch(o.id, { plan: { ...o.plan, checks: c, aml: a } }); }}>limity</button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    <select value={o.mode} onChange={(e) => patch(o.id, { mode: e.target.value })} style={{ ...selStyle, marginTop: 4 }} title="Rozsah funkcií v aplikácii">
+                      <option value="firma">Funkcie: Štandard</option>
+                      <option value="advokat">Funkcie: Rozšírené</option>
                     </select>
                   </td>
                   <td>

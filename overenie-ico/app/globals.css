@@ -1016,3 +1016,10 @@ textarea { width: 100%; min-height: 80px; }
 .vp-links a { color: var(--brand); }
 .addon-lock { font-size: 14px; color: var(--muted); }
 .addon-lock a { font-weight: 600; }
+.usage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; }
+.usage-item { display: inline-flex; align-items: center; gap: 6px; }
+.usage-track { display: inline-block; width: 80px; height: 6px; background: var(--line); position: relative; }
+.usage-track > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); }
+.usage-item.warn .usage-track > i { background: var(--warn); }
+.usage-item.over .usage-track > i { background: var(--crit); }
+.usage-item.over, .usage-item.over small { color: var(--crit); }

@@ -27,6 +27,7 @@ import { AUTO_ORDER, pendingCheck } from "@/lib/sources/meta";
 import { AI_SPECS, aiCapable } from "@/lib/ai/specs";
 import { keyFacts as computeKeyFacts } from "@/lib/keyfacts";
 import type { CompanyProfile } from "@/lib/types";
+import UsageBar from "../components/UsageBar";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
@@ -748,7 +749,8 @@ export default function Page() {
 
       <main className="wrap">
         <section className={`hero no-print${report && !report.notFound ? " compact" : ""}`}>
-          <div className="app-kicker"><span>{lawyer ? "Rozšírený balík" : "Preverenie partnera"}</span><ListsUpdated /></div>
+          <div className="app-kicker"><span>Preverenie partnera</span><ListsUpdated /></div>
+          {me && <UsageBar kind="check" isAdmin={me.role === "admin"} />}
           <h1>Koho <span className="acc">preveríme?</span></h1>
           <p>
             {lawyer

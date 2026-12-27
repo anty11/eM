@@ -23,6 +23,8 @@ export interface Org {
   note?: string;
   /** Doplnky za poplatok: program vlastnej činnosti a AML agenda (`program`), prioritná podpora (`priority`) */
   addons?: { program?: boolean; priority?: boolean };
+  /** Zmluvný balík a limity (lib/plans.ts) – podľa neho sa počíta využitie za fakturačné obdobie */
+  plan?: import("./plans").OrgPlan;
   /** Číslo objednávky, z ktorej firma vznikla */
   orderId?: string;
   createdAt: string;
@@ -101,7 +103,7 @@ export async function createOrg(input: { name: string; ico?: string; mode?: OrgM
   return o;
 }
 
-export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons">>): Promise<Org> {
+export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons" | "plan">>): Promise<Org> {
   const o = await getOrg(id);
   if (!o) throw new OrgError("Firma neexistuje.", 404);
   if (change.name !== undefined) {
@@ -123,6 +125,21 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
     if (change.addons.program !== undefined) a.program = Boolean(change.addons.program);
     if (change.addons.priority !== undefined) a.priority = Boolean(change.addons.priority);
     o.addons = a;
+  }
+  if (change.plan !== undefined) {
+    const p = change.plan as any;
+    const { TIER_DEFS } = await import("./plans");
+    if (!p) o.plan = undefined;
+    else {
+      if (!(p.tier in TIER_DEFS)) throw new OrgError("Neznámy balík.");
+      const num = (v: unknown) => (v === null || v === "" || v === undefined ? null : Math.max(0, Math.floor(Number(v)) || 0));
+      o.plan = {
+        tier: p.tier,
+        amlAddon: Boolean(p.amlAddon) || undefined,
+        activatedAt: /^\d{4}-\d{2}-\d{2}$/.test(String(p.activatedAt || "")) ? String(p.activatedAt) : new Date().toISOString().slice(0, 10),
+        ...(p.tier === "namieru" ? { checks: num(p.checks), aml: num(p.aml) } : {}),
+      };
+    }
   }
   o.updatedAt = new Date().toISOString();
   await save(o);

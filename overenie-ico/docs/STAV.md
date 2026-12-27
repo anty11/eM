@@ -642,6 +642,14 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.35.0** – **Balíky v aplikácii**: zmluvný balík firmy (`lib/plans.ts` – Štart 10/25/50, Pro, Premium, AML 5/20, na mieru, doplnok AML +20)
+  s dňom aktivácie, nastavuje správca v zozname firiem (pri založení firmy z objednávky sa predvyplní). **Počítanie využitia** za fakturačné obdobie
+  od dňa aktivácie (`lib/usage.ts`, `/api/usage`): každé preverenie partnera a AML overenie; nad limit sa neblokuje, ukáže sa počet a cena na doúčtovanie.
+  Lišta využitia v Preverení, AML a v Mojom účte (upozornenie od 80 %). **Hromadné preverenie z Excelu** (.xlsx/.xls/.csv, max. 200 IČO, po dvoch naraz)
+  s exportom výsledkov a **export zoznamu preverených spoločností** do Excelu – Pro, Premium, na mieru. V objednávkach upozornenie na **odpočet
+  jednorazového overenia** z prvej faktúry (rovnaké IČO alebo e-mail do 30 dní). Test povinnej osoby: tlačidlá „Jednorazové AML overenie – 9,90 €“
+  a „Jednorazové preverenie partnera – 14,90 €“ vedú rovno do objednávky. **E-mail k objednávke**: potvrdenie zákazníkovi a upozornenie
+  na `ORDER_NOTIFY_EMAIL` (inak `ADMIN_EMAILS`) cez Resend. Nový test `plans.test.ts`.
 - **v2.34.0** – Web: **objednávka v troch krokoch** (čo potrebujete → výber → kontakt), pri jednorazovom overení IČO s ukážkou firmy
   z registra (verejné `/api/nahlad`, 20/IP/h) alebo fyzická osoba pre AML; dlaždice balíkov, AML a školení, súhrn ceny, hviezdičky pri
   povinných údajoch. Porovnanie **„Preverenie partnera alebo AML?“** (`PartnerVsAml`) na úvode, v cenníku a na stránke AML; menu
