@@ -1,5 +1,6 @@
 "use client";
 
+import { TIER_DEFS, type TierKey } from "@/lib/plans";
 import { useEffect, useState } from "react";
 
 export interface OrgRow {
@@ -38,7 +39,16 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
   const [planFromOrder, setPlanFromOrder] = useState<OrgPrefill["plan"] | null>(null);
   const [orgs, setOrgs] = useState<OrgRow[]>([]);
   const [err, setErr] = useState("");
-  const [f, setF] = useState({ name: "", ico: "", mode: "advokat" as "firma" | "advokat", seats: "3", note: "", orderId: "" });
+  const [f, setF] = useState({ name: "", ico: "", mode: "firma" as "firma" | "advokat", seats: "2", note: "", orderId: "" });
+  // balík novej firmy: zmluvný balík (lib/plans.ts), jednorazové overenia alebo bez balíka (test, interné)
+  const [tier, setTier] = useState<TierKey | "oneoff" | "">("start10");
+  const [newAml, setNewAml] = useState(false);
+  const pickTier = (t: TierKey | "oneoff" | "") => {
+    setTier(t);
+    const users = t && t !== "oneoff" ? TIER_DEFS[t].users : t === "oneoff" ? 1 : 3;
+    setF((x) => ({ ...x, seats: String(users), mode: t === "pro" || t === "premium" || t === "namieru" || t === "" ? "advokat" : "firma" }));
+    if (!(t.startsWith("start") || t === "pro")) setNewAml(false);
+  };
   const [busy, setBusy] = useState(false);
 
   const load = () => api("/api/admin/orgs").then((j) => { setOrgs(j); onChanged?.(); }).catch((e) => setErr(e.message));
@@ -47,6 +57,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     if (prefill) {
       setF({ name: prefill.name, ico: prefill.ico || "", mode: prefill.mode, seats: String(prefill.seats || 3), note: "", orderId: prefill.orderId || "" });
       setPlanFromOrder(prefill.plan || null);
+      if (prefill.plan?.tier && prefill.plan.tier in TIER_DEFS) { setTier(prefill.plan.tier as TierKey); setNewAml(Boolean(prefill.plan.amlAddon)); }
       onPrefillUsed?.();
       document.getElementById("org-new")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -57,10 +68,12 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     setErr("");
     setBusy(true);
     try {
-      const o = await api("/api/admin/orgs", "POST", { ...f, seats: Number(f.seats) });
-      if (planFromOrder) await api("/api/admin/orgs", "PATCH", { id: o.id, plan: { ...planFromOrder, activatedAt: new Date().toISOString().slice(0, 10) } }).catch(() => {});
+      const o = await api("/api/admin/orgs", "POST", { ...f, seats: Number(f.seats), oneOff: tier === "oneoff" });
+      if (tier && tier !== "oneoff") await api("/api/admin/orgs", "PATCH", { id: o.id, plan: { tier, amlAddon: newAml || undefined, activatedAt: new Date().toISOString().slice(0, 10) } }).catch(() => {});
       setPlanFromOrder(null);
-      setF({ name: "", ico: "", mode: "advokat", seats: "3", note: "", orderId: "" });
+      setF({ name: "", ico: "", mode: "firma", seats: "2", note: "", orderId: "" });
+      setTier("start10");
+      setNewAml(false);
       await load();
       onSelect(o.id);
     } catch (e) {
@@ -174,12 +187,22 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
           <div className="field"><label>IČO</label><input inputMode="numeric" value={f.ico} onChange={(e) => setF({ ...f, ico: e.target.value })} placeholder="8 číslic" /></div>
           <div className="field">
             <label>Balík</label>
-            <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as "firma" | "advokat" })}>
-              <option value="advokat">Rozšírené</option>
-              <option value="firma">Štandard</option>
+            <select value={tier} onChange={(e) => pickTier(e.target.value as TierKey | "oneoff" | "")}>
+              {(Object.keys(TIER_DEFS) as TierKey[]).map((k) => <option key={k} value={k}>{TIER_DEFS[k].name}</option>)}
+              <option value="oneoff">Jednorazové overenia (bez balíka)</option>
+              <option value="">Bez balíka (test, interné)</option>
             </select>
+            {(tier.startsWith("start") || tier === "pro") && <label className="check-row"><input type="checkbox" checked={newAml} onChange={(e) => setNewAml(e.target.checked)} /><span>+ AML (20 overení)</span></label>}
           </div>
           <div className="field"><label>Počet používateľských miest</label><input type="number" min={1} max={500} required value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })} /></div>
+        </div>
+        <div className="field">
+          <label>Funkcie v aplikácii</label>
+          <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as "firma" | "advokat" })} style={{ maxWidth: 360 }}>
+            <option value="firma">Štandard</option>
+            <option value="advokat">Rozšírené (spätné preverenie k dátumu, viac nástrojov)</option>
+          </select>
+          <p className="hint" style={{ margin: "4px 0 0" }}>Nastaví sa podľa balíka (Pro, Premium a Na mieru = Rozšírené); zmeniť ho môžete aj neskôr v zozname firiem.</p>
         </div>
         <div className="field"><label>Poznámka (nepovinné)</label><input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="napr. kontaktná osoba, dohodnuté podmienky" /></div>
         {f.orderId && <p className="hint" style={{ marginTop: 0 }}>Z objednávky {f.orderId}.</p>}
