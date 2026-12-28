@@ -1,7 +1,7 @@
 /** Testy jednorazových overení (lib/credits.ts) a sprístupnenia po zaplatení (lib/oneoff.ts). Spustenie: npm test */
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
-import { addCredit, creditSummary, draftAllowance, releaseCredit, subjectKey, upsell, useCredit } from "../lib/credits";
+import { addCredit, creditSummary, extendCredit, draftAllowance, releaseCredit, subjectKey, upsell, useCredit } from "../lib/credits";
 import { createOrder, getOrder } from "../lib/orders";
 import { fulfillOneOff } from "../lib/oneoff";
 import { getUser } from "../lib/auth/users";
@@ -92,6 +92,18 @@ async function main() {
   // ten istý e-mail pre inú firmu → ručne
   const o4 = await createOrder({ ...base, ico: "31322832", oneOff: "aml" }, "1.1.1.1");
   await assert.rejects(fulfillOneOff(o4.id, "admin", undefined, t0), /patrí firme/);
+
+  // predĺženie správcom: aj prepadnuté nevyužité, od dnes; celé spustené nie
+  const e0 = new Date("2026-01-01T10:00:00Z");
+  const ce = await addCredit("orgext1", "aml", undefined, e0);
+  const tLate = new Date("2026-03-01T10:00:00Z");
+  assert.equal(await useCredit("orgext1", "aml", "ico:1", "x", tLate), null, "po 30 dňoch prepadlo");
+  await assert.rejects(extendCredit("orgext1", ce.id, 0, "admin"), /1 až 90/);
+  const ex = await extendCredit("orgext1", ce.id, 30, "admin", "žiadosť e-mailom", tLate);
+  assert.equal(ex.expiresAt.slice(0, 10), "2026-03-31", "počíta sa od dnes, keď už prepadlo");
+  assert.equal(ex.extended?.[0].note, "žiadosť e-mailom");
+  assert.ok(await useCredit("orgext1", "aml", "ico:1", "x", tLate), "po predĺžení sa dá použiť");
+  await assert.rejects(extendCredit("orgext1", ce.id, 30, "admin", "", tLate), /celé spustené/);
 
   console.log("OK – jednorazové overenia: platnosť 30 dní, priradenie k subjektu, koncepty, komplexné overenie, ponuka balíka, sprístupnenie účtu.");
 }

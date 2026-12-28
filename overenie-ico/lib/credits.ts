@@ -24,6 +24,8 @@ export interface Credit {
   expiresAt: string;
   check?: CreditUse;
   aml?: CreditUse;
+  /** predĺženia platnosti správcom platformy (na žiadosť zákazníka) */
+  extended?: { at: string; by: string; days: number; note?: string }[];
 }
 
 export const partsOf = (k: CreditKind): CreditPart[] => (k === "partner" ? ["check"] : k === "aml" ? ["aml"] : ["check", "aml"]);
@@ -83,6 +85,25 @@ export async function releaseCredit(orgId: string, id: string, part: CreditPart,
   if (!c || c[part]?.subject !== subject) return;
   delete c[part];
   await save(orgId, list);
+}
+
+/**
+ * Predĺženie platnosti overenia správcom platformy (výnimka na žiadosť zákazníka – štandardne nevyužité overenie po 30 dňoch prepadá).
+ * Nová platnosť sa počíta od neskoršieho z dátumov: pôvodný koniec platnosti alebo dnes, takže predĺžiť ide aj už prepadnuté overenie.
+ * Predĺžiť nejde overenie, ktoré je celé spustené (nie je čo dokončiť).
+ */
+export async function extendCredit(orgId: string, id: string, days: number, by: string, note?: string, now = new Date()): Promise<Credit> {
+  const d = Math.round(Number(days));
+  if (!Number.isFinite(d) || d < 1 || d > 90) throw new Error("Predĺženie o 1 až 90 dní.");
+  const list = await listCredits(orgId);
+  const c = list.find((x) => x.id === id);
+  if (!c) throw new Error("Overenie sa nenašlo.");
+  if (!partsOf(c.kind).some((p) => !c[p])) throw new Error("Overenie je už celé spustené – nie je čo predĺžiť.");
+  const from = Math.max(+new Date(c.expiresAt), +now);
+  c.expiresAt = new Date(from + d * 864e5).toISOString();
+  c.extended = [...(c.extended || []), { at: now.toISOString(), by, days: d, note: note?.replace(/\s+/g, " ").trim().slice(0, 200) || undefined }].slice(-20);
+  await save(orgId, list);
+  return c;
 }
 
 export interface CreditSummary {

@@ -52,7 +52,7 @@ export default function OverviewPage() {
         {me && !ready && <p className="hint">Vyberte firmu v hornej lište.</p>}
         {ready && (
           <>
-            <OneOffPanel />
+            <OneOffPanel admin={me?.role === "admin"} />
             <nav className="tabs overview-tabs" role="tablist" aria-label="Prehľad">
               {TABS.map(([k, label]) => {
                 const n = k === "koncepty" ? drafts?.length : k === "aml" ? amlCount : null;
