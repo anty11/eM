@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Header, { useMe } from "../../../components/Header";
 import { withOrg } from "../../../components/org";
 import { NOO_FORMS, TRAINING_KIND, type NooReport, type ProgramSettings, type Training } from "@/lib/aml/program";
+import { SECTORS, SECTOR_KEYS, programGaps } from "@/lib/aml/sectors";
 
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
 const RISK: Record<string, string> = { low: "nízke", medium: "stredné", high: "vysoké" };
@@ -83,6 +84,11 @@ export default function AmlProgramPage() {
                 {field("Sídlo", "address")}
                 {field("Štatutárny orgán (zodpovedá za program)", "statutory")}
               </div>
+              <div className="field"><label>Odvetvie – podľa neho program doplní typické neobvyklé operácie a rizikové faktory</label>
+                <div className="noo-forms">{SECTOR_KEYS.map((k) => (
+                  <label key={k} className="check-row"><input type="checkbox" checked={(p.sectors || []).includes(k)} onChange={(e) => setP({ ...p, sectors: e.target.checked ? [...(p.sectors || []), k] : (p.sectors || []).filter((x) => x !== k) })} /><span>{SECTORS[k].label} <span className="src">{SECTORS[k].ref}</span></span></label>
+                ))}</div>
+              </div>
               <div className="field"><label>Činnosť, pri ktorej je firma povinnou osobou (§ 5)</label><textarea value={p.activity || ""} onChange={(e) => setP({ ...p, activity: e.target.value })} placeholder="napr. poskytovanie právnych služieb pri prevodoch nehnuteľností a obchodných podielov" /></div>
               <div className="aml-grid">
                 <div className="field"><label>Určená osoba – meno</label><input value={p.designated?.name || ""} onChange={(e) => setPerson("designated", "name", e.target.value)} /></div>
@@ -105,7 +111,14 @@ export default function AmlProgramPage() {
                 {field("Dátum schválenia", "approvedAt", "date")}
               </div>
               <div className="field"><label>Odôvodnenie hodnotenia rizík</label><textarea value={p.riskNote || ""} onChange={(e) => setP({ ...p, riskNote: e.target.value })} /></div>
+              <div className="aml-grid">
+                {field("Registrácia v goAML (§ 21 ods. 2) – dátum", "goamlRegistered", "date")}
+                {field("Posledná kontrola plnenia programu", "lastControl", "date")}
+              </div>
+              <div className="field"><label>Vlastné príklady neobvyklých operácií (každý na nový riadok, nepovinné)</label><textarea value={p.customNoo || ""} onChange={(e) => setP({ ...p, customNoo: e.target.value })} placeholder="napr. klient platí faktúry za služby z účtu inej firmy" /></div>
+              <div className="field"><label>Vlastné rizikové faktory (každý na nový riadok, nepovinné)</label><textarea value={p.customRisks || ""} onChange={(e) => setP({ ...p, customRisks: e.target.value })} placeholder="napr. väčšina klientov je zo zahraničia" /></div>
               <div className="field"><label>Miesto a spôsob uchovávania údajov</label><input value={p.storage || ""} placeholder="aplikácia Obozretne (záznamy AML s prílohami a odtlačkom); listinné doklady v sídle" onChange={(e) => setP({ ...p, storage: e.target.value })} /></div>
+              {(() => { const g = programGaps(p); return g.length ? <p className="hint" style={{ color: "var(--warn)" }}>Na doplnenie: {g.join(", ")}.</p> : <p className="hint">Program má vyplnené všetky údaje – po uložení ho vytlačte a dajte schváliť štatutárovi.</p>; })()}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button className="btn" onClick={() => post({ action: "program", program: p }, "Program je uložený.")}>Uložiť program</button>
                 <a className="btn ghost" href="/app/aml/program/pvc">Vytlačiť program vlastnej činnosti</a>

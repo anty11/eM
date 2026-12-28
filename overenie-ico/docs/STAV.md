@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.44.0** – Program vlastnej činnosti prispôsobený činnosti a opravený podľa zákona v znení od 17. 8. 2026: v nastaveniach výber
+  odvetvia (`lib/aml/sectors.ts`), vlastné príklady NOO a rizikové faktory, dátum registrácie v goAML a poslednej kontroly, ukazovateľ
+  „Na doplnenie“ (`programGaps`). Tlač: články podľa § 20 ods. 2 písm. a) – l), opravené spúšťače starostlivosti (§ 10 ods. 2 a 3),
+  KUV nie výlučne z registra, zvýšená starostlivosť povinne pri PEP a vysokorizikových krajinách, overenie totožnosti (§ 8), zdržanie
+  120 h + 72 h, uchovávanie +5 rokov na žiadosť FSJ; prílohy 1 hodnotenie rizík, 2 postup starostlivosti, 3 typické NOO odvetvia,
+  4 školenia a potvrdenie oboznámenia (každá na novej strane).
 - **v2.43.3** – Úvodný text preverenia (Rozšírené) a častá otázka o trvaní: namiesto „manuálne overenie s odkazom do registra“ posledný
   záznam zo zálohy s dátumom.
 - **v2.43.2** – Oprava: po odhlásení a prihlásení iného účtu v tom istom prehliadači sa obnovilo posledné preverenie predchádzajúceho

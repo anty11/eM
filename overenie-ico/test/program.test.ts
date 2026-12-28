@@ -1,6 +1,7 @@
 /** Program vlastnej činnosti, odborná príprava a interné hlásenia NOO (dôvernosť, rozhodnutie určenej osoby). Spustenie: npm test */
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
+import { SECTORS, SECTOR_KEYS, programGaps } from "../lib/aml/sectors";
 import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "../lib/aml/program";
 
 async function main() {
@@ -12,6 +13,15 @@ async function main() {
   assert.equal(p.approvedAt, undefined, "neplatný dátum sa neuloží");
   assert.equal((await getProgram("org1")).riskLevel, "medium");
   assert.deepEqual(await getProgram("org2"), {}, "iná firma");
+
+  // odvetvia a vlastné NOO: neznáme odvetvie sa vynechá, prázdne riadky sa orežú
+  const ps = await saveProgram("org3", { designated: { name: "Eva", email: "eva@x.sk" }, sectors: ["uct", "xx", "real"], customNoo: "  platba z cudzieho účtu \n\n hotovosť  ", goamlRegistered: "2026-10-20" }, "Admin");
+  assert.deepEqual(ps.sectors, ["uct", "real"]);
+  assert.equal(ps.customNoo, "platba z cudzieho účtu\nhotovosť");
+  assert.equal(ps.goamlRegistered, "2026-10-20");
+  assert.ok(programGaps(ps).includes("štatutárny orgán"));
+  assert.ok(!programGaps(ps).some((g) => g.startsWith("odvetvie")), "odvetvie vyplnené");
+  for (const k of SECTOR_KEYS.filter((x) => x !== "ine")) assert.ok(SECTORS[k].noo.length >= 3 && SECTORS[k].risks.length >= 2, `odvetvie ${k} má príklady NOO a riziká`);
 
   // školenia: povinné polia, stav ročného školenia
   await assert.rejects(addTraining("org1", { date: "2026-01-10", lecturer: "X", participants: [] }, "Admin"), /účastníka/);

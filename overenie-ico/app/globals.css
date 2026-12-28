@@ -1059,3 +1059,10 @@ textarea { width: 100%; min-height: 80px; }
 .oneoff-list li .mbtn { margin-left: auto; }
 .oneoff-upsell { margin-top: 14px; padding: 12px 14px; background: #efeaf9; color: #36148f; font-size: 14px; }
 .oneoff-panel { margin-bottom: 28px; }
+
+/* Program vlastnej činnosti – tlač */
+.pvc-gaps { margin: 0 0 16px; padding: 12px 14px; background: #fbf3e2; border-left: 3px solid #8a4b00; font-size: 14px; }
+.pvc-table { width: 100%; }
+.pvc-table td, .pvc-table th { vertical-align: top; }
+.pvc-sign td { height: 34px; }
+@media print { .pvc-annex { break-before: page; } .pvc-doc .card { box-shadow: none; break-inside: auto; } .pvc-doc h2 { break-after: avoid; } .pvc-doc li, .pvc-table tr { break-inside: avoid; } }

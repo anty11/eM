@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { kv } from "../auth/kv";
+import { SECTOR_KEYS, type SectorKey } from "./sectors";
 
 /**
  * Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.), odborná príprava zamestnancov a interné hlásenia neobvyklých obchodných
@@ -33,6 +34,15 @@ export interface ProgramSettings {
   reviewDate?: string;
   trainer?: string;
   storage?: string;
+  /** odvetvia (lib/aml/sectors.ts) – podľa nich program doplní typické NOO a rizikové faktory */
+  sectors?: string[];
+  /** vlastné príklady NOO a rizikové faktory firmy (každý na riadok) */
+  customNoo?: string;
+  customRisks?: string;
+  /** posledná kontrola plnenia programu (§ 20 ods. 2 písm. k) */
+  lastControl?: string;
+  /** registrácia v systéme FSJ (goAML) podľa § 21 ods. 2 */
+  goamlRegistered?: string;
   updatedAt?: string;
   updatedBy?: string;
 }
@@ -82,6 +92,11 @@ const email = (v: unknown) => {
   return e && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e) ? e : undefined;
 };
 const person = (v: any): ProgramPerson | undefined => (s(v?.name, 120) ? { name: s(v.name, 120)!, email: email(v.email), role: s(v.role, 120) } : undefined);
+/** viacriadkový text: zachová riadky, oreže prázdne, najviac 30 riadkov po 300 znakov */
+const lines = (v: unknown) => {
+  const t = String(v ?? "").split(/\r?\n/).map((x) => x.replace(/\s+/g, " ").trim().slice(0, 300)).filter(Boolean).slice(0, 30).join("\n");
+  return t || undefined;
+};
 const err = (m: string, status = 400) => Object.assign(new Error(m), { status });
 
 const progKey = (org: string) => `aml:program:${org}`;
@@ -112,6 +127,11 @@ export async function saveProgram(orgId: string, b: any, by: string): Promise<Pr
     reviewDate: date(b?.reviewDate),
     trainer: s(b?.trainer, 160),
     storage: s(b?.storage, 300),
+    sectors: Array.isArray(b?.sectors) ? (b.sectors as unknown[]).map(String).filter((x) => SECTOR_KEYS.includes(x as SectorKey)).slice(0, 9) : undefined,
+    customNoo: lines(b?.customNoo),
+    customRisks: lines(b?.customRisks),
+    lastControl: date(b?.lastControl),
+    goamlRegistered: date(b?.goamlRegistered),
     updatedAt: new Date().toISOString(),
     updatedBy: by.slice(0, 120),
   };
