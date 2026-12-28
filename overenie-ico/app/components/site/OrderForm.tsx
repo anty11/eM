@@ -166,7 +166,7 @@ export default function OrderForm() {
                       <div className="n-row" style={{ alignItems: "flex-end" }}>
                         <div className="n-field" style={{ flex: "0 1 260px" }}>
                           <label htmlFor="o-tico">IČO firmy *</label>
-                          <input id="o-tico" inputMode="numeric" value={tIco} onChange={(e) => { setTIco(e.target.value); setPreview(null); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookup(); } }} placeholder="napr. 47244895" />
+                          <input id="o-tico" inputMode="numeric" value={tIco} onChange={(e) => { setTIco(e.target.value); setPreview(null); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookup(); } }} placeholder="napr. 31322832" />
                         </div>
                         <button type="button" className="n-btn ghost sm" onClick={() => lookup()} disabled={looking}>{looking ? "Hľadám…" : "Nájsť firmu"}</button>
                       </div>

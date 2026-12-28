@@ -809,7 +809,7 @@ export default function Page() {
           >
             <div className="search-box">
               <input
-                placeholder="IČO alebo názov firmy, napr. 47244895 alebo Urban Partners"
+                placeholder="IČO alebo názov firmy, napr. 31322832 alebo Slovnaft"
                 value={ico}
                 onChange={(e) => {
                   sugSkip.current = "";

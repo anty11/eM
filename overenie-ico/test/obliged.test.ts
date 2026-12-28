@@ -8,7 +8,13 @@ assert.deepEqual(ids(["Vedenie účtovníctva", "Poradenská činnosť v oblasti
 assert.deepEqual(ids(["Sprostredkovanie predaja, prenájmu a kúpy nehnuteľností (realitná činnosť)"]), ["real"]);
 assert.deepEqual(ids(["Poskytovanie úverov alebo pôžičiek z vlastných zdrojov", "Finančný prenájom (leasing)"]), ["fin"]);
 assert.deepEqual(ids(["Prevádzkovanie záložne", "Kúpa a predaj starožitností"]), ["art"]);
-assert.deepEqual(ids(["Kuriérske služby", "Zasielateľstvo"]), ["post"]);
+assert.deepEqual(ids(["Kuriérske služby", "Zasielateľstvo"]), ["kur"]);
+assert.deepEqual(ids(["Poštové služby"]), ["post"]);
+// ďalšie písmená § 5 ods. 1 (nielen právne profesie)
+assert.deepEqual(ids(["Finančné sprostredkovanie v sektore poistenia alebo zaistenia"]), ["finsp"]);
+assert.deepEqual(ids(["Poskytovanie investičných služieb"]), ["invest"]);
+assert.deepEqual(ids(["Dražby mimo exekúcie"]), ["fin"]);
+assert.deepEqual(ids(["Správca v konkurze a reštrukturalizácii"]), ["exek"]);
 // organizačné a ekonomické poradenstvo: povinnou osobou len pri skutočnom výkone (FSJ, 14. 10. 2026)
 const porad = classifyActivities(["Organizačné a ekonomické poradenstvo"]).matches[0];
 assert.equal(porad.id, "porad");
