@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.44.1** – Polia na heslo (prihlásenie, nastavenie hesla, zmena hesla v Mojom účte, vypnutie dvojfázového overenia) majú tlačidlo
+  „Zobraziť / Skryť“ (`app/components/PasswordInput.tsx`).
 - **v2.44.0** – Program vlastnej činnosti prispôsobený činnosti a opravený podľa zákona v znení od 17. 8. 2026: v nastaveniach výber
   odvetvia (`lib/aml/sectors.ts`), vlastné príklady NOO a rizikové faktory, dátum registrácie v goAML a poslednej kontroly, ukazovateľ
   „Na doplnenie“ (`programGaps`). Tlač: články podľa § 20 ods. 2 písm. a) – l), opravené spúšťače starostlivosti (§ 10 ods. 2 a 3),

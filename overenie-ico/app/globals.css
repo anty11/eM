@@ -1066,3 +1066,10 @@ textarea { width: 100%; min-height: 80px; }
 .pvc-table td, .pvc-table th { vertical-align: top; }
 .pvc-sign td { height: 34px; }
 @media print { .pvc-annex { break-before: page; } .pvc-doc .card { box-shadow: none; break-inside: auto; } .pvc-doc h2 { break-after: avoid; } .pvc-doc li, .pvc-table tr { break-inside: avoid; } }
+
+/* Pole na heslo so zobrazením */
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 92px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border: 0; background: transparent; color: var(--brand-deep, var(--brand)); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 6px; }
+.pw-toggle:hover { background: rgba(0, 0, 0, .05); }
+.pw-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

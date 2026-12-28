@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PasswordInput from "./PasswordInput";
 
 /** Môj účet → Dvojstupňové overenie (voliteľné): zapnutie cez QR kód, záložné kódy, vypnutie heslom a kódom. */
 export default function TwoFactorCard({ on, recoveryLeft, onChange }: { on?: boolean; recoveryLeft?: number; onChange: () => void }) {
@@ -48,7 +49,7 @@ export default function TwoFactorCard({ on, recoveryLeft, onChange }: { on?: boo
             <button className="btn ghost" onClick={() => setOff(true)}>Vypnúť dvojstupňové overenie</button>
           ) : (
             <form onSubmit={async (e) => { e.preventDefault(); if (await call("DELETE", { password, code })) { setOff(false); setPassword(""); setCode(""); onChange(); } }}>
-              <div className="field"><label htmlFor="tf-pw">Heslo</label><input id="tf-pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+              <div className="field"><label htmlFor="tf-pw">Heslo</label><PasswordInput id="tf-pw" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
               <div className="field"><label htmlFor="tf-c">Kód z aplikácie alebo záložný kód</label><input id="tf-c" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} /></div>
               <div className="toolbar"><button className="btn" disabled={busy}>Vypnúť</button><button type="button" className="btn ghost" onClick={() => setOff(false)}>Zrušiť</button></div>
             </form>

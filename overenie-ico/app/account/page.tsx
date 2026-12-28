@@ -6,6 +6,7 @@ import Header, { useMe } from "../components/Header";
 import TeamPanel, { ROLE_LABEL } from "../components/TeamPanel";
 import TwoFactorCard from "../components/TwoFactorCard";
 import UsageBar from "../components/UsageBar";
+import PasswordInput from "../components/PasswordInput";
 
 export default function AccountPage() {
   const me = useMe();
@@ -72,15 +73,15 @@ export default function AccountPage() {
           <form onSubmit={submit}>
             <div className="field">
               <label htmlFor="o">Súčasné heslo</label>
-              <input id="o" type="password" autoComplete="current-password" required value={oldPassword} onChange={(e) => setOld(e.target.value)} />
+              <PasswordInput id="o" autoComplete="current-password" required value={oldPassword} onChange={(e) => setOld(e.target.value)} />
             </div>
             <div className="field">
               <label htmlFor="n">Nové heslo (aspoň 10 znakov)</label>
-              <input id="n" type="password" autoComplete="new-password" minLength={10} required value={newPassword} onChange={(e) => setNew(e.target.value)} />
+              <PasswordInput id="n" autoComplete="new-password" minLength={10} required value={newPassword} onChange={(e) => setNew(e.target.value)} />
             </div>
             <div className="field">
               <label htmlFor="n2">Nové heslo znova</label>
-              <input id="n2" type="password" autoComplete="new-password" required value={newPassword2} onChange={(e) => setNew2(e.target.value)} />
+              <PasswordInput id="n2" autoComplete="new-password" required value={newPassword2} onChange={(e) => setNew2(e.target.value)} />
             </div>
             <button className="btn">Zmeniť heslo</button>
             {msg && <div className={msg.ok ? "okmsg" : "err"}>{msg.text}</div>}

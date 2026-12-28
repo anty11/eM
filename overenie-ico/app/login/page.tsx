@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Wordmark } from "../components/Logo";
 import { FIRMS } from "../components/site/SiteShell";
 import { ListsUpdated } from "../components/site/live";
+import PasswordInput from "../components/PasswordInput";
 
 type Mode = "login" | "code" | "forgot" | "reset" | "2fa";
 
@@ -147,13 +148,13 @@ export default function LoginPage() {
             {(mode === "login" || mode === "code" || mode === "reset") && (
               <div className="field">
                 <label htmlFor="pw">{mode === "login" ? "Heslo" : "Nové heslo (aspoň 10 znakov)"}</label>
-                <input id="pw" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? undefined : 10} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordInput id="pw" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? undefined : 10} value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
             )}
             {(mode === "code" || mode === "reset") && (
               <div className="field">
                 <label htmlFor="pw2">Nové heslo znova</label>
-                <input id="pw2" type="password" autoComplete="new-password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
+                <PasswordInput id="pw2" autoComplete="new-password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
               </div>
             )}
             <button className="btn auth-submit" disabled={busy}>{busy ? "Moment…" : BUTTON[mode]}</button>
