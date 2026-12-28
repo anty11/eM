@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.40.5** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.41.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -576,6 +576,11 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `REGISTRY_PROXY_URL`, `REGISTRY_PROXY_DOMAINS` | Vercel / Administrácia | proxy pre blokované registre |
 
 **Nočná kópia RPVS** – `lib/sources/rpvscopy.ts`, cron `/api/cron/rpvs`: celý zoznam `PartneriVerejnehoSektora` (`$expand=Partner`, po 1000, `@odata.nextLink` alebo `$skip`) → `rpvsx:ico` (IČO → id partnera | vložka | platnosť), `rpvsx:meta`; pri chybe ostáva posledný stav. `checkRpvs` pri chybe API použije kópiu (do 45 dní, „Posledný záznam z …“). Diagnostika `rpvs-copy`, `rpvs-copy-build`; ranná kontrola sleduje vek kópie.
+
+**VšZP v prehliadači** – formulár hľadania je na vszp.sk zašifrovaný v JavaScripte (WebJET `wjFrmJSTag`), priamy dopyt ho nevidí.
+`vszpFlow` (`lib/browser/flows.ts`, `/api/browser/flow` so `source: "vszp"`) otvorí stránku v prehliadači na serveri cez slovenskú proxy
+(blokuje štýly a cudzie domény), vyplní `nazov` = IČO, `typ` = 1 (zamestnávatelia a SZČO), odošle a vyhodnotí `judgeFor("vszp")`.
+Preverenie: 1 priamy pokus, potom prehliadač (nie pri vypršaní); diagnostika VšZP vracia `browserFlow` s HTML výsledku.
 
 **VšZP a platená proxy** – zoznam sa zverejňuje k 20. dňu: výsledok overený po poslednom zverejnení sa použije znova (`vszpm:{ičo}`, 40 dní, `lastPublication`); mimo diagnostiky len 2 pokusy; odpoveď bez rozpoznaného výsledku → prestávka `cb:vszp` 12 h (vypršanie 6 h). Diagnostika ukazuje `mainHtml` (obsah stránky bez skriptov) a `frames`.
 

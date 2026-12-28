@@ -65,9 +65,9 @@ async function fetchViaEdge(url: string, timeoutMs: number): Promise<{ status: n
  * a inštancia prehliadača pustí naraz BROWSER_MAX_PER_INSTANCE (4) – OV číta až 10 strán a má najvyššiu hodnotu,
  * preto dostáva najviac času. Pri zlyhaní pred polovicou limitu sa beh raz zopakuje (studený štart Chromia, ETXTBSY, výpadok spojenia).
  */
-const BROWSER_FLOW_TIMEOUT: Record<"union" | "ov" | "exek", number> = { union: 40000, ov: 48000, exek: 40000 };
+const BROWSER_FLOW_TIMEOUT: Record<"union" | "ov" | "exek" | "vszp", number> = { union: 40000, ov: 48000, exek: 40000, vszp: 35000 };
 
-export async function browserFlow(source: "union" | "ov" | "exek", ico: string, diag?: boolean): Promise<import("../browser/flows").FlowResult & { apiTemplate?: { url: string; method: string; post?: string } }> {
+export async function browserFlow(source: "union" | "ov" | "exek" | "vszp", ico: string, diag?: boolean): Promise<import("../browser/flows").FlowResult & { apiTemplate?: { url: string; method: string; post?: string } }> {
   const origin = selfOrigin();
   const t0 = Date.now();
   const limit = diag ? 50000 : BROWSER_FLOW_TIMEOUT[source];
@@ -654,7 +654,7 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
   }
   // VšZP býva pomalá aj nedostupná zo serverov – najviac 18 s spolu (8 s na pokus), potom záloha FirmAPI
   // VšZP mimo diagnostiky len prvé 2 pokusy – každý ide cez platenú proxy
-  const probeP = probe((id === "vszp" && !opts.diag ? attempts.slice(0, 2) : attempts).map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
+  const probeP = probe((id === "vszp" && !opts.diag ? attempts.slice(0, 1) : attempts).map((a) => ({ ...a, source: id })), needles, id === "uvo" ? 14000 : id === "vszp" ? 8000 : undefined, { ...opts, ...(id === "vszp" ? { budgetMs: 18000 } : {}) });
   // ÚVO: súbežne aj podľa mien osôb (štatutári, spoločníci – FO): zákaz účasti môže mať aj fyzická osoba – podnikateľ;
   // zhoda mena = možná zhoda (overiť totožnosť), nie nález s IČO
   const personsP = id === "uvo" ? uvoPersonProbes(ctx) : Promise.resolve([] as UvoPersonAttempt[]);
@@ -670,6 +670,15 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
   if (outcome.result === "unknown" && id === "union" && process.env.BROWSER_DISABLED !== "1") {
     const r = await browserFlow("union", ctx.ico, opts.diag);
     outcome.attempts.push({ url: r.url, ms: r.ms, error: r.error, excerpt: (r.rendered || "").slice(0, opts.diag ? 6000 : 400), verdict: r.verdict, evidence: r.evidence, info: "prehliadač na serveri (skript)", searched: r.searched });
+    if (r.verdict !== "unknown") {
+      outcome.result = r.verdict;
+      outcome.rows = r.rows;
+    }
+  }
+  // VšZP: formulár je zašifrovaný v JavaScripte (WebJET) – priamy dopyt ho nevidí, vyplní ho prehliadač na serveri cez slovenskú proxy
+  if (outcome.result === "unknown" && id === "vszp" && process.env.BROWSER_DISABLED !== "1" && !outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error))) {
+    const r = await browserFlow("vszp", ctx.ico, opts.diag);
+    outcome.attempts.push({ url: r.url, ms: r.ms, error: r.error, excerpt: (r.rendered || "").slice(0, opts.diag ? 20000 : 400), verdict: r.verdict, evidence: r.evidence, info: "prehliadač na serveri (skript)", searched: r.searched });
     if (r.verdict !== "unknown") {
       outcome.result = r.verdict;
       outcome.rows = r.rows;

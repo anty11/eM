@@ -153,7 +153,14 @@ export const GET = handler(async (req) => {
       }
       const { attempts, needles } = attemptsFor(source, ctx);
       // source = vyhodnotenie podľa registra (ako pri skutočnom preverení) a diagnostické výňatky pre daný register
-      const outcome = await probe(attempts.map((x) => ({ ...x, source })), needles, 15000, { diag: true });
+      // VšZP ide cez platenú slovenskú proxy – v diagnostike len 1 priamy pokus, potom prehliadač
+      const outcome = await probe((source === "vszp" ? attempts.slice(0, 1) : attempts).map((x) => ({ ...x, source })), needles, 15000, { diag: true });
+      if (source === "vszp" && process.env.BROWSER_DISABLED !== "1") {
+        const { vszpFlow } = await import("@/lib/browser/flows");
+        const r = await vszpFlow(ico, { diag: true });
+        result.browserFlow = r;
+        if (outcome.result === "unknown" && r.verdict !== "unknown") Object.assign(outcome, { result: r.verdict, rows: r.rows });
+      }
       // Union: po API aj skriptovaný dopyt cez prehliadač (rovnako ako pri skutočnom preverení)
       if (source === "union" && process.env.BROWSER_DISABLED !== "1") {
         const { unionFlow } = await import("@/lib/browser/flows");

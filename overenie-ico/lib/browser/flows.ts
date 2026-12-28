@@ -475,3 +475,58 @@ export async function diskvCapture(ico: string, names: string[] = [], opts: { ur
   }
   return { ms: Date.now() - t0, proxied: (s as BrowserSession | null)?.proxied, calls: calls.slice(0, 40), steps };
 }
+
+/**
+ * VšZP – zoznam dlžníkov (www.vszp.sk, WebJET). Formulár hľadania je v stránke zašifrovaný ako reťazce v JavaScripte (ochrana proti
+ * robotom, `wjFrmJSTag`), preto ho vyplní len prehliadač. Ide cez slovenskú proxy (`proxyForHost`), šetrí dáta: blokuje štýly a cudzie
+ * domény (obrázky a písma blokuje relácia). Vyhodnotenie rovnaké ako pri priamom dopyte (`judgeFor("vszp")`).
+ */
+export async function vszpFlow(ico: string, opts: { diag?: boolean } = {}): Promise<FlowResult> {
+  const t0 = Date.now();
+  const url = "https://www.vszp.sk/platitelia/platenie-poistneho/zoznam-dlznikov.html";
+  let s: BrowserSession | null = null;
+  try {
+    s = await BrowserSession.open(["vszp.sk"], url);
+    await s.page.route("**/*", (route) => {
+      const r = route.request();
+      let host = "";
+      try { host = new URL(r.url()).hostname; } catch {}
+      if (r.resourceType() === "stylesheet" || !/(^|\.)vszp\.sk$/.test(host)) return route.abort();
+      return route.fallback();
+    });
+    await s.open(url);
+    const page = s.page;
+    // ochrana formulára: odkaz „deaktivovať ochranu formulárov“, ak sa formulár nevykreslil
+    let field = page.locator('input[name="nazov"]').first();
+    if (!(await field.count())) {
+      const off = page.locator('a[href*="spamprotectiondisable"]').first();
+      if (await off.count()) { await off.click().catch(() => {}); await page.waitForLoadState("domcontentloaded").catch(() => {}); }
+      field = page.locator('input[name="nazov"]').first();
+    }
+    for (let i = 0; i < 5 && !(await field.count()); i++) await page.waitForTimeout(1000);
+    if (!(await field.count())) {
+      const forms = await page.evaluate(() => Array.from(document.forms).map((f) => `${f.method} ${f.getAttribute("action")} [${Array.from(f.elements).map((e: any) => `${e.name}=${e.type}`).join(", ")}]`)).catch(() => [] as string[]);
+      return { verdict: "unknown", rows: [], url, ms: Date.now() - t0, error: `pole IČO/názvu sa vo formulári VšZP nenašlo (formuláre: ${forms.join(" | ").slice(0, 400) || "žiadne"})`, rendered: opts.diag ? (await page.content()).slice(0, 20000) : undefined, actions: s.log, pages: s.pages };
+    }
+    // typ 1 = zamestnávatelia a SZČO (firmy), ak je výber
+    const typ = page.locator('input[name="typ"][value="1"], select[name="typ"]').first();
+    if (await typ.count()) {
+      const tag = await typ.evaluate((e) => e.tagName.toLowerCase()).catch(() => "");
+      if (tag === "select") await typ.selectOption("1").catch(() => {});
+      else await typ.check().catch(() => {});
+    }
+    await field.fill(ico);
+    const form = field.locator("xpath=ancestor::form[1]");
+    const submit = form.locator('[type="submit"], button').first();
+    await Promise.all([page.waitForLoadState("domcontentloaded").catch(() => {}), (await submit.count()) ? submit.click() : field.press("Enter")]);
+    await page.waitForTimeout(1500);
+    const html = await page.content();
+    const { judgeFor } = await import("../sources/public");
+    const j = judgeFor("vszp", html, [ico]);
+    return { verdict: j.verdict, rows: j.rows, evidence: j.evidence, url: page.url(), ms: Date.now() - t0, rendered: opts.diag ? html.slice(Math.max(0, html.indexOf("doc-title")), html.indexOf("doc-title") + 20000) : undefined, actions: s.log, pages: s.pages, searched: { query: ico, returned: j.verdict === "unknown" ? null : j.rows.length, matched: j.rows.length, note: "formulár VšZP v prehliadači (Zamestnávatelia a SZČO, IČO)" } } as FlowResult;
+  } catch (e) {
+    return { verdict: "unknown", rows: [], url, ms: Date.now() - t0, error: (e as Error).message.split("\n")[0].slice(0, 300), actions: s?.log, pages: s?.pages };
+  } finally {
+    await s?.close();
+  }
+}
