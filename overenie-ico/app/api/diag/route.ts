@@ -152,7 +152,8 @@ export const GET = handler(async (req) => {
         }
       }
       const { attempts, needles } = attemptsFor(source, ctx);
-      const outcome = await probe(attempts, needles, 15000, { diag: true });
+      // source = vyhodnotenie podľa registra (ako pri skutočnom preverení) a diagnostické výňatky pre daný register
+      const outcome = await probe(attempts.map((x) => ({ ...x, source })), needles, 15000, { diag: true });
       // Union: po API aj skriptovaný dopyt cez prehliadač (rovnako ako pri skutočnom preverení)
       if (source === "union" && process.env.BROWSER_DISABLED !== "1") {
         const { unionFlow } = await import("@/lib/browser/flows");

@@ -308,7 +308,10 @@ export async function checkNews(ctx: Ctx): Promise<CheckResult> {
       const q = short ? `"${short}"` : `"${ctx.ico}"`;
       const surname = (p.statutory || [])[0]?.name.split(" ").filter((w) => w.length > 3).pop();
       const links = {
-        google: `https://www.google.com/search?q=${encodeURIComponent(`${q} OR "${ctx.ico}"`)}&tbm=nws&tbs=qdr:y`,
+        // „Overiť v zdroji“: celé vyhľadávanie Google bez obmedzenia na posledný rok a na záložku Správy – články nachádzame aj priamo
+        // v slovenských médiách a za 5 rokov, Správy za rok by ukázali prázdny výsledok (12/2026)
+        google: `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+        googleNews: `https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=nws`,
         googleNegative: `https://www.google.com/search?q=${encodeURIComponent(`${q} (podvod OR exekúcia OR konkurz OR polícia OR pokuta OR dlh)`)}`,
       };
       const g = (query: string) => `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=sk&gl=SK&ceid=SK:sk`;
@@ -408,7 +411,8 @@ export async function checkNews(ctx: Ctx): Promise<CheckResult> {
         search,
         status: recentNeg.length || olderNeg.length ? "warning" : enginesSilent && !articles.length ? "info" : "ok",
         summary: articles.length
-          ? `${articles.length} relevantných článkov za posledných ${YEARS} rokov (${aboutFirm} o firme, ${aboutPeople} o štatutároch/vlastníkoch; najnovší ${latest || "bez dátumu"}); s negatívnym obsahom za 2 roky: ${recentNeg.length}. Prehľadaných ${raw.length} výsledkov, hľadané: ${[...variants, ...people(p), ...ownerFirms(p)].join(", ")}.`
+          // klientovi výsledok; čo a kde sa hľadalo, je v „Ako sme hľadali“, články s odkazmi v časti Médiá
+          ? `${articles.length} ${articles.length === 1 ? "článok" : articles.length < 5 ? "články" : "článkov"} za posledných ${YEARS} rokov${aboutPeople ? ` (${aboutFirm} o firme, ${aboutPeople} o osobách)` : ""}, najnovší ${latest || "bez dátumu"}; s negatívnym obsahom za posledné 2 roky: ${recentNeg.length}. Články s odkazmi sú v časti Médiá nižšie.`
           : enginesSilent
             ? `Vyhľadávače (Google News, Bing, DuckDuckGo) nevrátili na žiadny dopyt ani jeden výsledok – pravdepodobne zablokovali požiadavku zo servera; priame slovenské médiá (${outlets.ok.length} odpovedalo) nemajú článok o firme ani o osobách (hľadané: ${[...variants, ...people(p), ...ownerFirms(p)].join(", ")}). Médiá nie sú potvrdené ako čisté – použite odkazy nižšie.`
             : `Za posledných ${YEARS} rokov sa nenašli články o firme ani o štatutároch (hľadané: ${[...variants, ...people(p), ...ownerFirms(p)].join(", ")}; prehľadaných ${raw.length} výsledkov). Vyradené výsledky sú zobrazené nižšie.`,

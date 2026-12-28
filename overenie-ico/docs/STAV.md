@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.40.5** – Médiá: „Overiť v zdroji“ otvára celé vyhľadávanie Google podľa mena (nie Správy za posledný rok – články nachádzame aj
+  priamo v médiách za 5 rokov), súhrn bez zoznamu hľadaných výrazov. Diagnostika registrov bez API vyhodnocuje podľa registra (`source`),
+  takže pri VšZP ukáže obsah stránky.
 - **v2.40.4** – Záloha FirmAPI pri VšZP, Union a Dôvere: namiesto dátumu obnovy záznamu vo FirmAPI „Zoznam zverejnený k 20. …“ (poisťovne
   zverejňujú zoznam k 20. dňu mesiaca, `lastPublication`).
 - **v2.40.3** – Test povinnej osoby podľa celého § 5 ods. 1 (znenie od 1. 6. 2026): banka, cenné papiere a investície, finančné
