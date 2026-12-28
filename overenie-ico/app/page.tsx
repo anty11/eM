@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
 import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
-import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
+import { HowVideo } from "./components/site/HowVideo";
 import HomePreview from "./components/site/HomePreview";
 import Chooser from "./components/site/Chooser";
 
@@ -76,6 +76,7 @@ export default function Home() {
             <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, PEP a médiá – súbežne, za pár sekúnd.</p></div>
             <div><span className="num">3</span><h3>Rozhodnete s protokolom</h3><p>Skóre, jasné odporúčanie a protokol s pečaťou SHA-256, ktorý uložíte k zmluve alebo do AML spisu.</p></div>
           </div>
+          <HowVideo />
         </div>
       </section>
 
@@ -104,7 +105,7 @@ export default function Home() {
         <div className="n-wrap"><WatchDemo /></div>
       </section>
 
-      <section className={hasHowVideo() ? "n-sec" : "n-sec last"}>
+      <section className="n-sec last">
         <div className="n-wrap">
           <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
@@ -115,7 +116,6 @@ export default function Home() {
         </div>
       </section>
 
-      <HowVideo />
       <SiteFooter />
     </div>
   );

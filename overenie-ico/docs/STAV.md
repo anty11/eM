@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.42.1** – Úvod: video „Ako to funguje“ presunuté zo spodku stránky do sekcie Ako to funguje (pod tri kroky). Ľavý stĺpec hero je
+  kompaktnejší, aby „Odborná záštita“ nebola na notebooku odrezaná. Odkaz „Overiť protokol“ v hlavičke skrytý – zalamoval menu na druhý
+  riadok; zostáva v mobilnom menu a v päte.
 - **v2.42.0** – Web: rozcestník „Čo potrebujete?“ na úvode, poradca „Ktorý balík potrebujem?“ v Cenníku, odber noviniek (päta, test, poradňa;
   export CSV v Administrácii, odhlásenie odkazom), stránky pre účtovníkov, advokátov, realitky a stavebníctvo, poradňa so 4 článkami (overenie
   dodávateľa, ručenie za DPH, AML účtovníka, AMLR 2027). Oprava dvojitej hlavičky v Cenníku. Zálohy ÚVO, diskvalifikácie, RPVS, exekúcie 30 dní.

@@ -110,13 +110,13 @@
 .n-search button:hover { background: var(--b-pur-2); }
 .n-search-note { margin-top: -16px; font-size: 13px; color: var(--b-muted); max-width: 560px; }
 .n-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--b-gold); max-width: 560px; margin: 0; padding: 0; list-style: none; }
-.n-stats li { padding: 18px 16px 0; border-right: 1px solid #d6d6da; }
+.n-stats li { padding: 14px 16px 0; border-right: 1px solid #d6d6da; }
 .n-stats li:first-child { padding-left: 0; }
 .n-stats li:last-child { border-right: 0; }
 .n-stats b { display: block; font-size: clamp(32px, 6vw, 44px); font-weight: 800; letter-spacing: -0.05em; white-space: nowrap; line-height: 1.2; }
 .n-stats span { font-size: 13px; color: var(--b-muted); }
-.n-endorse { max-width: 560px; border-top: 2px solid var(--b-gold); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
-.n-endorse p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--b-body); }
+.n-endorse { max-width: 560px; border-top: 1px solid var(--b-gold); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.n-endorse p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--b-body); }
 .n-endorse b { color: var(--b-ink); }
 
 /* ukážka protokolu */
@@ -339,6 +339,8 @@
 /* Video „Ako to funguje“ na spodku úvodnej stránky */
 .n-video { background: var(--b-night); border-top: 3px solid var(--b-gold); box-shadow: 0 30px 60px rgba(29, 21, 48, .18); }
 .n-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--b-night); }
+.n-video-fig { margin: 40px 0 0; }
+.n-video-fig figcaption { margin-top: 12px; font-size: 14px; color: var(--b-muted); }
 
 /* Dvojstupňové overenie a tím (Môj účet) */
 .twofa-setup { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
@@ -383,7 +385,7 @@
 @media (min-width: 1080px) {
   .n-hero { padding-top: 32px; }
   .n-hero-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; padding: 26px 0 64px; align-items: start; }
-  .n-hero-left { gap: 24px; }
+  .n-hero-left { gap: 20px; }
   .n-hero-left .n-h1 { font-size: clamp(56px, 5.4vw, 86px); }
   .n-hero-left > p { font-size: 18px; }
   .n-hero .n-proto { padding: 22px 24px; margin-top: 6px; }
@@ -577,7 +579,8 @@
 /* odkaz na overenie protokolu v hlavičke a stále tlačidlo objednávky na mobile */
 .n-verify { font-size: 14px; font-weight: 600; color: var(--b-ink) !important; text-decoration: none; white-space: nowrap; padding: 12px 4px; border-bottom: 2px solid var(--b-gold, #b8893a); }
 .n-mcta { display: none; }
-@media (max-width: 1560px) { .n-verify { display: none; } }
+/* V hlavičke sa nezmestí vedľa 7 položiek menu (zalamovalo „Objednať“ na 2. riadok) – odkaz je v mobilnom menu a v päte. */
+.n-top .n-verify { display: none; }
 @media (max-width: 760px) {
   .n-mcta { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; text-align: center; padding: 15px 18px; background: var(--b-pur); color: #fff !important; font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 6px 24px rgba(29, 21, 48, 0.28); }
   .n-site { padding-bottom: 76px; }
