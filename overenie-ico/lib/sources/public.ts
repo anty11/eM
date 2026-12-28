@@ -346,7 +346,10 @@ export async function probe(attempts: Attempt[], needles: string[], timeoutMsIn 
       const ok = status >= 200 && status < 300;
       const j = ok && !a.info ? judgeFor(a.source || "", html, needles) : { verdict: "unknown" as const, rows: [] };
       const d = describePage(html);
-      const rec: ProbeOutcome["attempts"][number] = { url: a.url, status, ms: Date.now() - t0, excerpt: stripHtml(html).slice(0, opts.diag ? 3000 : 1500), verdict: j.verdict, evidence: j.evidence, forms: d.forms, scripts: d.scripts, links: d.links, raw: html.slice(0, opts.diag ? 3000 : 1500), contentType: contentType || undefined, info: [a.info, a.label, a.viaEdge ? "[cez Edge]" : ""].filter(Boolean).join(" ") || undefined };
+      // web registra vrátil stránku s vlastnou chybou (VšZP 12/2026: „nastala chyba pri vykonávaní komponenty zoznam dlznikov2023
+      // (komponenta neexistuje)“) – vyhľadávanie je mimo prevádzky na strane registra, nie u nás
+      const siteDown = /nastala chyba pri vykon[aá]van[ií] komponenty|komponenta neexistuje/i.test(html) ? "vyhľadávanie na webe registra je mimo prevádzky (chyba na strane registra)" : undefined;
+      const rec: ProbeOutcome["attempts"][number] = { ...(siteDown ? { error: siteDown } : {}), url: a.url, status, ms: Date.now() - t0, excerpt: stripHtml(html).slice(0, opts.diag ? 3000 : 1500), verdict: j.verdict, evidence: j.evidence, forms: d.forms, scripts: d.scripts, links: d.links, raw: html.slice(0, opts.diag ? 3000 : 1500), contentType: contentType || undefined, info: [a.info, a.label, a.viaEdge ? "[cez Edge]" : ""].filter(Boolean).join(" ") || undefined };
       if (opts.diag) {
         rec.around = around(html, needles);
         // HTML okolia formulára a hlásení (ochrana formulára, pole názvu, výsledok) – na doladenie bez prístupu k registru
@@ -676,7 +679,7 @@ export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: b
     }
   }
   // VšZP: formulár je zašifrovaný v JavaScripte (WebJET) – priamy dopyt ho nevidí, vyplní ho prehliadač na serveri cez slovenskú proxy
-  if (outcome.result === "unknown" && id === "vszp" && process.env.BROWSER_DISABLED !== "1" && !outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error))) {
+  if (outcome.result === "unknown" && id === "vszp" && process.env.BROWSER_DISABLED !== "1" && !outcome.attempts.every((a) => a.error && /limit|timeout|abort/i.test(a.error)) && !outcome.attempts.some((a) => /mimo prevádzky/.test(a.error || ""))) {
     const r = await browserFlow("vszp", ctx.ico, opts.diag);
     outcome.attempts.push({ url: r.url, ms: r.ms, error: r.error, excerpt: (r.rendered || "").slice(0, opts.diag ? 20000 : 400), verdict: r.verdict, evidence: r.evidence, info: "prehliadač na serveri (skript)", searched: r.searched });
     if (r.verdict !== "unknown") {

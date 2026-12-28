@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.41.1** – VšZP: vyhľadávanie na vszp.sk je mimo prevádzky na strane poisťovne („chyba pri vykonávaní komponenty zoznam dlznikov2023
+  (komponenta neexistuje)“, 28. 12. 2026). Aplikácia chybu rozpozná, prehliadač nespúšťa (šetrí proxy) a hneď ide záloha.
 - **v2.41.0** – VšZP cez prehliadač na serveri: formulár zoznamu dlžníkov je zašifrovaný v JavaScripte (WebJET), priamy dopyt ho nevidí –
   `vszpFlow` ho vyplní cez slovenskú proxy (bez štýlov a cudzích domén, šetrí dáta). Priamy pokus len 1, aj v diagnostike.
 - **v2.40.5** – Médiá: „Overiť v zdroji“ otvára celé vyhľadávanie Google podľa mena (nie Správy za posledný rok – články nachádzame aj
