@@ -35,6 +35,15 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
     load();
   }, []);
 
+  /** jednorazové overenie zaplatené → účet firmy + overenie, kód e-mailom (bez e-mailu ho ukáže správcovi) */
+  async function fulfill(o: Order) {
+    if (!confirm(`Objednávka ${o.id} je zaplatená? Sprístupní sa ${o.oneOff === "aml" ? "AML overenie" : o.oneOff === "complete" ? "komplexné overenie" : "preverenie partnera"} pre ${o.email} na 30 dní.`)) return;
+    const r = await fetch("/api/admin/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: o.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return alert(j.error || `Chyba ${r.status}`);
+    alert(`Sprístupnené vo firme ${j.org.name} (platí do ${new Date(j.credit.expiresAt).toLocaleDateString("sk-SK")}).${j.created === "org" ? " Založený nový účet." : j.created === "user" ? " Pridaný nový používateľ." : " Pripísané do existujúceho účtu."}${j.mailed ? " Zákazník dostal e-mail." : j.code ? ` E-mail sa neodoslal – pošlite zákazníkovi kód: ${j.code}` : " E-mail sa neodoslal – zákazník sa prihlási svojím heslom."}`);
+    load();
+  }
   async function setStatus(id: string, status: Order["status"]) {
     const r = await fetch("/api/admin/orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
     if (r.ok) setOrders((s) => (s || []).map((o) => (o.id === id ? { ...o, status } : o)));
@@ -74,7 +83,9 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
                   <td><span className={`pill ${STATUS[o.status].cls}`}>{STATUS[o.status].label}</span></td>
                   <td>
                     <div className="row-actions">
-                      {onCreateOrg && o.status !== "done" && <button className="mbtn" onClick={() => onCreateOrg(o)}>Založiť firmu</button>}
+                      {o.plan === "jednorazove" && !o.fulfilledAt && <button className="mbtn" onClick={() => fulfill(o)}>Zaplatené – sprístupniť</button>}
+                      {o.plan === "jednorazove" && o.fulfilledAt && <span className="src">sprístupnené {fmt(o.fulfilledAt)}</span>}
+                      {onCreateOrg && o.status !== "done" && o.plan !== "jednorazove" && (() => { const one = (orders || []).find((x) => x.plan === "jednorazove" && x.orgId && ((o.ico && x.ico === o.ico) || x.email.toLowerCase() === o.email.toLowerCase())); return one ? <span className="src f-warning" title="Zákazník už má jednorazový účet – nastavte balík v tejto firme (Firmy → upraviť), dáta zostanú.">má jednorazový účet ({one.orgId}) – balík nastavte v ňom</span> : <button className="mbtn" onClick={() => onCreateOrg(o)}>Založiť firmu</button>; })()}
                       {o.status !== "contacted" && <button className="mbtn" onClick={() => setStatus(o.id, "contacted")}>Oslovená</button>}
                       {o.status !== "done" && <button className="mbtn" onClick={() => setStatus(o.id, "done")}>Vybavená</button>}
                       {o.status === "done" && <button className="mbtn" onClick={() => setStatus(o.id, "new")}>Otvoriť znova</button>}

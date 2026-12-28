@@ -7,6 +7,7 @@ import { deleteDraftRemote } from "../../components/DraftsPanel";
 import CompanyList from "../../components/CompanyList";
 import SealArchive from "../../components/SealArchive";
 import AmlRecordList from "../../components/AmlRecordList";
+import OneOffPanel from "../../components/OneOffPanel";
 
 type Head = { id: string; kind: "scan" | "aml"; ico?: string; name: string; by: string; byName?: string; updatedAt: string };
 type Tab = "koncepty" | "partneri" | "aml";
@@ -51,6 +52,7 @@ export default function OverviewPage() {
         {me && !ready && <p className="hint">Vyberte firmu v hornej lište.</p>}
         {ready && (
           <>
+            <OneOffPanel />
             <nav className="tabs overview-tabs" role="tablist" aria-label="Prehľad">
               {TABS.map(([k, label]) => {
                 const n = k === "koncepty" ? drafts?.length : k === "aml" ? amlCount : null;

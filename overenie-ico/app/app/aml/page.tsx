@@ -12,6 +12,7 @@ import { INTAKE_ENABLED } from "@/lib/aml/intake-flag";
 import RetentionPanel from "../../components/RetentionPanel";
 import UsageBar from "../../components/UsageBar";
 import AmlRecordList from "../../components/AmlRecordList";
+import OneOffPanel from "../../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
@@ -489,6 +490,7 @@ export default function AmlPage() {
         </section>
         {me?.role === "admin" && !selectedOrg() && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu, v mene ktorej preverujete.</div>}
 
+        {me?.oneOff && !sc && !busy && <OneOffPanel compact part="aml" />}
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && !sc && !busy && (
           <DraftsPanel kind="aml" canEdit={me.orgRole !== "citatel"} hrefFor={(h) => `/app/aml?draft=${h.id}`} />
         )}

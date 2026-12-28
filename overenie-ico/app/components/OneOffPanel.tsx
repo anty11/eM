@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { withOrg } from "./org";
+
+type Use = { at: string; subject: string; label?: string };
+type Credit = { id: string; kind: "partner" | "aml" | "complete"; boughtAt: string; expiresAt: string; check?: Use; aml?: Use; active: boolean; open: ("check" | "aml")[] };
+type Summary = { oneOff: true; credits: Credit[]; left: { check: number; aml: number }; recent: number; upsell: { show: boolean; text: string; href: string } };
+
+const KIND: Record<Credit["kind"], string> = { partner: "Preverenie partnera", aml: "AML overenie", complete: "Komplexné overenie" };
+const d = (iso: string) => new Date(iso).toLocaleDateString("sk-SK");
+const n = (k: number, one: string, few: string, many: string) => `${k} ${k === 1 ? one : k >= 2 && k <= 4 ? few : many}`;
+
+/**
+ * Jednorazové overenia (účet bez balíka): čo je zaplatené, čo je voľné a dokedy platí; ponuka balíka pri častejšom nákupe.
+ * `compact` = jeden riadok nad formulárom preverenia / AML overenia. Pri firme s balíkom sa nezobrazí nič.
+ */
+export default function OneOffPanel({ compact = false, part }: { compact?: boolean; part?: "check" | "aml" }) {
+  const [s, setS] = useState<Summary | null>(null);
+  useEffect(() => {
+    fetch(withOrg("/api/credits"))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setS(j?.oneOff ? j : null))
+      .catch(() => setS(null));
+  }, []);
+  if (!s) return null;
+  const buy = (k: "aml" | "partner") => `/objednat?plan=jednorazove&druh=${k}`;
+
+  if (compact) {
+    const left = part ? s.left[part] : s.left.check + s.left.aml;
+    const next = s.credits.filter((c) => c.active && (!part || c.open.includes(part))).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];
+    return (
+      <div className={`oneoff-line ${left ? "" : "none"}`}>
+        {left ? (
+          <>Jednorazový účet: {n(left, "voľné overenie", "voľné overenia", "voľných overení")}{next ? `, najbližšie platí do ${d(next.expiresAt)}` : ""}. Opakované spustenie k tomu istému subjektu je bez ďalšieho overenia.</>
+        ) : (
+          <>Nemáte voľné {part === "aml" ? "AML overenie" : part === "check" ? "preverenie partnera" : "overenie"}. <a href={buy(part === "check" ? "partner" : "aml")}>Objednať ďalšie</a>{" · "}<a href="/objednavka#poradca">balík, ak overujete pravidelne</a></>
+        )}
+      </div>
+    );
+  }
+
+  const live = s.credits.filter((c) => c.active);
+  const past = s.credits.filter((c) => !c.active);
+  return (
+    <section className="card oneoff-panel">
+      <h2>Jednorazové overenia</h2>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Každé zaplatené overenie platí 30 dní. Spotrebuje sa prvým spustením kontrol a priradí sa ku klientovi alebo partnerovi – ďalšie spustenie k tomu istému
+        subjektu je bez ďalšieho overenia. Protokoly, záznamy a koncepty nájdete nižšie; uložené protokoly a záznamy zostávajú v účte aj po uplynutí platnosti.
+      </p>
+      {live.length ? (
+        <ul className="oneoff-list">
+          {live.map((c) => (
+            <li key={c.id}>
+              <b>{KIND[c.kind]}</b>
+              <span className="src">
+                {c.open.length ? (c.kind === "complete" && c.open.length === 1 ? `${c.open[0] === "aml" ? "AML" : "preverenie partnera"} ešte voľné` : "voľné") : "spustené"}
+                {c.check ? ` · partner: ${c.check.label || "IČO"}` : ""}{c.aml ? ` · AML: ${c.aml.label || "klient"}` : ""} · platí do {d(c.expiresAt)}
+              </span>
+              {c.open.length > 0 && <a className="mbtn" href={c.open[0] === "aml" ? "/app/aml" : "/app"}>{c.open[0] === "aml" ? "Začať AML overenie" : "Začať preverenie"}</a>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="hint">Nemáte platné jednorazové overenie.</p>
+      )}
+      {past.length > 0 && <p className="hint">Skončené: {past.map((c) => `${KIND[c.kind]} (${d(c.boughtAt)})`).join(", ")}. Nevyužité overenie po 30 dňoch prepadá.</p>}
+      <div className="row-actions" style={{ marginTop: 12 }}>
+        <a className="mbtn" href={buy("partner")}>+ Preverenie partnera 14,90 €</a>
+        <a className="mbtn" href={buy("aml")}>+ AML overenie 9,90 €</a>
+      </div>
+      {s.upsell.show && (
+        <div className="oneoff-upsell">
+          {s.upsell.text} <a href={s.upsell.href}>Porovnať balíky →</a>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -27,6 +27,8 @@ export interface Org {
   plan?: import("./plans").OrgPlan;
   /** Číslo objednávky, z ktorej firma vznikla */
   orderId?: string;
+  /** Účet na jednorazové overenia (bez balíka): kontroly len s voľným overením (`lib/credits.ts`), bez Strážcu a hromadného preverenia */
+  oneOff?: boolean;
   createdAt: string;
   createdBy: string;
   updatedAt?: string;
@@ -75,7 +77,7 @@ async function save(o: Org) {
 
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
-export async function createOrg(input: { name: string; ico?: string; mode?: OrgMode; seats?: number; note?: string; orderId?: string; id?: string }, by: string): Promise<Org> {
+export async function createOrg(input: { name: string; ico?: string; mode?: OrgMode; seats?: number; note?: string; orderId?: string; id?: string; oneOff?: boolean }, by: string): Promise<Org> {
   const name = str(input.name, 120);
   if (name.length < 2) throw new OrgError("Zadajte názov firmy.");
   const ico = str(input.ico, 8).replace(/\D/g, "");
@@ -96,6 +98,7 @@ export async function createOrg(input: { name: string; ico?: string; mode?: OrgM
     seats,
     note: str(input.note, 500) || undefined,
     orderId: str(input.orderId, 40) || undefined,
+    ...(input.oneOff ? { oneOff: true } : {}),
     createdAt: new Date().toISOString(),
     createdBy: by,
   };
@@ -103,7 +106,7 @@ export async function createOrg(input: { name: string; ico?: string; mode?: OrgM
   return o;
 }
 
-export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons" | "plan">>): Promise<Org> {
+export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons" | "plan" | "oneOff">>): Promise<Org> {
   const o = await getOrg(id);
   if (!o) throw new OrgError("Firma neexistuje.", 404);
   if (change.name !== undefined) {
@@ -119,6 +122,7 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
   if (change.mode) o.mode = change.mode === "advokat" ? "advokat" : "firma";
   if (change.seats !== undefined) o.seats = Math.max(1, Math.min(500, Math.floor(Number(change.seats)) || o.seats));
   if (change.disabled !== undefined) o.disabled = Boolean(change.disabled);
+  if (change.oneOff !== undefined) o.oneOff = change.oneOff ? true : undefined;
   if (change.note !== undefined) o.note = str(change.note, 500) || undefined;
   if (change.addons && typeof change.addons === "object") {
     const a = { ...(o.addons || {}) };
@@ -133,6 +137,7 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
     else {
       if (!(p.tier in TIER_DEFS)) throw new OrgError("Neznámy balík.");
       const num = (v: unknown) => (v === null || v === "" || v === undefined ? null : Math.max(0, Math.floor(Number(v)) || 0));
+      o.oneOff = undefined;
       o.plan = {
         tier: p.tier,
         amlAddon: Boolean(p.amlAddon) || undefined,

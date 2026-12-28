@@ -1,7 +1,6 @@
 "use client";
 
 import { track } from "@vercel/analytics";
-import { FO_CONFIRM, FO_PURPOSES } from "@/lib/aml/purpose";
 import { useEffect, useState } from "react";
 import { OPERATOR } from "./SiteShell";
 import { AML_PLANS, ONE_OFF_PRICES, TIERS, TRAININGS, eur } from "./pricing";
@@ -35,12 +34,7 @@ export default function OrderForm() {
   const [f, setF] = useState({ company: "", ico: "", contactName: "", email: "", phone: "", users: "2", message: "", consent: false, website: "" });
   const [oneOff, setOneOff] = useState<string>("partner");
   // jednorazové overenie: firma podľa IČO (s ukážkou z registra) alebo fyzická osoba (len AML)
-  const [subject, setSubject] = useState<"firma" | "osoba">("firma");
   const [tIco, setTIco] = useState("");
-  const [tName, setTName] = useState("");
-  const [tDob, setTDob] = useState("");
-  const [tPurpose, setTPurpose] = useState("");
-  const [tConfirm, setTConfirm] = useState(false);
   const [preview, setPreview] = useState<Preview>(null);
   const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,7 +62,7 @@ export default function OrderForm() {
     if (c) {
       if (!p) p = "jednorazove";
       if (/^\d[\d\s]{4,9}$/.test(c)) { setTIco(c.replace(/\s/g, "")); lookup(c); }
-      else { setSubject("osoba"); setTName(c.slice(0, 120)); setOneOff("aml"); }
+      else setOneOff("aml");
     }
     if (q.get("aml") === "1") setAmlAddon(true);
     if ((PLANS as string[]).includes(p)) choose(p as Plan, q.get("variant") || q.get("skolenie") || (b === "aml-docs" ? "aml-docs" : undefined) || undefined);
@@ -94,16 +88,16 @@ export default function OrderForm() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
 
-  const target = subject === "firma" ? (preview && "name" in preview ? `${preview.name} (IČO ${preview.ico})` : tIco ? `IČO ${tIco.replace(/\D/g, "")}` : "") : `${tName.trim()}${tDob ? `, nar. ${tDob}` : ""}`;
+  // nepovinný náhľad firmy – overenie samotné sa vypĺňa v klientskej sekcii po zaplatení
+  const target = preview && "name" in preview ? `${preview.name} (IČO ${preview.ico})` : tIco ? `IČO ${tIco.replace(/\D/g, "")}` : "";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (plan === "jednorazove" && !target.trim()) return setErr(subject === "firma" ? "Zadajte IČO firmy, ktorú chcete overiť." : "Zadajte meno a dátum narodenia osoby.");
-    if (plan === "jednorazove" && subject === "osoba" && !f.ico.replace(/\D/g, "")) return setErr("Overenie fyzickej osoby objednáva len podnikateľ – zadajte IČO objednávateľa.");
+    if (plan === "jednorazove" && !f.ico.replace(/\D/g, "")) return setErr("Jednorazové overenie objednáva podnikateľ – zadajte IČO objednávateľa (prístup do klientskej sekcie patrí firme).");
     setBusy(true);
     try {
-      const body = { ...f, plan, option, amlAddon, yearly, ...(plan === "jednorazove" ? { oneOff: subject === "osoba" ? "aml" : oneOff, target, users: "1", subject, ...(subject === "osoba" ? { purpose: tPurpose, confirmFo: tConfirm } : {}) } : {}) };
+      const body = { ...f, plan, option, amlAddon, yearly, ...(plan === "jednorazove" ? { oneOff, target, users: "1" } : {}) };
       const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
@@ -117,7 +111,7 @@ export default function OrderForm() {
   }
 
   // súhrn ceny pri tlačidle
-  const one = ONE_OFF_PRICES.find((p) => p.key === (subject === "osoba" ? "aml" : oneOff)) || ONE_OFF_PRICES[1];
+  const one = ONE_OFF_PRICES.find((p) => p.key === oneOff) || ONE_OFF_PRICES[1];
   const tier = TIERS.find((t) => t.key === plan);
   const tierPrice = tier ? (plan === "start" ? tier.variants.find((v) => String(v.checks) === option)?.price || tier.variants[0].price : tier.variants[0].price) : 0;
   const summary =
@@ -135,7 +129,7 @@ export default function OrderForm() {
           {done ? (
             <div className="main">
               <h2 className="n-h2 sm">Ďakujeme,<br /><Acc>objednávku sme prijali.</Acc></h2>
-              <p style={{ margin: 0, fontSize: 18 }}>Číslo objednávky <b>{done}</b>. Na uvedený e-mail vám napíšeme do jedného pracovného dňa.</p>
+              <p style={{ margin: 0, fontSize: 18 }}>Číslo objednávky <b>{done}</b>. {plan === "jednorazove" ? "Na uvedený e-mail vám pošleme faktúru. Po úhrade dostanete jednorazový kód do klientskej sekcie, kde overenie vyplníte – výsledok uvidíte hneď. Overenie platí 30 dní." : "Na uvedený e-mail vám napíšeme do jedného pracovného dňa."}</p>
               <p style={{ margin: 0, color: "var(--b-body)" }}>Ak potrebujete niečo riešiť skôr, napíšte na <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a> a uveďte číslo objednávky.</p>
               <div><a className="n-btn ghost" href="/">Späť na úvod</a></div>
             </div>
@@ -153,58 +147,43 @@ export default function OrderForm() {
                 ))}
               </div>
 
-              <div className="n-step"><span>2</span>{kind === "jednorazove" ? "Koho chcete overiť?" : kind === "namieru" ? "Čo potrebujete?" : "Vyberte"}</div>
+              <div className="n-step"><span>2</span>{kind === "jednorazove" ? "Čo chcete overiť?" : kind === "namieru" ? "Čo potrebujete?" : "Vyberte"}</div>
 
               {kind === "jednorazove" && (
                 <div className="n-once-box">
-                  <div className="n-segctl" role="radiogroup" aria-label="Firma alebo osoba">
-                    <button type="button" className={subject === "firma" ? "on" : undefined} onClick={() => setSubject("firma")}>Firma (IČO)</button>
-                    <button type="button" className={subject === "osoba" ? "on" : undefined} onClick={() => { setSubject("osoba"); setOneOff("aml"); }}>Fyzická osoba (AML)</button>
+                  <div className="n-tiles">
+                    {ONE_OFF_PRICES.map((p) => (
+                      <button type="button" key={p.key} className={oneOff === p.key ? "on" : undefined} onClick={() => setOneOff(p.key)}>
+                        <b>{p.key === "partner" ? "Preverenie partnera" : p.key === "aml" ? "AML overenie" : "Kompletné"}</b>
+                        <span className="pr">{eur(p.price)}</span>
+                        <small>{p.key === "partner" ? "21 registrov, skóre, protokol" : p.key === "aml" ? "firma alebo osoba: sankcie, PEP, KUV, riziko" : "partner aj AML k jednej firme"}</small>
+                      </button>
+                    ))}
                   </div>
-                  {subject === "firma" ? (
-                    <>
-                      <div className="n-row" style={{ alignItems: "flex-end" }}>
-                        <div className="n-field" style={{ flex: "0 1 260px" }}>
-                          <label htmlFor="o-tico">IČO firmy *</label>
-                          <input id="o-tico" inputMode="numeric" value={tIco} onChange={(e) => { setTIco(e.target.value); setPreview(null); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookup(); } }} placeholder="napr. 31322832" />
-                        </div>
-                        <button type="button" className="n-btn ghost sm" onClick={() => lookup()} disabled={looking}>{looking ? "Hľadám…" : "Nájsť firmu"}</button>
+                  <p className="n-once-how">
+                    Po zaplatení dostanete e-mailom <b>jednorazový kód do klientskej sekcie</b>. Tam zadáte firmu alebo osobu (pri osobe aj dôvod overenia),
+                    rozpracované si môžete uložiť ako koncept a výsledok uvidíte hneď po spustení kontrol. Overenie platí 30 dní; ďalšie nákupy sa pripíšu do toho istého účtu.
+                  </p>
+                  <details className="n-once-peek">
+                    <summary>Nepovinné: pozrite si firmu vopred</summary>
+                    <div className="n-row" style={{ alignItems: "flex-end" }}>
+                      <div className="n-field" style={{ flex: "0 1 260px" }}>
+                        <label htmlFor="o-tico">IČO firmy</label>
+                        <input id="o-tico" inputMode="numeric" value={tIco} onChange={(e) => { setTIco(e.target.value); setPreview(null); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lookup(); } }} placeholder="napr. 31322832" />
                       </div>
-                      {preview && ("name" in preview ? (
-                        <div className={`n-preview${preview.terminated ? " bad" : ""}`}>
-                          <b>{preview.name}</b>
-                          <span>IČO {preview.ico}{preview.legalForm ? ` · ${preview.legalForm}` : ""}{preview.established ? ` · od ${String(preview.established).slice(0, 4)}` : ""}</span>
-                          {preview.address && <span>{preview.address}</span>}
-                          {preview.terminated && <span className="warn">Subjekt v registri zanikol ({preview.terminated}).</span>}
-                        </div>
-                      ) : (
-                        <div className="n-preview muted">{preview.error}</div>
-                      ))}
-                      <div className="n-tiles">
-                        {ONE_OFF_PRICES.map((p) => (
-                          <button type="button" key={p.key} className={oneOff === p.key ? "on" : undefined} onClick={() => setOneOff(p.key)}>
-                            <b>{p.key === "partner" ? "Preverenie partnera" : p.key === "aml" ? "AML overenie" : "Kompletné"}</b>
-                            <span className="pr">{eur(p.price)}</span>
-                            <small>{p.key === "partner" ? "21 registrov, skóre, protokol" : p.key === "aml" ? "sankcie, PEP, KUV, riziko" : "partner aj AML"}</small>
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="n-row">
-                      <div className="n-field"><label htmlFor="o-tname">Meno a priezvisko *</label><input id="o-tname" required value={tName} onChange={(e) => setTName(e.target.value)} placeholder="Ján Novák" /></div>
-                      <div className="n-field" style={{ flex: "0 1 220px" }}><label htmlFor="o-tdob">Dátum narodenia *</label><input id="o-tdob" type="date" required value={tDob} onChange={(e) => setTDob(e.target.value)} /></div>
-                      <div className="n-field" style={{ flex: "0 1 200px", justifyContent: "flex-end" }}><span className="n-once-price">AML overenie · {eur(ONE_OFF_PRICES.find((p) => p.key === "aml")!.price)}</span></div>
+                      <button type="button" className="n-btn ghost sm" onClick={() => lookup()} disabled={looking}>{looking ? "Hľadám…" : "Nájsť firmu"}</button>
                     </div>
-                  )}
-                  {subject === "osoba" && (
-                    <>
-                      <div className="n-row">
-                        <div className="n-field"><label htmlFor="o-tpurpose">Vzťah osoby k vašej firme *</label><select id="o-tpurpose" required value={tPurpose} onChange={(e) => setTPurpose(e.target.value)}><option value="">Vyberte…</option>{FO_PURPOSES.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
+                    {preview && ("name" in preview ? (
+                      <div className={`n-preview${preview.terminated ? " bad" : ""}`}>
+                        <b>{preview.name}</b>
+                        <span>IČO {preview.ico}{preview.legalForm ? ` · ${preview.legalForm}` : ""}{preview.established ? ` · od ${String(preview.established).slice(0, 4)}` : ""}</span>
+                        {preview.address && <span>{preview.address}</span>}
+                        {preview.terminated && <span className="warn">Subjekt v registri zanikol ({preview.terminated}).</span>}
                       </div>
-                      <label className="n-cb" style={{ marginTop: 10 }}><input type="checkbox" required checked={tConfirm} onChange={(e) => setTConfirm(e.target.checked)} /><span>{FO_CONFIRM} Overenie fyzickej osoby je len pre podnikateľov – vyplňte IČO objednávateľa nižšie.</span></label>
-                    </>
-                  )}
+                    ) : (
+                      <div className="n-preview muted">{preview.error}</div>
+                    ))}
+                  </details>
                 </div>
               )}
 
@@ -263,7 +242,7 @@ export default function OrderForm() {
               <div className="n-step"><span>3</span>Kontakt a fakturácia</div>
               <div className="n-row">
                 <div className="n-field"><label htmlFor="o-company">Objednávateľ (firma) *</label><input id="o-company" required value={f.company} onChange={set("company")} placeholder="Názov podľa obchodného registra" /></div>
-                <div className="n-field" style={{ flex: "0 1 200px" }}><label htmlFor="o-ico">IČO objednávateľa{plan === "jednorazove" && subject === "osoba" ? " *" : ""}</label><input id="o-ico" inputMode="numeric" required={plan === "jednorazove" && subject === "osoba"} value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></div>
+                <div className="n-field" style={{ flex: "0 1 200px" }}><label htmlFor="o-ico">IČO objednávateľa{plan === "jednorazove" ? " *" : ""}</label><input id="o-ico" inputMode="numeric" required={plan === "jednorazove"} value={f.ico} onChange={set("ico")} placeholder="8 číslic" /></div>
               </div>
               <div className="n-row">
                 <div className="n-field"><label htmlFor="o-name">Kontaktná osoba *</label><input id="o-name" required value={f.contactName} onChange={set("contactName")} placeholder="Meno a priezvisko" /></div>
@@ -298,9 +277,9 @@ export default function OrderForm() {
             <span className="n-eyebrow">Čo bude ďalej</span>
             {kind === "jednorazove" ? (
               <div className="n-steps3">
-                <b className="k">1</b><span><b>Odošlete objednávku</b><small>koho overiť a fakturačné údaje</small></span>
-                <b className="k">2</b><span><b>Preveríme a pošleme výsledok</b><small>protokol s pečaťou a faktúru na e-mail</small></span>
-                <b className="k">3</b><span><b>Čoskoro okamžite</b><small>platba na webe a protokol hneď na stiahnutie</small></span>
+                <b className="k">1</b><span><b>Odošlete objednávku</b><small>druh overenia a fakturačné údaje firmy</small></span>
+                <b className="k">2</b><span><b>Zaplatíte faktúru</b><small>čoskoro aj kartou priamo na webe</small></span>
+                <b className="k">3</b><span><b>Kód do klientskej sekcie</b><small>overenie vyplníte sami, výsledok hneď · platí 30 dní</small></span>
               </div>
             ) : (
               <div className="n-steps3">

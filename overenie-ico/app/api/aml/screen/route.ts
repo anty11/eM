@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { countUsage } from "@/lib/usage";
+import { subjectKey, useCredit } from "@/lib/credits";
+import { getOrg } from "@/lib/orgs";
 import { screenClient } from "@/lib/aml/record";
 import { warmUp } from "@/lib/warm";
 import { foPurpose, foPurposeLabel } from "@/lib/aml/purpose";
@@ -28,6 +30,13 @@ export const POST = handler(async (req) => {
   // fyzická osoba: povinný dôvod a potvrdenie – aplikácia nie je na lustráciu súkromných osôb (VOP)
   const purpose = b.type === "FO" ? foPurpose(b.purpose) : undefined;
   if (b.type === "FO" && (!purpose || b.confirmFo !== true)) return NextResponse.json({ error: "Pri fyzickej osobe vyberte dôvod overenia a potvrďte, že ide o obchodný vzťah." }, { status: 400 });
+  // jednorazový účet: AML overenie len s voľným overením (priradí sa k subjektu; opakované preverenie toho istého klienta je bez overenia)
+  const org = me.org && me.org.id === orgId ? me.org : await getOrg(orgId);
+  if (org?.oneOff && me.role !== "admin") {
+    const subj = b.type === "FO" ? subjectKey({ name: b.name, dob: b.dob }) : subjectKey({ ico: String(b.ico || "") });
+    const label = b.type === "FO" ? String(b.name || "").slice(0, 120) : String(b.ico || "");
+    if (!(await useCredit(orgId, "aml", subj, label))) return NextResponse.json({ error: "Nemáte voľné jednorazové AML overenie. Ďalšie si objednáte na obozretne.sk/objednat – alebo prejdite na balík AML 5, ak overujete pravidelne." }, { status: 402 });
+  }
   const s = await screenClient(orgId, {
     type: b.type === "FO" ? "FO" : "PO",
     ico: b.ico ? String(b.ico) : undefined,

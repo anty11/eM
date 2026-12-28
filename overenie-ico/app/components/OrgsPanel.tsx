@@ -15,6 +15,7 @@ export interface OrgRow {
   createdAt: string;
   addons?: { program?: boolean; priority?: boolean };
   plan?: { tier: string; amlAddon?: boolean; activatedAt: string; checks?: number | null; aml?: number | null };
+  oneOff?: boolean;
 }
 
 export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string; plan?: { tier: string; amlAddon?: boolean } }
@@ -111,7 +112,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                   </td>
                   <td>
                     <select value={o.plan?.tier || ""} onChange={(e) => patch(o.id, { plan: e.target.value ? { ...(o.plan || {}), tier: e.target.value, activatedAt: o.plan?.activatedAt || new Date().toISOString().slice(0, 10) } : null })} style={selStyle} title="Zmluvný balík – podľa neho sa počíta využitie za fakturačné obdobie">
-                      <option value="">– bez balíka –</option>
+                      <option value="">{o.oneOff ? "– jednorazové overenia –" : "– bez balíka –"}</option>
                       <option value="start10">Štart 10</option>
                       <option value="start25">Štart 25</option>
                       <option value="start50">Štart 50</option>

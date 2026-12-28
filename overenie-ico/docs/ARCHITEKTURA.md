@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.42.3** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.43.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -441,6 +441,17 @@ obchodného vzťahu (`aml:ended`), kým vzťah trvá, nemaže sa; zapečatený p
 roku; audit starší ako 5 rokov. 30 dní vopred je položka v aplikácii (AML → „Lehoty uchovávania“, `/api/retention`), kde ju firma môže
 ponechať s dôvodom (`org:{id}:retention:hold`). Prílohy sa mažú aj z Vercel Blob. Každé mazanie je v audite firmy (bez osobných údajov).
 
+### Jednorazové overenia (účty bez balíka)
+
+`lib/credits.ts`, `lib/oneoff.ts`, `/api/credits`, `/api/admin/orders` (POST = sprístupniť), panel `OneOffPanel` (Prehľad, nad preverením a AML).
+Objednávka jednorazového overenia (vyžaduje IČO objednávateľa) → po zaplatení správca platformy klikne „Zaplatené – sprístupniť“ (neskôr
+webhook platobnej brány volá tú istú `fulfillOneOff`). Jeden účet = jedna firma (IČO) a e-mail: nový e-mail → nová firma `oneOff: true`
+so správcom a jednorazovým kódom (7 dní); ten istý e-mail → overenie sa pripíše; iný e-mail tej istej firmy → ďalší používateľ;
+e-mail inej firmy → chyba, rieši sa ručne. Overenie (`org:{id}:credits`) platí 30 dní, druh `partner` / `aml` / `complete`; prvé spustenie
+kontroly (`/api/check`, `/api/aml/screen`) ho priradí k subjektu (IČO, osoba = meno + dátum narodenia), opakované k tomu istému je zadarmo,
+nenájdené IČO ho vráti; bez voľného overenia API vráti 402. Koncepty: jeden na každé platné overenie daného druhu. Strážca a hromadné
+preverenie nie sú dostupné; po nastavení balíka sa `oneOff` zruší a dáta zostanú. Od 3 nákupov za 30 dní panel ponúkne balík.
+
 ### Strážca (opakovaná kontrola partnerov)
 
 `lib/watch.ts`, stránka `/app/strazca`, prepínač v Databáze preverení, API `/api/watch`, denný cron `/api/cron/watch` (najviac 150
@@ -525,6 +536,7 @@ flowchart LR
 | `drafts.test.ts` | Koncepty (`lib/drafts.ts`): uloženie a prepis, oddelenie firiem, zoznam podľa druhu, limit veľkosti 900 kB, dočistenie konceptov bez úpravy 30 dní, zmazanie |
 | `plans.test.ts` | Balíky a využitie (`lib/plans.ts`, `lib/usage.ts`): fakturačné obdobie od dňa aktivácie (kratší mesiac, prvé obdobie), limity s doplnkom AML a na mieru, počítanie preverení a AML, nad limit, neznámy balík, IČO zo súboru pre hromadné preverenie |
 | `advisor.test.ts` | Odporúčanie balíka na stránke Cenník (`lib/advisor.ts`): jednorazovo pri 1 – 2 overeniach, AML 5/20, Štart 10/25/50, Pro (Strážca, 3 – 5 používateľov, nad 50), Premium, AML k balíku, porovnanie s jednorazovou cenou |
+| `credits.test.ts` | Jednorazové overenia (`lib/credits.ts`, `lib/oneoff.ts`): platnosť 30 dní, priradenie k subjektu (opakované spustenie zadarmo, IČO nenájdené = vrátenie), komplexné overenie k jednému subjektu, koncepty, ponuka balíka od 3 nákupov; sprístupnenie po zaplatení – nový účet s kódom, ďalší nákup do toho istého účtu, kolega z tej istej firmy, e-mail inej firmy sa nespojí |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
 | `intake.test.ts` | dotazník klienta vopred (`lib/aml/intake.ts`): odkaz 14 dní, verejný pohľad bez internej poznámky a e-mailu, povinné polia (PO/FO, KUV, hotovosť, PEP, vlastné meno, potvrdenie, dátumy), jednorazové odoslanie s odtlačkom, expirácia, oddelenie firiem, pripojenie k AML záznamu len raz, predvyplnenie preverenia (`intakeToScreen`) |
 | `twofactor.test.ts` | dvojstupňové overenie (`lib/auth/totp.ts`: TOTP podľa RFC 6238/4226 – testovacie vektory, ±1 krok, zákaz opakovania kódu, šifrovanie tajomstva, záložné kódy ako odtlačok), lístok druhého kroku (nezameniteľný s reláciou), roly vo firme (prvý používateľ = správca firmy, vždy aspoň jeden správca, oprávnenia `check` / `team`), zabudnuté heslo (súčasné heslo platí do použitia kódu, 60 min, raz, limit žiadostí), e-maily cez Resend (bez nastavenia sa neposiela, hlavička, telo, odkaz) |

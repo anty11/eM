@@ -40,13 +40,15 @@ async function main() {
   for (let i = 0; i < 10; i++) await createOrder(ok, "2.2.2.2").catch(() => undefined);
   await rejects(createOrder(ok, "2.2.2.2"), /Príliš veľa/);
 
-  // jednorazové AML overenie fyzickej osoby: len s IČO objednávateľa, dôvodom a potvrdením
-  const fo = { ...ok, plan: "jednorazove", oneOff: "aml", subject: "osoba", target: "Ján Novák, nar. 1980-01-01" };
-  await rejects(createOrder({ ...fo, ico: "", purpose: "new", confirmFo: true }, "1.1.1.1"), /len podnikateľ/);
-  await rejects(createOrder({ ...fo, ico: "47244895", purpose: "sused", confirmFo: true }, "1.1.1.1"), /dôvod/);
-  await rejects(createOrder({ ...fo, ico: "47244895", purpose: "new" }, "1.1.1.1"), /dôvod/);
-  const foOk = await createOrder({ ...fo, ico: "47244895", purpose: "kuv", confirmFo: true }, "1.1.1.1");
-  assert.equal(foOk.purpose, "kuv");
+  // jednorazové overenie objednáva podnikateľ s IČO; údaje o osobe, dôvod a potvrdenie sa zadávajú až v klientskej sekcii
+  const fo = { ...ok, plan: "jednorazove", oneOff: "aml", subject: "osoba" };
+  await rejects(createOrder({ ...fo, ico: "" }, "1.1.1.1"), /podnikateľ/);
+  await rejects(createOrder({ ...ok, plan: "jednorazove", oneOff: "partner", ico: "" }, "1.1.1.1"), /podnikateľ/);
+  const foOk = await createOrder({ ...fo, ico: "47244895" }, "1.1.1.1");
+  assert.equal(foOk.oneOff, "aml");
+  assert.equal(foOk.purpose, undefined);
+  const foKuv = await createOrder({ ...fo, ico: "47244895", purpose: "kuv" }, "1.1.1.1");
+  assert.equal(foKuv.purpose, "kuv");
   console.log("OK – testy objednávok prešli.");
 }
 

@@ -269,7 +269,28 @@
      {
       "r": [
        {
-        "t": "Jednorazové overenie si Objednávateľ objednáva cez objednávkový formulár na webe, po spustení okamžitej platby aj priamo na webe. Zmluva vzniká potvrdením objednávky Poskytovateľom, pri okamžitej platbe úspešným zaplatením."
+        "t": "Jednorazové overenie si Objednávateľ objednáva cez objednávkový formulár na webe, po spustení okamžitej platby aj priamo na webe. Zmluva vzniká potvrdením objednávky Poskytovateľom, pri okamžitej platbe úspešným zaplatením. "
+       },
+       {
+        "b": true,
+        "t": "Jednorazové overenie môže objednať len podnikateľ alebo právnická osoba s IČO."
+       },
+       {
+        "t": " Po zaplatení Poskytovateľ sprístupní Objednávateľovi účet v aplikácii a na e-mail uvedený v objednávke pošle jednorazový kód na nastavenie hesla. Účet patrí firme Objednávateľa (podľa IČO); ďalšie Jednorazové overenia objednané s tým istým e-mailom sa pripíšu do toho istého účtu. E-mail, ktorý už patrí účtu inej firmy, Poskytovateľ k objednávke nepriradí bez dohody s Objednávateľom."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Jednorazové overenie vykoná Objednávateľ sám v aplikácii – preverenie partnera, AML overenie alebo oboje k jednému subjektu (komplexné overenie). "
+       },
+       {
+        "b": true,
+        "t": "Overenie možno využiť do 30 dní od sprístupnenia."
+       },
+       {
+        "t": " Spotrebuje sa prvým spustením kontrol a priradí sa k preverenému subjektu (IČO, pri fyzickej osobe meno a dátum narodenia); opakované spustenie k tomu istému subjektu počas platnosti sa nepočíta ako ďalšie overenie a ak subjekt v registroch neexistuje, overenie sa nespotrebuje. Rozpracované overenie možno uložiť ako koncept, a to jeden na každé platné overenie. Nevyužité overenie po 30 dňoch prepadá bez náhrady. Strážca, hromadné preverenie a ďalší Používatelia nad rámec objednávky nie sú súčasťou Jednorazového overenia."
        }
       ]
      },
@@ -454,14 +475,7 @@
      {
       "r": [
        {
-        "t": "Pri AML preverení fyzickej osoby Používateľ v aplikácii uvedie dôvod overenia (vzťah osoby k Objednávateľovi) a potvrdí, že overenie súvisí s obchodným vzťahom alebo obchodom. Dôvod sa zapíše do Záznamu AML a do protokolu činností. "
-       },
-       {
-        "b": true,
-        "t": "Jednorazové overenie fyzickej osoby môže objednať len podnikateľ alebo právnická osoba s IČO."
-       },
-       {
-        "t": " Poskytovateľ môže pri dôvodnom podozrení zo zneužitia vyžiadať vysvetlenie a prístup obmedziť podľa bodu 7."
+        "t": "Pri AML preverení fyzickej osoby Používateľ v aplikácii uvedie dôvod overenia (vzťah osoby k Objednávateľovi) a potvrdí, že overenie súvisí s obchodným vzťahom alebo obchodom. Dôvod sa zapíše do Záznamu AML a do protokolu činností. Platí to aj pri Jednorazovom overení. Poskytovateľ môže pri dôvodnom podozrení zo zneužitia vyžiadať vysvetlenie a prístup obmedziť podľa bodu 7."
        }
       ]
      },
@@ -899,7 +913,7 @@
      {
       "r": [
        {
-        "t": "Zmluva o Jednorazovom overení zaniká jeho poskytnutím. Ustanovenia o obmedzení zodpovednosti (Čl. 6 a 9), používaní výstupov (Čl. 5 a 10), mlčanlivosti (Čl. 11), ochrane osobných údajov (Čl. 12) a riešení sporov platia aj po zániku zmluvy, a to pri Jednorazovom overení aj pri Balíku."
+        "t": "Zmluva o Jednorazovom overení zaniká uplynutím 30 dní od sprístupnenia overenia. Uložené Protokoly a Záznamy AML zostávajú v účte Objednávateľa na prezeranie a stiahnutie (Záznamy AML sa uchovávajú podľa Čl. 7), nové kontroly bez platného overenia alebo Balíka spustiť nemožno. Ustanovenia o obmedzení zodpovednosti (Čl. 6 a 9), používaní výstupov (Čl. 5 a 10), mlčanlivosti (Čl. 11), ochrane osobných údajov (Čl. 12) a riešení sporov platia aj po zániku zmluvy, a to pri Jednorazovom overení aj pri Balíku."
        }
       ]
      },

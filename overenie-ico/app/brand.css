@@ -696,3 +696,9 @@
 /* Test povinnej osoby – „Čo treba vedieť“ */
 .obl-know ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--b-body); }
 .obl-know p { text-align: left; }
+
+/* Objednávka – jednorazové overenie cez klientsku sekciu */
+.n-once-how { margin: 16px 0 0; font-size: 15px; line-height: 1.55; color: var(--b-body); max-width: 760px; }
+.n-once-peek { margin-top: 14px; }
+.n-once-peek summary { cursor: pointer; font-weight: 600; font-size: 15px; color: var(--b-pur); }
+.n-once-peek[open] summary { margin-bottom: 10px; }

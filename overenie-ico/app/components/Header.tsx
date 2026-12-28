@@ -17,6 +17,8 @@ export interface Me {
   /** doplnky za poplatok aktivované pre firmu */
   addons?: { program?: boolean; priority?: boolean; bulk?: boolean };
   planName?: string;
+  /** účet na jednorazové overenia (bez balíka) */
+  oneOff?: boolean;
 }
 
 interface OrgRow { id: string; name: string; mode: "firma" | "advokat"; disabled?: boolean; used: number; seats: number }
@@ -73,7 +75,7 @@ export default function Header({ me, active }: { me?: Me | null; active?: "check
             {item("check", "/app", "Preverenie")}
             {item("aml", "/app/aml", "AML")}
             {item("overview", "/app/prehlad", "Prehľad")}
-            {item("watch", "/app/strazca", "Strážca")}
+            {!me.oneOff && item("watch", "/app/strazca", "Strážca")}
             {me.role === "admin" && item("admin", "/admin", "Administrácia")}
             <span className="nav-end">
               {me.role === "admin" ? <OrgPicker /> : me.orgName && <span className="who org" title="Vaša spoločnosť">{me.orgName}</span>}

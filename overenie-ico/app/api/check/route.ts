@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { releaseCredit, subjectKey, useCredit, type Credit } from "@/lib/credits";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { normalizeIco } from "@/lib/ico";
@@ -31,6 +32,13 @@ export const GET = handler(async (req) => {
   const org = me.org && me.org.id === orgId ? me.org : await getOrg(orgId);
   if (!org) return NextResponse.json({ error: "Firma neexistuje." }, { status: 404 });
   const orgName = org.name;
+  // jednorazový účet: kontrola len s voľným overením (prvé spustenie ho priradí k IČO, ďalšie k tomu istému IČO je bez overenia)
+  const subj = subjectKey({ ico });
+  let credit: Credit | null = null;
+  if (org.oneOff && me.role !== "admin") {
+    credit = await useCredit(orgId, "check", subj, ico);
+    if (!credit) return NextResponse.json({ error: "Nemáte voľné jednorazové preverenie partnera. Ďalšie si objednáte na obozretne.sk/objednat – alebo prejdite na balík, ak preverujete pravidelne." }, { status: 402 });
+  }
   // Spätné preverenie k rozhodnému dátumu – len verzia Rozšírené; dátum musí byť v minulosti (nie starší ako 1. 1. 1993)
   const asOfRaw = new URL(req.url).searchParams.get("asOf") || "";
   let asOf: string | undefined;
@@ -68,6 +76,7 @@ export const GET = handler(async (req) => {
         const hb = setInterval(() => send({ type: "ping" }), 10000);
         try {
           const report = await scan(ico, (check, profile) => send({ type: "check", check, profile }), { asOf, fresh, scannedAt });
+          if (credit && report.notFound) await releaseCredit(orgId, credit.id, "check", subj);
           if (!loadtest) {
             if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
             if (!report.notFound && !asOf) await countUsage(orgId, "check");
@@ -87,6 +96,7 @@ export const GET = handler(async (req) => {
   }
 
   const report = await scan(ico, undefined, { asOf, fresh });
+  if (credit && report.notFound) await releaseCredit(orgId, credit.id, "check", subj);
   if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
   if (!report.notFound && !asOf) await countUsage(orgId, "check");
   await audit({

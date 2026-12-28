@@ -47,7 +47,7 @@ export default function PricingPage() {
 
       <section style={{ paddingTop: 44 }} id="jednorazovo">
         <div className="n-wrap">
-          <SecHead title="Jednorazové" accent="overenie." side="Bez zmluvy a bez registrácie – platíte len za jedno overenie. Ceny bez DPH." />
+          <SecHead title="Jednorazové" accent="overenie." side="Bez zmluvy – platíte len za jedno overenie. Po zaplatení dostanete kód do klientskej sekcie, overenie vyplníte sami a výsledok máte hneď. Platí 30 dní. Ceny bez DPH." />
           <PriceCards cta />
           <p className="n-note" style={{ marginTop: 14 }}>Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.</p>
         </div>

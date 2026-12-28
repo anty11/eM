@@ -1050,3 +1050,12 @@ textarea { width: 100%; min-height: 80px; }
 
 /* Prehľad – počty v záložkách */
 .overview-tabs button .count { display: inline-block; margin-left: 6px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); color: var(--ink); font-size: 12px; line-height: 18px; text-align: center; font-weight: 600; }
+
+/* Jednorazové overenia (účet bez balíka) */
+.oneoff-line { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--brand); background: #fff; font-size: 14px; }
+.oneoff-line.none { border-left-color: #8a4b00; background: #fbf3e2; }
+.oneoff-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.oneoff-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); background: #fff; }
+.oneoff-list li .mbtn { margin-left: auto; }
+.oneoff-upsell { margin-top: 14px; padding: 12px 14px; background: #efeaf9; color: #36148f; font-size: 14px; }
+.oneoff-panel { margin-bottom: 28px; }

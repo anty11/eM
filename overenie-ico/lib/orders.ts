@@ -40,6 +40,10 @@ export interface Order {
   consent: true;
   ip?: string;
   status: "new" | "contacted" | "done";
+  /** jednorazové overenie: prístup aktivovaný po zaplatení (účet firmy a overenie) – `lib/oneoff.ts` */
+  fulfilledAt?: string;
+  orgId?: string;
+  creditId?: string;
 }
 
 const KEY = "orders";
@@ -66,11 +70,10 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
   const plan: Order["plan"] = (["start", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
-  // jednorazové overenie fyzickej osoby: len podnikateľ (IČO), s dôvodom a potvrdením – ochrana pred lustráciou súkromných osôb
-  const foOrder = plan === "jednorazove" && input.subject === "osoba";
-  const purpose = foOrder ? foPurpose(input.purpose) : undefined;
-  if (foOrder && !ico) throw new OrderError("Overenie fyzickej osoby objednáva len podnikateľ – zadajte IČO objednávateľa.");
-  if (foOrder && (!purpose || (input.confirmFo !== true && input.confirmFo !== "on"))) throw new OrderError("Pri fyzickej osobe vyberte dôvod overenia a potvrďte, že ide o obchodný vzťah.");
+  // jednorazové overenie objednáva podnikateľ (IČO) – prístup do klientskej sekcie patrí firme. Údaje o fyzickej osobe, dôvod overenia
+  // a potvrdenie obchodného vzťahu sa zadávajú až v klientskej sekcii (AML overenie ich vyžaduje – ochrana pred lustráciou).
+  if (plan === "jednorazove" && !ico) throw new OrderError("Jednorazové overenie objednáva podnikateľ – zadajte IČO objednávateľa.");
+  const purpose = plan === "jednorazove" && input.subject === "osoba" ? foPurpose(input.purpose) : undefined;
 
   const o: Order = {
     id: `OBJ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
@@ -109,7 +112,7 @@ async function mailOrder(o: Order, text: string) {
   await sendMail({
     to: o.email,
     subject: `Prijali sme vašu objednávku ${o.id} – Obozretne`,
-    text: `Dobrý deň${o.contactName ? `, ${o.contactName}` : ""},\n\nďakujeme, prijali sme vašu nezáväznú objednávku ${o.id}: ${what}${o.target ? ` (${o.target})` : ""}.\n\nOzveme sa vám najneskôr nasledujúci pracovný deň – potvrdíme rozsah a cenu a pošleme zmluvu alebo faktúru. Ak sa medzitým niečo zmení, stačí odpovedať na tento e-mail.\n\nS pozdravom\ntím Obozretne\nhttps://obozretne.sk`,
+    text: `Dobrý deň${o.contactName ? `, ${o.contactName}` : ""},\n\nďakujeme, prijali sme vašu nezáväznú objednávku ${o.id}: ${what}${o.target ? ` (${o.target})` : ""}.\n\n${o.plan === "jednorazove" ? "Pošleme vám faktúru. Po úhrade dostanete e-mailom jednorazový kód do klientskej sekcie – tam overenie vyplníte (aj postupne, ako koncept) a výsledok uvidíte hneď. Overenie platí 30 dní od sprístupnenia." : "Ozveme sa vám najneskôr nasledujúci pracovný deň – potvrdíme rozsah a cenu a pošleme zmluvu alebo faktúru."} Ak sa medzitým niečo zmení, stačí odpovedať na tento e-mail.\n\nS pozdravom\ntím Obozretne\nhttps://obozretne.sk`,
   }).catch(() => undefined);
   const to = (process.env.ORDER_NOTIFY_EMAIL || process.env.ADMIN_EMAILS || "").split(/[,;\s]+/).filter(Boolean);
   for (const t of to.slice(0, 5)) await sendMail({ to: t, subject: `Nová objednávka ${o.id}: ${o.company} – ${what}`, text }).catch(() => undefined);
@@ -127,11 +130,15 @@ export async function listOrders(limit = 500): Promise<Order[]> {
   return kv().lrange<Order>(KEY, 0, limit - 1);
 }
 
-export async function setOrderStatus(id: string, status: Order["status"], by: string) {
+export async function getOrder(id: string): Promise<Order | null> {
+  return (await kv().lrange<Order>(KEY, 0, MAX - 1)).find((o) => o.id === id) || null;
+}
+
+export async function setOrderStatus(id: string, status: Order["status"], by: string, extra: Partial<Pick<Order, "fulfilledAt" | "orgId" | "creditId">> = {}) {
   const all = await kv().lrange<Order>(KEY, 0, MAX - 1);
   const i = all.findIndex((o) => o.id === id);
   if (i < 0) throw new OrderError("Objednávka sa nenašla.");
-  all[i] = { ...all[i], status };
+  all[i] = { ...all[i], status, ...extra };
   // zoznam sa prepíše celý (objednávok je málo)
   await kv().del(KEY);
   for (const o of [...all].reverse()) await kv().lpush(KEY, o, MAX);

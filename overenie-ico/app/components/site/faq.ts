@@ -94,6 +94,10 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         home: true,
       },
       {
+        q: "Ako prebieha jednorazové overenie?",
+        a: "Objednáte ho na webe s údajmi svojej firmy (IČO). Po zaplatení vám e-mailom príde jednorazový kód do klientskej sekcie – tam zadáte firmu alebo osobu, rozpracované si môžete uložiť ako koncept a výsledok uvidíte hneď po spustení kontrol. Overenie platí 30 dní; opakované spustenie k tomu istému subjektu sa nepočíta znova. Ďalšie jednorazové overenia s tým istým e-mailom sa pripíšu do toho istého účtu a protokoly aj záznamy v ňom zostávajú. Strážca a hromadné preverenie sú len v balíkoch.",
+      },
+      {
         q: "Aký je rozdiel medzi balíkmi Štart, Pro a Premium?",
         a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Štart je len preverenie partnerov, cena podľa počtu preverení. Pro pridáva Strážcu (opakovaná kontrola partnerov), spätné preverenie a prácu so zoznamami v Exceli. Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
       },

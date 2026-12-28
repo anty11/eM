@@ -29,6 +29,7 @@ import { keyFacts as computeKeyFacts } from "@/lib/keyfacts";
 import type { CompanyProfile } from "@/lib/types";
 import UsageBar from "../components/UsageBar";
 import Help from "../components/Help";
+import OneOffPanel from "../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
@@ -889,6 +890,7 @@ export default function Page() {
           )}
         </section>
 
+        {me?.oneOff && !report && !loading && <OneOffPanel compact part="check" />}
         {me && !(me.role === "admin" && !selectedOrg()) && !report && !loading && (
           <DraftsPanel kind="scan" canEdit={me.orgRole !== "citatel"} hrefFor={(h) => `/app?draft=${h.id}`} />
         )}

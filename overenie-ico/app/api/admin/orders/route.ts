@@ -21,3 +21,16 @@ export const PATCH = handler(async (req) => {
     return NextResponse.json({ error: (e as Error).message }, { status: e instanceof OrderError ? 404 : 500 });
   }
 });
+
+/** { id } – jednorazové overenie zaplatené: sprístupní účet firmy a overenie (kód pošle e-mailom, inak ho vráti správcovi). */
+export const POST = handler(async (req) => {
+  const me = await requireUser({ admin: true });
+  const { id } = await req.json().catch(() => ({}));
+  try {
+    const { fulfillOneOff } = await import("@/lib/oneoff");
+    const r = await fulfillOneOff(String(id || ""), me.email, req);
+    return NextResponse.json({ ok: true, org: { id: r.org.id, name: r.org.name }, credit: r.credit, created: r.created, mailed: r.mailed, code: r.mailed ? undefined : r.code });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: e instanceof OrderError ? 409 : 500 });
+  }
+});

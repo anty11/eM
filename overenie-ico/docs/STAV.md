@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.43.0** – Jednorazové overenia cez klientsku sekciu: po zaplatení účet firmy s jednorazovým kódom (e-mail), overenie platí 30 dní,
+  priradí sa k subjektu pri prvom spustení, koncept na každé platné overenie, ďalšie nákupy do toho istého účtu, ponuka balíka od 3 nákupov
+  za 30 dní. Správca platformy: „Zaplatené – sprístupniť“ pri objednávke. Objednávka jednorazového overenia vyžaduje IČO; údaje o osobe,
+  dôvod a potvrdenie sa zadávajú až v aplikácii. VOP čl. 3, 5 a 13, Cenník a časté otázky upravené. Video „Ako to funguje“ a video
+  preverenia partnera: 21 registrov (predtým 17 / 20).
 - **v2.42.3** – Klientska sekcia: nový **Prehľad** (`/app/prehlad`, v menu namiesto „Databáza preverení“) so záložkami Rozpracované
   (koncepty preverení partnerov aj AML s označením druhu), Preverenia partnerov (databáza preverených spoločností, hromadné preverenie,
   archív protokolov – presunuté z Môj účet) a AML záznamy (spoločný komponent `AmlRecordList` aj pre AML stránku).
