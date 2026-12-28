@@ -788,7 +788,7 @@ export default function Page() {
           <h1>Koho <span className="acc">preveríme?</span></h1>
           <p>
             {lawyer
-              ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Ak niektorý register práve neodpovedá, aplikácia ponúkne poverenému zamestnancovi manuálne overenie s odkazom priamo do registra. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
+              ? "Overí partnera vo verejných registroch, v závierkach a v médiách. Ak niektorý register práve neodpovedá, ukáže posledný záznam z našej zálohy s dátumom. Výsledkom je hodnotenie rizika a protokol s časom preverenia."
               : "Zadajte IČO a do pol minúty uvidíte, čo o spoločnosti uvádzajú verejné registre: obchodný register, dane a DPH, poisťovne, konkurzy, závierky aj médiá. Výsledok si uložíte ako PDF."}
           </p>
           {restored && report && (

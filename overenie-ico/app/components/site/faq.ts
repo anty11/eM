@@ -15,7 +15,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Ako dlho preverenie trvá?",
-        a: "Zvyčajne 10 až 30 sekúnd. Ak niektorý štátny register práve neodpovedá, aplikácia použije posledný overený výsledok alebo vás požiada o jednoduché manuálne overenie s odkazom priamo do registra.",
+        a: "Zvyčajne 10 až 30 sekúnd. Ak niektorý štátny register práve neodpovedá, aplikácia ukáže posledný záznam z našej zálohy s dátumom, kedy bol zistený.",
         home: true,
       },
       {
