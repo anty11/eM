@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.43.2** – Oprava: po odhlásení a prihlásení iného účtu v tom istom prehliadači sa obnovilo posledné preverenie predchádzajúceho
+  účtu (koncept v karte prehliadača, nedávne hľadania). Údaje v prehliadači sa teraz mažú pri prihlásení, odhlásení, zmene účtu a pri
+  zmene firmy správcom (`clearClientData`, `claimClientData` v `app/components/org.ts`). Na serveri boli dáta firiem oddelené aj predtým.
 - **v2.43.1** – Administrácia → Založiť firmu: výber zmluvného balíka (Štart 10/25/50, Pro, Premium, AML 5/20, Na mieru, + AML k Štartu a Pro),
   jednorazové overenia alebo bez balíka; počet miest a rozsah funkcií (Štandard / Rozšírené) sa predvyplnia podľa balíka.
 - **v2.43.0** – Jednorazové overenia cez klientsku sekciu: po zaplatení účet firmy s jednorazovým kódom (e-mail), overenie platí 30 dní,

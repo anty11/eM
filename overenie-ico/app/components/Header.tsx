@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Wordmark } from "./Logo";
-import { selectedOrg, setSelectedOrg } from "./org";
+import { claimClientData, clearClientData, selectedOrg, setSelectedOrg } from "./org";
 
 export interface Me {
   email: string;
@@ -35,7 +35,7 @@ export function OrgPicker() {
     <select
       className="org-pick no-print"
       value={sel}
-      onChange={(e) => { setSelectedOrg(e.target.value); location.reload(); }}
+      onChange={(e) => { clearClientData(true); setSelectedOrg(e.target.value); location.reload(); }}
       title="Firma, v mene ktorej pracujete"
     >
       <option value="">– zvoľte firmu –</option>
@@ -49,7 +49,12 @@ export function useMe() {
   useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => (r.status === 401 ? (location.href = "/login", null) : r.json()))
-      .then((j) => j && setMe(j))
+      .then((j) => {
+        if (!j) return;
+        // rozpracované údaje v prehliadači patria len tomuto používateľovi a firme (správca: zvolenej firme)
+        if (claimClientData(`${j.email}|${j.orgId || ""}|${j.role === "admin" ? selectedOrg() : ""}`)) return location.reload();
+        setMe(j);
+      })
       .catch(() => {});
   }, []);
   return me;
@@ -57,6 +62,7 @@ export function useMe() {
 
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
+  clearClientData();
   location.href = "/login";
 }
 

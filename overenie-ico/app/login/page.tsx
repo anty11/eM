@@ -1,5 +1,6 @@
 "use client";
 
+import { clearClientData } from "../components/org";
 import { useEffect, useState } from "react";
 import { Wordmark } from "../components/Logo";
 import { FIRMS } from "../components/site/SiteShell";
@@ -38,6 +39,7 @@ export default function LoginPage() {
 
   function next() {
     const n = new URLSearchParams(location.search).get("next");
+    clearClientData();
     location.href = n && n.startsWith("/") && !n.startsWith("//") ? n : "/app";
   }
 
