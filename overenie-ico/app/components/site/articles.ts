@@ -97,7 +97,7 @@ export const ARTICLES: Article[] = [
       { h: "Čo kontroluje FSJ" },
       { p: "Či máte program vlastnej činnosti, či ho dodržiavate a či viete ku každému klientovi ukázať, kedy a ako ste ho overili. Chýbajúci záznam je pri kontrole rovnaký problém ako chýbajúce overenie." },
       { h: "Ako to zjednodušiť" },
-      { p: "Obozretne pripraví overenie klienta za pár sekúnd – sankcie, PEP a konečných užívateľov výhod z registrov –, klientovi pošlete dotazník, ktorý vyplní sám, a záznam s pečaťou sa uloží na 5 rokov. Program vlastnej činnosti vyplníme údajmi vašej kancelárie." },
+      { p: "Obozretne pripraví overenie klienta za pár sekúnd – sankcie, PEP a konečných užívateľov výhod z registrov –, vy doplníte údaje, ktoré ste od klienta získali a overili, a záznam s pečaťou sa uloží na 5 rokov. Program vlastnej činnosti vyplníme údajmi vašej kancelárie." },
       { p: "Text je informatívny a nenahrádza právne posúdenie. Usmernenia FSJ nie sú právne záväzné, kontrolná prax sa nimi však riadi." },
     ],
     cta: { label: "AML overenie klienta za 9,90 €", href: "/objednat?druh=aml" },

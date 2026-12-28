@@ -122,7 +122,7 @@ export default function PricingPage() {
           <div className="n-aml-incl">
             <span className="n-eyebrow">Každé AML overenie obsahuje</span>
             <ul>
-              {["Identifikácia klienta a dotazník vopred", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "Overenie nad limit 1,90 €"].map((x) => <li key={x}>{x}</li>)}
+              {["Identifikácia klienta", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "Overenie nad limit 1,90 €"].map((x) => <li key={x}>{x}</li>)}
             </ul>
             <small>V prípade potreby program právne prispôsobia advokáti podľa svojej hodinovej sadzby. <a href="/aml-baliky">Viac o AML →</a></small>
           </div>

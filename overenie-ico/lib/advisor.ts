@@ -19,7 +19,7 @@ export function advise(i: AdvisorInput): Advice {
   }
   // len AML (povinná osoba bez preverovania partnerov)
   if (!partners && !i.watch) {
-    if (aml <= 5 && users <= 2) return { plan: "aml", title: "AML 5", monthly: 29, href: "/objednat?balik=aml-5", why: ["5 AML overení mesačne a 2 používatelia.", "Dotazník klienta, záznam na 5 rokov, evidencia hlásení a školení."], oneOffCost };
+    if (aml <= 5 && users <= 2) return { plan: "aml", title: "AML 5", monthly: 29, href: "/objednat?balik=aml-5", why: ["5 AML overení mesačne a 2 používatelia.", "Záznam na 5 rokov, evidencia hlásení a školení."], oneOffCost };
     if (aml <= 20 && users <= 2) return { plan: "aml", title: "AML 20", monthly: 49, href: "/objednat?balik=aml-20", why: ["20 AML overení mesačne a 2 používatelia.", `Overenie nad limit 1,90 €.`], oneOffCost };
   }
   let plan: Advice["plan"] = "start";

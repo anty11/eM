@@ -692,3 +692,7 @@
 .n-articles .card p { margin: 0; color: var(--b-body); line-height: 1.5; flex: 1; }
 .n-articles .card .go { font-weight: 700; color: var(--b-pur); }
 .n-articles .card small { color: var(--b-muted); }
+
+/* Test povinnej osoby – „Čo treba vedieť“ */
+.obl-know ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--b-body); }
+.obl-know p { text-align: left; }

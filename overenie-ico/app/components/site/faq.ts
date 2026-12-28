@@ -72,8 +72,8 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         a: "Identifikáciu klienta, konečných užívateľov výhod, sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, účel obchodu, pôvod prostriedkov a hodnotenie rizika. Výsledkom je záznam o vykonaní starostlivosti, ktorý uchováte 5 rokov.",
       },
       {
-        q: "Môže klient vyplniť údaje vopred?",
-        a: "Áno. Pošlete mu odkaz na dotazník – vyplní identifikáciu, konečných užívateľov výhod, pôvod prostriedkov a vyhlásenie o politickej exponovanosti. Vy potom preverenie len skontrolujete a dokončíte.",
+        q: "Kto zodpovedá za AML, keď používam Obozretne?",
+        a: "Vždy povinná osoba – zodpovednosť sa podľa zákona nedá preniesť na aplikáciu ani na klienta. Obozretne urobí preverenie v sankčných zoznamoch, PEP, registri konečných užívateľov výhod a médiách, pripraví záznam a uchová ho 5 rokov. Totožnosť klienta overujete vy, rovnako ako konečné posúdenie rizika a rozhodnutie o obchode.",
       },
       {
         q: "Môžem cez Obozretne overiť akúkoľvek fyzickú osobu?",

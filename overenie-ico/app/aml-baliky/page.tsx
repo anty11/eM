@@ -5,7 +5,7 @@ import { Acc, PageHero, SecHead } from "../components/site/ui";
 export const metadata: Metadata = {
   title: "AML balíky pre povinné osoby – program, školenia, preverenie klientov",
   description:
-    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, dotazník klienta, preverenie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
+    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, preverenie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
   alternates: { canonical: "/aml-baliky" },
 };
 
@@ -15,7 +15,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     name: "AML 5",
     price: "29 € mesačne",
     lead: "Pre menšie kancelárie, ktoré prijímajú pár klientov mesačne.",
-    items: ["5 AML overení mesačne, 2 používatelia", "Dotazník klienta vopred, sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
+    items: ["5 AML overení mesačne, 2 používatelia", "Sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
     href: "/objednat?plan=aml&variant=aml-5",
   },
   {
@@ -42,7 +42,7 @@ export default function AmlPackagesPage() {
     <div className="n-site">
       <SiteHeader active="aml" />
       <PageHero eyebrow="AML balíky pre povinné osoby" title="Nielen overenie –" accent="celé AML v poriadku."
-        lead="Program vlastnej činnosti, školenia, dotazník klienta, preverenie klientov, interné hlásenia a záznamy na 5 rokov. Pre účtovníkov, daňových poradcov, realitné kancelárie, audítorov a ďalšie povinné osoby podľa zákona č. 297/2008 Z. z.">
+        lead="Program vlastnej činnosti, školenia, preverenie klientov, interné hlásenia a záznamy na 5 rokov. Pre účtovníkov, daňových poradcov, realitné kancelárie, audítorov a ďalšie povinné osoby podľa zákona č. 297/2008 Z. z.">
         <div className="n-actions" style={{ marginTop: 24 }}>
           <a className="n-btn" href="/objednat?plan=aml">Objednať AML</a>
           <a className="n-btn ghost" href="/som-povinna-osoba">Som povinná osoba?</a>

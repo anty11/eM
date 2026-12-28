@@ -642,6 +642,12 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.42.2** – AML: dotazník klienta vopred vypnutý (`INTAKE_ENABLED = false`) – povinná osoba musí mať pri AML overení všetky údaje sama;
+  overenie totožnosti a zodpovednosť sa na klienta preniesť nedajú. Odkazy na dotazník odstránené z webu (cenník, AML balíky, odvetvia,
+  poradňa, otázky, objednávka, poradca balíka). Kód a už pripojené dotazníky zostávajú.
+  Test povinnej osoby: sekcie „Čo treba vedieť“ (zápis stačí – usmernenie FSJ č. PPZ-FSJ2-2026/074347-014 zo 14. 10. 2026, hranica
+  10 000 €, povinnosti po registrácii v goAML) a „Program vlastnej činnosti“ (obsah podľa § 20 ods. 2, prečo nestačí vzor). AML stránka:
+  blok „Kto za čo zodpovedá“, nová otázka v častých otázkach.
 - **v2.42.1** – Úvod: video „Ako to funguje“ presunuté zo spodku stránky do sekcie Ako to funguje (pod tri kroky). Ľavý stĺpec hero je
   kompaktnejší, aby „Odborná záštita“ nebola na notebooku odrezaná. Odkaz „Overiť protokol“ v hlavičke skrytý – zalamoval menu na druhý
   riadok; zostáva v mobilnom menu a v päte.

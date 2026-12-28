@@ -57,8 +57,13 @@ export default function AmlPage() {
               </div>
             </div>
             <div>
-              <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Čo aplikácia nerobí</span>
-              <p style={{ fontSize: 16, lineHeight: 1.55 }}>Nerozhoduje za vás. Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.) si v aplikácii pripravíte podľa šablóny, hlásenie neobvyklej obchodnej operácie podáva povinná osoba. Výsledok je podklad na základe verejných zdrojov a údajov, ktoré zadáte, nie odporúčanie; za splnenie povinností zodpovedá povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
+              <span className="n-eyebrow" style={{ color: "var(--b-muted)" }}>Kto za čo zodpovedá</span>
+              <p style={{ fontSize: 16, lineHeight: 1.55, margin: 0 }}>Za starostlivosť vo vzťahu ku klientovi zodpovedá podľa zákona vždy povinná osoba – to žiadna aplikácia nezmení. Preto robíme všetko okolo:</p>
+              <ul style={{ fontSize: 16, lineHeight: 1.5, margin: "4px 0", paddingLeft: 20, display: "grid", gap: 6 }}>
+                <li><b>Obozretne</b> preverí klienta v sankčných zoznamoch, zozname politicky exponovaných osôb, registri konečných užívateľov výhod a médiách, pripraví záznam s pečaťou a bezpečne ho uchová 5 rokov.</li>
+                <li><b>Vy</b> overíte totožnosť klienta (osobne podľa dokladu alebo elektronickým podpisom), zadáte údaje, posúdite riziko a rozhodnete, či obchodný vzťah nadviažete.</li>
+              </ul>
+              <p style={{ fontSize: 15, lineHeight: 1.55, margin: 0, color: "var(--b-body)" }}>Program vlastnej činnosti (§ 20) si pripravíte podľa šablóny, hlásenie neobvyklej obchodnej operácie podáva povinná osoba. Pri zhode so sankčným zoznamom odporučíme právne posúdenie.</p>
             </div>
           </div>
         </div>

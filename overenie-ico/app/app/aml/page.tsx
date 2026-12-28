@@ -8,6 +8,7 @@ import { selectedOrg, withOrg } from "../../components/org";
 import { useWarm, WarmBadge } from "../../components/useWarm";
 import DocUpload, { FileList, useFilesEnabled } from "../../components/DocUpload";
 import IntakePanel from "../../components/IntakePanel";
+import { INTAKE_ENABLED } from "@/lib/aml/intake-flag";
 import RetentionPanel from "../../components/RetentionPanel";
 import UsageBar from "../../components/UsageBar";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
@@ -149,7 +150,7 @@ export default function AmlPage() {
         .catch((e) => setErr(`Koncept sa nepodarilo otvoriť: ${(e as Error).message}`));
       return;
     }
-    const itk = q.get("intake");
+    const itk = INTAKE_ENABLED ? q.get("intake") : null;
     if (itk) {
       fetch(withOrg(`/api/aml/intake/${encodeURIComponent(itk)}`))
         .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`); return j; })
@@ -498,7 +499,7 @@ export default function AmlPage() {
           <DraftsPanel kind="aml" canEdit={me.orgRole !== "citatel"} hrefFor={(h) => `/app/aml?draft=${h.id}`} />
         )}
 
-        {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <IntakePanel canCreate={me.orgRole !== "citatel"} />}
+        {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && INTAKE_ENABLED && <IntakePanel canCreate={me.orgRole !== "citatel"} />}
 
         {me && !(me.role === "admin" && !selectedOrg()) && !intakeInfo && !prev && <RetentionPanel canEdit={me.orgRole !== "citatel"} />}
 

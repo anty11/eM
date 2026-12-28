@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
-import { getIntake, intakeToScreen } from "@/lib/aml/intake";
+import { getIntake, intakeToScreen, INTAKE_ENABLED, INTAKE_OFF_MSG } from "@/lib/aml/intake";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Detail dotazníka s odpoveďami a predvyplnením AML preverenia. */
 export const GET = handler(async (req, ctx: { params: Promise<{ token: string }> }) => {
+  if (!INTAKE_ENABLED) return NextResponse.json({ error: INTAKE_OFF_MSG }, { status: 404 });
   const me = await requireUser();
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const { token } = await ctx.params;

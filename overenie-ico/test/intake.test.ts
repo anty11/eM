@@ -1,7 +1,10 @@
 /** Testy dotazníka klienta vopred (lib/aml/intake.ts). Spustenie: npm test */
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
-import { createIntake, getIntake, intakeOfRecord, intakeToScreen, linkIntake, listIntakes, publicIntake, submitIntake } from "../lib/aml/intake";
+import { INTAKE_ENABLED, createIntake, getIntake, intakeOfRecord, intakeToScreen, linkIntake, listIntakes, publicIntake, submitIntake } from "../lib/aml/intake";
+
+// od v2.42.2 je dotazník vypnutý (povinná osoba musí mať všetky údaje sama); funkcie knižnice ostávajú
+assert.equal(INTAKE_ENABLED, false);
 import { kv } from "../lib/auth/kv";
 
 const rejects = async (p: Promise<unknown>, re: RegExp) => {

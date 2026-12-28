@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
-import { createIntake, listIntakes } from "@/lib/aml/intake";
+import { createIntake, listIntakes, INTAKE_ENABLED, INTAKE_OFF_MSG } from "@/lib/aml/intake";
 import { appUrl, mailEnabled, sendMail } from "@/lib/mail";
 import { getOrg } from "@/lib/orgs";
 
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Dotazníky klientov vopred (najnovšie prvé) – bez odpovedí (tie v detaile). */
 export const GET = handler(async (req) => {
+  if (!INTAKE_ENABLED) return NextResponse.json({ error: INTAKE_OFF_MSG }, { status: 404 });
   const me = await requireUser();
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const list = await listIntakes(orgId);
@@ -21,6 +22,7 @@ export const GET = handler(async (req) => {
 
 /** Nový odkaz na dotazník: { label?, email? } – s e-mailom a nastaveným odosielaním ho pošle klientovi. */
 export const POST = handler(async (req) => {
+  if (!INTAKE_ENABLED) return NextResponse.json({ error: INTAKE_OFF_MSG }, { status: 404 });
   const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
   const b = await req.json().catch(() => ({}));

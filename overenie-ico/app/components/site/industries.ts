@@ -32,7 +32,7 @@ export const INDUSTRIES: Industry[] = [
     ],
     does: [
       "AML overenie klienta – sankčné zoznamy EÚ, OSN, USA a UK, PEP, koneční užívatelia výhod z RPVS a registrov",
-      "Dotazník klienta vopred – klient vyplní identifikáciu, pôvod prostriedkov a vyhlásenie o PEP sám",
+      "Účel obchodu, pôvod prostriedkov a hodnotenie rizika podľa § 10 – § 12 v jednom zázname",
       "Záznam s pečaťou SHA-256 na 5 rokov, pripomienka opakovaného overenia podľa rizika",
       "Program vlastnej činnosti, evidencia školení a interných hlásení",
       "Preverenie obchodných partnerov pre vašich klientov s protokolom do spisu",
@@ -59,7 +59,7 @@ export const INDUSTRIES: Industry[] = [
     does: [
       "Overenie klienta – fyzická osoba aj firma, sankcie, PEP, koneční užívatelia výhod",
       "Osoba konajúca v mene klienta (splnomocnenec, štatutár) preverená spolu s klientom",
-      "Dotazník klienta vopred a čestné vyhlásenie o PEP a pôvode prostriedkov",
+      "Účel obchodu, pôvod prostriedkov a hodnotenie rizika podľa § 10 – § 12",
       "Záznam s pečaťou na 5 rokov, export všetkých údajov pre kanceláriu",
       "Preverenie protistrany zmluvy (dlhy, konkurzy, exekúcie, Obchodný vestník)",
     ],
@@ -84,7 +84,7 @@ export const INDUSTRIES: Industry[] = [
     ],
     does: [
       "AML overenie fyzickej osoby aj firmy do 20 sekúnd – sankcie, PEP, koneční užívatelia výhod",
-      "Dotazník klienta vopred – pôvod prostriedkov a vyhlásenie o PEP vyplní klient z mobilu",
+      "Pôvod prostriedkov a hotovostné platby od 10 000 € zapísané pri každom obchode",
       "Preverenie firmy kupujúceho (dlhy, konkurzy, exekúcie, účtovné závierky)",
       "Záznam s pečaťou na 5 rokov ku každému obchodu",
       "Program vlastnej činnosti a evidencia školení maklérov",

@@ -12,6 +12,7 @@ import type { ActingRole, AmlAnswers, FundsType } from "./risk";
  * údajmi; po uložení záznamu sa dotazník k nemu pripojí ako vyhlásenie klienta. Kľúče `aml:intake:{token}`, zoznam `aml:intakes:{org}`,
  * pripojenie k záznamu `aml:intake-of:{org}:{recordId}`.
  */
+export { INTAKE_ENABLED, INTAKE_OFF_MSG } from "./intake-flag";
 export const INTAKE_DAYS = 14;
 export const INTAKE_TOKEN_RE = /^[A-Za-z0-9_-]{24}$/;
 const key = (t: string) => `aml:intake:${t}`;

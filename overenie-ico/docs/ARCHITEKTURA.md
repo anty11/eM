@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.42.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.42.2** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -414,6 +414,11 @@ elements, tables, text), events[]`.
 ---
 
 ### Dotazník klienta vopred (AML)
+
+**Od v2.42.2 vypnutý** (`INTAKE_ENABLED = false` v `lib/aml/intake-flag.ts`): API `/api/aml/intake*` a `/api/dotaznik/*` vracajú 404 s vysvetlením,
+karta v `/app/aml` sa nezobrazuje a `?intake=` sa ignoruje. Dôvod: overenie totožnosti a zodpovednosť za starostlivosť sa na klienta preniesť
+nedajú (§ 8, § 10 ods. 1, § 13 ods. 3 zákona č. 297/2008 Z. z.) – povinná osoba vypĺňa AML overenie s údajmi, ktoré sama získala a overila.
+Už pripojené dotazníky sa v záznamoch zobrazujú ďalej. Pôvodné správanie:
 
 `lib/aml/intake.ts`, verejná stránka `/dotaznik/{token}` (API `/api/dotaznik/{token}`, bez prihlásenia, 30 odoslaní / IP / hod.), v aplikácii karta
 na `/app/aml` (`/api/aml/intake`). Klient vyplní identifikáciu (PO: IČO; FO: meno, dátum narodenia, doklad), kto koná, KUV, účel, hotovosť,
