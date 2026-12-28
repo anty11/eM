@@ -4,6 +4,7 @@ import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from 
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import { HowVideo, hasHowVideo } from "./components/site/HowVideo";
 import HomePreview from "./components/site/HomePreview";
+import Chooser from "./components/site/Chooser";
 
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
@@ -46,6 +47,10 @@ export default function Home() {
             <ProtocolPreview />
           </div>
         </div>
+      </section>
+
+      <section style={{ padding: "48px 0 56px" }}>
+        <div className="n-wrap"><Chooser /></div>
       </section>
 
       <section className="n-dark">

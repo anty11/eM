@@ -6,12 +6,12 @@ import { COOKIE, verifySession } from "./lib/auth/session";
  * a všetky API sú za prihlásením. Proxy overí podpis relácie; úplné overenie účtu
  * (zablokovanie, zmena hesla, rola) robí každý API endpoint voči databáze.
  */
-const PUBLIC = ["/", "/api/edgefetch", "/api/browser/flow", "/overit", "/obchodne-podmienky", "/ochrana-osobnych-udajov", "/spracovanie-udajov", "/cookies", "/pravne-upozornenie", "/objednavka", "/objednat", "/aml", "/pravny-zaklad", "/co-overujeme", "/ako-to-funguje", "/pre-koho", "/som-povinna-osoba", "/aml-baliky", "/caste-otazky", "/o-nas", "/podpora", "/oprava-udajov", "/ukazka-protokolu.pdf", "/navod-preverenie-partnera.pdf", "/navod-aml-overenie.pdf", "/sitemap.xml", "/opengraph-image.png", "/login", "/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/2fa", "/api/auth/forgot", "/api/povinna-osoba", "/api/nahlad", "/api/order", "/api/lists-status", "/api/cron/socpoist"];
+const PUBLIC = ["/", "/api/edgefetch", "/api/browser/flow", "/overit", "/obchodne-podmienky", "/ochrana-osobnych-udajov", "/spracovanie-udajov", "/cookies", "/pravne-upozornenie", "/objednavka", "/objednat", "/aml", "/pravny-zaklad", "/co-overujeme", "/ako-to-funguje", "/pre-koho", "/som-povinna-osoba", "/aml-baliky", "/caste-otazky", "/o-nas", "/podpora", "/oprava-udajov", "/poradna", "/odhlasenie-noviniek", "/api/newsletter", "/ukazka-protokolu.pdf", "/navod-preverenie-partnera.pdf", "/navod-aml-overenie.pdf", "/sitemap.xml", "/opengraph-image.png", "/login", "/api/auth/login", "/api/auth/setup", "/api/auth/logout", "/api/auth/2fa", "/api/auth/forgot", "/api/povinna-osoba", "/api/nahlad", "/api/order", "/api/lists-status", "/api/cron/socpoist"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   // cron úlohy (Vercel Cron nemá reláciu) – každá overuje CRON_SECRET sama
-  if (PUBLIC.some((p) => pathname === p) || pathname.startsWith("/overit/") || pathname.startsWith("/video/") || pathname.startsWith("/vyhlasenie/") || pathname.startsWith("/api/vyhlasenie/") || pathname.startsWith("/dotaznik/") || pathname.startsWith("/api/dotaznik/") || pathname.startsWith("/api/cron/")) return NextResponse.next();
+  if (PUBLIC.some((p) => pathname === p) || pathname.startsWith("/overit/") || pathname.startsWith("/poradna/") || pathname.startsWith("/pre/") || pathname.startsWith("/video/") || pathname.startsWith("/vyhlasenie/") || pathname.startsWith("/api/vyhlasenie/") || pathname.startsWith("/dotaznik/") || pathname.startsWith("/api/dotaznik/") || pathname.startsWith("/api/cron/")) return NextResponse.next();
   const s = await verifySession(req.cookies.get(COOKIE)?.value);
   if (!s) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Prihláste sa." }, { status: 401 });

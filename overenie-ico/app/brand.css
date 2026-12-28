@@ -632,3 +632,60 @@
 
 /* päta: 5 stĺpcov vedľa seba na širokej obrazovke (Na stiahnutie) */
 @media (min-width: 1200px) { .n-foot .cols { grid-template-columns: 1.3fr 1fr 1.25fr 1fr 1fr; gap: 32px; } }
+
+/* odber noviniek */
+.n-news { position: relative; display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.n-news > b { font-size: 18px; letter-spacing: -0.02em; }
+.n-news > span { font-size: 14px; color: var(--b-body); line-height: 1.5; }
+.n-news .row { display: flex; gap: 0; }
+.n-news .row input { flex: 1; min-width: 0; height: 48px; border: 1px solid var(--b-ink); border-right: 0; padding: 0 14px; font: 500 15px var(--b-sans); background: #fff; }
+.n-news .row .n-btn { min-height: 48px; }
+.n-news .n-cb { font-size: 12px; }
+.n-news small.ok { color: #1f7a4d; } .n-news small.err { color: #b3261e; }
+.n-news.dark > b { color: #fff; } .n-news.dark > span, .n-news.dark .n-cb { color: var(--b-night-text); }
+.n-news.dark .n-cb a { color: var(--b-gold-light); }
+.n-foot .n-news-wrap { padding: 0 0 36px; border-bottom: 1px solid var(--b-night-line, rgba(255,255,255,.12)); margin-bottom: 8px; }
+
+/* odporúčanie balíka */
+.n-advisor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); border: 1px solid var(--b-ink); background: #fff; }
+.n-advisor .q { padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+.n-advisor .q label { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.n-advisor .q label b { color: var(--b-pur); font-size: 18px; } .n-advisor .q label small { font-weight: 400; color: var(--b-muted); }
+.n-advisor .q input[type=range] { width: 100%; accent-color: var(--b-pur); }
+.n-advisor .q .n-cb { font-weight: 400; justify-content: flex-start; }
+.n-advisor .r { padding: 28px; background: var(--b-night); color: #fff; display: flex; flex-direction: column; gap: 10px; border-left: 3px solid var(--b-gold); }
+.n-advisor .r .n-eyebrow { color: var(--b-gold-light); }
+.n-advisor .r h3 { font-size: 34px; letter-spacing: -0.04em; margin: 0; }
+.n-advisor .r .price { font-size: 20px; font-weight: 700; margin: 0; }
+.n-advisor .r ul { margin: 4px 0 8px; padding-left: 18px; color: var(--b-night-text); font-size: 15px; line-height: 1.5; }
+.n-advisor .r .n-btn { align-self: flex-start; background: #fff; color: var(--b-deep) !important; }
+.n-advisor .r small { color: var(--b-night-text); font-size: 12px; }
+
+/* rozcestník na úvode */
+.n-chooser { display: flex; flex-direction: column; gap: 22px; }
+.n-chooser .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 0; border-top: 2px solid var(--b-ink); }
+.n-chooser .card { display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 24px; border-bottom: 1px solid var(--b-line); border-right: 1px solid var(--b-line); text-decoration: none; color: inherit; background: #fff; transition: background .15s; }
+.n-chooser .card:hover { background: var(--b-pur-soft, #efeaf9); }
+.n-chooser .card h3 { font-size: 22px; letter-spacing: -0.03em; line-height: 1.1; margin: 0; }
+.n-chooser .card p { font-size: 15px; line-height: 1.5; color: var(--b-body); margin: 0; flex: 1; }
+.n-chooser .card .go { font-weight: 700; color: var(--b-pur); }
+
+/* stránky pre odvetvia */
+.n-split-plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; align-items: start; }
+.n-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.n-checks li { position: relative; padding-left: 28px; font-size: 16px; line-height: 1.5; }
+.n-checks li::before { content: "✓"; position: absolute; left: 0; color: var(--b-pur); font-weight: 800; }
+.n-plan-tip { border: 1px solid var(--b-ink); background: #fff; padding: 28px; display: flex; flex-direction: column; gap: 10px; box-shadow: 10px 10px 0 var(--b-deep); }
+.n-plan-tip h3 { font-size: 28px; letter-spacing: -0.03em; margin: 0; }
+.n-plan-tip p { margin: 0; color: var(--b-body); line-height: 1.55; }
+.n-plan-tip .n-btn { align-self: flex-start; margin-top: 6px; }
+.n-plan-tip .n-link { font-weight: 600; color: var(--b-pur); }
+
+/* poradňa */
+.n-articles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0; border-top: 2px solid var(--b-ink); }
+.n-articles .card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-bottom: 1px solid var(--b-line); border-right: 1px solid var(--b-line); background: #fff; text-decoration: none; color: inherit; }
+.n-articles .card:hover { background: var(--b-pur-soft, #efeaf9); }
+.n-articles .card h2 { font-size: 24px; letter-spacing: -0.03em; line-height: 1.1; margin: 0; }
+.n-articles .card p { margin: 0; color: var(--b-body); line-height: 1.5; flex: 1; }
+.n-articles .card .go { font-weight: 700; color: var(--b-pur); }
+.n-articles .card small { color: var(--b-muted); }

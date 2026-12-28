@@ -1,4 +1,5 @@
 import "../../site.css";
+import Newsletter from "./Newsletter";
 import { Wordmark } from "../Logo";
 
 export const PRODUCT = "Obozretne";
@@ -90,6 +91,7 @@ export function SiteFooter() {
   return (
     <footer className="n-foot">
       <div className="n-wrap">
+        <div className="n-news-wrap" style={{ paddingTop: 48 }}><Newsletter source="päta" dark /></div>
         <div className="cols">
           <div>
             <Wordmark size={27} onDark />
@@ -113,6 +115,12 @@ export function SiteFooter() {
             <a href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">AML overenie krok za krokom (PDF)</a>
             <a href="/ukazka-protokolu.pdf" target="_blank" rel="noreferrer">Ukážka protokolu (PDF)</a>
             <a href="/som-povinna-osoba">Test: som povinná osoba?</a>
+            <h4 style={{ marginTop: 8 }}>Poradňa a odvetvia</h4>
+            <a href="/poradna">Poradňa</a>
+            <a href="/pre/uctovnici">Pre účtovníkov</a>
+            <a href="/pre/advokati">Pre advokátov</a>
+            <a href="/pre/realitky">Pre realitky</a>
+            <a href="/pre/stavebnictvo">Pre stavebníctvo</a>
           </nav>
           <nav aria-label="Právne dokumenty">
             <h4>Právne</h4>

@@ -29,6 +29,8 @@ export function backupMaxHours(id: string): number {
   // závierky a priznania sa podávajú raz ročne; zoznamy dlžníkov zdravotných poisťovní sa zverejňujú raz mesačne (k 20. dňu)
   if (id === "fs-dppo" || id === "ruz") return 365 * 24;
   if (id === "vszp" || id === "union" || id === "dovera") return 35 * 24;
+  // registre, ktoré sa menia zriedka (zákaz účasti, diskvalifikácia, RPVS, poverenia na exekúciu) – výsledok s dátumom platí 30 dní
+  if (id === "uvo" || id === "diskv" || id === "rpvs" || id === "exek") return 30 * 24;
   return 7 * 24;
 }
 

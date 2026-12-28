@@ -1,0 +1,40 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { advise } from "@/lib/advisor";
+
+const P_STEPS = [0, 1, 2, 5, 10, 25, 50, 100, 150];
+const A_STEPS = [0, 1, 2, 5, 10, 20, 40];
+
+/** „Ktorý balík potrebujem?“ – tri otázky a odporúčanie s cenou a odkazom na objednávku. */
+export default function PlanAdvisor() {
+  const [pi, setPi] = useState(4);
+  const [ai, setAi] = useState(0);
+  const [users, setUsers] = useState(1);
+  const [watch, setWatch] = useState(false);
+  const partners = P_STEPS[pi];
+  const aml = A_STEPS[ai];
+  const a = useMemo(() => advise({ partners, aml, users, watch }), [partners, aml, users, watch]);
+  const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+  return (
+    <div className="n-advisor">
+      <div className="q">
+        <label>Koľko partnerov mesačne preveríte? <b>{partners === 150 ? "viac ako 100" : partners}</b></label>
+        <input type="range" min={0} max={P_STEPS.length - 1} value={pi} onChange={(e) => setPi(Number(e.target.value))} aria-label="Počet preverení partnerov mesačne" />
+        <label><span>Koľko AML klientov mesačne overíte? <small>(len povinné osoby)</small></span><b>{aml === 40 ? "viac ako 20" : aml}</b></label>
+        <input type="range" min={0} max={A_STEPS.length - 1} value={ai} onChange={(e) => setAi(Number(e.target.value))} aria-label="Počet AML overení mesačne" />
+        <label>Koľko ľudí s tým bude pracovať?</label>
+        <div className="n-segctl">{[1, 2, 5, 10].map((u) => <button type="button" key={u} className={users === u ? "on" : undefined} onClick={() => setUsers(u)}>{u === 10 ? "6+" : u === 5 ? "3–5" : u}</button>)}</div>
+        <label className="n-cb"><input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} /><span>Chcem priebežne sledovať stálych partnerov (Strážca) alebo preverovať zoznam z Excelu</span></label>
+      </div>
+      <div className="r" aria-live="polite">
+        <span className="n-eyebrow">Odporúčame</span>
+        <h3>{a.title}</h3>
+        <p className="price">{a.plan === "jednorazove" ? (a.monthly ? `${eur(a.monthly)} spolu` : "platíte len za overenie") : `${a.from ? "od " : ""}${eur(a.monthly)} mesačne`}</p>
+        <ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul>
+        <a className="n-btn" href={a.href}>{a.plan === "jednorazove" ? "Objednať overenie" : "Objednať tento balík"} →</a>
+        <small>Ceny bez DPH. Pri ročnej platbe 2 mesiace zadarmo.</small>
+      </div>
+    </div>
+  );
+}

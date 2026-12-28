@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PlanAdvisor from "../components/site/PlanAdvisor";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
 import { Acc, Kicker, PartnerVsAml, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
@@ -21,7 +22,6 @@ export default function PricingPage() {
   return (
     <div className="n-site">
       <SiteHeader active="order" />
-      <SiteHeader active="order" />
       <section className="n-hero">
         <div className="n-wrap">
           <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
@@ -36,6 +36,13 @@ export default function PricingPage() {
 
       <section style={{ paddingTop: 36 }}>
         <div className="n-wrap"><PartnerVsAml /></div>
+      </section>
+
+      <section style={{ paddingTop: 44 }} id="poradca">
+        <div className="n-wrap">
+          <SecHead title="Ktorý balík" accent="potrebujem?" side="Tri otázky a hneď uvidíte, či sa vám oplatí jednorazové overenie alebo balík – aj s cenou." />
+          <PlanAdvisor />
+        </div>
       </section>
 
       <section style={{ paddingTop: 44 }} id="jednorazovo">

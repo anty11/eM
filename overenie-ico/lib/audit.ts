@@ -32,7 +32,8 @@ export type AuditType =
   | "mail_failed"
   | "retention"
   | "watch"
-  | "export";
+  | "export"
+  | "newsletter";
 
 export interface AuditEvent {
   at: string;

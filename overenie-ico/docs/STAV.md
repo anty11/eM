@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.42.0** – Web: rozcestník „Čo potrebujete?“ na úvode, poradca „Ktorý balík potrebujem?“ v Cenníku, odber noviniek (päta, test, poradňa;
+  export CSV v Administrácii, odhlásenie odkazom), stránky pre účtovníkov, advokátov, realitky a stavebníctvo, poradňa so 4 článkami (overenie
+  dodávateľa, ručenie za DPH, AML účtovníka, AMLR 2027). Oprava dvojitej hlavičky v Cenníku. Zálohy ÚVO, diskvalifikácie, RPVS, exekúcie 30 dní.
+  Ochrana osobných údajov: odber noviniek.
 - **v2.41.1** – VšZP: vyhľadávanie na vszp.sk je mimo prevádzky na strane poisťovne („chyba pri vykonávaní komponenty zoznam dlznikov2023
   (komponenta neexistuje)“, 28. 12. 2026). Aplikácia chybu rozpozná, prehliadač nespúšťa (šetrí proxy) a hneď ide záloha.
 - **v2.41.0** – VšZP cez prehliadač na serveri: formulár zoznamu dlžníkov je zašifrovaný v JavaScripte (WebJET), priamy dopyt ho nevidí –

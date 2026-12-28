@@ -35,6 +35,7 @@ async function main() {
   assert.equal(backupMaxHours("fs-debtors"), 168);
   assert.equal(backupMaxHours("fs-dppo"), 365 * 24, "daňové priznanie a závierky – 12 mesiacov");
   assert.equal(backupMaxHours("vszp"), 35 * 24, "dlžníci zdravotných poisťovní – do ďalšieho mesačného zverejnenia");
+  assert.equal(backupMaxHours("uvo"), 30 * 24, "zriedka sa meniace registre – 30 dní");
 
   // uloženie a použitie
   const now = new Date().toISOString();
@@ -57,10 +58,10 @@ async function main() {
 
   // príliš stará záloha sa nepoužije; sankcie a PEP nikdy
   const old = new Date(Date.now() - 8 * 86400_000).toISOString();
-  await saveGood("diskv", "47244895", base({ id: "diskv", checkedAt: old }));
-  assert.equal(await loadBackup("diskv", "47244895", "x"), null, "staršia ako 7 dní");
+  await saveGood("insolvency", "47244895", base({ id: "insolvency", checkedAt: old }));
+  assert.equal(await loadBackup("insolvency", "47244895", "x"), null, "staršia ako 7 dní");
   process.env.BACKUP_MAX_HOURS = String(10 * 24);
-  assert.ok(await loadBackup("diskv", "47244895", "x"), "BACKUP_MAX_HOURS predĺži vek");
+  assert.ok(await loadBackup("insolvency", "47244895", "x"), "BACKUP_MAX_HOURS predĺži vek");
   delete process.env.BACKUP_MAX_HOURS;
   await saveGood("sanctions", "47244895", base({ id: "sanctions", checkedAt: now }));
   assert.equal(await kv().get("lastgood:sanctions:47244895"), null, "sankcie sa nezálohujú");

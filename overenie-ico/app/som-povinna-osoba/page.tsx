@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Newsletter from "../components/site/Newsletter";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { PageHero } from "../components/site/ui";
 import ObligedTest from "./ObligedTest";
@@ -19,6 +20,7 @@ export default function ObligedPage() {
       <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <ObligedTest />
+          <div style={{ marginTop: 48 }}><Newsletter source="test povinnej osoby" title="Upozorníme vás na zmeny v AML" /></div>
         </div>
       </section>
       <SiteFooter />

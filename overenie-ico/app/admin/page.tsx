@@ -8,6 +8,7 @@ import ErrorLogPanel from "../components/ErrorLogPanel";
 import AiSettings from "../components/AiSettings";
 import DiagPanel from "../components/DiagPanel";
 import HealthPanel from "../components/HealthPanel";
+import NewsletterPanel from "../components/NewsletterPanel";
 import LoadTestPanel from "../components/LoadTestPanel";
 import OrdersPanel from "../components/OrdersPanel";
 import OrgsPanel, { type OrgPrefill, type OrgRow } from "../components/OrgsPanel";
@@ -323,6 +324,7 @@ export default function AdminPage() {
         <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id, plan: planOfOrder(o) })} />
 
         <AiSettings />
+        <NewsletterPanel />
         <AccessPanel />
 
         <HealthPanel />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { INDUSTRIES } from "../components/site/industries";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AUDIENCES } from "../components/site/content";
 import { CtaBand, PageHero } from "../components/site/ui";
@@ -31,6 +32,18 @@ export default function WhoPage() {
               <p className="n-just" style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--b-body)" }}>{a.more}</p>
             </div>
           ))}
+        </div>
+      </section>
+      <section style={{ paddingTop: 24 }}>
+        <div className="n-wrap">
+          <div className="n-chooser">
+            <h2 className="n-h2 sm">Podrobne <span className="n-acc">pre vaše odvetvie.</span></h2>
+            <div className="grid">
+              {INDUSTRIES.map((i) => (
+                <a key={i.slug} href={`/pre/${i.slug}`} className="card"><span className="n-eyebrow">{i.aml ? `AML · ${i.aml}` : "Preverenie partnera"}</span><h3>{i.name}</h3><p>{i.lead.split(". ")[0]}.</p><span className="go">Viac →</span></a>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
       <section className="n-sec last" style={{ paddingTop: 24 }}>
