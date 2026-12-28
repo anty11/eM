@@ -1047,3 +1047,6 @@ textarea { width: 100%; min-height: 80px; }
 .src-notes p { margin: 2px 0; }
 .src-notes sup { font-weight: 600; }
 @media print { .src-notes { font-size: 9px; margin-top: 10px; } .src-notes b { font-size: 9px; } }
+
+/* Prehľad – počty v záložkách */
+.overview-tabs button .count { display: inline-block; margin-left: 6px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); color: var(--ink); font-size: 12px; line-height: 18px; text-align: center; font-weight: 600; }

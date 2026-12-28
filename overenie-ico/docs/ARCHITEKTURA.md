@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.42.2** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.42.3** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -109,7 +109,7 @@ rozhranie označí nedokončené zdroje ako nedostupné a report ako `incomplete
 `seals:<číslo>` (pečate: čas, SHA-256, verdikt, kto), `sealcode:<číslo>` (overovací kód), `sealorg:<číslo>` (vlastník),
 `sealdoc:<číslo>:<poradie>` (zapečatený obsah = kanonický JSON, gzip + base64, ~4–15 kB; z neho sa odtlačok dá prepočítať)
 a záznam do `org:<id>:seals` (archív firmy, najviac 10 000). Bez doby platnosti. Archív: `GET /api/protocol/archive`
-(Môj účet → Archív zapečatených protokolov), obsah: `GET /api/protocol/archive/doc` → stránka `/protokol/<číslo>/<poradie>`
+(Prehľad `/app/prehlad#partneri` → Archív zapečatených protokolov), obsah: `GET /api/protocol/archive/doc` → stránka `/protokol/<číslo>/<poradie>`
 („Obsah zhodný s pečaťou“, tlač PDF znova). Pečate spred archívu sa doplnia raz z auditu (len kód, bez obsahu).
 Časti pre prehliadač (`shortHash`) sú v `lib/seal-shared.ts` (bez node:crypto/zlib).
 Vytlačený protokol nesie pri pečati **QR kód** s adresou `https://obozretne.sk/overit/<číslo>/<kód>` (`app/components/SealQr.tsx`,

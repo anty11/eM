@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.42.3** – Klientska sekcia: nový **Prehľad** (`/app/prehlad`, v menu namiesto „Databáza preverení“) so záložkami Rozpracované
+  (koncepty preverení partnerov aj AML s označením druhu), Preverenia partnerov (databáza preverených spoločností, hromadné preverenie,
+  archív protokolov – presunuté z Môj účet) a AML záznamy (spoločný komponent `AmlRecordList` aj pre AML stránku).
 - **v2.42.2** – AML: dotazník klienta vopred vypnutý (`INTAKE_ENABLED = false`) – povinná osoba musí mať pri AML overení všetky údaje sama;
   overenie totožnosti a zodpovednosť sa na klienta preniesť nedajú. Odkazy na dotazník odstránené z webu (cenník, AML balíky, odvetvia,
   poradňa, otázky, objednávka, poradca balíka). Kód a už pripojené dotazníky zostávajú.

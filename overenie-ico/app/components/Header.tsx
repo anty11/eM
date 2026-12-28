@@ -58,7 +58,7 @@ export async function logout() {
   location.href = "/login";
 }
 
-export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" | "aml" | "watch" }) {
+export default function Header({ me, active }: { me?: Me | null; active?: "check" | "admin" | "account" | "aml" | "watch" | "overview" }) {
   const item = (key: string, href: string, label: string) => (
     <a href={href} className={active === key ? "on" : undefined} aria-current={active === key ? "page" : undefined}>{label}</a>
   );
@@ -72,7 +72,7 @@ export default function Header({ me, active }: { me?: Me | null; active?: "check
           <nav className="nav no-print">
             {item("check", "/app", "Preverenie")}
             {item("aml", "/app/aml", "AML")}
-            {item("account", "/account", "Databáza preverení")}
+            {item("overview", "/app/prehlad", "Prehľad")}
             {item("watch", "/app/strazca", "Strážca")}
             {me.role === "admin" && item("admin", "/admin", "Administrácia")}
             <span className="nav-end">

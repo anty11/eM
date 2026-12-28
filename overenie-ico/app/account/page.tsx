@@ -6,8 +6,6 @@ import Header, { useMe } from "../components/Header";
 import TeamPanel, { ROLE_LABEL } from "../components/TeamPanel";
 import TwoFactorCard from "../components/TwoFactorCard";
 import UsageBar from "../components/UsageBar";
-import CompanyList from "../components/CompanyList";
-import SealArchive from "../components/SealArchive";
 
 export default function AccountPage() {
   const me = useMe();
@@ -50,9 +48,12 @@ export default function AccountPage() {
 
         {me && me.role !== "admin" && <TeamPanel meEmail={me.email} manager={me.orgRole === "spravca"} />}
 
-        <CompanyList me={me} />
-
-        <SealArchive />
+        <section className="card">
+          <h2>Preverenia a záznamy</h2>
+          <p className="hint" style={{ margin: 0 }}>
+            Preverené spoločnosti, archív protokolov, AML záznamy a rozpracované koncepty nájdete v časti <a href="/app/prehlad">Prehľad</a>.
+          </p>
+        </section>
 
         {me && (me.role === "admin" || me.orgRole === "spravca") && (
           <section className="card">

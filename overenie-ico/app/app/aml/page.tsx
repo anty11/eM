@@ -11,6 +11,7 @@ import IntakePanel from "../../components/IntakePanel";
 import { INTAKE_ENABLED } from "@/lib/aml/intake-flag";
 import RetentionPanel from "../../components/RetentionPanel";
 import UsageBar from "../../components/UsageBar";
+import AmlRecordList from "../../components/AmlRecordList";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
@@ -30,7 +31,6 @@ type Screening = {
   ownership?: { direct: { name: string; share?: number; entity?: boolean; country?: string }[]; indirect: { via: string; name: string; share?: number; effective?: number; entity?: boolean }[]; kuvProposal: { name: string; share?: number; basis: string }[]; unresolved: string[] };
   media?: { articles: Article[]; counts: Record<string, number>; queried: string[]; failed: number; queries: number };
 };
-type Row = { id: string; at: string; name: string; ico?: string; type: string; level: string; nextReview?: string; by: string; docsMissing?: number; version?: number; previousId?: string; ended?: string; superseded?: boolean; partner?: { scanId: string; seq: number; score: number; verdict: string } };
 /** zapečatený protokol preverenia partnera z archívu firmy (na spoločný protokol) */
 type Sealed = { scanId: string; seq: number; sealedAt: string; ico: string; company?: string; verdict: string; score: number; stored: boolean };
 const VERDICT_SHORT: Record<string, string> = { recommended: "Bez rizikových zistení", caution: "S výhradou", not_recommended: "Rizikové zistenia" };
@@ -38,7 +38,6 @@ const sealedKey = (x: { scanId: string; seq: number }) => `${x.scanId}#${x.seq}`
 type Sug = { ico: string; name: string; town?: string; address?: string; terminated?: string };
 
 const LEVEL_CLASS: Record<string, string> = { forbidden: "s-critical", pending: "s-manual", high: "s-critical", medium: "s-warning", low: "s-ok" };
-const LEVEL_SHORT: Record<string, string> = { forbidden: "zákaz", pending: "nedokončené", high: "vysoké riziko", medium: "stredné riziko", low: "nízke riziko" };
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "");
 
 const EMPTY: AmlAnswers = { purpose: "", businessType: "standard", value: undefined, cash: false, country: "sk", faceToFace: true, pepDeclared: "no", sourceOfFunds: "", kuvVerified: false, kuvNote: "", relation: "business", idMethod: "physical", ownBehalf: "yes", acting: { role: "statutory" } };
@@ -76,7 +75,6 @@ export default function AmlPage() {
   const [ans, setAns] = useState<AmlAnswers>(EMPTY);
   const [author, setAuthor] = useState("");
   const [saving, setSaving] = useState(false);
-  const [rows, setRows] = useState<Row[]>([]);
   // návrhy firiem (rovnaké ako pri preverení partnera)
   const [sugs, setSugs] = useState<Sug[]>([]);
   const [sugOpen, setSugOpen] = useState(false);
@@ -113,10 +111,6 @@ export default function AmlPage() {
 
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
-  }, [me]);
-  useEffect(() => {
-    if (!me || (me.role === "admin" && !selectedOrg())) return;
-    fetch(withOrg("/api/aml/records")).then((r) => r.json()).then((j) => Array.isArray(j) && setRows(j)).catch(() => {});
   }, [me]);
   // príchod z preverenia partnera: /app/aml?ico=…&scan=…&seq=… → AML preverenie toho istého IČO a pripojenie protokolu
   useEffect(() => {
@@ -853,50 +847,7 @@ export default function AmlPage() {
           </>
         )}
 
-        {(() => {
-          const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-          const due = rows.filter((r) => !r.superseded && !r.ended && r.nextReview && r.nextReview <= soon);
-          const incomplete = rows.filter((r) => !r.superseded && !r.ended && (r.docsMissing || 0) > 0);
-          if (!due.length && !incomplete.length) return null;
-          return (
-            <div className="card aml-due">
-              <h2>Na aktualizáciu a doplnenie</h2>
-              {due.length > 0 && (
-                <ul>
-                  {due.map((r) => (
-                    <li key={r.id}>
-                      <a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""} – ďalšie preverenie <b className={r.nextReview! < new Date().toISOString().slice(0, 10) ? "f-critical" : ""}>{d(r.nextReview)}</b>{" "}
-                      <a className="mbtn" href={`/app/aml?update=${r.id}`}>Aktualizovať</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {incomplete.length > 0 && <p className="hint">Neúplná dokumentácia: {incomplete.map((r) => <a key={r.id} href={`/app/aml/zaznam/${r.id}`} style={{ marginRight: 10 }}>{r.name} (chýba {r.docsMissing})</a>)}</p>}
-            </div>
-          );
-        })()}
-
-        <div className="card">
-          <h2>Záznamy AML</h2>
-          {rows.length ? (
-            <table className="mini">
-              <thead><tr><th>Dátum</th><th>Klient</th><th>Riziko</th><th>Ďalšie preverenie</th><th>Vypracoval</th></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id}>
-                    <td>{d(r.at)}</td>
-                    <td><a href={`/app/aml/zaznam/${r.id}`}>{r.name}</a>{r.ico ? ` · ${r.ico}` : ""}{r.partner ? <span className="pill s-info" style={{ marginLeft: 6 }} title={`spolu s preverením partnera (skóre ${r.partner.score})`}>+ partner</span> : null}{(r.version || 1) > 1 ? <span className="pill" style={{ marginLeft: 6 }}>v{r.version}</span> : null}{r.superseded ? <span className="hint" style={{ margin: "0 0 0 6px" }}>nahradené novšou verziou</span> : null}{r.ended ? <span className="pill" style={{ marginLeft: 6 }}>vzťah ukončený {d(r.ended)}</span> : null}{(r.docsMissing || 0) > 0 && !r.superseded ? <span className="pill s-warning" style={{ marginLeft: 6 }}>chýba {r.docsMissing} dokl.</span> : null}</td>
-                    <td><span className={`pill ${LEVEL_CLASS[r.level] || ""}`}>{LEVEL_SHORT[r.level] || r.level}</span></td>
-                    <td className={r.nextReview && r.nextReview < new Date().toISOString().slice(0, 10) ? "f-critical" : ""}>{d(r.nextReview)}</td>
-                    <td>{r.by}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="hint">Zatiaľ žiadne záznamy.</p>
-          )}
-        </div>
+        {me && !(me.role === "admin" && !selectedOrg()) && <AmlRecordList />}
       </main>
     </>
   );

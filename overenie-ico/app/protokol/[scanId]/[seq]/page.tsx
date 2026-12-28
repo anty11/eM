@@ -33,7 +33,7 @@ export default function SealedProtocol({ params }: { params: Promise<{ scanId: s
     <>
       <Header me={me} active="account" />
       <main className="wrap">
-        {err && <div className="card"><div className="err">{err}</div><p><a href="/account">← Archív protokolov</a></p></div>}
+        {err && <div className="card"><div className="err">{err}</div><p><a href="/app/prehlad#partneri">← Archív protokolov</a></p></div>}
         {!data && !err && <div className="card">Načítavam zapečatený protokol…</div>}
         {data && seal && (
           <>
@@ -47,7 +47,7 @@ export default function SealedProtocol({ params }: { params: Promise<{ scanId: s
                 <a className="btn" href={withOrg(`/api/protocol/pdf?scanId=${encodeURIComponent(seal.scanId)}&seq=${seq}`)}>Stiahnuť PDF znova</a>
                 <button className="btn ghost" onClick={() => window.print()}>Tlačiť</button>
                 <a className="btn ghost" href={`/overit/${seal.scanId}/${seal.code}`} target="_blank" rel="noreferrer">Verejné overenie ↗</a>
-                <a className="btn ghost" href="/account">← Archív</a>
+                <a className="btn ghost" href="/app/prehlad#partneri">← Archív</a>
               </div>
             </div>
 
