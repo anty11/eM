@@ -91,7 +91,12 @@ export async function paidFallback(id: string, ctx: Ctx, reason: string): Promis
   const res = await paidFallbackRaw(id, ctx, reason);
   // klient vidí, k akému dňu údaj je (bez technických poznámok – tie sú v „Ako sme hľadali“)
   const d = res?.backup?.at ? skd(res.backup.at) : "";
-  if (res && d) res.summary = `${res.summary.trim().replace(/\.$/, "")}. Posledný záznam z ${d}.`;
+  // zdravotné poisťovne zverejňujú zoznam k 20. dňu mesiaca – dátum obnovy záznamu vo FirmAPI nie je dátum zoznamu
+  if (res && d && ["vszp", "union", "dovera"].includes(id)) {
+    const { lastPublication } = await import("./public");
+    const pub = lastPublication(new Date(res.backup!.at)).toLocaleDateString("sk-SK");
+    res.summary = `${res.summary.trim().replace(/\.$/, "")}. Zoznam zverejnený k ${pub}.`;
+  } else if (res && d) res.summary = `${res.summary.trim().replace(/\.$/, "")}. Posledný záznam z ${d}.`;
   return res;
 }
 
