@@ -1,4 +1,5 @@
 import { runCheck, type CheckBody, type CheckMeta } from "../check";
+import { kv } from "../auth/kv";
 import { cached, errDetail, fold, getJson, HttpError } from "../http";
 import { sq } from "../searchlog";
 import { VERIFY_URL } from "./meta";
@@ -805,26 +806,53 @@ import { vatHistory, vatRiskFromIndex } from "./fsexports";
  * Overí, či je účet partnera v zozname bankových účtov platiteľov DPH oznámených Finančnej správe.
  * Výsledok: listed / not_listed / not_vat_payer / unknown (zoznam nedostupný, bez kľúča FS…).
  */
+type BankSnap = { at: string; accounts: string[]; isVat: boolean };
+const bankKey = (ico: string) => `fs:bank:${String(ico).replace(/\D/g, "")}`;
+const fmtAt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
+
+function bankResult(iban: string, snap: BankSnap, verifyUrl: string, backup = false): BankAccountResult {
+  const pre = backup ? `Zoznam Finančnej správy práve neodpovedá – posledný záznam z ${fmtAt(snap.at)}: ` : "";
+  const b = backup ? { backupAt: snap.at } : {};
+  if (!snap.accounts.length)
+    return snap.isVat
+      ? { status: "not_listed", message: `${pre}${backup ? "platiteľ" : "Platiteľ"} DPH nemá v zozname FS oznámený žiadny bankový účet.`, verifyUrl, ...b }
+      : { status: "not_vat_payer", message: `${pre}${backup ? "partner" : "Partner"} nie je v zozname platiteľov DPH – zoznam účtov sa naň nevzťahuje.`, verifyUrl, ...b };
+  if (snap.accounts.includes(iban)) return { status: "listed", message: `${pre}${backup ? "účet" : "Účet"} je v zozname FS (oznámených účtov: ${snap.accounts.length}).`, verifyUrl, ...b };
+  return { status: "not_listed", message: `${pre}${backup ? "účet" : "Účet"} nie je medzi ${snap.accounts.length} účtami, ktoré partner oznámil FS.`, verifyUrl, ...b };
+}
+
+/**
+ * Overí, či je účet partnera v zozname bankových účtov platiteľov DPH oznámených Finančnej správe.
+ * Výsledok: listed / not_listed / not_vat_payer / unknown. Posledný úspešný zoznam účtov partnera sa uloží (30 dní); keď API FS
+ * neodpovedá, použije sa s dátumom posledného záznamu. Technické dôvody výpadku idú len do logu, nie používateľovi.
+ */
 export async function checkBankAccount(ctx: Ctx, ibanIn: string): Promise<BankAccountResult> {
   const iban = normalizeIban(ibanIn);
   const verifyUrl = FS_LIST_URL.bankAccounts;
-  if (!key()) return { status: "unknown", message: "Zoznam bankových účtov FS vyžaduje kľúč FS_API_KEY – overte manuálne.", verifyUrl };
+  const fallback = async (why: string): Promise<BankAccountResult> => {
+    console.warn("[fs-bank]", ctx.ico, why);
+    const snap = await kv().get<BankSnap>(bankKey(ctx.ico)).catch(() => null);
+    if (snap) return bankResult(iban, snap, verifyUrl, true);
+    return { status: "unknown", message: "Zoznam bankových účtov Finančnej správy práve neodpovedá a predchádzajúci záznam o tomto partnerovi nemáme. Overenie zopakujte o chvíľu (zmenou IBAN alebo znovu načítaním).", verifyUrl };
+  };
+  if (!key()) return fallback("chýba FS_API_KEY");
   try {
     const slug = await resolve("bankAccounts");
-    if (!slug) return { status: "unknown", message: "API Finančnej správy zoznam bankových účtov neponúka – overte manuálne.", verifyUrl };
+    if (!slug) return fallback("API FS zoznam bankových účtov neponúka");
     const rows = await search(slug, ctx);
+    let snap: BankSnap;
     if (!rows.length) {
       // subjekt v zozname nie je: buď nie je platiteľ DPH, alebo neoznámil žiadny účet
       const vatSlug = await resolve("vat").catch(() => null);
       const isVat = vatSlug ? (await search(vatSlug, ctx).catch(() => [])).length > 0 : Boolean(ctx.profile.icDph);
-      return isVat
-        ? { status: "not_listed", message: "Platiteľ DPH nemá v zozname FS oznámený žiadny bankový účet.", verifyUrl }
-        : { status: "not_vat_payer", message: "Partner nie je v zozname platiteľov DPH – zoznam účtov sa naň nevzťahuje.", verifyUrl };
+      snap = { at: new Date().toISOString(), accounts: [], isVat };
+    } else {
+      const accounts = rows.flatMap((r) => Object.values(r).map((v) => normalizeIban(String(v ?? "")))).filter((v) => /^[A-Z]{2}\d{2}[A-Z0-9]{8,}$/.test(v));
+      snap = { at: new Date().toISOString(), accounts: [...new Set(accounts)], isVat: true };
     }
-    const accounts = rows.flatMap((r) => Object.values(r).map((v) => normalizeIban(String(v ?? "")))).filter((v) => /^[A-Z]{2}\d{2}[A-Z0-9]{8,}$/.test(v));
-    if (accounts.includes(iban)) return { status: "listed", message: `Účet je v zozname FS (oznámených účtov: ${accounts.length}).`, verifyUrl };
-    return { status: "not_listed", message: `Účet nie je medzi ${accounts.length} účtami, ktoré partner oznámil FS.`, verifyUrl };
+    await kv().set(bankKey(ctx.ico), snap, 30 * 86400).catch(() => undefined);
+    return bankResult(iban, snap, verifyUrl);
   } catch (e) {
-    return { status: "unknown", message: `Zoznam bankových účtov FS sa nepodarilo overiť: ${(e as Error).message}`, verifyUrl };
+    return fallback((e as Error).message);
   }
 }

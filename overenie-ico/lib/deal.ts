@@ -128,6 +128,8 @@ export interface BankAccountResult {
   status: "listed" | "not_listed" | "not_vat_payer" | "unknown";
   message: string;
   verifyUrl?: string;
+  /** výsledok z poslednej úspešnej kontroly (zoznam FS práve neodpovedal) – deň a čas posledného záznamu */
+  backupAt?: string;
 }
 
 /** Zostaví z údajov o obchode syntetickú kontrolu „Údaje o obchode a indikátory rizika“ pre výpočet verdiktu a protokol. */
@@ -157,7 +159,7 @@ export function buildDealCheck(
       f.push({ severity: "critical", text: `Účet ${normalizeIban(deal.iban)} nie je v zozname bankových účtov oznámených Finančnej správe – platba naň zakladá ručenie za DPH podľa § 69 ods. 13 písm. c) ZDPH`, penalty: 35 });
     else if (bank?.status === "listed") f.push({ severity: "positive", text: `Účet ${normalizeIban(deal.iban)} je v zozname bankových účtov oznámených Finančnej správe`, penalty: -2 });
     else if (bank?.status === "not_vat_payer") f.push({ severity: "info", text: `Partner nie je platiteľ DPH – zoznam bankových účtov FS sa naň nevzťahuje; účet ${normalizeIban(deal.iban)} overte zmluvne`, penalty: 0 });
-    else f.push({ severity: "info", text: `Účet ${normalizeIban(deal.iban)} sa nepodarilo overiť v zozname FS – skontrolujte manuálne (${bank?.verifyUrl || "https://www.financnasprava.sk/sk/elektronicke-sluzby/verejne-sluzby/zoznamy"})`, penalty: 0 });
+    else f.push({ severity: "info", text: `Účet ${normalizeIban(deal.iban)}: zoznam bankových účtov Finančnej správy v čase preverenia neodpovedal – overenie zopakujte pred platbou (${bank?.verifyUrl || "https://www.financnasprava.sk/sk/elektronicke-sluzby/verejne-sluzby/zoznamy"})`, penalty: 0 });
   }
   for (const i of found) f.push({ severity: i.severity, text: `Indikátor ${i.no}: ${i.title} – potvrdený povereným zamestnancom`, penalty: i.penalty });
 

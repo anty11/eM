@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.46.1** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.46.2** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -264,7 +264,7 @@ flowchart TD
 | Navigácia neznámym formulárom | úvod (IČO, dátumy, odoslanie) | – | **agent** | – |
 | Médiá – relevancia článkov | filtre mien, aliasov, štatutárov | – | – | posúdenie |
 | CRE, Dôvera | – | – | – | **len manuálne** |
-| Indikátory obchodu (SKDP 03/2024) | IBAN v zozname FS | – | – | **vyplní zamestnanec** |
+| Indikátory obchodu (SKDP 03/2024) | IBAN v zozname FS (`checkBankAccount`; posledný úspešný zoznam účtov partnera `fs:bank:{ičo}` 30 dní ako záloha s dátumom) | – | – | **vyplní zamestnanec** |
 | Odporúčané otázky na partnera (`Finding.ask`, napr. chýbajúca závierka) | navrhne otázku | – | – | **zapíše dôvod** do protokolu (skóre nemení) |
 | Verdikt a skóre | **lib/scoring.ts** | – | – | manuálne výsledky menia skóre |
 
