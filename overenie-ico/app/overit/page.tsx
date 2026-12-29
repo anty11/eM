@@ -26,7 +26,7 @@ export default async function VerifyIndex({ searchParams }: { searchParams: Prom
       <SiteHeader />
       <section className="n-sec last" style={{ paddingTop: 40 }}>
         <div className="n-wrap">
-          <div className="n-article n-verify">
+          <div className="n-article n-verify-page">
             <div className="n-verify-grid">
             <div>
             <span className="n-eyebrow">Overenie protokolu</span>

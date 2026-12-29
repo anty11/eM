@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.46.3** – Oprava stránky Overiť protokol: trieda obsahu kolidovala s odkazom „Overiť protokol“ v hlavičke (`.n-verify` – nezalamovanie
+  textu, malé písmo), formulár prekrýval nadpis a text pretekal mimo stránky; obsah má vlastnú triedu `.n-verify-page`.
 - **v2.46.2** – Overenie IBAN v zozname bankových účtov FS: posledný úspešný zoznam účtov partnera sa ukladá (`fs:bank:{ičo}`, 30 dní)
   a pri výpadku API FS sa použije s textom „posledný záznam z …“; technické dôvody výpadku len do logu, používateľ dostane zrozumiteľnú
   vetu. Zálohy zdrojov brožúry a prezentácie v repozitári (`marketing/`).
