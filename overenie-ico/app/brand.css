@@ -712,3 +712,29 @@
 .n-strip-prices .big { font-size: 40px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--b-pur); }
 .n-strip-prices .gold .big { color: var(--b-ink); }
 .n-strip-prices small { font-size: 14px; color: var(--b-muted); }
+/* AML – Prečo práve teraz */
+.n-now { background: var(--b-night); color: #fff; padding: 26px 28px 22px; border-left: 4px solid var(--b-gold); display: flex; flex-direction: column; gap: 14px; }
+.n-now .n-eyebrow { color: var(--b-gold-light); }
+.n-now h3 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.03em; color: #fff; }
+.n-now-item { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 4px 20px; padding-top: 14px; border-top: 1px solid var(--b-night-line); }
+.n-now-item .d { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.n-now-item .d b { font-size: 22px; letter-spacing: -0.03em; color: var(--b-gold-light); white-space: nowrap; }
+.n-now-item .st { font: 700 11px var(--b-mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; background: var(--b-gold-light); color: var(--b-night); }
+.n-now-item .st.on { background: #2f8a5b; color: #fff; }
+.n-now-item p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--b-night-text); }
+.n-now-item p b { color: #fff; font-weight: 600; }
+@media (max-width: 560px) { .n-now-item { grid-template-columns: 1fr; } .n-now-item .d { flex-direction: row; align-items: center; } }
+.n-now-item p { text-align: left; hyphens: manual; }
+/* Jedno, druhé, alebo oboje? */
+.n-poa .lead { font-size: 18px; line-height: 1.5; color: var(--b-body); margin: 10px 0 0; max-width: 720px; }
+.n-poa .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); border-top: 2px solid var(--b-ink); background: #fff; margin-top: 22px; }
+.n-poa .grid > div { padding: 22px 22px 24px; border-right: 1px solid var(--b-line); border-bottom: 1px solid var(--b-line); display: flex; flex-direction: column; gap: 8px; }
+.n-poa .who { font: 500 12px var(--b-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--b-gold-t); }
+.n-poa h3 { font-size: 22px; letter-spacing: -0.03em; margin: 0; }
+.n-poa .tag { align-self: flex-start; font: 700 12px var(--b-mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 8px; background: var(--b-pur-soft); color: var(--b-deep); }
+.n-poa .tag.g { background: var(--b-gold-soft); color: var(--b-gold-t); }
+.n-poa .tag.both { background: var(--b-ink); color: #fff; }
+.n-poa .grid p { font-size: 15px; line-height: 1.5; color: var(--b-body); margin: 0; flex: 1; }
+.n-poa .go { font-weight: 700; color: var(--b-pur); text-decoration: none; margin-top: 4px; }
+.n-poa .foot { margin: 14px 0 0; font-size: 15px; color: var(--b-body); }
+.n-poa .foot a { font-weight: 700; color: var(--b-pur); }

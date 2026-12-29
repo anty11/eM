@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.44.4** – Web: blok „Jedno, druhé, alebo oboje?“ (`PartnerOrAml` v `ui.tsx`) pod úvodom AML stránky (namiesto porovnávacej tabuľky)
+  a stránky Čo overujeme (namiesto rámčeka pod registrami); zvýraznený blok „Prečo práve teraz“ (novela 73/2026 už platí, AMLR od 10. 7. 2027);
+  „program vlastnej činnosti“ v pruhu cien sa nezalamuje.
 - **v2.44.3** – Web: AML stránka – cena AML balíka (od 29 €) a programu vlastnej činnosti (199 € jednorazovo) veľkým písmom v pruhu balíkov.
   Čo overujeme + porovnanie partner/AML: výslovne, že preverenie partnera a AML overenie sa navzájom nenahrádzajú ani nepodmieňujú a AML
   overenie klienta robí povinná osoba vždy, aj keď klienta preverila ako partnera.

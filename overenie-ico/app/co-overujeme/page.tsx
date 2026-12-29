@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { REGISTERS } from "../components/site/content";
-import { CtaBand, PageHero, SecHead, SegBar } from "../components/site/ui";
+import { CtaBand, PageHero, PartnerOrAml, SecHead, SegBar } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Preverenie partnera – čo overujeme",
@@ -26,17 +26,14 @@ export default function WhatPage() {
       <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
         lead="Pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
       <section style={{ paddingTop: 20 }}>
+        <div className="n-wrap"><PartnerOrAml /></div>
+      </section>
+      <section style={{ paddingTop: 40 }}>
         <div className="n-wrap n-list3">
           <div>{REGISTERS.slice(0, third).map((r, i) => item(r, i))}</div>
           <div>{REGISTERS.slice(third, 2 * third).map((r, i) => item(r, i + third))}</div>
           <div>{REGISTERS.slice(2 * third).map((r, i) => item(r, i + 2 * third))}</div>
         </div>
-        <div className="n-wrap"><div className="n-note n-both" style={{ marginTop: 20 }}>
-          <b>Ste povinná osoba podľa AML zákona?</b> Preverenie partnera a AML overenie klienta sú dve samostatné veci – jedno nenahrádza druhé a ani jedno nie je podmienkou toho druhého.
-          Preverenie partnera vás chráni pri obchode s dodávateľom alebo odberateľom (DPH, dlhy, konkurz). AML overenie je vaša zákonná povinnosť pri každom klientovi podľa
-          zákona č. 297/2008 Z. z. – musíte ho vykonať aj vtedy, keď toho istého klienta preveríte ako partnera, a preverenie partnera ho nenahradí.
-          <span className="links"><a href="/aml">AML overenie klienta →</a><a href="/objednat?druh=complete">Partner + AML v jednom protokole za 19,90 € →</a></span>
-        </div></div>
       </section>
       <section className="n-sec last">
         <div className="n-wrap">

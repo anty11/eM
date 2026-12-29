@@ -172,3 +172,30 @@ export function PartnerVsAml({ title = true }: { title?: boolean }) {
     </div>
   );
 }
+
+/** „Jedno, druhé, alebo oboje?“ – preverenie partnera a AML overenie sa nenahrádzajú ani nepodmieňujú (AML a Čo overujeme). */
+export function PartnerOrAml() {
+  const C: { who: string; title: string; tag: string; cls: string; text: string; cta: string; href: string }[] = [
+    { who: "Nie ste povinná osoba", title: "Preverenie partnera", tag: "daňová kontrola", cls: "", text: "Pred obchodom s dodávateľom alebo odberateľom: DPH, dlhy, konkurz, súdy. AML zákon sa vás netýka.", cta: "Preveriť partnera · 14,90 €", href: "/objednat?druh=partner" },
+    { who: "Ste povinná osoba – klient", title: "AML overenie klienta", tag: "kontrola FSJ", cls: "g", text: "Pri každom klientovi, vždy – aj keď ste ho už preverili ako partnera. Preverenie partnera AML povinnosť nesplní.", cta: "Overiť klienta · 9,90 €", href: "/objednat?druh=aml" },
+    { who: "Povinná osoba s dodávateľmi", title: "Oboje", tag: "daňová kontrola + FSJ", cls: "both", text: "Klientov overujete podľa AML, dodávateľov a odberateľov preverujete ako partnerov. K jednému subjektu oboje v jednom protokole.", cta: "Partner + AML · 19,90 €", href: "/objednat?druh=complete" },
+  ];
+  return (
+    <div className="n-poa">
+      <h2 className="n-h2 sm">Jedno, druhé, <Acc>alebo oboje?</Acc></h2>
+      <p className="lead">Preverenie partnera a AML overenie klienta sú dve samostatné veci s iným účelom aj iným kontrolórom. Jedno nenahrádza druhé ani nie je jeho podmienkou.</p>
+      <div className="grid">
+        {C.map((c) => (
+          <div key={c.title}>
+            <span className="who">{c.who}</span>
+            <h3>{c.title}</h3>
+            <span className={`tag ${c.cls}`}>{c.tag}</span>
+            <p>{c.text}</p>
+            <a className="go" href={c.href}>{c.cta} →</a>
+          </div>
+        ))}
+      </div>
+      <p className="foot">Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test podľa IČO za minútu →</a></p>
+    </div>
+  );
+}

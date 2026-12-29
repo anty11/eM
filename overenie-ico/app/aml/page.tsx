@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { Acc, PageHero, PartnerVsAml, PriceCards, SecHead } from "../components/site/ui";
+import { Acc, PageHero, PartnerOrAml, PriceCards, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "AML preverenie klienta pre povinné osoby",
@@ -33,7 +33,7 @@ export default function AmlPage() {
         </div>
       </PageHero>
       <section style={{ paddingTop: 32 }}>
-        <div className="n-wrap"><PartnerVsAml /></div>
+        <div className="n-wrap"><PartnerOrAml /></div>
       </section>
       <section className="n-sec">
         <div className="n-wrap">
@@ -46,14 +46,16 @@ export default function AmlPage() {
       <section style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <div className="n-split">
-            <div>
+            <div className="n-now">
               <span className="n-eyebrow">Prečo práve teraz</span>
-              <div style={{ display: "grid", gridTemplateColumns: "120px minmax(0, 1fr)", gap: "8px 20px", fontSize: 16, lineHeight: 1.5 }}>
-                <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>1. 6. 2026</b>
-                <span style={{ color: "var(--b-body)" }}>Novela č. 73/2026 Z. z.: povinné osoby evidujú aj členov štatutárneho orgánu klienta, konečného užívateľa výhod overujú zo spoľahlivých zdrojov a registrujú sa v systéme goAML.</span>
-                <span style={{ gridColumn: "1 / -1", height: 1, background: "var(--b-line)" }} />
-                <b style={{ fontSize: 20, letterSpacing: "-0.02em" }}>10. 7. 2027</b>
-                <span style={{ color: "var(--b-body)" }}>Starostlivosť sa v celej EÚ riadi priamo nariadením (EÚ) 2024/1624 (AMLR) – opakované preverenie rizikových klientov každý rok.</span>
+              <h3>Pravidlá sa sprísňujú – a kontrola sa pýta na dôkazy.</h3>
+              <div className="n-now-item">
+                <div className="d"><b>1. 6. 2026</b><span className="st on">už platí</span></div>
+                <p><b>Novela č. 73/2026 Z. z.</b> – povinné osoby evidujú aj <b>členov štatutárneho orgánu klienta</b>, konečného užívateľa výhod overujú <b>zo spoľahlivých zdrojov</b> (nielen z registra) a <b>registrujú sa v systéme goAML</b>.</p>
+              </div>
+              <div className="n-now-item">
+                <div className="d"><b>10. 7. 2027</b><span className="st">blíži sa</span></div>
+                <p>Starostlivosť sa v celej EÚ riadi priamo <b>nariadením (EÚ) 2024/1624 (AMLR)</b> – <b>rizikových klientov treba opätovne preveriť každý rok</b>.</p>
               </div>
             </div>
             <div>
@@ -73,7 +75,7 @@ export default function AmlPage() {
           <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní AML od 29 € mesačne. Ceny sú bez DPH." />
           <PriceCards cta highlight="aml" />
           <div className="n-strip n-strip-prices">
-            <div className="lead"><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelné overovanie a <Acc>program vlastnej činnosti.</Acc></b></div>
+            <div className="lead"><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelné overovanie a <span style={{ whiteSpace: "nowrap" }}><Acc>program vlastnej činnosti.</Acc></span></b></div>
             <div className="pp"><span className="n-eyebrow">AML balík</span><span className="big">od 29 €</span><small>mesačne · 5 alebo 20 overení</small></div>
             <div className="pp gold"><span className="n-eyebrow">Program vlastnej činnosti</span><span className="big">199 €</span><small>jednorazovo · vyplnený údajmi vašej firmy</small></div>
             <a className="n-btn dark" href="/aml-baliky">AML balíky →</a>
