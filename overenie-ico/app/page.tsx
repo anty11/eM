@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
 import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
-import { HowVideo } from "./components/site/HowVideo";
 import HomePreview from "./components/site/HomePreview";
 import Chooser from "./components/site/Chooser";
 
@@ -76,7 +75,6 @@ export default function Home() {
             <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, politicky exponované osoby (PEP) a médiá – súbežne, za pár sekúnd.</p></div>
             <div><span className="num">3</span><h3>Rozhodnete sa s protokolom</h3><p>Skóre, kľúčové otázky a protokol s pečaťou SHA-256, ktorý uložíte k zmluve alebo do AML spisu.</p></div>
           </div>
-          <HowVideo />
         </div>
       </section>
 

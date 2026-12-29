@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-/** Krátke video „Ako to funguje“ v rovnomennej sekcii úvodnej stránky.
+/** Krátke video „Ako to funguje“ na stránke /ako-to-funguje (pod krokmi).
  *  Súbor sa vkladá do public/video/; kým tam nie je, sekcia sa nezobrazí. */
 const FILE = "/video/obozretne-ako-to-funguje.mp4";
 

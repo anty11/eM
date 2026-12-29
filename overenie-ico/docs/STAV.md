@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.47.1** – Poradňa: článok „Musí realitná kancelária overovať každého klienta?“ (`aml-realitna-kancelaria`). Video „Ako to funguje“
+  presunuté z úvodnej stránky na stránku Ako to funguje.
 - **v2.47.0** – Jednotné názvy: „Preverenie partnera“ (v dlhších textoch „test obozretnosti“), „AML overenie klienta“ (namiesto
   „AML preverenie“), „Partner + AML“ (namiesto „Kompletné preverenie / Komplexné overenie“), „Balík Štart / Pro / Premium / AML 5 / AML 20“
   – web, aplikácia, e-maily, VOP, brožúra a prezentácia; PEP a KUV vysvetlené (časté otázky, prvé zmienky). Doplnky k Balíku Štart a AML

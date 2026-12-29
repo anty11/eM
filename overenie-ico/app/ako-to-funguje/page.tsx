@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { STEPS } from "../components/site/content";
 import { CtaBand, PageHero, SecHead } from "../components/site/ui";
+import { HowVideo } from "../components/site/HowVideo";
 
 export const metadata: Metadata = {
   title: "Ako to funguje",
@@ -29,6 +30,7 @@ export default function HowPage() {
             <div key={s.title}><span className="num">{i + 1}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></div>
           ))}
         </div>
+        <div className="n-wrap"><HowVideo /></div>
       </section>
       <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
