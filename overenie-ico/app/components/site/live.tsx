@@ -34,17 +34,14 @@ export function ListsUpdated({ prefix = "Zoznamy aktualizované" }: { prefix?: s
   return <span className="n-live">{at ? `${prefix} ${whenLabel(at)}` : "Sankčné zoznamy a PEP obnovujeme denne"}</span>;
 }
 
-/** Ukážka Strážcu s funkčným prepínačom (na webe len ukážka; Strážca je v klientskej sekcii). */
+/** Ukážka Strážcu (na webe len ukážka; Strážca je v klientskej sekcii) – bez prepínača, aby nepôsobil ako nastavenie. */
 export function WatchDemo() {
-  const [on, setOn] = useState(true);
   return (
     <div className="n-watch">
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <span className="n-eyebrow" style={{ color: "var(--b-gold-light)" }}>Strážca · v klientskej sekcii</span>
-          <button type="button" className="n-switch" aria-pressed={on} onClick={() => setOn(!on)}>
-            <span>{on ? "Zapnutý" : "Vypnutý"}</span><i aria-hidden />
-          </button>
+          <a className="n-watch-price" href="/objednavka#balik">v Balíku Pro a Premium · k Štartu +19 € mesačne</a>
         </div>
         <h2>Upozorníme vás, keď sa u&nbsp;partnera <span className="n-acc light">niečo zmení.</span></h2>
         <p>Zoznamy dlžníkov a sankčné zoznamy kontrolujeme pri sledovaných partneroch každý deň, obchodný register, DPH a konkurzy raz mesačne. Každú zmenu uvidíte v prehľade Strážcu.</p>
@@ -52,13 +49,13 @@ export function WatchDemo() {
       </div>
       <div>
         <span className="n-eyebrow" style={{ color: "#9c93b8" }}>Ukážka zmeny</span>
-        <div className={`n-mail${on ? "" : " off"}`}>
+        <div className="n-mail">
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 12, color: "var(--b-muted)" }}><span>Strážca · obozretne.sk</span><span>ukážka</span></div>
           <b style={{ fontSize: 17 }}>Vzorová spoločnosť s.r.o.: zmena konateľa</b>
           <span style={{ fontSize: 14, color: "var(--b-body)", lineHeight: 1.45 }}>Skóre sa nezmenilo (84). Odporúčame overiť, kto je oprávnený podpísať zmluvu.</span>
           <span style={{ fontSize: 14, fontWeight: 700, color: "var(--b-pur)" }}>Otvoriť nový protokol →</span>
         </div>
-        <span style={{ fontSize: 13, color: "#9c93b8" }}>{on ? "Strážcu zapnete pri každom partnerovi jedným klikom." : "Strážca je vypnutý – upozornenia neprídu."}</span>
+        <span style={{ fontSize: 13, color: "#9c93b8" }}>Strážcu zapnete pri každom partnerovi jedným klikom – priamo pod výsledkom preverenia.</span>
       </div>
     </div>
   );

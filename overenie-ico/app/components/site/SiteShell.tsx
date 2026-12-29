@@ -2,6 +2,7 @@ import "../../site.css";
 import Newsletter from "./Newsletter";
 import { Wordmark } from "../Logo";
 import ContactFab from "./ContactFab";
+import MobileCta from "./MobileCta";
 
 export const PRODUCT = "Obozretne";
 export const DOMAIN = "obozretne.sk";
@@ -81,7 +82,7 @@ export function SiteHeader({ active }: { active?: NavKey }) {
       </details>
       <a className="n-verify" href="/overit" title="Overte pravosť protokolu podľa kódu alebo QR">Overiť protokol</a>
       <a className="n-cta" href="/app">Klientska sekcia →</a>
-      {active !== "objednat" && <a className="n-mcta" href="/objednat">Objednať overenie</a>}
+      {active !== "objednat" && <MobileCta />}
     </header>
   );
 }

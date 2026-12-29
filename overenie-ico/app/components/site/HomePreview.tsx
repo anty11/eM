@@ -53,8 +53,8 @@ export default function HomePreview() {
           {p.terminated && <span className="n-hprev-bad">Firma zanikla {d(p.terminated)}</span>}
           <p>Dlhy, DPH, konkurzy, exekúcie, sankcie a ostatné z 21 zdrojov ukáže preverenie partnera s protokolom.</p>
           <div className="n-hprev-cta">
-            <a className="n-btn" href={`/objednat?druh=partner&ciel=${p.ico}`}>Preverenie partnera – 14,90 €</a>
-            <a className="n-btn ghost" href={`/objednat?druh=complete&ciel=${p.ico}`}>Preverenie partnera + AML – 19,90 €</a>
+            <a className="n-btn" onClick={() => track("nahlad_objednat", { druh: "partner" })} href={`/objednat?druh=partner&ciel=${p.ico}`}>Preverenie partnera – 14,90 €</a>
+            <a className="n-btn ghost" onClick={() => track("nahlad_objednat", { druh: "complete" })} href={`/objednat?druh=complete&ciel=${p.ico}`}>Preverenie partnera + AML – 19,90 €</a>
           </div>
         </div>
       ) : err ? (

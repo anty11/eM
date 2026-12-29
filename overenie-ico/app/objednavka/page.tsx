@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import PlanAdvisor from "../components/site/PlanAdvisor";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { ADDONS, AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
+import { ADDONS, AML_PLANS, TIERS, TRAININGS, eur } from "../components/site/pricing";
 import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
@@ -87,7 +87,12 @@ export default function PricingPage() {
               {ADDONS.map((a) => <div key={a.name}><b>{a.name}</b><span className="pr">{a.price}</span><small>{a.text}</small></div>)}
             </div>
           </div>
-          <p className="n-note" style={{ marginTop: 18 }}>{BILLING_NOTE} Pri balíku Premium: {(TIERS.find((x) => x.key === "premium")?.note || "").replace(/^./, (c) => c.toLowerCase())} {LAWYER_FEE_NOTE}</p>
+          <ul className="n-train-notes">
+            <li><b>Ceny sú bez DPH.</b> Preverenia nad limit balíka sa doúčtujú v ďalšej faktúre.</li>
+            <li><b>Platba na rok vopred:</b> platíte len 10 mesiacov z 12 (napr. Balík Pro 2 490 € namiesto 2 988 €); zmluva potom trvá do konca zaplateného roka.</li>
+            <li><b>Balík Premium:</b> viazanosť 6 mesiacov; pri skoršom zrušení sa doplatí školenie podľa cien pre Balík Pro. Komunikácia s advokátom nie je v cene, účtuje sa podľa jeho hodinovej sadzby.</li>
+            <li><b>Jednorazové overenie</b> vám odpočítame z prvej faktúry, ak do 30 dní objednáte balík.</li>
+          </ul>
         </div>
       </section>
 
@@ -121,13 +126,7 @@ export default function PricingPage() {
               </div>
             );
           })()}
-          <div className="n-aml-incl">
-            <span className="n-eyebrow">Každé AML overenie obsahuje</span>
-            <ul>
-              {["Identifikácia klienta", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "AML overenie nad limit 2,90 € za každé overenie"].map((x) => <li key={x}>{x}</li>)}
-            </ul>
-            <small>V prípade potreby program právne prispôsobia advokáti podľa svojej hodinovej sadzby. <a href="/aml-baliky">Viac o AML →</a></small>
-          </div>
+          <p className="n-note" style={{ marginTop: 18 }}>Každé AML overenie obsahuje identifikáciu klienta, konečných užívateľov výhod, sankčné zoznamy, politicky exponované osoby a hodnotenie rizika; záznam s pečaťou sa uchová 5 rokov. Nad limit balíka 2,90 € za každé overenie. <a href="/aml">Viac o AML overení →</a></p>
         </div>
       </section>
 
@@ -135,7 +134,7 @@ export default function PricingPage() {
         <div className="n-wrap">
           <SecHead title="Školenia" accent="s právnikom." side="Jedno školenie trvá 60 minút, obe spolu 90 minút – vo vašej firme v Bratislavskom kraji alebo online. Vždy ho vedie osoba s právnickým vzdelaním." />
           <div className="n-table-wrap">
-            <table className="n-table">
+            <table className="n-table n-table-cards">
               <thead>
                 <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart alebo AML</th><th>S Balíkom Pro</th><th>S Balíkom Premium</th><th></th></tr>
               </thead>
@@ -143,10 +142,10 @@ export default function PricingPage() {
                 {TRAININGS.map((t, i) => (
                   <tr key={t.name}>
                     <td><b>{t.name}</b><small>{t.length}</small></td>
-                    <td>{e0(t.alone)}</td>
-                    <td>{e0(t.start)}</td>
-                    <td>{e0(t.pro)}</td>
-                    <td>{t.premium}</td>
+                    <td data-label="Bez balíka">{e0(t.alone)}</td>
+                    <td data-label="S Balíkom Štart alebo AML">{e0(t.start)}</td>
+                    <td data-label="S Balíkom Pro">{e0(t.pro)}</td>
+                    <td data-label="S Balíkom Premium">{t.premium}</td>
                     <td><a className="n-btn ghost sm" href={`/objednat?plan=skolenie&skolenie=${["obozretne", "aml", "oboje"][i]}`}>Objednať</a></td>
                   </tr>
                 ))}
@@ -159,6 +158,12 @@ export default function PricingPage() {
             <li><b>AML školenie</b> môže slúžiť ako ročná odborná príprava zamestnancov podľa § 20 ods. 3 zákona č. 297/2008 Z. z.</li>
             <li>Ceny sú za školenie pre celý tím, jednorazovo a bez DPH. Mimo Bratislavského kraja cena dohodou.</li>
           </ul>
+          <div className="n-price-faq">
+            <span className="n-eyebrow">Časté otázky k cenám</span>
+            <details><summary>Čo ak minieme preverenia v balíku?</summary><p>Preverovať môžete ďalej – preverenia nad limit sa doúčtujú v nasledujúcej faktúre podľa ceny pri balíku. Pri 80 % limitu vám pošleme upozornenie e-mailom.</p></details>
+            <details><summary>Môžeme balík zmeniť?</summary><p>Áno. Napíšte nám na info@obozretne.sk, ktorý balík chcete a od kedy – zmenu nastavíme a upravíme fakturáciu.</p></details>
+            <details><summary>Ako balík zrušíme?</summary><p>Výpoveďou s lehotou jeden mesiac, ktorá skončí posledným dňom fakturačného obdobia. Pri platbe na rok vopred zmluva skončí najskôr koncom zaplateného roka, Balík Premium má viazanosť 6 mesiacov.</p></details>
+          </div>
           <div className="n-strip n-strip-cta n-strip-gap">
             <div><span className="n-eyebrow">Pripravení objednať?</span><b>Nezáväzná objednávka – alebo vám pripravíme balík na mieru.</b></div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, flex: "0 0 auto" }}>

@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.48.0** – Úprava webu podľa auditu: úvod bez duplicitných blokov („Vieme, s kým podpisujete“ a porovnávacia tabuľka nahradené blokom
+  „Jedno, druhé, alebo oboje?“), na mobile len nevyhnutné (`.n-hide-m`: bez ukážky protokolu, porovnania, zoznamu AML a Strážcu; úvod
+  z ~11 200 na ~7 100 px); spodné tlačidlo „Objednať overenie“ na mobile až po odscrollovaní (`MobileCta`); Strážca na úvode bez
+  prepínača (s cenou doplnku); veta o priebehu jednorazového overenia pri cenách; rozcestník – jasnejšie karty 03/04. Cenník: poznámky
+  v odrážkach, AML jedným odsekom, otázky k cenám (minuté preverenia, zmena, zrušenie), tabuľka školení na mobile ako karty. Pre koho:
+  ilustračný príklad (faktúra 90 000 €) a „Kedy Obozretne nepotrebujete“. Meranie: `objednavka_zacata`, `nahlad_objednat`.
+  Prezentácia: odstránená ponuka „prvým desiatim firmám mesiac zadarmo“.
 - **v2.47.3** – Spätné preverenie ako doplnok +9,90 € mesačne (nie za každé; počítanie `usage:retro` zrušené). Poradca balíka: samostatné
   voľby Strážca, Spätné preverenie, Hromadné preverenie (Excel → Pro; Štart s doplnkami za cenu Pro a viac → Pro), odkaz do objednávky
   s predvyplnenými doplnkami (`strazca=1`, `spatne=1`). Školenia: „Obe školenia“, Premium „v cene“ / „obe v cene jedného“ s vysvetlením,

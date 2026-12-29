@@ -786,3 +786,44 @@
 .n-train-notes { list-style: none; margin: 16px 0 0; padding: 14px 18px; display: grid; gap: 6px; background: #fff; border-left: 3px solid var(--b-gold); font-size: 15px; line-height: 1.5; color: var(--b-body); }
 .n-train-notes b { color: var(--b-ink); }
 .n-strip.n-strip-gap { margin-top: 32px; }
+
+/* Úvod a mobil – skrátenie na nevyhnutné */
+@media (max-width: 720px) { .n-hide-m { display: none !important; } }
+.n-oneoff-how { margin-top: 18px; }
+.n-watch-price { font-size: 13px; font-weight: 600; color: var(--b-gold-light) !important; text-decoration: none; border: 1px solid rgba(226, 192, 122, .45); padding: 6px 10px; }
+.n-watch-price:hover { background: rgba(226, 192, 122, .12); }
+@media (max-width: 720px) {
+  .n-mcta { transform: translateY(140%); transition: transform .2s ease; }
+  .n-mcta.show { transform: none; }
+}
+/* Cenník – otázky k cenám */
+.n-price-faq { margin-top: 28px; display: flex; flex-direction: column; gap: 6px; }
+.n-price-faq details { background: #fff; border: 1px solid var(--b-line); padding: 0 16px; }
+.n-price-faq summary { cursor: pointer; padding: 12px 0; font-weight: 700; list-style: none; }
+.n-price-faq summary::-webkit-details-marker { display: none; }
+.n-price-faq summary::after { content: " +"; color: var(--b-pur); }
+.n-price-faq details[open] summary::after { content: " –"; }
+.n-price-faq details p { margin: 0 0 12px; font-size: 15px; color: var(--b-body); }
+/* tabuľka školení na mobile ako karty */
+@media (max-width: 720px) {
+  .n-table-cards thead { display: none; }
+  .n-table-cards, .n-table-cards tbody, .n-table-cards tr, .n-table-cards td { display: block; width: 100%; }
+  .n-table-cards tr { padding: 12px 14px; border-bottom: 1px solid var(--b-line); }
+  .n-table-cards td { padding: 3px 0 !important; border: 0 !important; display: flex; justify-content: space-between; gap: 12px; }
+  .n-table-cards td[data-label]::before { content: attr(data-label); color: var(--b-muted); font-size: 13px; }
+  .n-table-cards td:first-child { display: block; margin-bottom: 4px; }
+  .n-table-cards td:last-child { margin-top: 8px; }
+  .n-fab { bottom: 84px; }
+}
+/* Pre koho – príklad a „kedy nepotrebujete“ */
+.n-example { display: flex; flex-direction: column; gap: 10px; padding: 24px 26px; background: var(--b-night); color: var(--b-night-text); border-left: 3px solid var(--b-gold); }
+.n-example h3 { color: #fff; font-size: 24px; letter-spacing: -0.03em; margin: 0; }
+.n-example p { margin: 0; font-size: 16px; line-height: 1.55; }
+.n-example b { color: #fff; }
+.n-example .n-eyebrow { color: var(--b-gold-light); }
+.n-example.light { background: #fff; color: var(--b-body); border: 1px solid var(--b-line); border-left: 3px solid var(--b-pur); }
+.n-example.light b { color: var(--b-ink); }
+.n-example.light .n-eyebrow { color: var(--b-gold-t); }
+.n-split .n-example p, .n-example p { color: var(--b-night-text); }
+.n-split .n-example.light p, .n-example.light p { color: var(--b-body); }
+:where(.n-stats, .n-tags, .n-kv) :where(li, span, p) { text-align: left; hyphens: manual; }

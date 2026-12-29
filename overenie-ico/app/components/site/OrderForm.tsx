@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@vercel/analytics";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OPERATOR } from "./SiteShell";
 import { AML_PLANS, ONE_OFF_PRICES, TIERS, TRAININGS, eur } from "./pricing";
 import { Acc } from "./ui";
@@ -91,8 +91,12 @@ export default function OrderForm() {
     }
   }
 
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+  // meranie: prvé vyplnenie formulára (začatá objednávka) – porovnanie so začatými a odoslanými objednávkami
+  const started = useRef(false);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    if (!started.current) { started.current = true; track("objednavka_zacata", { plan }); }
     setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
+  };
 
   // nepovinný náhľad firmy – overenie samotné sa vypĺňa v klientskej sekcii po zaplatení
   const target = preview && "name" in preview ? `${preview.name} (IČO ${preview.ico})` : tIco ? `IČO ${tIco.replace(/\D/g, "")}` : "";
