@@ -130,7 +130,8 @@ export default function PvcPrint() {
             <li>NOO alebo pokus o jej vykonanie sa hlási FSJ bez zbytočného odkladu prostredníctvom systému podľa § 21 ods. 2 zákona (goAML); ak systém nefunguje, inou elektronickou formou zaručujúcou utajenie (§ 17 ods. 1 a 2).</li>
             <li>Hlásenie obsahuje údaje podľa § 17 ods. 3 (povinná osoba, identifikácia klienta, údaje o operácii a dôvody neobvyklosti, tretie osoby, meno a telefón určenej osoby). Nesmie obsahovať údaje o zamestnancovi, ktorý NOO zistil (§ 17 ods. 4).</li>
             <li>Hlásenie sa podáva aj o odmietnutej alebo nevykonanej NOO.</li>
-            {sectors.includes("adv") && <li>Advokát nehlási informácie o klientovi, ktoré získal pri právnom rozbore (okrem prípadu, keď rozbor slúži na legalizáciu alebo financovanie terorizmu), pri obhajobe v trestnom konaní, pri zastupovaní pred súdom alebo pri právnej rade k takému konaniu. Starostlivosť vo vzťahu ku klientovi tým nie je dotknutá.</li>}
+            {sectors.includes("adv") && <li>Advokát nehlási NOO ani neposkytuje FSJ údaje, ak ide o informácie o klientovi získané pri právnom rozbore (okrem prípadu, keď rozbor slúži na legalizáciu alebo financovanie terorizmu), pri obhajobe v trestnom konaní, pri zastupovaní pred súdom alebo pri právnej rade k takému konaniu (§ 22 ods. 1). Notár len pri informáciách súvisiacich s právnou radou k obhajobe alebo k súdnemu konaniu (§ 22 ods. 2). Starostlivosť vo vzťahu ku klientovi a mlčanlivosť tým nie sú dotknuté.</li>}
+            {sectors.includes("uct") && <li>Audítor, účtovník a daňový poradca nehlási NOO ani neposkytuje FSJ údaje, ak ide o informácie o klientovi získané pri právnej rade k obhajobe v trestnom konaní alebo k zastupovaniu pred súdom (§ 23). Starostlivosť vo vzťahu ku klientovi a mlčanlivosť tým nie sú dotknuté.</li>}
           </ol>
 
           {art("Zdržanie NOO (§ 20 ods. 2 písm. f), § 16)")}
