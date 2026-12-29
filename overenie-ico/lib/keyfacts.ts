@@ -185,7 +185,7 @@ export function keyFacts(p: CompanyProfile, checks: CheckResult[]): KeyFact[] {
     facts.push({
       id: "arrears",
       question: "Má nedoplatky na daniach alebo v Sociálnej poisťovni?",
-      answer: bad.length ? `ÁNO – ${bad.join(", ")}.` : unknown ? "V dostupných zoznamoch bez záznamu; niektorý zdroj treba overiť manuálne." : "Nie – nie je v zozname daňových dlžníkov ani dlžníkov Sociálnej poisťovne.",
+      answer: bad.length ? `ÁNO – ${bad.join(", ")}.` : unknown ? "V dostupných zoznamoch bez záznamu; niektorý zdroj neodpovedal – pri ňom platí posledný záznam z našej zálohy s dátumom." : "Nie – nie je v zozname daňových dlžníkov ani dlžníkov Sociálnej poisťovne.",
       tone: bad.length ? "bad" : unknown ? "unknown" : "good",
       source: "Finančná správa, Sociálna poisťovňa",
     });

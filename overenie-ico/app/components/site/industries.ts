@@ -72,7 +72,7 @@ export const INDUSTRIES: Industry[] = [
   {
     slug: "realitky",
     name: "Realitné kancelárie",
-    title: "AML pre realitky:",
+    title: "AML pre realitné kancelárie:",
     accent: "predávajúci aj kupujúci.",
     lead: "Kto má oprávnenie sprostredkovať predaj, kúpu alebo prenájom nehnuteľností, je povinná osoba podľa § 5 ods. 1 písm. i) – pri prenájme od 10 000 € mesačne. Overte obe strany obchodu ešte pred podpisom rezervačnej zmluvy.",
     meta: "AML pre realitné kancelárie: overenie predávajúceho aj kupujúceho, pôvod prostriedkov, sankcie, PEP, záznam na 5 rokov a preverenie firmy na druhej strane.",

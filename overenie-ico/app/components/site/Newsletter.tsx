@@ -28,7 +28,7 @@ export default function Newsletter({ source, dark = false, title = "Novinky v AM
   return (
     <form className={`n-news${dark ? " dark" : ""}`} onSubmit={submit}>
       <b>{title}</b>
-      <span>Raz za čas zmeny zákonov a usmernení, ktoré sa týkajú preverovania partnerov a AML. Bez reklamy.</span>
+      <span>Zmeny zákonov a usmernení k preverovaniu partnerov a AML. Bez reklamy.</span>
       <div className="row">
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vas@email.sk" aria-label="E-mail na odber noviniek" />
         <button type="submit" className="n-btn" disabled={busy}>{busy ? "…" : "Odoberať"}</button>

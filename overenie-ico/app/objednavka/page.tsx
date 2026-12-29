@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import PlanAdvisor from "../components/site/PlanAdvisor";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
-import { Acc, Kicker, PartnerVsAml, PriceCards, SecHead, WhyBuy } from "../components/site/ui";
+import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
 const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
@@ -32,10 +32,6 @@ export default function PricingPage() {
             <a className="n-btn ghost" href="/objednat?plan=namieru">Balík na mieru</a>
           </div>
         </div>
-      </section>
-
-      <section style={{ paddingTop: 36 }}>
-        <div className="n-wrap"><PartnerVsAml /></div>
       </section>
 
       <section style={{ paddingTop: 44 }} id="poradca">
@@ -129,7 +125,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="n-sec" id="skolenia">
+      <section className="n-sec last" id="skolenia">
         <div className="n-wrap">
           <SecHead title="Školenia" accent="s právnikom." side="60 alebo 90 minút vo vašej firme v Bratislavskom kraji alebo online. Vždy ho vedie osoba s právnickým vzdelaním." />
           <div className="n-table-wrap">
@@ -152,20 +148,12 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="n-note" style={{ marginTop: 14 }}>Ceny jednorazovo bez DPH. Mimo Bratislavského kraja cena dohodou. Kto do 30 dní po školení objedná balík, rozdiel oproti cene s balíkom odpočítame. AML školenie môže slúžiť ako ročná odborná príprava zamestnancov.</p>
-          <div className="n-strip">
-            <div><span className="n-eyebrow">Balík na mieru</span><b>Neviete si vybrať alebo potrebujete niečo iné? Pripravíme balík podľa vašich požiadaviek.</b></div>
-            <a className="n-btn dark" href="/objednat?plan=namieru">Kontaktujte nás →</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="n-sec last">
-        <div className="n-wrap">
-          <span className="n-eyebrow">Prečo sa to oplatí</span>
-          <WhyBuy compact />
           <div className="n-strip n-strip-cta">
-            <div><span className="n-eyebrow">Pripravení objednať?</span><b>Vyberte balík, AML alebo školenie a odošlite nezáväznú objednávku.</b></div>
-            <a className="n-btn" href="/objednat">Objednať →</a>
+            <div><span className="n-eyebrow">Pripravení objednať?</span><b>Nezáväzná objednávka – alebo vám pripravíme balík na mieru.</b></div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, flex: "0 0 auto" }}>
+              <a className="n-btn" href="/objednat">Objednať →</a>
+              <a className="n-btn ghost" href="/objednat?plan=namieru">Balík na mieru</a>
+            </div>
           </div>
         </div>
       </section>

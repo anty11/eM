@@ -9,7 +9,7 @@ import Chooser from "./components/site/Chooser";
 export const metadata: Metadata = {
   title: "Obozretne – overenie dodávateľa, odberateľa a AML klienta podľa IČO",
   description:
-    "Pred podpisom overte dlhy, exekúcie, sankcie, konkurzy a PEP. Dvadsaťjeden registrov a zdrojov – aj sankčné zoznamy EÚ, OSN, USA a UK a médiá v jednom výsledku so skóre a protokolom s pečaťou. Odborná záštita URBAN & PARTNERS s.r.o. a LEXNERA Legal s.r.o.",
+    "Pred podpisom overte dlhy, exekúcie, sankcie, konkurzy a PEP. Dvadsaťjeden registrov a zdrojov – aj sankčné zoznamy EÚ, OSN, USA a UK a médiá v jednom výsledku so skóre a protokolom s pečaťou. Odborná záštita LEXNERA Legal s.r.o. a URBAN & PARTNERS s.r.o.",
   alternates: { canonical: "/" },
 };
 
@@ -41,7 +41,7 @@ export default function Home() {
               </ul>
               <div className="n-endorse">
                 <span className="n-eyebrow">Odborná záštita</span>
-                <p>Metodiku preverenia a AML postupy pripravujú v spolupráci advokátske kancelárie <b>{FIRMS.urban.legal}</b> a <b>{FIRMS.lexnera.legal}</b></p>
+                <p>Metodiku preverenia a AML postupy pripravujú v spolupráci advokátske kancelárie <b>{FIRMS.lexnera.legal}</b> a <b>{FIRMS.urban.legal}</b></p>
               </div>
             </div>
             <ProtocolPreview />

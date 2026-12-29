@@ -24,8 +24,8 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         home: true,
       },
       {
-        q: "Prečo mám niečo overiť manuálne?",
-        a: "Niektoré registre nemajú verejné rozhranie alebo občas neodpovedajú. Vtedy vám aplikácia ukáže odkaz priamo do registra – stačí ho otvoriť, pozrieť sa a kliknúť „Bez záznamu“ alebo „Záznam nájdený“. Výsledok sa hneď započíta do skóre aj protokolu.",
+        q: "Čo ak niektorý register práve neodpovedá?",
+        a: "Aplikácia použije posledný záznam z našej zálohy a pri zdroji uvedie, z akého dňa je („Posledný záznam z …“). Keď register znova odpovedá, stačí kliknúť „Skúsiť znova“ – výsledok sa hneď započíta do skóre aj protokolu.",
       },
       {
         q: "Rozhodujete za mňa, či mám s partnerom obchodovať?",

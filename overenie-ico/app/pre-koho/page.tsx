@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { INDUSTRIES } from "../components/site/industries";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { AUDIENCES } from "../components/site/content";
-import { CtaBand, PageHero } from "../components/site/ui";
+import { CtaBand, PageHero, SecHead, WhyBuy } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Pre koho",
@@ -46,9 +46,15 @@ export default function WhoPage() {
           </div>
         </div>
       </section>
-      <section className="n-sec last" style={{ paddingTop: 24 }}>
+      <section style={{ paddingTop: 24 }}>
         <div className="n-wrap">
-          <p className="n-note n-just" style={{ marginTop: 0 }}>Overenie vykonáva vaša spoločnosť sama prostredníctvom poverených zamestnancov – tak, ako to judikatúra predpokladá: náležitá starostlivosť je vaša vlastná a nemožno ju delegovať. Pri rizikovom náleze je v balíku Premium k dispozícii prednostný kontakt na advokáta; právne služby sa účtujú osobitne podľa hodinovej sadzby advokáta.</p>
+          <p className="n-note" style={{ marginTop: 0 }}>Overenie robí vaša firma sama cez poverených zamestnancov – náležitá starostlivosť sa nedá delegovať. Pri rizikovom náleze má Premium prednostný kontakt na advokáta (účtuje sa osobitne).</p>
+        </div>
+      </section>
+      <section className="n-sec last">
+        <div className="n-wrap">
+          <SecHead title="Prečo sa to" accent="oplatí." />
+          <WhyBuy compact />
         </div>
       </section>
       <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní balík od 39 € mesačne."

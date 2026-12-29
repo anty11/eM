@@ -119,14 +119,14 @@ export function ProtocolPreview() {
   );
 }
 
-/** Prečo si Obozretne kúpiť – dôvody pre zákazníka (úvodná stránka a cenník). Bez nepodložených čísel. */
+/** Prečo si Obozretne kúpiť – dôvody pre zákazníka (koniec stránky Pre koho). Bez nepodložených čísel. */
 export const WHY_BUY: { title: string; text: string }[] = [
-  { title: "Neručíte za cudziu DPH", text: "Ak dodávateľ DPH nezaplatí a vy ste mohli vedieť o rizikách, správca dane ju môže vymáhať od vás (§ 69 ods. 13 zákona o DPH). Preverenie pred obchodom je najlacnejšia obrana." },
-  { title: "Dôkaz, ktorý obstojí", text: "Protokol s dátumom, časom a pečaťou ukáže, čo ste o partnerovi vedeli ešte pred podpisom. Pravosť si overí aj kontrolór – bez vašej pomoci." },
-  { title: "Minúta namiesto popoludnia", text: "Jedno IČO namiesto prechádzania 21 registrov a zdrojov, sankčných zoznamov a médií. Výsledok je zrozumiteľný aj bez právnického vzdelania." },
-  { title: "AML bez tabuliek a strachu z kontroly", text: "Povinná osoba musí klienta identifikovať, posúdiť riziko a záznam uchovať 5 rokov. Aplikácia vás prevedie každým krokom a záznam pripraví za vás." },
-  { title: "Varovanie skôr, ako bude neskoro", text: "Strážca sleduje vašich stálych partnerov a upozorní na nový dlh, zmenu konateľa či konkurz – nie až pri ďalšej faktúre." },
-  { title: "Pár eur oproti veľkej strate", text: "Jednorazové preverenie za pár eur oproti DPH z jedinej faktúry, pokute pri AML kontrole alebo nezaplatenej dodávke. Metodiku pripravujú advokátske kancelárie." },
+  { title: "Neručíte za cudziu DPH", text: "Ak ste o riziku dodávateľa mohli vedieť, správca dane môže jeho DPH vymáhať od vás (§ 69 ods. 13 zákona o DPH)." },
+  { title: "Dôkaz, ktorý obstojí", text: "Protokol s časom a pečaťou ukáže, čo ste o partnerovi vedeli pred podpisom. Pravosť si overí aj kontrolór." },
+  { title: "Minúta namiesto popoludnia", text: "Jedno IČO namiesto 21 registrov, sankčných zoznamov a médií." },
+  { title: "AML bez tabuliek", text: "Aplikácia vás prevedie identifikáciou klienta, hodnotením rizika aj záznamom na 5 rokov." },
+  { title: "Varovanie včas", text: "Strážca upozorní na nový dlh, zmenu konateľa či konkurz stálych partnerov – nie až pri ďalšej faktúre." },
+  { title: "Pár eur oproti veľkej strate", text: "Preverenie za pár eur oproti DPH z jedinej faktúry alebo pokute pri AML kontrole." },
 ];
 
 export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
@@ -145,7 +145,7 @@ export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; comp
 
 /** Rozlíšenie dvoch služieb – preverenie partnera (každá firma, DPH) a AML overenie klienta (povinné osoby, AML zákon). */
 const VS_ROWS: [string, string, string][] = [
-  ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitky, advokáti, obchod v hotovosti od 10 000 €"],
+  ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitné kancelárie, advokáti, obchod v hotovosti od 10 000 €"],
   ["Otázka", "Je partner spoľahlivý a neručím za jeho DPH?", "Smiem prijať klienta a splnil som starostlivosť podľa AML zákona?"],
   ["Koho overíte", "Firmu podľa IČO – dodávateľa alebo odberateľa", "Klienta – firmu aj fyzickú osobu, jeho konečných užívateľov výhod"],
   ["Čo overíme", "21 registrov: dlhy, DPH, závierky, konkurzy, exekúcie, súdy, médiá", "Identifikácia, sankcie, politicky exponované osoby, riziko, pôvod prostriedkov"],

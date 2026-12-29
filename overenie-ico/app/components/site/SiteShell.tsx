@@ -1,6 +1,7 @@
 import "../../site.css";
 import Newsletter from "./Newsletter";
 import { Wordmark } from "../Logo";
+import ContactFab from "./ContactFab";
 
 export const PRODUCT = "Obozretne";
 export const DOMAIN = "obozretne.sk";
@@ -89,6 +90,8 @@ export function SiteFooter() {
   const u = FIRMS.urban;
   const l = FIRMS.lexnera;
   return (
+    <>
+    <ContactFab />
     <footer className="n-foot">
       <div className="n-wrap">
         <div className="n-news-wrap" style={{ paddingTop: 48 }}><Newsletter source="päta" dark /></div>
@@ -119,7 +122,7 @@ export function SiteFooter() {
             <a href="/poradna">Poradňa</a>
             <a href="/pre/uctovnici">Pre účtovníkov</a>
             <a href="/pre/advokati">Pre advokátov</a>
-            <a href="/pre/realitky">Pre realitky</a>
+            <a href="/pre/realitky">Pre realitné kancelárie</a>
             <a href="/pre/stavebnictvo">Pre stavebníctvo</a>
           </nav>
           <nav aria-label="Právne dokumenty">
@@ -128,8 +131,8 @@ export function SiteFooter() {
           </nav>
           <div>
             <h4>Právni partneri</h4>
-            <a href={u.web} target="_blank" rel="noreferrer">{u.legal}</a>
             <a href={l.web} target="_blank" rel="noreferrer">{l.legal}</a>
+            <a href={u.web} target="_blank" rel="noreferrer">{u.legal}</a>
             <h4 style={{ marginTop: 8 }}>Kontakt</h4>
             <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
             <a href="/podpora">Podpora</a>
@@ -139,11 +142,12 @@ export function SiteFooter() {
         </div>
         <div className="bottom"><span>© {new Date().getFullYear()} {OPERATOR.name}</span><span>Údaje z verejných registrov · pečať SHA-256</span></div>
         <div className="legal">
-          Odbornú záštitu nad obsahom overenia poskytujú advokátske kancelárie {u.legal} a {l.legal}. Výstup aplikácie je automatizovaný súhrn údajov
+          Odbornú záštitu nad obsahom overenia poskytujú advokátske kancelárie {l.legal} a {u.legal}. Výstup aplikácie je automatizovaný súhrn údajov
           z verejných registrov k času preverenia a nie je právnou službou ani právnym stanoviskom; nenahrádza posúdenie konkrétneho obchodného prípadu
           advokátom alebo daňovým poradcom.
         </div>
       </div>
     </footer>
+    </>
   );
 }

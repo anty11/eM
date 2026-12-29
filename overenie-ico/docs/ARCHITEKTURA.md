@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.44.4** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.44.5** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -573,6 +573,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 |---|---|---|
 | `SESSION_SECRET` | Vercel | relácie, šifrovanie kľúčov a hesiel v Redise |
 | `ADMIN_EMAILS`, `ADMIN_SETUP_CODE` | Vercel | správcovia platformy (nikdy cez objednávku) |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Vercel (verejná, pri builde) | číslo WhatsApp spoločnosti v medzinárodnom tvare (napr. 421900123456) – plávajúce tlačidlo vpravo dole na webe (`ContactFab`); bez neho sa zobrazí len tlačidlo e-mailu |
 | `RESEND_API_KEY`, `MAIL_FROM`, `RESEND_BASE_URL`, `APP_URL` | Vercel (voliteľné) | e-maily cez Resend (`lib/mail.ts`): pozvánky s kódom, nový kód od správcu, zabudnuté heslo. `MAIL_FROM` napr. `Obozretne <noreply@obozretne.sk>` (doména overená v Resende – SPF/DKIM). Bez nich sa kódy zobrazia správcovi ako doteraz a „Zabudli ste heslo?“ odkáže na správcu. `APP_URL` = verejná adresa pre odkazy v e-mailoch (inak podľa požiadavky), `RESEND_BASE_URL` len testy |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (alebo Upstash ekvivalent), `ALLOW_MEMORY_STORE` | Vercel | databáza; pamäťová len lokálne |
 | `APP_MODE` | Vercel | predvolená verzia rozhrania (`firma` = Štandard, `advokat` = Rozšírené) |

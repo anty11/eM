@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.44.5** – Web, menej textu: z Cenníka vypadla porovnávacia tabuľka partner/AML a „Prečo sa to oplatí“ (presunuté na koniec Pre koho,
+  skrátené), dve záverečné výzvy spojené do jednej. Plávajúce tlačidlá vpravo dole: e-mail a WhatsApp (`ContactFab`, číslo v
+  `NEXT_PUBLIC_WHATSAPP_NUMBER`). Časté otázky graficky výraznejšie (témy ako odkazy, karty otázok); otázka o manuálnom overení nahradená
+  „Čo ak niektorý register práve neodpovedá?“ (posledný záznam zo zálohy s dátumom). Novinky v päte jedným riadkom, popis v päte do bloku,
+  „Pre realitné kancelárie“. Právni partneri v abecednom poradí (LEXNERA, URBAN & PARTNERS) v päte, na úvode, pri prihlásení aj vo VOP.
 - **v2.44.4** – Web: blok „Jedno, druhé, alebo oboje?“ (`PartnerOrAml` v `ui.tsx`) pod úvodom AML stránky (namiesto porovnávacej tabuľky)
   a stránky Čo overujeme (namiesto rámčeka pod registrami); zvýraznený blok „Prečo práve teraz“ (novela 73/2026 už platí, AMLR od 10. 7. 2027);
   „program vlastnej činnosti“ v pruhu cien sa nezalamuje.

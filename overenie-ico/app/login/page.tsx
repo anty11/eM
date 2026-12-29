@@ -113,7 +113,7 @@ export default function LoginPage() {
         </div>
         <div className="auth-foot">
           <ListsUpdated />
-          <span>Odborná záštita: {FIRMS.urban.legal} a {FIRMS.lexnera.legal}</span>
+          <span>Odborná záštita: {FIRMS.lexnera.legal} a {FIRMS.urban.legal}</span>
         </div>
       </aside>
       <main className="auth-main">

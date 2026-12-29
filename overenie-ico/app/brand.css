@@ -738,3 +738,32 @@
 .n-poa .go { font-weight: 700; color: var(--b-pur); text-decoration: none; margin-top: 4px; }
 .n-poa .foot { margin: 14px 0 0; font-size: 15px; color: var(--b-body); }
 .n-poa .foot a { font-weight: 700; color: var(--b-pur); }
+/* päta: popis pod logom zarovnaný do bloku */
+.n-foot .cols > div:first-child > span { text-align: justify; hyphens: none; max-width: 270px; }
+/* Plávajúci kontakt vpravo dole (WhatsApp, e-mail) */
+.n-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; }
+.n-fab a { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff !important; box-shadow: 0 8px 22px -8px rgba(29, 21, 48, .55); transition: transform .15s; }
+.n-fab a:hover { transform: translateY(-2px); }
+.n-fab a:focus-visible { outline: 3px solid var(--b-gold-light); outline-offset: 2px; }
+.n-fab .wa { background: #1f8f4e; }
+.n-fab .mail { background: var(--b-pur); }
+@media (max-width: 560px) { .n-fab { right: 14px; bottom: 14px; } .n-fab a { width: 46px; height: 46px; } }
+@media print { .n-fab { display: none; } }
+/* Časté otázky – výraznejšie */
+.n-faq-min { max-width: 880px; }
+.n-faq-min h1 { font-size: clamp(40px, 5vw, 64px); line-height: .95; letter-spacing: -0.06em; font-weight: 800; margin: 8px 0 10px; }
+.n-faq-min .lead { font-size: 17px; margin-bottom: 22px; }
+.n-faq-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.n-faq-nav a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--b-ink); background: #fff; color: var(--b-ink) !important; text-decoration: none; font-size: 14px; font-weight: 600; }
+.n-faq-nav a:hover { background: var(--b-pur-soft); }
+.n-faq-nav a span { font: 500 11px var(--b-mono); color: var(--b-gold-t); }
+.n-faq-min section { margin-top: 40px; scroll-margin-top: 90px; }
+.n-faq-min h2 { display: flex; align-items: baseline; gap: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; text-transform: none; color: var(--b-ink); margin: 0 0 12px; padding-bottom: 10px; border-bottom: 2px solid var(--b-ink); }
+.n-faq-min h2 .no { font-family: var(--b-serif); font-style: italic; font-weight: 500; font-size: 22px; color: var(--b-pur); }
+.n-faq-min details { background: #fff; border: 1px solid var(--b-line); border-left: 3px solid transparent; margin-bottom: 8px; transition: border-color .15s; }
+.n-faq-min details:hover { border-color: var(--b-pur-soft); border-left-color: var(--b-lilac); }
+.n-faq-min details[open] { border-left-color: var(--b-pur); }
+.n-faq-min summary { padding: 16px 18px; font-size: 17px; align-items: center; }
+.n-faq-min summary::after { content: "+"; flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--b-pur-soft); color: var(--b-pur); font-weight: 700; font-size: 18px; }
+.n-faq-min details[open] summary::after { content: "–"; background: var(--b-pur); color: #fff; }
+.n-faq-min details p { padding: 0 18px; margin: 0 0 18px; font-size: 16px; }

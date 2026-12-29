@@ -17,11 +17,15 @@ export default function FaqPage() {
     <div className="n-site">
       <SiteHeader />
       <main className="n-wrap n-faq-min">
-        <h1>Časté otázky</h1>
-        <p className="lead">Nenašli ste odpoveď? Pozrite <a href="/podpora">podporu</a> alebo nám napíšte cez <a href="/objednat">formulár</a>.</p>
-        {FAQ_GROUPS.map((g) => (
-          <section key={g.title}>
-            <h2>{g.title}</h2>
+        <span className="n-eyebrow">Pomoc</span>
+        <h1>Časté <span className="n-acc">otázky.</span></h1>
+        <p className="lead">Nenašli ste odpoveď? Pozrite <a href="/podpora">podporu</a> alebo nám napíšte na <a href="mailto:info@obozretne.sk">info@obozretne.sk</a>.</p>
+        <nav className="n-faq-nav" aria-label="Témy">
+          {FAQ_GROUPS.map((g, i) => <a key={g.title} href={`#t${i + 1}`}>{g.title}<span>{g.items.length}</span></a>)}
+        </nav>
+        {FAQ_GROUPS.map((g, i) => (
+          <section key={g.title} id={`t${i + 1}`}>
+            <h2><span className="no">{String(i + 1).padStart(2, "0")}</span>{g.title}</h2>
             {g.items.map((f) => (
               <details key={f.q}>
                 <summary>{f.q}</summary>
