@@ -18,7 +18,7 @@ const WORDS = ["dlhy.", "exekúcie.", "sankcie.", "konkurzy.", "PEP."];
 export default function Home() {
   return (
     <div className="n-site">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Obozretne", url: "https://obozretne.sk", email: "info@obozretne.sk", description: "Preverenie obchodných partnerov a AML overenie klientov z 21 registrov a zdrojov s protokolom s pečaťou." }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Obozretne", url: "https://obozretne.sk", email: "info@obozretne.sk", description: "Preverenie partnerov a AML overenie klientov z 21 registrov a zdrojov s protokolom s pečaťou." }) }} />
       <SiteHeader active="home" />
 
       <section className="n-hero">
@@ -32,7 +32,7 @@ export default function Home() {
                   <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
                 </span>
               </h1>
-              <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, PEP a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
+              <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, politicky exponovaných osôb (PEP) a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
               <HomePreview />
               <ul className="n-stats">
                 <li><b>21</b><span>registrov a zdrojov</span></li>
@@ -58,7 +58,7 @@ export default function Home() {
           <h2 className="n-h2" style={{ fontSize: "clamp(40px, 5vw, 76px)", marginBottom: 40 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
           <div className="n-cols3">
             <div><span className="no">01</span><h3>Partner</h3><p>Dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
-            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, PEP, koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti.</p></div>
+            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti.</p></div>
             <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
           </div>
         </div>
@@ -72,9 +72,9 @@ export default function Home() {
         <div className="n-wrap">
           <SecHead title="Ako to" accent="funguje." side="Bez inštalácie. Prvé preverenie zvládnete skôr, ako dočítate túto stránku – a ak chcete, všetko vám ukážeme na školení." />
           <div className="n-ruled">
-            <div><span className="num">1</span><h3>Zadáte IČO alebo meno</h3><p>Firmu nájdete už pri písaní názvu. Pri AML preverení zadáte aj fyzickú osobu s dátumom narodenia.</p></div>
-            <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, PEP a médiá – súbežne, za pár sekúnd.</p></div>
-            <div><span className="num">3</span><h3>Rozhodnete s protokolom</h3><p>Skóre, jasné odporúčanie a protokol s pečaťou SHA-256, ktorý uložíte k zmluve alebo do AML spisu.</p></div>
+            <div><span className="num">1</span><h3>Zadáte IČO alebo meno</h3><p>Firmu nájdete už pri písaní názvu. Pri AML overení zadáte aj fyzickú osobu s dátumom narodenia.</p></div>
+            <div><span className="num">2</span><h3>Overíme všetky zdroje naraz</h3><p>Obchodný register, dane, poisťovne, konkurzy, závierky, sankčné zoznamy, politicky exponované osoby (PEP) a médiá – súbežne, za pár sekúnd.</p></div>
+            <div><span className="num">3</span><h3>Rozhodnete sa s protokolom</h3><p>Skóre, kľúčové otázky a protokol s pečaťou SHA-256, ktorý uložíte k zmluve alebo do AML spisu.</p></div>
           </div>
           <HowVideo />
         </div>
@@ -86,7 +86,7 @@ export default function Home() {
             <div>
               <span className="n-eyebrow">§ Pre povinné osoby podľa zákona č. 297/2008 Z. z.</span>
               <h2 className="n-h2 sm">AML záznam<br /><Acc>bez tabuliek.</Acc></h2>
-              <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
+              <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
               <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Som povinná osoba? Test za minútu →</a></div>
             </div>
             <div style={{ gap: 0 }}>
@@ -107,7 +107,7 @@ export default function Home() {
 
       <section className="n-sec last">
         <div className="n-wrap">
-          <SecHead title="Cena za" accent="jedno overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík na zmluvu. Ceny sú bez DPH." />
+          <SecHead title="Cena za" accent="jedno overenie." side="Jednorazové overenie bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík na zmluvu. Ceny sú bez DPH." />
           <PriceCards cta />
           <div className="n-strip">
             <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Balíky od 39 € mesačne, AML od 29 € mesačne.</b></div>

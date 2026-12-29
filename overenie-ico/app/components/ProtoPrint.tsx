@@ -10,7 +10,7 @@ export function ProtoHead(p: { name?: string; ico?: string; address?: string; sc
       <div className="ph2-top">
         <span className="ph-word"><span className="o">o</span>bozretne<span className="d">.</span></span>
         <div className="ph2-doc">
-          <div className="ph-label">Protokol o preverení obchodného partnera</div>
+          <div className="ph-label">Protokol o preverení partnera</div>
           {p.mode && <div className="ph2-mode">{p.mode}</div>}
         </div>
       </div>

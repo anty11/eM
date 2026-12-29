@@ -71,7 +71,7 @@
          "r": [
           {
            "b": true,
-           "t": "Preverenie obchodného partnera"
+           "t": "Preverenie partnera"
           },
           {
            "t": " – preverenie právnickej osoby alebo podnikateľa podľa IČO (registre, dane, poisťovne, konkurzy, exekúcie, závierky, médiá)."
@@ -82,7 +82,7 @@
          "r": [
           {
            "b": true,
-           "t": "AML preverenie"
+           "t": "AML overenie"
           },
           {
            "t": " – preverenie klienta Objednávateľa na účely zákona č. 297/2008 Z. z. (identifikácia, koneční užívatelia výhod, sankčné zoznamy, politicky exponované osoby, negatívne správy, hodnotenie rizika)."
@@ -140,7 +140,7 @@
            "t": "Balík"
           },
           {
-           "t": " – opakované poskytovanie Služby na základe zmluvy: Štart, Pro, Premium, AML alebo balík na mieru; rozsah a ceny sú uvedené na webe alebo v zmluve."
+           "t": " – opakované poskytovanie Služby na základe zmluvy: Balík Štart, Balík Pro, Balík Premium, AML balíky alebo balík na mieru; rozsah a ceny sú uvedené na webe alebo v zmluve."
           }
          ]
         },
@@ -231,7 +231,7 @@
      {
       "r": [
        {
-        "t": "AML preverenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza hlásenie neobvyklej obchodnej operácie ani ďalšie povinnosti povinnej osoby. AML podklady sú vzor vyplnený podľa údajov Objednávateľa; ich súlad so skutočnou činnosťou posúdi Objednávateľ, prípadne advokát na základe samostatnej dohody. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
+        "t": "AML overenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza hlásenie neobvyklej obchodnej operácie ani ďalšie povinnosti povinnej osoby. AML podklady sú vzor vyplnený podľa údajov Objednávateľa; ich súlad so skutočnou činnosťou posúdi Objednávateľ, prípadne advokát na základe samostatnej dohody. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
        }
       ]
      },
@@ -283,7 +283,7 @@
      {
       "r": [
        {
-        "t": "Jednorazové overenie vykoná Objednávateľ sám v aplikácii – preverenie partnera, AML overenie alebo oboje k jednému subjektu (komplexné overenie). "
+        "t": "Jednorazové overenie vykoná Objednávateľ sám v aplikácii – preverenie partnera, AML overenie alebo oboje k jednému subjektu (Partner + AML). "
        },
        {
         "b": true,
@@ -428,7 +428,7 @@
      {
       "r": [
        {
-        "t": "Objednávateľ smie Službu používať len na zákonné účely, najmä na preverenie obchodného partnera pred uzavretím alebo počas obchodného vzťahu a na plnenie povinností podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z."
+        "t": "Objednávateľ smie Službu používať len na zákonné účely, najmä na preverenie partnera pred uzavretím alebo počas obchodného vzťahu a na plnenie povinností podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z."
        }
       ]
      },
@@ -475,7 +475,7 @@
      {
       "r": [
        {
-        "t": "Pri AML preverení fyzickej osoby Používateľ v aplikácii uvedie dôvod overenia (vzťah osoby k Objednávateľovi) a potvrdí, že overenie súvisí s obchodným vzťahom alebo obchodom. Dôvod sa zapíše do Záznamu AML a do protokolu činností. Platí to aj pri Jednorazovom overení. Poskytovateľ môže pri dôvodnom podozrení zo zneužitia vyžiadať vysvetlenie a prístup obmedziť podľa bodu 7."
+        "t": "Pri AML overení fyzickej osoby Používateľ v aplikácii uvedie dôvod overenia (vzťah osoby k Objednávateľovi) a potvrdí, že overenie súvisí s obchodným vzťahom alebo obchodom. Dôvod sa zapíše do Záznamu AML a do protokolu činností. Platí to aj pri Jednorazovom overení. Poskytovateľ môže pri dôvodnom podozrení zo zneužitia vyžiadať vysvetlenie a prístup obmedziť podľa bodu 7."
        }
       ]
      },
@@ -513,7 +513,7 @@
         "t": "Poskytovateľ za Objednávateľa žiadne rozhodnutia nerobí."
        },
        {
-        "t": " Služba pracuje výlučne so záznamami, ktoré sú v Zdrojoch dostupné v čase Preverenia, a nič nad ich rámec neposudzuje ani nezisťuje. Výsledok Preverenia a AML preverenia vrátane hodnotenia „Bez rizikových zistení“, „S výhradou“ alebo „Rizikové zistenia“ "
+        "t": " Služba pracuje výlučne so záznamami, ktoré sú v Zdrojoch dostupné v čase Preverenia, a nič nad ich rámec neposudzuje ani nezisťuje. Výsledok Preverenia a AML overenia vrátane hodnotenia „Bez rizikových zistení“, „S výhradou“ alebo „Rizikové zistenia“ "
        },
        {
         "b": true,
@@ -524,7 +524,7 @@
        },
        {
         "b": true,
-        "t": "Či a za akých podmienok Objednávateľ obchodný vzťah uzavrie, zmení alebo ukončí, rozhoduje výlučne Objednávateľ, bez ohľadu na výsledok overenia firmy alebo AML preverenia."
+        "t": "Či a za akých podmienok Objednávateľ obchodný vzťah uzavrie, zmení alebo ukončí, rozhoduje výlučne Objednávateľ, bez ohľadu na výsledok overenia firmy alebo AML overenia."
        }
       ]
      },
@@ -621,7 +621,7 @@
      {
       "r": [
        {
-        "t": "Pri AML preverení aplikácia navrhne úroveň rizika klienta (nízke, stredné, vysoké, zákaz obchodu) podľa odpovedí Objednávateľa, zhôd so zoznamami a kritérií § 10 až § 12 zákona č. 297/2008 Z. z. Konečné posúdenie rizika a rozhodnutie o klientovi robí Objednávateľ."
+        "t": "Pri AML overení aplikácia navrhne úroveň rizika klienta (nízke, stredné, vysoké, zákaz obchodu) podľa odpovedí Objednávateľa, zhôd so zoznamami a kritérií § 10 až § 12 zákona č. 297/2008 Z. z. Konečné posúdenie rizika a rozhodnutie o klientovi robí Objednávateľ."
        }
       ]
      },
@@ -1110,7 +1110,7 @@
       "z verejných registrov a zoznamov a od zákazníka, ktorý preverenie spustil"
      ],
      [
-      "Klienti zákazníka pri AML preverení a osoby konajúce v ich mene",
+      "Klienti zákazníka pri AML overení a osoby konajúce v ich mene",
       "identifikačné údaje (meno, dátum narodenia, adresa, štátna príslušnosť, doklad totožnosti a jeho kópia), údaje o vlastníckej štruktúre, politickej exponovanosti, pôvode prostriedkov, účele obchodu, hodnotenie rizika, prílohy",
       "od zákazníka (z dokladov a vyhlásení klienta) a z verejných registrov"
      ],
@@ -1175,7 +1175,7 @@
      ],
      [
       "Preverenia a AML záznamy pre zákazníka",
-      "spracúvame ako sprostredkovateľ na pokyn zákazníka; právny základ určuje zákazník (najmä čl. 6 ods. 1 písm. c) v spojení so zákonom č. 297/2008 Z. z. a č. 289/2016 Z. z., alebo písm. f) – preverenie obchodného partnera)",
+      "spracúvame ako sprostredkovateľ na pokyn zákazníka; právny základ určuje zákazník (najmä čl. 6 ods. 1 písm. c) v spojení so zákonom č. 297/2008 Z. z. a č. 289/2016 Z. z., alebo písm. f) – preverenie partnera)",
       "podľa pokynu zákazníka; predvolene 5 rokov od vyhotovenia, pri AML záznamoch 5 rokov od skončenia obchodného vzťahu zákazníka s klientom (§ 19 zákona č. 297/2008 Z. z.)"
      ],
      [
@@ -1208,7 +1208,7 @@
      {
       "r": [
        {
-        "t": "Mediálne správy a sankčné zoznamy môžu obsahovať informácie o trestnej činnosti. Takéto údaje spracúvame len v rozsahu, ktorý povinným osobám ukladá alebo umožňuje zákon č. 297/2008 Z. z. a zákon č. 289/2016 Z. z. (čl. 10 GDPR), a len na pokyn zákazníka, ktorý je povinnou osobou alebo má oprávnený záujem na preverení obchodného partnera."
+        "t": "Mediálne správy a sankčné zoznamy môžu obsahovať informácie o trestnej činnosti. Takéto údaje spracúvame len v rozsahu, ktorý povinným osobám ukladá alebo umožňuje zákon č. 297/2008 Z. z. a zákon č. 289/2016 Z. z. (čl. 10 GDPR), a len na pokyn zákazníka, ktorý je povinnou osobou alebo má oprávnený záujem na preverení partnera."
        }
       ]
      },
@@ -1533,7 +1533,7 @@
      {
       "r": [
        {
-        "t": "Sprostredkovateľ spracúva osobné údaje pre Prevádzkovateľa pri poskytovaní služby Obozretne: preverenie obchodných partnerov, AML preverenie klientov, vyhotovenie, pečatenie a uchovávanie protokolov a záznamov, uchovávanie príloh a ich sprístupňovanie Prevádzkovateľovi."
+        "t": "Sprostredkovateľ spracúva osobné údaje pre Prevádzkovateľa pri poskytovaní služby Obozretne: preverenie partnerov, AML overenie klientov, vyhotovenie, pečatenie a uchovávanie protokolov a záznamov, uchovávanie príloh a ich sprístupňovanie Prevádzkovateľovi."
        }
       ]
      },
@@ -1563,7 +1563,7 @@
      ],
      [
       "Účel",
-      "preverenie obchodného partnera; plnenie povinností Prevádzkovateľa podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z.; preukázanie vykonaného preverenia"
+      "preverenie partnera; plnenie povinností Prevádzkovateľa podľa zákona č. 297/2008 Z. z. a zákona č. 289/2016 Z. z.; preukázanie vykonaného preverenia"
      ],
      [
       "Povaha",

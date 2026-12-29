@@ -27,6 +27,11 @@ export interface Order {
   amlAddon?: boolean;
   /** ročná platba vopred (2 mesiace zadarmo) */
   yearly?: boolean;
+  /** doplnky k Balíku Štart / AML balíku: Strážca (19 € mesačne), spätné preverenie (9,90 € za každé) */
+  watchAddon?: boolean;
+  retroAddon?: boolean;
+  /** školenie k balíku (nevylučuje sa s balíkom): obozretne / aml / oboje */
+  training?: string;
   /** pri jednorazovom overení: druh (aml / partner / complete) a koho preveriť */
   oneOff?: string;
   target?: string;
@@ -92,6 +97,9 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     ...((input.amlAddon === true || input.amlAddon === "on") && (plan === "start" || plan === "pro") ? { amlAddon: true } : {}),
     ...((input.yearly === true || input.yearly === "on") && ["start", "pro", "premium", "aml"].includes(plan) ? { yearly: true } : {}),
     ...(input.strazca === true || input.strazca === "on" ? { strazca: true } : {}),
+    ...((input.watchAddon === true || input.watchAddon === "on") && (plan === "start" || plan === "aml") ? { watchAddon: true } : {}),
+    ...((input.retroAddon === true || input.retroAddon === "on") && (plan === "start" || plan === "aml") ? { retroAddon: true } : {}),
+    ...(["start", "pro", "premium", "aml"].includes(plan) && ["obozretne", "aml", "oboje"].includes(String(input.training)) ? { training: String(input.training) } : {}),
     message: str(input.message, 2000),
     consent: true,
     ip,
@@ -103,12 +111,13 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   return o;
 }
 
-const PLAN_NAME: Record<string, string> = { start: "Štart", pro: "Pro", premium: "Premium", aml: "AML", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
+const TRAINING_NAME: Record<string, string> = { obozretne: "Preverovanie partnerov", aml: "AML", oboje: "Oboje" };
+const PLAN_NAME: Record<string, string> = { start: "Balík Štart", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
 
 /** E-maily k objednávke: potvrdenie zákazníkovi a upozornenie na ORDER_NOTIFY_EMAIL (inak ADMIN_EMAILS). Bez Resendu sa neposiela nič. */
 async function mailOrder(o: Order, text: string) {
   if (!mailEnabled()) return;
-  const what = `${PLAN_NAME[o.plan] || o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}`;
+  const what = `${PLAN_NAME[o.plan] || o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca" : ""}${o.retroAddon ? " + spätné preverenie" : ""}${o.training ? ` + školenie (${TRAINING_NAME[o.training] || o.training})` : ""}`;
   await sendMail({
     to: o.email,
     subject: `Prijali sme vašu objednávku ${o.id} – Obozretne`,
@@ -120,7 +129,7 @@ async function mailOrder(o: Order, text: string) {
 
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca (19 €/mes.)" : ""}${o.retroAddon ? " + spätné preverenie (9,90 € za každé)" : ""}${o.training ? ` + školenie ${TRAINING_NAME[o.training] || o.training}` : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await mailOrder(o, text);
   if (!url) return;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });

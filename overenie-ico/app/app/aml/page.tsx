@@ -44,7 +44,7 @@ const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "
 
 const EMPTY: AmlAnswers = { purpose: "", businessType: "standard", value: undefined, cash: false, country: "sk", faceToFace: true, pepDeclared: "no", sourceOfFunds: "", kuvVerified: false, kuvNote: "", relation: "business", idMethod: "physical", ownBehalf: "yes", acting: { role: "statutory" } };
 
-/** Rozpracované AML preverenie v tejto karte (sessionStorage) – po návrate z preverenia partnera sa obnoví namiesto nového preverenia. */
+/** Rozpracované AML overenie v tejto karte (sessionStorage) – po návrate z preverenia partnera sa obnoví namiesto nového preverenia. */
 const AML_DRAFT_KEY = "obozretne:amlDraft";
 /** Rozpracované preverenie partnera (zapisuje /app) – na odkaz „Späť na preverenie partnera“. */
 const SCAN_DRAFT_KEY = "obozretne:scanDraft";
@@ -99,7 +99,7 @@ export default function AmlPage() {
   const keepAnsRef = useRef<AmlAnswers | null>(null);
   const [draftMsg, setDraftMsg] = useState("");
   const [draftBusy, setDraftBusy] = useState(false);
-  // priebežné uloženie rozpracovaného AML preverenia (len pri príchode z preverenia partnera – nie pri aktualizácii či dotazníku)
+  // priebežné uloženie rozpracovaného AML overenia (len pri príchode z preverenia partnera – nie pri aktualizácii či dotazníku)
   useEffect(() => {
     if (!sc || prev || intakeInfo) return;
     const t = setTimeout(() => {
@@ -115,7 +115,7 @@ export default function AmlPage() {
   useEffect(() => {
     if (me) setAuthor((a) => a || me.name || "");
   }, [me]);
-  // príchod z preverenia partnera: /app/aml?ico=…&scan=…&seq=… → AML preverenie toho istého IČO a pripojenie protokolu
+  // príchod z preverenia partnera: /app/aml?ico=…&scan=…&seq=… → AML overenie toho istého IČO a pripojenie protokolu
   useEffect(() => {
     if (!me || (me.role === "admin" && !selectedOrg())) return;
     const q = new URLSearchParams(location.search);
@@ -204,7 +204,7 @@ export default function AmlPage() {
     }
     const i = (q.get("ico") || "").replace(/\D/g, "");
     if (!i) {
-      // návrat z Programu vlastnej činnosti alebo inej sekcie: rozpracované AML preverenie z tejto karty
+      // návrat z Programu vlastnej činnosti alebo inej sekcie: rozpracované AML overenie z tejto karty
       const ad = readDraft<AmlDraft>(AML_DRAFT_KEY);
       if (ad?.sc) restoreLocal(ad);
       return;
@@ -214,7 +214,7 @@ export default function AmlPage() {
     if (sd?.report?.ico === i) setBackTo({ ico: i, name: sd.report.profile?.name });
     setType("PO");
     setIco(i);
-    // návrat z preverenia partnera: rozpracované AML preverenie toho istého IČO sa obnoví (odpovede ostanú)
+    // návrat z preverenia partnera: rozpracované AML overenie toho istého IČO sa obnoví (odpovede ostanú)
     const ad = readDraft<AmlDraft>(AML_DRAFT_KEY);
     if (ad?.ico === i && ad.sc) {
       restoreLocal(ad);
@@ -407,7 +407,7 @@ export default function AmlPage() {
     setAmlRestored(true);
   }
 
-  /** „Zavrieť“ – zahodí rozpracované AML preverenie v tejto karte (uložený koncept na serveri ostáva). */
+  /** „Zavrieť“ – zahodí rozpracované AML overenie v tejto karte (uložený koncept na serveri ostáva). */
   function closeLocal() {
     try {
       sessionStorage.removeItem(AML_DRAFT_KEY);
@@ -424,7 +424,7 @@ export default function AmlPage() {
     history.replaceState(null, "", "/app/aml");
   }
 
-  /** „Uložiť koncept“ – rozpracované AML preverenie na server (pokračovať neskôr, na inom počítači alebo kolegom). */
+  /** „Uložiť koncept“ – rozpracované AML overenie na server (pokračovať neskôr, na inom počítači alebo kolegom). */
   async function saveConcept() {
     if (!sc) return;
     setDraftBusy(true);
@@ -433,7 +433,7 @@ export default function AmlPage() {
       const data: AmlDraft = { savedAt: Date.now(), ico: sc.profile?.ico || "", sc, res, ans, author, proxyIn, type, fo, partnerKey };
       const h = await saveDraftRemote({ id: amlDraftId, kind: "aml", ico: sc.profile?.ico, name: sc.profile?.name || sc.input.name || fo.name, data });
       setAmlDraftId(h.id);
-      setDraftMsg(`Koncept uložený ${new Date(h.updatedAt).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })} – nájdete ho na úvode AML preverenia v časti „Rozpracované koncepty“.`);
+      setDraftMsg(`Koncept uložený ${new Date(h.updatedAt).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })} – nájdete ho na úvode AML overenia v časti „Rozpracované koncepty“.`);
     } catch (e) {
       setDraftMsg(`Koncept sa nepodarilo uložiť: ${(e as Error).message}`);
     } finally {
@@ -471,7 +471,7 @@ export default function AmlPage() {
               ← Späť na preverenie partnera{backTo.name ? ` ${backTo.name}` : ""} (zadané údaje ostanú)
             </a>
           )}
-          <h1>AML preverenie klienta</h1>
+          <h1>AML overenie klienta</h1>
           <p className="hint no-print" style={{ marginTop: 4 }}><a href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">Návod krok za krokom (PDF)</a> – čo vyplniť, čo je povinné a čo robiť pri zhode.</p>
           {me && <UsageBar kind="aml" isAdmin={me.role === "admin"} />}
           <p>
@@ -504,7 +504,7 @@ export default function AmlPage() {
 
         {amlRestored && sc && (
           <div className="okmsg">
-            Pokračujete v rozpracovanom AML preverení{sc.profile?.name ? <> <b>{sc.profile.name}</b></> : null} – odpovede, ktoré ste zadali, ostali zachované.{" "}
+            Pokračujete v rozpracovanom AML overení{sc.profile?.name ? <> <b>{sc.profile.name}</b></> : null} – odpovede, ktoré ste zadali, ostali zachované.{" "}
             <button type="button" className="linkbtn" onClick={closeLocal}>Zavrieť a začať nové</button>
           </div>
         )}
@@ -841,7 +841,7 @@ export default function AmlPage() {
                 )}
                 {sc.profile && (
                   <div className="aml-joint">
-                    <b>Spoločný protokol (kompletné preverenie)</b>
+                    <b>Spoločný protokol (Partner + AML)</b>
                     {sealed.length ? (
                       <>
                         <select value={partnerKey} onChange={(e) => setPartnerKey(e.target.value)} aria-label="Pripojiť preverenie partnera">
@@ -868,7 +868,7 @@ export default function AmlPage() {
                 <div className="aml-save">
                   <div className="field" style={{ margin: 0, flex: "1 1 260px" }}><label>Vypracoval (meno povereného zamestnanca) *<Help title="Vypracoval (meno povereného zamestnanca)">Meno zamestnanca, ktorý overenie urobil. <b>Povinné</b> – záznam musí ukázať, kto a kedy starostlivosť vykonal. Uložiť môžete aj záznam s rizikovým výsledkom.</Help></label><input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="napr. Mária Nováková" aria-required="true" /></div>
                   {me?.orgRole !== "citatel" && (
-                    <button className="btn ghost" disabled={draftBusy} title="Uloží rozpracované AML preverenie so všetkými odpoveďami – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={saveConcept}>{draftBusy ? "Ukladám koncept…" : amlDraftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
+                    <button className="btn ghost" disabled={draftBusy} title="Uloží rozpracované AML overenie so všetkými odpoveďami – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={saveConcept}>{draftBusy ? "Ukladám koncept…" : amlDraftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
                   )}
                   <button className="btn" disabled={saving || !author.trim()} title={!author.trim() ? "Najprv vyplňte, kto preverenie vypracoval" : undefined} onClick={save}>{saving ? "Ukladám…" : prev ? `Uložiť aktualizáciu (verzia ${(prev.version || 1) + 1})` : partnerKey ? "Uložiť spoločný protokol" : "Uložiť záznam a vytlačiť"}</button>
                 </div>

@@ -72,8 +72,12 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         a: "Identifikáciu klienta, konečných užívateľov výhod, sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, účel obchodu, pôvod prostriedkov a hodnotenie rizika. Výsledkom je záznam o vykonaní starostlivosti, ktorý uchováte 5 rokov.",
       },
       {
+        q: "Čo znamená PEP a konečný užívateľ výhod?",
+        a: "PEP je politicky exponovaná osoba – človek vo významnej verejnej funkcii (napríklad člen vlády, poslanec, sudca vyššieho súdu, veľvyslanec, člen vedenia štátnej firmy alebo politickej strany), ktorý ju vykonáva alebo vykonával za posledných 12 mesiacov, a jeho rodina a blízki spolupracovníci. Pri PEP zákon vyžaduje zvýšenú starostlivosť. Konečný užívateľ výhod (KUV) je človek, ktorý firmu skutočne vlastní alebo ovláda – spravidla má aspoň 25 % podielu alebo hlasov, alebo ju riadi inak.",
+      },
+      {
         q: "Kto zodpovedá za AML, keď používam Obozretne?",
-        a: "Vždy povinná osoba – zodpovednosť sa podľa zákona nedá preniesť na aplikáciu ani na klienta. Obozretne urobí preverenie v sankčných zoznamoch, PEP, registri konečných užívateľov výhod a médiách, pripraví záznam a uchová ho 5 rokov. Totožnosť klienta overujete vy, rovnako ako konečné posúdenie rizika a rozhodnutie o obchode.",
+        a: "Vždy povinná osoba – zodpovednosť sa podľa zákona nedá preniesť na aplikáciu ani na klienta. Obozretne urobí preverenie v sankčných zoznamoch, v zozname politicky exponovaných osôb (PEP), v registri konečných užívateľov výhod a v médiách, pripraví záznam a uchová ho 5 rokov. Totožnosť klienta overujete vy, rovnako ako konečné posúdenie rizika a rozhodnutie o obchode.",
       },
       {
         q: "Môžem cez Obozretne overiť akúkoľvek fyzickú osobu?",
@@ -90,7 +94,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Koľko to stojí?",
-        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie obchodného partnera ${price("partner")}, kompletné preverenie ${price("complete")}. Balíky na zmluvu: Štart od 39 € mesačne (10, 25 alebo 50 preverení), Pro 249 € mesačne, Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH; pri ročnej platbe 2 mesiace zadarmo.`,
+        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, Partner + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Pro 249 € mesačne, Balík Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
         home: true,
       },
       {
@@ -98,8 +102,12 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
         a: "Objednáte ho na webe s údajmi svojej firmy (IČO). Po zaplatení vám e-mailom príde jednorazový kód do klientskej sekcie – tam zadáte firmu alebo osobu, rozpracované si môžete uložiť ako koncept a výsledok uvidíte hneď po spustení kontrol. Overenie platí 30 dní; opakované spustenie k tomu istému subjektu sa nepočíta znova. Ďalšie jednorazové overenia s tým istým e-mailom sa pripíšu do toho istého účtu a protokoly aj záznamy v ňom zostávajú. Strážca a hromadné preverenie sú len v balíkoch.",
       },
       {
-        q: "Aký je rozdiel medzi balíkmi Štart, Pro a Premium?",
-        a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Štart je len preverenie partnerov, cena podľa počtu preverení. Pro pridáva Strážcu (opakovaná kontrola partnerov), spätné preverenie a prácu so zoznamami v Exceli. Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
+        q: "Ako funguje „2 mesiace zadarmo“ pri ročnej platbe?",
+        a: "Ak zaplatíte balík na celý rok vopred, zaplatíte len 10 mesačných platieb a dostanete 12 mesiacov služby. Napríklad Balík Pro stojí 249 € mesačne – pri mesačnej platbe 2 988 € za rok, pri platbe na rok vopred 2 490 €. Zmluva potom trvá najmenej do konca zaplateného roka; pri mesačnej platbe ju môžete vypovedať s mesačnou výpovednou lehotou.",
+      },
+      {
+        q: "Aký je rozdiel medzi Balíkom Štart, Balíkom Pro a Balíkom Premium?",
+        a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Balík Štart je len preverenie partnerov, cena podľa počtu preverení. Balík Pro pridáva Strážcu (opakovaná kontrola partnerov), spätné preverenie a prácu so zoznamami v Exceli. Balík Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
       },
       {
         q: "Je v cene aj právna rada?",

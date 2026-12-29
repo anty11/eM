@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { addWatch, checkWatched, listEvents, listWatched, removeWatch } from "@/lib/watch";
 import { getOrg } from "@/lib/orgs";
-import { WATCH_UPSELL, hasWatch } from "@/lib/plans";
+import { WATCH_UPSELL, hasWatch, watchLimitOf } from "@/lib/plans";
 
-const ONE_OFF_MSG = "Strážca (denná kontrola stálych partnerov) je súčasťou balíkov Štart, Pro a Premium – pri jednorazovom overení nie je k dispozícii.";
+const ONE_OFF_MSG = "Strážca (denná kontrola stálych partnerov) je súčasťou balíkov na zmluvu – pri jednorazovom overení nie je k dispozícii.";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +27,8 @@ export const POST = handler(async (req) => {
     const org = me.org && me.org.id === orgId ? me.org : await getOrg(orgId);
     if (org?.oneOff) return NextResponse.json({ error: ONE_OFF_MSG }, { status: 402 });
     if (!hasWatch(org)) return NextResponse.json({ error: WATCH_UPSELL }, { status: 402 });
+    const lim = watchLimitOf(org);
+    if (lim !== null && (await listWatched(orgId)).length >= lim) return NextResponse.json({ error: `Strážca ako doplnok sleduje najviac ${lim} partnerov. Pre viac partnerov prejdite na Balík Pro alebo niektorých odoberte.` }, { status: 409 });
   }
   const w = await addWatch(orgId, String(b.ico || ""), me.email, b.name ? String(b.name) : undefined);
   if (!w.snap) await checkWatched(orgId, w, Date.now(), true).catch(() => []);

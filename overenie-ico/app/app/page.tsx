@@ -78,7 +78,7 @@ function safeSet(k: string, v: unknown) {
 }
 
 /**
- * Rozpracované preverenie v tejto karte prehliadača (sessionStorage) – po prechode do AML preverenia alebo inej sekcie sa dá
+ * Rozpracované preverenie v tejto karte prehliadača (sessionStorage) – po prechode do AML overenia alebo inej sekcie sa dá
  * vrátiť späť so všetkými zadanými údajmi (manuálne overenia, poznámky, obchod, indikátory). Pečať sa neobnovuje – pri ďalšom
  * uložení sa vytvorí nová podľa aktuálneho obsahu.
  */
@@ -532,7 +532,7 @@ export default function Page() {
     setTimeout(() => window.print(), 450); // čas na vykreslenie QR kódu pečate
   }
 
-  /** Spoločný protokol: zapečatí aktuálny stav preverenia partnera a otvorí AML preverenie toho istého IČO s pripojením pečate. */
+  /** Spoločný protokol: zapečatí aktuálny stav preverenia partnera a otvorí AML overenie toho istého IČO s pripojením pečate. */
   async function sealAndAml() {
     if (!report || !profile || !verdict) return;
     const s = await doSeal();
@@ -575,7 +575,7 @@ export default function Page() {
     if (c.id === "aml" && (c.data as any)?.onDemand)
       return (
         <button className="mbtn no-print" disabled={retrying[c.id]} onClick={() => retryOne(c.id)}>
-          {retrying[c.id] ? "Preverujem sankcie a PEP…" : "Spustiť AML preverenie"}
+          {retrying[c.id] ? "Preverujem sankcie a PEP…" : "Spustiť AML overenie"}
         </button>
       );
     if (!retryable || (cur.status !== "error" && cur.status !== "manual")) return null;
@@ -1269,7 +1269,7 @@ export default function Page() {
                 />
                 <Help title="Vypracoval">Meno zamestnanca, ktorý preverenie urobil a posúdil. <b>Povinné</b> – protokol tak preukazuje, kto a kedy partnera preveril. Uložiť môžete aj protokol s rizikovými zisteniami; rozhodnutie o obchode je na vás.</Help>
                 <button className="btn no-print" disabled={sealing} onClick={() => sealAndPrint()}>{sealing ? "Pečatím protokol…" : "Uložiť PDF protokol"}</button>
-                <button className="btn ghost no-print" disabled={sealing} title="Zapečatí preverenie partnera a otvorí AML preverenie toho istého IČO – výsledok sa vytlačí ako jeden protokol" onClick={() => sealAndAml()}>Doplniť AML → spoločný protokol</button>
+                <button className="btn ghost no-print" disabled={sealing} title="Zapečatí preverenie partnera a otvorí AML overenie toho istého IČO – výsledok sa vytlačí ako jeden protokol" onClick={() => sealAndAml()}>Doplniť AML → spoločný protokol</button>
                 {me?.orgRole !== "citatel" && (
                   <button className="btn ghost no-print" disabled={draftBusy} title="Uloží rozpracované preverenie so všetkými zadanými údajmi – dokončíte ho neskôr, aj na inom počítači alebo kolega" onClick={() => saveConcept()}>{draftBusy ? "Ukladám koncept…" : draftId ? "Uložiť zmeny v koncepte" : "Uložiť koncept"}</button>
                 )}

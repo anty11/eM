@@ -51,9 +51,9 @@ export default function HomePreview() {
           <span>IČO {p.ico}{p.legalForm ? ` · ${p.legalForm}` : ""}{p.established ? ` · vznik ${d(p.established)}` : ""}</span>
           {p.address && <span>{p.address}</span>}
           {p.terminated && <span className="n-hprev-bad">Firma zanikla {d(p.terminated)}</span>}
-          <p>Dlhy, DPH, konkurzy, exekúcie, sankcie a ostatné z 21 zdrojov ukáže kompletné preverenie s protokolom.</p>
+          <p>Dlhy, DPH, konkurzy, exekúcie, sankcie a ostatné z 21 zdrojov ukáže preverenie partnera s protokolom.</p>
           <div className="n-hprev-cta">
-            <a className="n-btn" href={`/objednat?druh=partner&ciel=${p.ico}`}>Kompletné preverenie – 14,90 €</a>
+            <a className="n-btn" href={`/objednat?druh=partner&ciel=${p.ico}`}>Preverenie partnera – 14,90 €</a>
             <a className="n-btn ghost" href={`/objednat?druh=complete&ciel=${p.ico}`}>Partner + AML – 19,90 €</a>
           </div>
         </div>

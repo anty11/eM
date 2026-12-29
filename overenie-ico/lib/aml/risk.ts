@@ -1,5 +1,5 @@
 /**
- * Hodnotenie rizika klienta pri AML preverení (zákon č. 297/2008 Z. z. – § 10 základná, § 11 zjednodušená, § 12 zvýšená
+ * Hodnotenie rizika klienta pri AML overení (zákon č. 297/2008 Z. z. – § 10 základná, § 11 zjednodušená, § 12 zvýšená
  * starostlivosť; od 10. 7. 2027 nariadenie (EÚ) 2024/1624 – AMLR). Čistá funkcia bez závislostí (server aj prehliadač):
  * server ju prepočíta pri uložení záznamu, aby výsledok nezávisel od prehliadača.
  */

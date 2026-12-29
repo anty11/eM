@@ -344,7 +344,7 @@ export const GET = handler(async (req) => {
       return NextResponse.json(result);
     }
     if (source === "aml") {
-      // AML poskytovateľ: kľúč, surová odpoveď pre zadané meno (alebo celé AML preverenie subjektu podľa IČO)
+      // AML poskytovateľ: kľúč, surová odpoveď pre zadané meno (alebo celé AML overenie subjektu podľa IČO)
       const { dilisense, dilisenseKey } = await import("@/lib/aml/dilisense");
       result.keyConfigured = Boolean(dilisenseKey());
       if (result.keyConfigured) {

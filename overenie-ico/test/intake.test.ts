@@ -61,7 +61,7 @@ async function main() {
   const open = await createIntake({ orgId: "orgA", by: "x" });
   assert.equal(await linkIntake("orgA", open.token, "R3"), false, "nevyplnený dotazník sa nepripojí");
 
-  // predvyplnenie AML preverenia
+  // predvyplnenie AML overenia
   const pre = intakeToScreen(done.submitted!.answer);
   assert.deepEqual(pre.input, { type: "PO", ico: "36554211" });
   assert.equal(pre.answers.cash, false);

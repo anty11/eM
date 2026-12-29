@@ -29,7 +29,7 @@ export default function AmlProgramPage() {
       .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setData(j); setP(j.program || {}); })
       .catch((e) => setErr(e.message));
   useEffect(() => { if (me) load(); }, [me]);
-  // rozpracované AML preverenie v tejto karte – návrat bez straty údajov (obnoví ho stránka AML)
+  // rozpracované AML overenie v tejto karte – návrat bez straty údajov (obnoví ho stránka AML)
   const [amlDraft, setAmlDraft] = useState("");
   useEffect(() => {
     try {
@@ -58,7 +58,7 @@ export default function AmlProgramPage() {
       <Header me={me} active="aml" />
       <main className="wrap aml-prog">
         <div className="no-print aml-doc-actions">
-          <a href="/app/aml" className="btn ghost">{amlDraft ? `← Späť na rozpracované AML preverenie${amlDraft !== "1" ? ` (${amlDraft})` : ""}` : "← AML preverenie"}</a>
+          <a href="/app/aml" className="btn ghost">{amlDraft ? `← Späť na rozpracované AML overenie${amlDraft !== "1" ? ` (${amlDraft})` : ""}` : "← AML overenie"}</a>
         </div>
         <h1 style={{ margin: "8px 0 4px" }}>Program, školenia a hlásenia</h1>
         <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny, ktorú pred použitím posúdi advokát.</p>

@@ -19,7 +19,7 @@ import type { CheckResult, CompanyProfile, Ctx, Finding, SearchQuery } from "../
  *    menovca sa označí „bez záznamu“, potvrdená zhoda ako nález)
  *  - PEP → upozornenie bez bodov (pri AML znamená zvýšenú starostlivosť, nie negatívny záznam)
  * Bez kľúča DILISENSE_API_KEY sa kontrola nespúšťa (`amlEnabled`). Volania sú spoplatnené, preto sa AML predvolene spúšťa NA POŽIADANIE
- * (v preverení je položka s tlačidlom „Spustiť AML preverenie“, `amlOnDemand`); automaticky v každom preverení len s `AML_AUTO=1`.
+ * (v preverení je položka s tlačidlom „Spustiť AML overenie“, `amlOnDemand`); automaticky v každom preverení len s `AML_AUTO=1`.
  * Pamäť výsledkov a mesačný strop volaní: `lib/aml/budget.ts`.
  */
 export const SANCTIONS_META = {
@@ -129,7 +129,7 @@ const hitLine = (m: AmlMatch) => {
   return `„${h.name}“ – ${extra.join(", ")}`;
 };
 
-/** Pre test a samostatné AML preverenie: preverí zoznam mien u poskytovateľa a zostaví výsledok kontroly. */
+/** Pre test a samostatné AML overenie: preverí zoznam mien u poskytovateľa a zostaví výsledok kontroly. */
 export async function screenSubjects(subjects: AmlSubject[], provider: AmlProvider = dilisense, checkName = AML_META.name): Promise<Omit<CheckResult, keyof typeof AML_META | "checkedAt" | "durationMs" | "automated">> {
   const queries: SearchQuery[] = [];
   const matches: AmlMatch[] = [];
@@ -336,7 +336,7 @@ export async function amlOnDemand(ctx: Ctx): Promise<CheckResult> {
     return {
       status: "info",
       summary: n
-        ? `AML preverenie sa spúšťa na požiadanie – tlačidlom „Spustiť AML preverenie“. Preverí sa ${n} ${n === 1 ? "meno" : n <= 4 ? "mená" : "mien"} (${subjects.map((s) => s.name).join(", ")}) v sankčných zoznamoch a zoznamoch politicky exponovaných osôb.`
+        ? `AML overenie sa spúšťa na požiadanie – tlačidlom „Spustiť AML overenie“. Preverí sa ${n} ${n === 1 ? "meno" : n <= 4 ? "mená" : "mien"} (${subjects.map((s) => s.name).join(", ")}) v sankčných zoznamoch a zoznamoch politicky exponovaných osôb.`
         : "Nie je čo preveriť – register neuvádza obchodné meno ani osoby.",
       findings: [],
       data: { onDemand: n > 0, subjects: subjects.map((s) => ({ name: s.name, kind: s.kind, roles: s.roles })) },

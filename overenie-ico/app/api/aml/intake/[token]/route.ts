@@ -5,7 +5,7 @@ import { getIntake, intakeToScreen, INTAKE_ENABLED, INTAKE_OFF_MSG } from "@/lib
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Detail dotazníka s odpoveďami a predvyplnením AML preverenia. */
+/** Detail dotazníka s odpoveďami a predvyplnením AML overenia. */
 export const GET = handler(async (req, ctx: { params: Promise<{ token: string }> }) => {
   if (!INTAKE_ENABLED) return NextResponse.json({ error: INTAKE_OFF_MSG }, { status: 404 });
   const me = await requireUser();

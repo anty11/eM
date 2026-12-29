@@ -28,7 +28,7 @@ export function HowVideo() {
           playsInline
           controls
           preload="metadata"
-          aria-label="Ukážka: preverenie partnera podľa IČO, výsledok, protokol s digitálnou pečaťou a AML preverenie klienta"
+          aria-label="Ukážka: preverenie partnera podľa IČO, výsledok, protokol s digitálnou pečaťou a AML overenie klienta"
         />
       </div>
       <figcaption>Pätnásť sekúnd od zadania IČO po protokol s digitálnou pečaťou a AML záznam klienta. Údaje vo videu sú ukážkové.</figcaption>

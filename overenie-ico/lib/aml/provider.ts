@@ -1,5 +1,5 @@
 /**
- * AML preverenie mien cez externého poskytovateľa (sankcie, PEP, kriminálne záznamy). Poskytovateľ je vymeniteľný –
+ * AML overenie mien cez externého poskytovateľa (sankcie, PEP, kriminálne záznamy). Poskytovateľ je vymeniteľný –
  * zvyšok aplikácie pracuje len s `AmlHit`. Dnes: dilisense (`lib/aml/dilisense.ts`, kľúč `DILISENSE_API_KEY`).
  */
 export type AmlSourceType = "SANCTION" | "PEP" | "CRIMINAL" | "OTHER";

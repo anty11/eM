@@ -6,7 +6,7 @@ import { normalizeCode, SCAN_ID_RE } from "@/lib/seal";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Overenie protokolu",
-  description: "Verejné overenie pravosti protokolu o preverení obchodného partnera: zadajte číslo protokolu a overovací kód z riadku „Pečať protokolu“.",
+  description: "Verejné overenie pravosti protokolu o preverení partnera: zadajte číslo protokolu a overovací kód z riadku „Pečať protokolu“.",
 };
 
 const normalizeId = (s: string) => (s || "").trim().toUpperCase().replace(/\s+/g, "").replace(/^Č\.?/, "");

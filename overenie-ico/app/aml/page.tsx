@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { Acc, PageHero, PartnerOrAml, PriceCards, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
-  title: "AML preverenie klienta pre povinné osoby",
+  title: "AML overenie klienta pre povinné osoby",
   description:
     "Starostlivosť vo vzťahu ku klientovi podľa zákona č. 297/2008 Z. z.: sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby, koneční užívatelia výhod, hodnotenie rizika a záznam na 5 rokov.",
 };
@@ -13,7 +13,7 @@ const CHECKS = [
   ["Koneční užívatelia výhod", "Z Registra partnerov verejného sektora a z vlastníckej štruktúry v registri; overenie vyhlásenia klienta podľa novely č. 73/2026 Z. z. – nie len z jedného výpisu."],
   ["Sankčné zoznamy", "EÚ, OSN, USA (OFAC SDN) a Spojené kráľovstvo – vlastný denne obnovovaný index oficiálnych zoznamov. Porovnáva sa firma, štatutári, spoločníci aj koneční užívatelia výhod."],
   ["Politicky exponované osoby", "Slovensko vrátane primátorov a starostov, susedné krajiny, inštitúcie EÚ a hlavy štátov a vlád sveta; k tomu čestné vyhlásenie klienta (aj rodinní príslušníci a blízke osoby)."],
-  ["Hodnotenie rizika", "Krajina, predmet obchodu, hotovosť, identifikácia na diaľku, zložitá štruktúra, PEP – výsledok nízke / stredné / vysoké riziko, typ starostlivosti (§ 10 – § 12 zákona č. 297/2008 Z. z.) a termín ďalšieho preverenia."],
+  ["Hodnotenie rizika", "Krajina, predmet obchodu, hotovosť, identifikácia na diaľku, zložitá štruktúra, politicky exponovaná osoba (PEP) – výsledok nízke / stredné / vysoké riziko, typ starostlivosti (§ 10 – § 12 zákona č. 297/2008 Z. z.) a termín ďalšieho preverenia."],
   ["Záznam na 5 rokov", "Záznam o vykonaní starostlivosti s odtlačkom SHA-256, archív s termínmi ďalšieho preverenia – na preukázanie pri kontrole Finančnej spravodajskej jednotky (§ 19 zákona č. 297/2008 Z. z.)."],
 ];
 
@@ -72,7 +72,7 @@ export default function AmlPage() {
       </section>
       <section className="n-sec last">
         <div className="n-wrap">
-          <SecHead title="Platíte" accent="za overenie." side="Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní AML od 29 € mesačne. Ceny sú bez DPH." />
+          <SecHead title="Platíte" accent="za overenie." side="Jednorazové overenie bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie AML balík od 29 € mesačne. Ceny sú bez DPH." />
           <PriceCards cta highlight="aml" />
           <div className="n-strip n-strip-prices">
             <div className="lead"><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelné overovanie a <span style={{ whiteSpace: "nowrap" }}><Acc>program vlastnej činnosti.</Acc></span></b></div>

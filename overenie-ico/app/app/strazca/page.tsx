@@ -60,7 +60,7 @@ export default function WatchPage() {
         {blocked && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu.</div>}
         {err && <div className="err">{err}</div>}
         {me && !blocked && !me.addons?.watch && (
-          <div className="watch-cta">Strážca je v Balíku Pro a Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></div>
+          <div className="watch-cta">Strážca je v Balíku Pro a v Balíku Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></div>
         )}
 
         {canEdit && !blocked && me?.addons?.watch && (

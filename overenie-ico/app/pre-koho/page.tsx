@@ -48,7 +48,7 @@ export default function WhoPage() {
       </section>
       <section style={{ paddingTop: 24 }}>
         <div className="n-wrap">
-          <p className="n-note" style={{ marginTop: 0 }}>Overenie robí vaša firma sama cez poverených zamestnancov – náležitá starostlivosť sa nedá delegovať. Pri rizikovom náleze má Premium prednostný kontakt na advokáta (účtuje sa osobitne).</p>
+          <p className="n-note" style={{ marginTop: 0 }}>Overenie robí vaša firma sama cez poverených zamestnancov – náležitá starostlivosť sa nedá delegovať. Pri rizikovom náleze má Balík Premium prednostný kontakt na advokáta (účtuje sa osobitne).</p>
         </div>
       </section>
       <section className="n-sec last">
@@ -57,7 +57,7 @@ export default function WhoPage() {
           <WhyBuy compact />
         </div>
       </section>
-      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazovo za pár eur, pri pravidelnom overovaní balík od 39 € mesačne."
+      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazové overenie za pár eur bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík od 39 € mesačne."
         primary={{ href: "/objednavka", label: "Cenník a objednávka" }} secondary={{ href: "/pravny-zaklad", label: "Právny základ →" }} />
       <SiteFooter />
     </div>

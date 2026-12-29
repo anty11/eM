@@ -8,7 +8,7 @@ const STATUS: Record<Order["status"], { label: string; cls: string }> = {
   contacted: { label: "Oslovená", cls: "s-info" },
   done: { label: "Vybavená", cls: "s-ok" },
 };
-const PLAN: Record<Order["plan"], string> = { start: "Štart", pro: "Pro", premium: "Premium", aml: "AML", skolenie: "Školenie", namieru: "Na mieru", jednorazove: "Jednorazové", standard: "Základný (starší)", rozsirene: "Rozšírený (starší)" };
+const PLAN: Record<Order["plan"], string> = { start: "Balík Štart", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Na mieru", jednorazove: "Jednorazové", standard: "Základný (starší)", rozsirene: "Rozšírený (starší)" };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" });
 
 /** Objednávky z verejného webu – administrátor ich tu vidí a mení stav. */
@@ -37,7 +37,7 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
 
   /** jednorazové overenie zaplatené → účet firmy + overenie, kód e-mailom (bez e-mailu ho ukáže správcovi) */
   async function fulfill(o: Order) {
-    if (!confirm(`Objednávka ${o.id} je zaplatená? Sprístupní sa ${o.oneOff === "aml" ? "AML overenie" : o.oneOff === "complete" ? "komplexné overenie" : "preverenie partnera"} pre ${o.email} na 30 dní.`)) return;
+    if (!confirm(`Objednávka ${o.id} je zaplatená? Sprístupní sa ${o.oneOff === "aml" ? "AML overenie" : o.oneOff === "complete" ? "Partner + AML" : "preverenie partnera"} pre ${o.email} na 30 dní.`)) return;
     const r = await fetch("/api/admin/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: o.id }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return alert(j.error || `Chyba ${r.status}`);
@@ -79,7 +79,7 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
                   <td className="src">{fmt(o.at)}<br />{o.id}</td>
                   <td><b>{o.company}</b>{o.ico && <> · <a href={`/app?ico=${o.ico}`}>{o.ico}</a></>}{o.message && <div className="src">{o.message}</div>}</td>
                   <td>{o.contactName}<br /><a href={`mailto:${o.email}`}>{o.email}</a>{o.phone && <><br />{o.phone}</>}</td>
-                  <td>{PLAN[o.plan] || o.plan}{o.option ? ` ${o.option}` : ""}{o.amlAddon ? " + AML" : ""}{o.yearly ? " · ročne" : ""}{o.oneOff ? ` · ${o.oneOff}` : ""}<br /><span className="src">{o.plan === "jednorazove" ? (o.target || "–") : `${o.users} používateľov${o.volume ? ` · ${o.volume}/mes.` : ""}`}{o.strazca ? " · Strážca" : ""}</span>{(() => { const c = creditFor(o, orders || []); return c ? <div className="f-warning src" title="VOP čl. 4: cena jednorazového overenia sa odpočíta z prvej faktúry, ak do 30 dní objedná balík">Odpočítať z prvej faktúry {c.price} € (jednorazové {c.id})</div> : null; })()}</td>
+                  <td>{PLAN[o.plan] || o.plan}{o.option ? ` ${o.option}` : ""}{o.amlAddon ? " + AML" : ""}{o.watchAddon ? " + Strážca" : ""}{o.retroAddon ? " + spätné preverenie" : ""}{o.training ? ` + školenie (${o.training === "obozretne" ? "preverovanie partnerov" : o.training})` : ""}{o.yearly ? " · ročne" : ""}{o.oneOff ? ` · ${o.oneOff}` : ""}<br /><span className="src">{o.plan === "jednorazove" ? (o.target || "–") : `${o.users} používateľov${o.volume ? ` · ${o.volume}/mes.` : ""}`}{o.strazca ? " · Strážca" : ""}</span>{(() => { const c = creditFor(o, orders || []); return c ? <div className="f-warning src" title="VOP čl. 4: cena jednorazového overenia sa odpočíta z prvej faktúry, ak do 30 dní objedná balík">Odpočítať z prvej faktúry {c.price} € (jednorazové {c.id})</div> : null; })()}</td>
                   <td><span className={`pill ${STATUS[o.status].cls}`}>{STATUS[o.status].label}</span></td>
                   <td>
                     <div className="row-actions">

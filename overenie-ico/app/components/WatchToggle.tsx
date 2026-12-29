@@ -45,7 +45,7 @@ export default function WatchToggle({ ico, name, available, oneOff, canEdit }: {
         <span className="src">
           {oneOff
             ? <>Priebežné sledovanie partnera je súčasťou balíkov. <a href="/objednavka#balik">Pozrieť balíky →</a></>
-            : <>Strážca je v Balíku Pro a Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> · <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></>}
+            : <>Strážca je v Balíku Pro a v Balíku Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> · <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></>}
         </span>
       </div>
     );

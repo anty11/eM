@@ -13,7 +13,7 @@ import type { CheckResult, CompanyProfile, Ctx } from "../types";
 import { parseBirthNumber } from "./rc";
 
 /**
- * Samostatné AML preverenie klienta (právnická alebo fyzická osoba) a záznam o vykonaní starostlivosti (§ 10, § 19 zákona
+ * Samostatné AML overenie klienta (právnická alebo fyzická osoba) a záznam o vykonaní starostlivosti (§ 10, § 19 zákona
  * č. 297/2008 Z. z.). Dva kroky: 1) preverenie – identifikácia (PO z RPO + KUV z RPVS), sankčné zoznamy a PEP (vlastné
  * zoznamy); výsledok sa na 24 h uloží (`aml:screen:{id}`), 2) uloženie záznamu – dotazník, posúdenie možných zhôd,
  * hodnotenie rizika (prepočíta server, `lib/aml/risk.ts`), odtlačok SHA-256; záznam sa uchováva (zákon: 5 rokov) v
@@ -115,7 +115,7 @@ export interface AmlRecord {
   risk: RiskResult;
   appVersion: string;
   /**
-   * Spoločný protokol (kompletné preverenie): pripojený zapečatený protokol o preverení partnera tej istej firmy a toho istého
+   * Spoločný protokol (Partner + AML): pripojený zapečatený protokol o preverení partnera tej istej firmy a toho istého
    * IČO. Je súčasťou obsahu, z ktorého sa počíta odtlačok – záznam AML tak viaže presne túto pečať partnera.
    */
   partner?: PartnerLink;

@@ -766,3 +766,19 @@
 .n-faq-min summary::after { content: "+"; flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--b-pur-soft); color: var(--b-pur); font-weight: 700; font-size: 18px; }
 .n-faq-min details[open] summary::after { content: "–"; background: var(--b-pur); color: #fff; }
 .n-faq-min details p { padding: 0 18px; margin: 0 0 18px; font-size: 16px; }
+
+/* Zarovnanie textu do bloku na celom webe (dlhšie odseky a položky zoznamov); nulová špecifickosť – vlastné zarovnanie komponentov má prednosť */
+:where(.n-site) :where(p, li, dd, .n-lead, .n-note) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+:where(.n-aml3, .n-prices, .n-mcta, .twofa-codes) :where(p, li, small, span) { text-align: center; hyphens: manual; }
+:where(.n-site) :where(nav, form, table, button, .n-btn, label) :where(p, li) { text-align: left; hyphens: manual; }
+.n-advisor .r .save { margin: 2px 0 4px; padding: 10px 12px; border-left: 3px solid var(--b-gold-light); background: rgba(226, 192, 122, .1); font-size: 16px; line-height: 1.45; color: #f3e6c8; text-align: left; }
+.n-advisor .r .save b { color: var(--b-gold-light); font-size: 18px; }
+.n-cb.n-cb-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.n-cb.n-cb-select select { padding: 8px 10px; border: 1px solid var(--b-ink); background: #fff; font: inherit; font-size: 14px; max-width: 100%; }
+/* Doplnky k balíkom v cenníku */
+.n-addons { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+.n-addons .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); border-top: 2px solid var(--b-ink); background: #fff; }
+.n-addons .grid > div { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-right: 1px solid var(--b-line); border-bottom: 1px solid var(--b-line); }
+.n-addons b { font-size: 18px; letter-spacing: -0.02em; }
+.n-addons .pr { font-weight: 800; color: var(--b-pur); font-size: 20px; }
+.n-addons small { font-size: 14px; color: var(--b-body); line-height: 1.45; }

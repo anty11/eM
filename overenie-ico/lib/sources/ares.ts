@@ -117,7 +117,7 @@ export async function aresCompany(ico: string): Promise<{ company: AresCompany |
   }
 }
 
-/** Profil v tvare RPO z ARES (na AML preverenie českej právnickej osoby ako klienta). */
+/** Profil v tvare RPO z ARES (na AML overenie českej právnickej osoby ako klienta). */
 export function aresProfile(c: AresCompany): import("../types").CompanyProfile {
   return {
     ico: c.ico,

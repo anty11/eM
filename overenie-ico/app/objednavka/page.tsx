@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import PlanAdvisor from "../components/site/PlanAdvisor";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
+import { ADDONS, AML_PLANS, BILLING_NOTE, LAWYER_FEE_NOTE, TIERS, TRAININGS, eur } from "../components/site/pricing";
 import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
@@ -26,7 +26,7 @@ export default function PricingPage() {
         <div className="n-wrap">
           <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
           <h1 className="n-h1 mid">Jedno overenie<br /><Acc>alebo celý tím.</Acc></h1>
-          <p className="n-lead" style={{ marginTop: 20 }}>Jednotlivé overenie bez zmluvy. Pri pravidelnom overovaní balík od 39 € mesačne, AML od 29 € mesačne. Neviete si vybrať? Pripravíme balík na mieru.</p>
+          <p className="n-lead" style={{ marginTop: 20 }}>Jednorazové overenie bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík na zmluvu – od 39 € mesačne, AML od 29 € mesačne. Neviete si vybrať? Pripravíme vám balík na mieru.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
             <a className="n-btn" href="#balik">Vybrať balík →</a>
             <a className="n-btn ghost" href="/objednat?plan=namieru">Balík na mieru</a>
@@ -81,6 +81,12 @@ export default function PricingPage() {
               );
             })}
           </div>
+          <div className="n-addons">
+            <span className="n-eyebrow">Doplnky k Balíku Štart a AML balíkom · v Balíku Pro a Premium v cene</span>
+            <div className="grid">
+              {ADDONS.map((a) => <div key={a.name}><b>{a.name}</b><span className="pr">{a.price}</span><small>{a.text}</small></div>)}
+            </div>
+          </div>
           <p className="n-note" style={{ marginTop: 18 }}>{BILLING_NOTE} Pri balíku Premium: {(TIERS.find((x) => x.key === "premium")?.note || "").replace(/^./, (c) => c.toLowerCase())} {LAWYER_FEE_NOTE}</p>
         </div>
       </section>
@@ -118,7 +124,7 @@ export default function PricingPage() {
           <div className="n-aml-incl">
             <span className="n-eyebrow">Každé AML overenie obsahuje</span>
             <ul>
-              {["Identifikácia klienta", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "Overenie nad limit 1,90 €"].map((x) => <li key={x}>{x}</li>)}
+              {["Identifikácia klienta", "Koneční užívatelia výhod", "Sankčné zoznamy EÚ, OSN, USA a UK", "Politicky exponované osoby", "Hodnotenie rizika", "Záznam so SHA-256 pečaťou na 5 rokov", "Evidencia interných hlásení a školení", "AML overenie nad limit 2,90 € za každé overenie"].map((x) => <li key={x}>{x}</li>)}
             </ul>
             <small>V prípade potreby program právne prispôsobia advokáti podľa svojej hodinovej sadzby. <a href="/aml-baliky">Viac o AML →</a></small>
           </div>
@@ -131,7 +137,7 @@ export default function PricingPage() {
           <div className="n-table-wrap">
             <table className="n-table">
               <thead>
-                <tr><th>Školenie</th><th>Bez balíka</th><th>So Štartom alebo AML</th><th>S Pro</th><th>Premium</th><th></th></tr>
+                <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart alebo AML</th><th>S Balíkom Pro</th><th>Balík Premium</th><th></th></tr>
               </thead>
               <tbody>
                 {TRAININGS.map((t, i) => (

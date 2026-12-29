@@ -98,7 +98,7 @@ export function SiteFooter() {
         <div className="cols">
           <div>
             <Wordmark size={27} onDark />
-            <span>Preverenie obchodných partnerov a AML klientov z verejných registrov SR a medzinárodných zoznamov.</span>
+            <span>Preverenie partnerov a AML overenie klientov z verejných registrov SR a medzinárodných zoznamov.</span>
           </div>
           <nav aria-label="Produkt">
             <h4>Produkt</h4>

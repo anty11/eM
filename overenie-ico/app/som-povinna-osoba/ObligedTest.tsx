@@ -16,7 +16,7 @@ const ITEMS: { id: string; label: string; note?: string; ref: string }[] = [
 ];
 
 const DUTIES = [
-  ["Identifikácia a overenie klienta", "pred obchodom: totožnosť, konečný užívateľ výhod, účel obchodu, sankcie a PEP (§ 10)"],
+  ["Identifikácia a overenie klienta", "pred obchodom: totožnosť, konečný užívateľ výhod, účel obchodu, sankcie a politicky exponované osoby – PEP (§ 10)"],
   ["Hodnotenie rizika klienta", "základná, zjednodušená alebo zvýšená starostlivosť a termín ďalšej kontroly (§ 10 – § 12)"],
   ["Program vlastnej činnosti", "písomný postup firmy, určená osoba, aktualizácia (§ 20)"],
   ["Odborná príprava zamestnancov", "aspoň raz ročne a pred zaradením na prácu s klientmi (§ 20 ods. 3)"],
@@ -140,7 +140,7 @@ export default function ObligedTest() {
               <div className="obl-duties">
                 {DUTIES.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}
               </div>
-              <p>Obozretne vám s tým pomôže: AML preverenie klienta so sankciami, PEP a konečnými užívateľmi výhod, záznam s pečaťou na 5 rokov, program vlastnej činnosti, evidencia školení a interné hlásenia v jednej aplikácii.</p>
+              <p>Obozretne vám s tým pomôže: AML overenie klienta so sankciami, politicky exponovanými osobami (PEP) a konečnými užívateľmi výhod, záznam s pečaťou na 5 rokov, program vlastnej činnosti, evidencia školení a interné hlásenia v jednej aplikácii.</p>
               <div className="obl-cta">
                 <a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a>
                 <a className="n-btn ghost" href="/objednavka#aml">AML balík od 29 € mesačne</a>

@@ -9,7 +9,7 @@ const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "
 const dt = (iso?: string) => (iso ? new Date(iso).toLocaleString("sk-SK", { dateStyle: "long", timeStyle: "medium" }) : "–");
 
 /**
- * Výpis z registrov k dátumu AML preverenia – doklad do spisu klienta (identifikácia právnickej osoby). Vytvorený z údajov,
+ * Výpis z registrov k dátumu AML overenia – doklad do spisu klienta (identifikácia právnickej osoby). Vytvorený z údajov,
  * ktoré aplikácia pri preverení načítala (Register právnických osôb, RPVS, obchodný register), s časom a odtlačkom záznamu.
  */
 export default function RegistryExtract({ params }: { params: Promise<{ id: string }> }) {
@@ -68,7 +68,7 @@ export default function RegistryExtract({ params }: { params: Promise<{ id: stri
           </tbody></table>
         </section>
         <section className="card aml-foot">
-          <p>Údaje načítala aplikácia Obozretne {r.appVersion} z verejných registrov pri AML preverení {dt(sc.at)} ({cz ? "ARES – ares.gov.cz, obchodný register ČR" : "Register právnických osôb – api.statistics.sk, RPVS – rpvs.gov.sk"}). Výpis je súčasťou záznamu {r.id}; odtlačok záznamu SHA-256 {shortHash(r.hash)}.</p>
+          <p>Údaje načítala aplikácia Obozretne {r.appVersion} z verejných registrov pri AML overení {dt(sc.at)} ({cz ? "ARES – ares.gov.cz, obchodný register ČR" : "Register právnických osôb – api.statistics.sk, RPVS – rpvs.gov.sk"}). Výpis je súčasťou záznamu {r.id}; odtlačok záznamu SHA-256 {shortHash(r.hash)}.</p>
         </section>
       </main>
     </>

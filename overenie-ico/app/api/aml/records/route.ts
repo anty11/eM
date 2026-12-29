@@ -15,7 +15,7 @@ export const GET = handler(async (req) => {
   return NextResponse.json(await listRecords(orgId), { headers: { "Cache-Control": "no-store" } });
 });
 
-/** AML preverenie – krok 2: uloženie záznamu o vykonaní starostlivosti. { screenId, answers, resolutions, author, partner?: { scanId, seq } } – partner = spoločný protokol s preverením partnera */
+/** AML overenie – krok 2: uloženie záznamu o vykonaní starostlivosti. { screenId, answers, resolutions, author, partner?: { scanId, seq } } – partner = spoločný protokol s preverením partnera */
 export const POST = handler(async (req) => {
   const me = await requireUser({ can: "check" });
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));

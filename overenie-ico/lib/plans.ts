@@ -70,4 +70,17 @@ export function hasWatch(org?: { plan?: OrgPlan; addons?: { watch?: boolean }; o
   if (org.addons?.watch) return true;
   return !org.plan || ["pro", "premium", "namieru"].includes(org.plan.tier);
 }
-export const WATCH_UPSELL = "Strážca je súčasťou Balíka Pro a Premium. K vášmu balíku ho môžete dokúpiť alebo prejsť na vyšší balík – stačí nám napísať.";
+export const WATCH_UPSELL = "Strážca je súčasťou Balíka Pro a Balíka Premium. K Balíku Štart alebo AML balíku ho dokúpite za 19 € mesačne (do 25 sledovaných partnerov) – stačí nám napísať.";
+/** doplnky k Balíku Štart a AML balíkom (v Balíku Pro, Premium a na mieru sú v cene) */
+export const ADDON_WATCH_PRICE = 19;
+export const ADDON_WATCH_MAX = 25;
+export const ADDON_RETRO_PRICE = 9.9;
+/** Strážca len ako dokúpený doplnok (nie v cene balíka) – obmedzený počet sledovaných partnerov */
+export function watchLimitOf(org?: { plan?: OrgPlan; addons?: { watch?: boolean } } | null): number | null {
+  if (!org?.plan || ["pro", "premium", "namieru"].includes(org.plan.tier)) return null;
+  return org.addons?.watch ? ADDON_WATCH_MAX : null;
+}
+/** Spätné preverenie: v Balíku Pro, Premium, na mieru (verzia Rozšírené) alebo dokúpené k nižšiemu balíku – 9,90 € za každé. */
+export function retroBilled(org?: { plan?: OrgPlan; addons?: { retro?: boolean } } | null): boolean {
+  return Boolean(org?.plan && !["pro", "premium", "namieru"].includes(org.plan.tier) && org.addons?.retro);
+}

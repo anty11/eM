@@ -134,7 +134,7 @@ async function main() {
   const a0 = rep0.checks.find((c) => c.id === "aml")!;
   assert.equal(a0.status, "info");
   assert.equal((a0.data as any).onDemand, true);
-  assert.match(a0.summary, /Spustiť AML preverenie/);
+  assert.match(a0.summary, /Spustiť AML overenie/);
   assert.equal(asked.length, 0, "bez spustenia sa API nevolá");
   // tlačidlo = runOne("aml") s profilom z preverenia
   const one = await runOne(GOOD, "aml", rep0.profile);

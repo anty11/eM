@@ -38,7 +38,7 @@ export default function DraftsPanel({ kind, hrefFor, canEdit }: { kind: "scan" |
     <section className="card drafts-panel">
       <h2>Rozpracované koncepty</h2>
       <p className="hint" style={{ marginTop: 0 }}>
-        Uložené {kind === "scan" ? "preverenia partnerov" : "AML preverenia"}, ktoré ešte nie sú uložené ako {kind === "scan" ? "protokol" : "záznam"}. Vidia ich všetci vo vašej firme;
+        Uložené {kind === "scan" ? "preverenia partnerov" : "AML overenia"}, ktoré ešte nie sú uložené ako {kind === "scan" ? "protokol" : "záznam"}. Vidia ich všetci vo vašej firme;
         koncept bez úpravy 30 dní sa automaticky zmaže.
       </p>
       <ul className="drafts-list">

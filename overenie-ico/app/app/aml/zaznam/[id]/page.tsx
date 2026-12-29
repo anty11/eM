@@ -80,7 +80,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
       <Header me={me} active="aml" />
       <main className="wrap aml-doc">
         <div className="no-print aml-doc-actions">
-          <a href="/app/aml" className="btn ghost">← AML preverenie</a>
+          <a href="/app/aml" className="btn ghost">← AML overenie</a>
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {sc.input.type === "PO" && <a className="btn ghost" href={`/app/aml/zaznam/${id}/vypis`}>Výpis z registrov</a>}
             <a className="btn ghost" href={`/app/aml/zaznam/${id}/vyhlasenie`}>Vyhlásenie klienta na podpis</a>
@@ -152,7 +152,7 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
               </div>
             </section>
 
-            <h2 className="joint-part">Časť A – Protokol o preverení obchodného partnera</h2>
+            <h2 className="joint-part">Časť A – Protokol o preverení partnera</h2>
             {perr && <div className="err">Protokol partnera sa nepodarilo načítať: {perr}</div>}
             {!pdoc && !perr && <p className="hint">Načítavam zapečatený protokol partnera…</p>}
             {pdoc && !pdoc.intact && <div className="err">Obsah protokolu partnera sa nezhoduje s pečaťou.</div>}

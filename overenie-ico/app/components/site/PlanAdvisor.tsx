@@ -31,9 +31,12 @@ export default function PlanAdvisor() {
         <span className="n-eyebrow">Odporúčame</span>
         <h3>{a.title}</h3>
         <p className="price">{a.plan === "jednorazove" ? (a.monthly ? `${eur(a.monthly)} spolu` : "platíte len za overenie") : `${a.from ? "od " : ""}${eur(a.monthly)} mesačne`}</p>
+        {a.plan !== "jednorazove" && a.oneOffCost > a.monthly && (
+          <p className="save">Jednorazovo by ste zaplatili <b>{eur(a.oneOffCost)}</b> mesačne – s balíkom ušetríte <b>{eur(Math.round((a.oneOffCost - a.monthly) * 100) / 100)}</b>.</p>
+        )}
         <ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul>
         <a className="n-btn" href={a.href}>{a.plan === "jednorazove" ? "Objednať overenie" : "Objednať tento balík"} →</a>
-        <small>Ceny bez DPH. Pri ročnej platbe 2 mesiace zadarmo.</small>
+        <small>Ceny bez DPH. {a.plan !== "jednorazove" && !a.from ? <>Pri platbe na rok vopred platíte len 10 mesiacov – {eur(a.monthly * 10)} namiesto {eur(a.monthly * 12)} ročne.</> : "Pri platbe na rok vopred platíte len 10 mesiacov z 12."}</small>
       </div>
     </div>
   );

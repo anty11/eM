@@ -642,6 +642,13 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.47.0** – Jednotné názvy: „Preverenie partnera“ (v dlhších textoch „test obozretnosti“), „AML overenie klienta“ (namiesto
+  „AML preverenie“), „Partner + AML“ (namiesto „Kompletné preverenie / Komplexné overenie“), „Balík Štart / Pro / Premium / AML 5 / AML 20“
+  – web, aplikácia, e-maily, VOP, brožúra a prezentácia; PEP a KUV vysvetlené (časté otázky, prvé zmienky). Doplnky k Balíku Štart a AML
+  balíkom: Strážca +19 € mesačne (do 25 partnerov, `ADDON_WATCH_MAX`), spätné preverenie 9,90 € za každé (`addons.retro`, počítanie
+  `usage:retro`) – cenník, objednávka, administrácia firiem. Objednávka balíka môže obsahovať aj školenie. Poradca balíka: úspora oproti
+  jednorazovým overeniam zvýraznená, AML k balíku jasne v cene. Ročná platba vysvetlená („platíte 10 mesiacov z 12“). Text na webe zarovnaný
+  do bloku. AML nad limit 2,90 € aj v zozname AML v cenníku.
 - **v2.46.3** – Oprava stránky Overiť protokol: trieda obsahu kolidovala s odkazom „Overiť protokol“ v hlavičke (`.n-verify` – nezalamovanie
   textu, malé písmo), formulár prekrýval nadpis a text pretekal mimo stránky; obsah má vlastnú triedu `.n-verify-page`.
 - **v2.46.2** – Overenie IBAN v zozname bankových účtov FS: posledný úspešný zoznam účtov partnera sa ukladá (`fs:bank:{ičo}`, 30 dní)

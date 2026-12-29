@@ -3,9 +3,9 @@
  * podľa dohody. Zmena ceny = zmena tu (a v obchodných podmienkach).
  */
 export const ONE_OFF_PRICES = [
-  { key: "aml", name: "AML overenie klienta", price: 9.9, note: "firma alebo fyzická osoba: sankčné zoznamy, PEP, koneční užívatelia výhod, hodnotenie rizika, záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z." },
-  { key: "partner", name: "Preverenie obchodného partnera", price: 14.9, note: "21 registrov a zdrojov, skóre, kľúčové otázky, protokol s pečaťou" },
-  { key: "complete", name: "Kompletné preverenie", price: 19.9, note: "preverenie partnera aj AML overenie v jednom" },
+  { key: "aml", name: "AML overenie klienta", price: 9.9, note: "firma alebo fyzická osoba: sankčné zoznamy, politicky exponované osoby (PEP), koneční užívatelia výhod, hodnotenie rizika, záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z." },
+  { key: "partner", name: "Preverenie partnera", price: 14.9, note: "21 registrov a zdrojov, skóre, kľúčové otázky, protokol s pečaťou" },
+  { key: "complete", name: "Partner + AML", price: 19.9, note: "preverenie partnera aj AML overenie v jednom" },
 ] as const;
 
 export const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -37,12 +37,13 @@ export const TIERS: Tier[] = [
       "Klientska sekcia, koncepty a databáza preverení",
       "Pripomienka opätovného preverenia po 180 dňoch",
       "Overenie IBAN partnera a indikátory rizika obchodu",
+      "Doplnky: Strážca +19 € mesačne (do 25 partnerov), spätné preverenie 9,90 € za každé",
     ],
   },
   {
     key: "pro",
     name: "Pro",
-    lead: "Štart a navyše nástroje pre firmy s viacerými partnermi:",
+    lead: "Všetko z Balíka Štart a navyše nástroje pre firmy s viacerými partnermi:",
     variants: [{ checks: 100, price: 249, over: 2.5 }],
     users: 5,
     items: [
@@ -55,7 +56,7 @@ export const TIERS: Tier[] = [
   {
     key: "premium",
     name: "Premium",
-    lead: "Všetko v jednom – Pro, AML a školenie:",
+    lead: "Všetko v jednom – Balík Pro, AML a školenie:",
     variants: [{ checks: "neobmedzene", price: 449 }],
     users: 10,
     items: [
@@ -65,18 +66,18 @@ export const TIERS: Tier[] = [
       "Prednostný kontakt na advokáta pri rizikovom náleze",
       "Prioritná podpora",
     ],
-    note: "Viazanosť 6 mesiacov. Pri skoršom zrušení sa školenie doplatí podľa cien pre Pro.",
+    note: "Viazanosť 6 mesiacov. Pri skoršom zrušení sa školenie doplatí podľa cien pre Balík Pro.",
   },
 ];
 
 /** AML – overovanie klientov mesačne; podklady jednorazovo. */
 export const AML_PLANS: { key: string; name: string; price: string; text: string }[] = [
-  { key: "aml-5", name: "AML 5", price: "29 € mesačne", text: "5 AML overení mesačne, 2\u00a0používatelia – pre menšie kancelárie" },
-  { key: "aml-20", name: "AML 20", price: "49 € mesačne", text: "20 AML overení mesačne, 2\u00a0používatelia" },
-  { key: "aml-addon", name: "AML k balíku", price: "+39 € mesačne", text: "k balíku preverenia partnerov Štart alebo Pro · 20 AML overení mesačne" },
+  { key: "aml-5", name: "Balík AML 5", price: "29 € mesačne", text: "5 AML overení mesačne, 2\u00a0používatelia" },
+  { key: "aml-20", name: "Balík AML 20", price: "49 € mesačne", text: "20 AML overení mesačne, 2\u00a0používatelia" },
+  { key: "aml-addon", name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart alebo Balíku Pro · 20 AML overení mesačne" },
   { key: "aml-docs", name: "AML podklady", price: "199 € jednorazovo", text: "program vlastnej činnosti vyplnený údajmi vašej firmy, hodnotenie rizík, určená osoba" },
 ];
-export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výhod, sankcie, PEP, hodnotenie rizika, záznam na 5 rokov, evidencia interných hlásení a školení. AML overenie nad limit 2,90 € za každé overenie. V prípade potreby program právne prispôsobia aj advokáti podľa svojej hodinovej sadzby.";
+export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), hodnotenie rizika, záznam na 5 rokov, evidencia interných hlásení a školení. AML overenie nad limit 2,90 € za každé overenie. V prípade potreby program právne prispôsobia aj advokáti podľa svojej hodinovej sadzby.";
 
 /** Školenia – vždy osoba s právnickým vzdelaním; Bratislavský kraj alebo online. */
 export const TRAININGS: { name: string; length: string; alone: number; start: number; pro: number; premium: string }[] = [
@@ -85,6 +86,12 @@ export const TRAININGS: { name: string; length: string; alone: number; start: nu
   { name: "Oboje", length: "90 min", alone: 599, start: 449, pro: 299, premium: "v cene namiesto jedného" },
 ];
 
-export const BILLING_NOTE = "Ceny sú bez DPH. Pri ročnej platbe vopred 2 mesiace zadarmo. Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.";
+/** Doplnky k Balíku Štart a AML balíkom (v Balíku Pro, Premium a na mieru sú v cene). */
+export const ADDONS: { name: string; price: string; text: string }[] = [
+  { name: "Strážca", price: "+19 € mesačne", text: "sleduje do 25 stálych partnerov – dlžníci a sankcie denne, register, DPH a konkurzy mesačne; pri zmene e-mail" },
+  { name: "Spätné preverenie", price: "9,90 € za každé", text: "stav partnera k dátumu začiatku spolupráce; platíte len tie, ktoré použijete" },
+  { name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart alebo Balíku Pro – 20 AML overení mesačne" },
+];
+export const BILLING_NOTE = "Ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov a 2 mesiace máte zadarmo (napr. Balík Pro 2 490 € namiesto 2 988 €); zmluva potom trvá najmenej do konca zaplateného roka. Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.";
 
 export const LAWYER_FEE_NOTE = "Komunikácia s advokátom nie je v cene balíka. Účtuje sa osobitne podľa hodinovej sadzby advokáta dohodnutej v zmluve.";

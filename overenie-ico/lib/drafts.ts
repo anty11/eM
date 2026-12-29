@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { kv } from "./auth/kv";
 
 /**
- * Koncepty – rozpracované preverenie partnera alebo AML preverenie uložené na serveri (pre celú firmu), aby sa dalo pokračovať
+ * Koncepty – rozpracované preverenie partnera alebo AML overenie uložené na serveri (pre celú firmu), aby sa dalo pokračovať
  * neskôr, na inom počítači alebo kolegom. Obsah je stav formulára z prehliadača (výsledok preverenia, manuálne overenia, poznámky,
  * odpovede); koncept nie je protokol ani záznam – nemá pečať a do archívu sa nezapisuje.
  *

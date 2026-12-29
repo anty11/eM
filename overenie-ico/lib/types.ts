@@ -223,9 +223,9 @@ export interface Ctx {
   rpoDone?: Promise<unknown>;
   /** Výsledok Registra účtovných závierok (daň z príjmov z výkazu, uložené závierky) – pre daňové kontroly. */
   ruzDone?: Promise<CheckResult | null>;
-  /** Samostatné AML preverenie: presný zoznam mien na porovnanie (inak sa zostaví z profilu subjektu). */
+  /** Samostatné AML overenie: presný zoznam mien na porovnanie (inak sa zostaví z profilu subjektu). */
   amlSubjects?: { name: string; kind: "P" | "E"; roles: string[]; dob?: string }[];
-  /** Výsledok RPVS (koneční užívatelia výhod) – pre AML preverenie osôb. */
+  /** Výsledok RPVS (koneční užívatelia výhod) – pre AML overenie osôb. */
   rpvsDone?: Promise<CheckResult | undefined>;
   /** Splnené, keď je známe DIČ (z RÚZ) alebo je jasné, že nie je. */
   dicReady?: Promise<unknown>;

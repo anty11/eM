@@ -3,27 +3,27 @@ import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { Acc, PageHero, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
-  title: "AML balíky pre povinné osoby – program, školenia, preverenie klientov",
+  title: "AML balíky pre povinné osoby – program, školenia, overovanie klientov",
   description:
-    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, preverenie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
+    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, overovanie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
   alternates: { canonical: "/aml-baliky" },
 };
 
 const CARDS: { key: string; name: string; price: string; lead: string; items: string[]; href: string; dark?: boolean }[] = [
   {
     key: "aml-5",
-    name: "AML 5",
+    name: "Balík AML 5",
     price: "29 € mesačne",
-    lead: "Pre menšie kancelárie, ktoré prijímajú pár klientov mesačne.",
-    items: ["5 AML overení mesačne, 2 používatelia", "Sankcie, PEP, koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
+    lead: "Keď prijímate pár klientov mesačne.",
+    items: ["5 AML overení mesačne, 2 používatelia, nad limit 2,90 € za každé overenie", "Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
     href: "/objednat?plan=aml&variant=aml-5",
   },
   {
     key: "aml-20",
-    name: "AML 20",
+    name: "Balík AML 20",
     price: "49 € mesačne",
     lead: "Pre kancelárie s pravidelným prílevom klientov.",
-    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z AML 5", "AML overenie nad limit 2,90 € za každé overenie"],
+    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z Balíka AML 5", "AML overenie nad limit 2,90 € za každé overenie"],
     href: "/objednat?plan=aml&variant=aml-20",
     dark: true,
   },
@@ -42,7 +42,7 @@ export default function AmlPackagesPage() {
     <div className="n-site">
       <SiteHeader active="aml" />
       <PageHero eyebrow="AML balíky pre povinné osoby" title="Nielen overenie –" accent="celé AML v poriadku."
-        lead="Program vlastnej činnosti, školenia, preverenie klientov, interné hlásenia a záznamy na 5 rokov. Pre účtovníkov, daňových poradcov, realitné kancelárie, audítorov a ďalšie povinné osoby podľa zákona č. 297/2008 Z. z.">
+        lead="Program vlastnej činnosti, školenia, overovanie klientov, interné hlásenia a záznamy na 5 rokov. Pre účtovníkov, daňových poradcov, realitné kancelárie, audítorov a ďalšie povinné osoby podľa zákona č. 297/2008 Z. z.">
         <div className="n-actions" style={{ marginTop: 24 }}>
           <a className="n-btn" href="/objednat?plan=aml">Objednať AML</a>
           <a className="n-btn ghost" href="/som-povinna-osoba">Som povinná osoba?</a>
@@ -51,7 +51,7 @@ export default function AmlPackagesPage() {
 
       <section className="n-sec">
         <div className="n-wrap">
-          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K balíku Štart alebo Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
+          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K Balíku Štart alebo Balíku Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
           <div className="aml-tiers">
             {CARDS.map((t) => (
               <article key={t.key} className={`aml-tier${t.dark ? " dark" : ""}`}>

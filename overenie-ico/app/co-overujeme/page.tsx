@@ -24,7 +24,7 @@ export default function WhatPage() {
     <div className="n-site">
       <SiteHeader active="what" />
       <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
-        lead="Pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
+        lead="Preverenie partnera (test obozretnosti) pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
       <section style={{ paddingTop: 20 }}>
         <div className="n-wrap"><PartnerOrAml /></div>
       </section>

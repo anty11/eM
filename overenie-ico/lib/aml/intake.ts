@@ -8,7 +8,7 @@ import type { ActingRole, AmlAnswers, FundsType } from "./risk";
  * Dotazník klienta vopred (AML): poverený zamestnanec pošle klientovi odkaz (platný 14 dní) ešte pred preverením. Klient bez
  * prihlásenia vyplní identifikáciu (PO: IČO, FO: meno, dátum narodenia, doklad), kto za neho koná, konečných užívateľov výhod,
  * účel a povahu vzťahu, hotovosť, pôvod prostriedkov, politickú exponovanosť a konanie vo vlastnom mene a potvrdí pravdivosť
- * menom a funkciou (čas, IP, prehliadač, odtlačok SHA-256). Zamestnanec potom jedným klikom spustí AML preverenie s predvyplnenými
+ * menom a funkciou (čas, IP, prehliadač, odtlačok SHA-256). Zamestnanec potom jedným klikom spustí AML overenie s predvyplnenými
  * údajmi; po uložení záznamu sa dotazník k nemu pripojí ako vyhlásenie klienta. Kľúče `aml:intake:{token}`, zoznam `aml:intakes:{org}`,
  * pripojenie k záznamu `aml:intake-of:{org}:{recordId}`.
  */
@@ -213,7 +213,7 @@ export async function intakeOfRecord(orgId: string, recordId: string): Promise<I
   return getIntake(orgId, t);
 }
 
-/** Predvyplnenie AML preverenia z dotazníka: vstup na preverenie a odpovede (zamestnanec ich skontroluje a doplní). */
+/** Predvyplnenie AML overenia z dotazníka: vstup na preverenie a odpovede (zamestnanec ich skontroluje a doplní). */
 export function intakeToScreen(a: IntakeAnswer) {
   const input =
     a.clientType === "PO"

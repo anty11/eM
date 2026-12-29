@@ -1,4 +1,4 @@
-/** Samostatné AML preverenie klienta: hodnotenie rizika, preverenie PO/FO, posúdenie zhôd, záznam s odtlačkom. Spustenie: npm test */
+/** Samostatné AML overenie klienta: hodnotenie rizika, preverenie PO/FO, posúdenie zhôd, záznam s odtlačkom. Spustenie: npm test */
 import assert from "node:assert/strict";
 import { kv, useMemoryKV } from "../lib/auth/kv";
 import { saveEntries } from "../lib/aml/lists";
@@ -258,7 +258,7 @@ async function main() {
   assert.ok(ld[0].differs.includes("politická exponovanosť") && ld[0].differs.includes("koneční užívatelia výhod"), ld[0].differs.join(", "));
   assert.deepEqual(await listDeclarations("org2", r4.id), [], "cudzia firma nevidí vyhlásenia");
 
-  console.log("OK – AML preverenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, prílohy, aktualizácia, ukončenie, súhlas.");
+  console.log("OK – AML overenie klienta: riziko, PO/FO, posúdenie zhôd, záznam s odtlačkom, spoločný protokol s pečaťou partnera, doklady do spisu, prílohy, aktualizácia, ukončenie, súhlas.");
 }
 
 main().catch((e) => {

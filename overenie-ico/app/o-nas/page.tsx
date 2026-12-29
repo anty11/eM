@@ -4,7 +4,7 @@ import { CtaBand, PageHero, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "O nás a kontakt",
-  description: "Kto stojí za Obozretne, s kým spolupracujeme a ako nás kontaktovať. Preverenie obchodných partnerov a AML overenie klientov s protokolom pre kontrolu.",
+  description: "Kto stojí za Obozretne, s kým spolupracujeme a ako nás kontaktovať. Preverenie partnerov a AML overenie klientov s protokolom pre kontrolu.",
   alternates: { canonical: "/o-nas" },
 };
 

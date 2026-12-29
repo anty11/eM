@@ -7,6 +7,7 @@ import { scan, scanIdFor } from "@/lib/scan";
 import { getAiConfig } from "@/lib/ai/config";
 import { recordScan } from "@/lib/companies";
 import { countUsage } from "@/lib/usage";
+import { retroBilled } from "@/lib/plans";
 import { effectiveMode, getOrg } from "@/lib/orgs";
 import { warmUp } from "@/lib/warm";
 
@@ -43,7 +44,7 @@ export const GET = handler(async (req) => {
   const asOfRaw = new URL(req.url).searchParams.get("asOf") || "";
   let asOf: string | undefined;
   if (asOfRaw) {
-    if (effectiveMode(org, me.role === "admin") !== "advokat") return NextResponse.json({ error: "Spätné preverenie k rozhodnému dátumu je dostupné len vo verzii Rozšírené." }, { status: 403 });
+    if (effectiveMode(org, me.role === "admin") !== "advokat" && !org.addons?.retro) return NextResponse.json({ error: "Spätné preverenie je v Balíku Pro a Premium; k Balíku Štart alebo AML balíku ho dokúpite (9,90 € za každé) – stačí nám napísať." }, { status: 403 });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(asOfRaw) || isNaN(+new Date(asOfRaw)) || asOfRaw > new Date().toISOString().slice(0, 10) || asOfRaw < "1993-01-01")
       return NextResponse.json({ error: "Rozhodný dátum musí byť platný dátum v minulosti." }, { status: 400 });
     asOf = asOfRaw;
@@ -80,6 +81,8 @@ export const GET = handler(async (req) => {
           if (!loadtest) {
             if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
             if (!report.notFound && !asOf) await countUsage(orgId, "check");
+            if (!report.notFound && asOf && retroBilled(org)) await countUsage(orgId, "retro");
+  if (!report.notFound && asOf && retroBilled(org)) await countUsage(orgId, "retro");
             await audit({ type: "scan", by: me.email, orgId, ico, company: report.profile.name || (report.notFound ? "IČO nenájdené" : undefined), verdict: report.notFound ? "not_found" : report.verdict.level, score: report.verdict.score, scanId: report.scanId });
           }
           send({ type: "done", report: { ...report, scannedBy, orgName, ai: aiInfo } });
@@ -99,6 +102,7 @@ export const GET = handler(async (req) => {
   if (credit && report.notFound) await releaseCredit(orgId, credit.id, "check", subj);
   if (!report.notFound) await recordScan(orgId, { ico, name: report.profile.name, by: me.email, verdict: report.verdict.level, score: report.verdict.score, scanId: report.scanId, at: report.scannedAt });
   if (!report.notFound && !asOf) await countUsage(orgId, "check");
+  if (!report.notFound && asOf && retroBilled(org)) await countUsage(orgId, "retro");
   await audit({
     type: "scan",
     by: me.email,

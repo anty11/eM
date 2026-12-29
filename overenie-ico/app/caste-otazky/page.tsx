@@ -4,7 +4,7 @@ import { FAQ_ALL, FAQ_GROUPS } from "../components/site/faq";
 
 export const metadata: Metadata = {
   title: "Časté otázky",
-  description: "Odpovede na časté otázky o preverení obchodných partnerov, protokole pre daňovú kontrolu, AML pre povinné osoby, cenách a ochrane údajov.",
+  description: "Odpovede na časté otázky o preverení partnerov, protokole pre daňovú kontrolu, AML pre povinné osoby, cenách a ochrane údajov.",
 };
 
 export default function FaqPage() {
