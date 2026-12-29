@@ -20,7 +20,7 @@ export function advise(i: AdvisorInput): Advice {
   // len AML (povinná osoba bez preverovania partnerov)
   if (!partners && !i.watch) {
     if (aml <= 5 && users <= 2) return { plan: "aml", title: "AML 5", monthly: 29, href: "/objednat?balik=aml-5", why: ["5 AML overení mesačne a 2 používatelia.", "Záznam na 5 rokov, evidencia hlásení a školení."], oneOffCost };
-    if (aml <= 20 && users <= 2) return { plan: "aml", title: "AML 20", monthly: 49, href: "/objednat?balik=aml-20", why: ["20 AML overení mesačne a 2 používatelia.", `Overenie nad limit 1,90 €.`], oneOffCost };
+    if (aml <= 20 && users <= 2) return { plan: "aml", title: "AML 20", monthly: 49, href: "/objednat?balik=aml-20", why: ["20 AML overení mesačne a 2 používatelia.", `Overenie nad limit 2,90 € za každé overenie.`], oneOffCost };
   }
   let plan: Advice["plan"] = "start";
   let variant = 10;
@@ -40,7 +40,7 @@ export function advise(i: AdvisorInput): Advice {
     if (users > 2) why.push(`Štart má 2 používateľov – pre ${users} treba Pro.`);
   }
   if (plan === "premium") why.push("Neobmedzené preverenia, AML v cene, 10 používateľov a jedno školenie ročne.");
-  if (addon) why.push(`AML k balíku (+39 € mesačne, 20 AML overení)${aml > 20 ? " – nad 20 overení po 1,90 €" : ""}.`);
+  if (addon) why.push(`AML k balíku (+39 € mesačne, 20 AML overení)${aml > 20 ? " – nad 20 overení 2,90 € za každé overenie" : ""}.`);
   if (oneOffCost > monthly) why.push(`Jednorazovo by ste zaplatili ${oneOffCost.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € mesačne.`);
   const href = plan === "start" ? `/objednat?plan=start&variant=${variant}${addon ? "&aml=1" : ""}` : plan === "pro" ? `/objednat?plan=pro${addon ? "&aml=1" : ""}` : "/objednat?plan=premium";
   const title = plan === "start" ? `Štart ${variant}${addon ? " + AML" : ""}` : plan === "pro" ? `Pro${addon ? " + AML" : ""}` : "Premium";

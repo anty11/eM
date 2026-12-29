@@ -34,7 +34,7 @@ export async function mailUsage(orgId: string, kind: "check" | "aml", used: numb
   const over = used > limit;
   const text = over
     ? `Dobrý deň,\n\nvaša firma prekročila mesačný limit ${what} v balíku (${limit}). Preverovať môžete ďalej – každé ďalšie sa doúčtuje v nasledujúcej faktúre${overPrice ? ` za ${overPrice.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € bez DPH` : ""}.\n\nAk preverujete pravidelne viac, vyšší balík vyjde lacnejšie – stačí odpovedať na tento e-mail.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`
-    : `Dobrý deň,\n\nvaša firma využila ${used} z ${limit} ${what} v tomto fakturačnom období (80 %). Po dosiahnutí limitu môžete preverovať ďalej, ďalšie preverenia sa doúčtujú v nasledujúcej faktúre.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`;
+    : `Dobrý deň,\n\nvaša firma využila ${used} z ${limit} ${what} v tomto fakturačnom období (80 %) – zostáva vám ešte ${Math.max(0, limit - used)}. Po dosiahnutí limitu môžete pokračovať ďalej, každé ďalšie sa doúčtuje v nasledujúcej faktúre${overPrice ? ` za ${overPrice.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € bez DPH` : ""}.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`;
   let sent = 0;
   for (const t of await recipients(orgId)) if ((await sendMail({ to: t, subject: over ? `Prekročený limit balíka – ${what}` : `Využitých 80 % balíka – ${what}`, text }).catch(() => ({ sent: false }))).sent) sent++;
   return sent;

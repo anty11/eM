@@ -13,13 +13,13 @@ export interface TierDef {
   users: number;
 }
 export const TIER_DEFS: Record<TierKey, TierDef> = {
-  start10: { name: "Štart 10", checks: 10, aml: 0, overCheck: 4.9, overAml: 1.9, users: 2 },
-  start25: { name: "Štart 25", checks: 25, aml: 0, overCheck: 3.9, overAml: 1.9, users: 2 },
-  start50: { name: "Štart 50", checks: 50, aml: 0, overCheck: 2.9, overAml: 1.9, users: 2 },
-  pro: { name: "Pro", checks: 100, aml: 0, overCheck: 2.5, overAml: 1.9, users: 5 },
+  start10: { name: "Štart 10", checks: 10, aml: 0, overCheck: 4.9, overAml: 2.9, users: 2 },
+  start25: { name: "Štart 25", checks: 25, aml: 0, overCheck: 3.9, overAml: 2.9, users: 2 },
+  start50: { name: "Štart 50", checks: 50, aml: 0, overCheck: 2.9, overAml: 2.9, users: 2 },
+  pro: { name: "Pro", checks: 100, aml: 0, overCheck: 2.5, overAml: 2.9, users: 5 },
   premium: { name: "Premium", checks: null, aml: null, users: 10 },
-  aml5: { name: "AML 5", checks: 0, aml: 5, overAml: 1.9, overCheck: 14.9, users: 2 },
-  aml20: { name: "AML 20", checks: 0, aml: 20, overAml: 1.9, overCheck: 14.9, users: 2 },
+  aml5: { name: "AML 5", checks: 0, aml: 5, overAml: 2.9, overCheck: 14.9, users: 2 },
+  aml20: { name: "AML 20", checks: 0, aml: 20, overAml: 2.9, overCheck: 14.9, users: 2 },
   namieru: { name: "Na mieru", checks: null, aml: null, users: 10 },
 };
 export const AML_ADDON = 20;

@@ -23,7 +23,11 @@ export default function UsageBar({ kind = "both", isAdmin = false }: { kind?: "c
       <span className={`usage-item${cls}`} key={label}>
         <b>{label}:</b> {x.used}{x.limit === null ? " (bez limitu)" : ` z ${x.limit}`}
         {x.limit ? <i className="usage-track"><i style={{ width: `${pct}%` }} /></i> : null}
-        {x.over > 0 && x.overPrice ? <small> · nad limit {x.over} × {eur(x.overPrice)} – doúčtuje sa v ďalšej faktúre</small> : pct >= 80 && x.limit ? <small> · blížite sa k limitu</small> : null}
+        {x.limit ? (
+          x.over > 0 && x.overPrice ? <small> · limit vyčerpaný, nad limit {x.over} × {eur(x.overPrice)} – doúčtuje sa v ďalšej faktúre</small>
+          : x.used >= x.limit ? <small> · limit vyčerpaný{x.overPrice ? `, ďalšie ${eur(x.overPrice)} za každé overenie` : ""}</small>
+          : <small> · <b className="usage-left">zostáva {x.limit - x.used}</b>{pct >= 80 ? " – blížite sa k limitu" : ""}</small>
+        ) : null}
       </span>
     );
   };

@@ -23,7 +23,7 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
     name: "AML 20",
     price: "49 € mesačne",
     lead: "Pre kancelárie s pravidelným prílevom klientov.",
-    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z AML 5", "AML overenie nad limit 1,90 €"],
+    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z AML 5", "AML overenie nad limit 2,90 € za každé overenie"],
     href: "/objednat?plan=aml&variant=aml-20",
     dark: true,
   },

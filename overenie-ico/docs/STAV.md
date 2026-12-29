@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.45.2** – AML overenie nad limit balíka 2,90 € za každé overenie (predtým 1,90 €; `lib/plans.ts`, cenník, AML balíky, poradca).
+  Lišta využitia balíka ukazuje „zostáva N“, pri vyčerpaní cenu ďalšieho overenia; e-mail pri 80 % uvádza, koľko zostáva, a cenu nad limit.
 - **v2.45.1** – Program vlastnej činnosti: výnimka z ohlasovacej povinnosti presne podľa § 22 (advokát – ods. 1, notár užšie – ods. 2)
   a pri účtovníkoch, audítoroch a daňových poradcoch podľa § 23; overené v znení zákona na slov-lex.
 - **v2.45.0** – AML podľa porovnania so vzormi (vlastné znenie): **rodné číslo** klienta – fyzickej osoby aj osoby, ktorá za klienta koná
