@@ -51,7 +51,7 @@ export default function PricingPage() {
 
       <section className="n-sec n-compact" id="balik">
         <div className="n-wrap">
-          <SecHead title="Balíky" accent="na zmluvu." side="Všetky balíky preverujú všetkých 21 registrov a zdrojov – líšia sa objemom a funkciami. Ceny mesačne bez DPH." />
+          <SecHead title="Balíky overení" accent="na zmluvu." side="Všetky balíky preverujú všetkých 21 registrov a zdrojov – líšia sa objemom a funkciami. Ceny mesačne bez DPH." />
           <div className="n-pkgs n-pkgs3">
             {TIERS.map((t) => {
               const v = t.key === "start" ? t.variants[startVariant] : t.variants[0];
