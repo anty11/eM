@@ -59,15 +59,18 @@ export default function WatchPage() {
         </section>
         {blocked && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu.</div>}
         {err && <div className="err">{err}</div>}
+        {me && !blocked && !me.addons?.watch && (
+          <div className="watch-cta">Strážca je v Balíku Pro a Premium. <a href="/objednat?plan=pro">Prejsť na vyšší balík</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></div>
+        )}
 
-        {canEdit && !blocked && (
+        {canEdit && !blocked && me?.addons?.watch && (
           <div className="card">
             <h2>Pridať partnera</h2>
             <form className="search" onSubmit={add}>
               <div className="search-box"><input value={ico} onChange={(e) => setIco(e.target.value)} placeholder="IČO partnera" inputMode="numeric" aria-label="IČO partnera" /></div>
               <button className="btn" disabled={busy === "add" || !ico.trim()}>{busy === "add" ? "Pridávam…" : "Sledovať"}</button>
             </form>
-            <p className="hint">Partnera pridáte aj v Databáze preverení tlačidlom „Strážca“. Prvá kontrola prebehne hneď a slúži ako východiskový stav.</p>
+            <p className="hint">Partnera pridáte aj pod výsledkom preverenia alebo v Prehľade tlačidlom „Strážca“. Prvá kontrola prebehne hneď a slúži ako východiskový stav.</p>
           </div>
         )}
 

@@ -1125,3 +1125,6 @@ textarea { width: 100%; min-height: 80px; }
 }
 .field label.rc-none { display: flex !important; justify-content: flex-start !important; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--muted, #55555c); }
 .field label.rc-none input { width: auto; margin: 0; }
+/* Strážca pod výsledkom preverenia */
+.watch-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 18px 0 0; padding: 10px 14px; border: 1px solid #e4e2ec; border-left: 3px solid #4419a8; background: #fff; }
+.watch-cta .check-row { margin: 0; }

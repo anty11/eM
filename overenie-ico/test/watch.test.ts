@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
 import { createOrg } from "../lib/orgs";
+import { hasWatch } from "../lib/plans";
 import type { CheckResult } from "../lib/types";
 import { addWatch, checkWatched, diffSnap, listEvents, listWatched, removeWatch, runWatch, setWatchRunner, snapFrom, WATCH_MAX } from "../lib/watch";
 
@@ -82,6 +83,14 @@ async function main() {
   assert.ok(WATCH_MAX >= 100);
   setWatchRunner(null);
   console.log("OK – Strážca: východisková snímka, denné a mesačné zdroje, zmeny (dlh, konateľ, zánik), výpadok nie je zmena, denný beh");
+  // nárok na Strážcu podľa balíka
+  const at = "2026-12-01";
+  assert.equal(hasWatch({ plan: { tier: "start10", activatedAt: at } }), false, "Štart bez doplnku");
+  assert.equal(hasWatch({ plan: { tier: "start10", activatedAt: at }, addons: { watch: true } }), true, "Štart s dokúpeným Strážcom");
+  assert.equal(hasWatch({ plan: { tier: "pro", activatedAt: at } }), true);
+  assert.equal(hasWatch({ plan: { tier: "aml5", activatedAt: at } }), false, "AML balík");
+  assert.equal(hasWatch({ oneOff: true }), false, "jednorazový účet");
+  assert.equal(hasWatch({}), true, "staršia firma bez zmluvného balíka");
 }
 
 main().catch((e) => {

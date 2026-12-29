@@ -29,6 +29,7 @@ import { keyFacts as computeKeyFacts } from "@/lib/keyfacts";
 import type { CompanyProfile } from "@/lib/types";
 import UsageBar from "../components/UsageBar";
 import Help from "../components/Help";
+import WatchToggle from "../components/WatchToggle";
 import OneOffPanel from "../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
 import { ProtoHead, ProtoSign } from "../components/ProtoPrint";
@@ -982,6 +983,7 @@ export default function Page() {
               saveHref="#ulozit-protokol"
               note={!lawyer ? <div className="hint">Hodnotenie vychádza z verejných registrov a zoznamov ku dňu a času preverenia.</div> : undefined}
             />
+            {!report.asOf && <WatchToggle ico={p.ico} name={p.name} available={Boolean(me?.addons?.watch)} oneOff={me?.oneOff} canEdit={me?.orgRole !== "citatel"} />}
             </div>
             )}
 

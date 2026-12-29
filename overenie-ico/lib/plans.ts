@@ -62,3 +62,12 @@ export function periodStart(activatedAt: string, now = new Date()): string {
   const iso = s.toISOString().slice(0, 10);
   return iso < a ? a : iso;
 }
+
+/** Strážca (denné sledovanie stálych partnerov): v Balíku Pro, Premium a na mieru, dokúpený doplnok, alebo staršie firmy bez zmluvného balíka; nie pri jednorazových overeniach. */
+export function hasWatch(org?: { plan?: OrgPlan; addons?: { watch?: boolean }; oneOff?: boolean } | null): boolean {
+  if (!org) return true;
+  if (org.oneOff) return false;
+  if (org.addons?.watch) return true;
+  return !org.plan || ["pro", "premium", "namieru"].includes(org.plan.tier);
+}
+export const WATCH_UPSELL = "Strážca je súčasťou Balíka Pro a Premium. K vášmu balíku ho môžete dokúpiť alebo prejsť na vyšší balík – stačí nám napísať.";

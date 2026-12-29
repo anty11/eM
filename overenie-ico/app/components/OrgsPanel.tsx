@@ -14,7 +14,7 @@ export interface OrgRow {
   note?: string;
   orderId?: string;
   createdAt: string;
-  addons?: { program?: boolean; priority?: boolean };
+  addons?: { program?: boolean; priority?: boolean; watch?: boolean };
   plan?: { tier: string; amlAddon?: boolean; activatedAt: string; checks?: number | null; aml?: number | null };
   oneOff?: boolean;
 }
@@ -161,6 +161,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                   <td className="src">
                     <label className="check-row" title="Program vlastnej činnosti, školenia a interné hlásenia (AML predplatné alebo Premium)"><input type="checkbox" checked={Boolean(o.addons?.program)} onChange={(e) => patch(o.id, { addons: { program: e.target.checked } })} /><span>Program</span></label>
                     <label className="check-row" title="Prioritná podpora (súčasť balíka Premium)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
+                    <label className="check-row" title="Strážca dokúpený k Balíku Štart (v Pro a Premium je v cene)"><input type="checkbox" checked={Boolean(o.addons?.watch)} onChange={(e) => patch(o.id, { addons: { watch: e.target.checked } })} /><span>Strážca</span></label>
                   </td>
                   <td><span className={`pill ${o.disabled ? "s-critical" : "s-ok"}`}>{o.disabled ? "Pozastavená" : "Aktívna"}</span></td>
                   <td className="src">{dt(o.createdAt)}</td>
