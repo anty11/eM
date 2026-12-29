@@ -21,6 +21,7 @@ export default function WatchToggle({ ico, name, available, oneOff, canEdit }: {
       Strážca partnera sleduje za vás aj po preverení: <b>denne</b> zoznamy daňových dlžníkov, dlžníkov Sociálnej poisťovne a sankčné zoznamy,
       <b> mesačne</b> obchodný register, registráciu DPH a konkurzy. Keď sa niečo zmení (nový dlh, zmena konateľa, konkurz), dostanete e-mail
       a zmenu uvidíte v časti Strážca – nie až pri ďalšej faktúre.
+      <br /><a href="/app/strazca">Otvoriť Strážcu →</a> · <a href="/objednavka#balik">Balíky so Strážcom →</a>
     </Help>
   );
   async function toggle() {
@@ -44,7 +45,7 @@ export default function WatchToggle({ ico, name, available, oneOff, canEdit }: {
         <span className="src">
           {oneOff
             ? <>Priebežné sledovanie partnera je súčasťou balíkov. <a href="/objednavka#balik">Pozrieť balíky →</a></>
-            : <>Strážca je v Balíku Pro a Premium. <a href="/objednat?plan=pro">Prejsť na vyšší balík</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></>}
+            : <>Strážca je v Balíku Pro a Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> · <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></>}
         </span>
       </div>
     );
@@ -55,7 +56,8 @@ export default function WatchToggle({ ico, name, available, oneOff, canEdit }: {
         <span><b>Sledovať partnera v Strážcovi</b></span>
       </label>
       {help}
-      {msg ? <span className="src" role="status">{msg}</span> : on ? <span className="src">✓ sledovaný · <a href="/app/strazca">Strážca →</a></span> : null}
+      {msg ? <span className="src" role="status">{msg}</span> : on ? <span className="src">✓ sledovaný</span> : null}
+      <a className="src watch-link" href="/app/strazca">Otvoriť Strážcu →</a>
     </div>
   );
 }

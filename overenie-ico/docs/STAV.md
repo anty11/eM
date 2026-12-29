@@ -642,6 +642,8 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.46.1** – Výsledok preverenia: „Číslo preverenia SK-…“ s popisom a výrazne. Strážca pod výsledkom: odkaz „Otvoriť Strážcu“,
+  vo vysvetlivke aj odkaz na balíky; bez nároku odkazy na balíky, Balík Pro a doplnok.
 - **v2.46.0** – Strážca pod výsledkom preverenia: „Sledovať partnera v Strážcovi“ s vysvetlivkou (i) (`WatchToggle`). Nárok podľa balíka
   (`hasWatch` v `lib/plans.ts`): Pro, Premium, na mieru, dokúpený doplnok (administrácia → firma → „Strážca“) a staršie firmy bez zmluvného
   balíka; Balík Štart a AML balíky dostanú ponuku vyššieho balíka alebo doplnku, jednorazový účet ponuku balíkov. API Strážcu nárok overuje (402).

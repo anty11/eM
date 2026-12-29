@@ -178,7 +178,8 @@ export default function VerdictPanel({
           ) : (
             <span className="vp-pill">Konečné hodnotenie</span>
           )}
-          <span className="vp-meta">{fmtDate(scannedAt)} · {scanId}{asOf ? ` · spätne k ${new Date(asOf).toLocaleDateString("sk-SK")}` : ""}</span>
+          <span className="vp-meta vp-scanid">Číslo preverenia <b>{scanId}</b></span>
+          <span className="vp-meta">{fmtDate(scannedAt)}{asOf ? ` · spätne k ${new Date(asOf).toLocaleDateString("sk-SK")}` : ""}</span>
         </div>
       </header>
 
