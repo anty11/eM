@@ -39,6 +39,7 @@ export default function TrainingPrint({ params }: { params: Promise<{ id: string
         <section className="card">
           <table className="mini"><tbody>
             <tr><th>Dátum</th><td>{d(t.date)}</td></tr>
+            <tr><th>Miesto konania</th><td>{t.place || "______________________"}</td></tr>
             <tr><th>Druh</th><td>{TRAINING_KIND[t.kind]}</td></tr>
             <tr><th>Lektor</th><td>{t.lecturer}</td></tr>
             {t.durationMin && <tr><th>Trvanie</th><td>{t.durationMin} min</td></tr>}

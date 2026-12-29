@@ -29,7 +29,15 @@ export interface AmlAnswers {
   /** vzťah: obchodný vzťah alebo príležitostný obchod (pri príležitostnom obchode je starostlivosť povinná od 15 000 €) */
   relation?: "business" | "occasional";
   /** osoba, ktorá za klienta koná (štatutár, splnomocnenec, zákonný zástupca; pri FO aj sám klient) – identifikácia a oprávnenie */
-  acting?: { role: ActingRole; name?: string; dob?: string; idDocument?: string; /** platnosť dokladu totožnosti (YYYY-MM-DD) */ idValidUntil?: string; authority?: string };
+  acting?: {
+    role: ActingRole; name?: string; dob?: string; idDocument?: string; /** platnosť dokladu totožnosti (YYYY-MM-DD) */ idValidUntil?: string; authority?: string;
+    /** rodné číslo (§ 7 ods. 1 písm. a) – pri klientovi FO aj pri osobe, ktorá za klienta koná */ birthNumber?: string;
+    /** rodné číslo nebolo pridelené (cudzinec) – stačí dátum narodenia */ noBirthNumber?: boolean;
+  };
+  /** klient – fyzická osoba je podnikateľ: miesto podnikania, skutočné miesto výkonu činnosti, IČO, register (§ 7 ods. 1 písm. a) */
+  entrepreneur?: { on: boolean; ico?: string; address?: string; realAddress?: string; register?: string };
+  /** klient – právnická osoba: adresa skutočného miesta výkonu podnikateľskej činnosti, ak je iná ako sídlo (§ 7 ods. 1 písm. b) */
+  realAddress?: string;
   /** spôsob overenia identifikácie (§ 8) – nahrádza `faceToFace`, ak je vyplnený */
   idMethod?: IdMethod;
   /** koná klient vo vlastnom mene? ak nie, v mene koho (tú osobu treba identifikovať a overiť tiež) */
@@ -238,6 +246,9 @@ export function evaluateRisk(a: AmlAnswers, s: ScreeningSummary, at = new Date()
   if (method === "none") missing.push("overenie totožnosti (§ 8)");
   else if (method === "remote" || (!method && !a.faceToFace)) f.push({ level: "medium", text: "Identifikácia bez fyzickej prítomnosti (na diaľku) – overte doklady inak (eID, kvalifikovaný podpis, prevod z účtu v banke v EÚ); samotná kópia dokladu e-mailom nestačí" });
   // osoba, ktorá za klienta koná (§ 10 – identifikácia a overenie aj osoby konajúcej v mene klienta a jej oprávnenia)
+  if (a.acting && !a.acting.birthNumber && !a.acting.noBirthNumber && (a.acting.role === "client" || a.acting.name?.trim()))
+    missing.push(a.acting.role === "client" ? "rodné číslo klienta (alebo označenie, že nebolo pridelené)" : "rodné číslo osoby, ktorá za klienta koná (alebo označenie, že nebolo pridelené)");
+  if (a.entrepreneur?.on && (!a.entrepreneur.ico?.trim() || !a.entrepreneur.address?.trim())) missing.push("IČO a miesto podnikania klienta – podnikateľa");
   if (a.acting) {
     if (a.acting.role !== "client" && !a.acting.name?.trim()) missing.push("meno osoby, ktorá za klienta koná");
     if ((a.acting.role === "proxy" || a.acting.role === "legal_rep") && !a.acting.authority?.trim()) missing.push("doklad o oprávnení konať za klienta (plná moc, rozhodnutie)");

@@ -11,6 +11,7 @@ import { createDeclaration, listDeclarations, publicDeclaration, submitDeclarati
 import { addExtra, CHUNK_BYTES, filesEnabled, readFile, setFileStore, uploadChunk, uploadFile } from "../lib/aml/files";
 import { GOOD, installMock } from "./mock";
 import { amlMedia, mediaName, mentions } from "../lib/aml/media";
+import { parseBirthNumber } from "../lib/aml/rc";
 
 const base: AmlAnswers = { purpose: "vedenie účtovníctva", businessType: "standard", cash: false, country: "sk", faceToFace: true, pepDeclared: "no", kuvVerified: true };
 const clean = { sanctionStrong: 0, sanctionPossible: 0, sanctionCleared: 0, sanctionConfirmed: 0, pepMatches: 0, pepConfirmed: 0 };
@@ -38,7 +39,16 @@ async function main() {
   // nové povinnosti dotazníka: osoba konajúca za klienta, spôsob overenia, konanie vo vlastnom mene, pôvod prostriedkov, krajina spoločníka
   const po = { ...clean, clientType: "PO" as const };
   assert.ok(evaluateRisk(base, po).missing.includes("osoba, ktorá za klienta koná"), "firma bez osoby, ktorá za ňu koná");
-  assert.equal(evaluateRisk({ ...base, acting: { role: "statutory", name: "Janko Mrkvička" } }, po).level, "low");
+  assert.equal(evaluateRisk({ ...base, acting: { role: "statutory", name: "Janko Mrkvička", birthNumber: "780101/1009" } }, po).level, "low");
+  assert.deepEqual(parseBirthNumber("855215/1003"), { valid: true, normalized: "855215/1003", dob: "1985-02-15" }, "žena (+50 v mesiaci)");
+  assert.equal(parseBirthNumber("530101123").dob, "1953-01-01", "deväťmiestne do 1953");
+  assert.equal(parseBirthNumber("8552151235").valid, false, "kontrolný súčet");
+  assert.equal(parseBirthNumber("630101123").valid, false, "deväťmiestne po 1953");
+  // rodné číslo (§ 7 ods. 1 písm. a): bez neho záznam nedokončený, „nepridelené“ stačí
+  assert.ok(evaluateRisk({ ...base, acting: { role: "statutory", name: "Janko Mrkvička" } }, po).missing.some((m) => /rodné číslo osoby/.test(m)));
+  assert.equal(evaluateRisk({ ...base, acting: { role: "statutory", name: "Janko Mrkvička", noBirthNumber: true } }, po).level, "low");
+  assert.ok(evaluateRisk({ ...base, acting: { role: "client" } }, clean).missing.some((m) => /rodné číslo klienta/.test(m)));
+  assert.ok(evaluateRisk({ ...base, entrepreneur: { on: true, ico: "123" } }, clean).missing.some((m) => /miesto podnikania/.test(m)), "podnikateľ bez miesta podnikania");
   const px = evaluateRisk({ ...base, acting: { role: "proxy", name: "Peter Horváth" } }, po);
   assert.ok(px.missing.some((m) => /plná moc/.test(m)) && px.factors.some((f) => /splnomocnenec/.test(f.text)), "splnomocnenec bez plnej moci");
   assert.equal(evaluateRisk({ ...base, idMethod: "remote" }, clean).level, "medium", "na diaľku");
@@ -104,8 +114,10 @@ async function main() {
   assert.equal(s3.ownership?.direct[0]?.share, 100, "podiel z vkladu a základného imania");
   assert.deepEqual(s3.ownership?.kuvProposal.map((k) => [k.share, k.basis]), [[100, "podiel 25 % a viac"]]);
   assert.match(s3.sanctions.summary, /Nenačítané: EU/, "chýbajúci zoznam EÚ sa uvedie");
-  const r3 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s3.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička", authority: "výpis z OR" }, idMethod: "kep", fundsType: "business", approval: { name: "x" } } as any });
+  const r3 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s3.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička", authority: "výpis z OR", birthNumber: "7801011009", idValidUntil: "2030-01-01" }, idMethod: "kep", fundsType: "business", approval: { name: "x" } } as any });
   assert.equal(r3.answers.acting?.name, "Janko Mrkvička");
+  assert.equal(r3.answers.acting?.birthNumber, "780101/1009", "rodné číslo v jednotnom tvare");
+  assert.equal(r3.answers.acting?.idValidUntil, "2030-01-01", "platnosť dokladu sa uloží");
   assert.equal(r3.answers.faceToFace, true, "KEP = fyzická prítomnosť");
   assert.equal(r3.summary.incomplete, true);
   assert.equal(r3.risk.level, "medium", "neúplné zoznamy = aspoň stredné riziko");
@@ -163,12 +175,12 @@ async function main() {
   assert.ok(evaluateRisk({ ...base, acting: { role: "client", idValidUntil: "2020-01-01" } }, clean).missing.some((m) => /platný doklad/.test(m)));
   // záznam: doklady, aktualizácia (verzia), ukončenie, súhlas štatutára
   const s5 = await screenClient("org1", { type: "PO", ico: GOOD });
-  const r5 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s5.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička" }, idMethod: "physical", docs: { id_copy: { status: "on_file", note: "spis 12" }, bogus: { status: "on_file" } } } as any });
+  const r5 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s5.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička", birthNumber: "780101/1009" }, idMethod: "physical", docs: { id_copy: { status: "on_file", note: "spis 12" }, bogus: { status: "on_file" } } } as any });
   assert.ok(r5.docs!.required.some((dd) => dd.key === "registry"));
   assert.deepEqual(Object.keys(r5.answers.docs || {}), ["id_copy"], "neznáme doklady sa zahodia");
   assert.ok(r5.docs!.missing.length >= 2, "chýba vyhlásenie o KUV a PEP");
   const s6 = await screenClient("org1", { type: "PO", ico: GOOD });
-  const r6 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s6.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička" } }, previousId: r5.id });
+  const r6 = await saveRecord({ orgId: "org1", by: "a@b.sk", author: "Eva", screenId: s6.id, answers: { ...base, acting: { role: "statutory", name: "Janko Mrkvička", birthNumber: "780101/1009" } }, previousId: r5.id });
   assert.deepEqual([r6.previousId, r6.version], [r5.id, 2]);
   const sFo = await screenClient("org1", { type: "FO", name: "Iná Osoba" });
   await assert.rejects(saveRecord({ orgId: "org1", by: "x", author: "x", screenId: sFo.id, answers: base, previousId: r5.id }), /tomu istému klientovi/);

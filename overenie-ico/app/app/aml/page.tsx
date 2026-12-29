@@ -16,6 +16,7 @@ import OneOffPanel from "../../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../../components/DraftsPanel";
 import { DOC_STATUS_LABEL, missingDocs, requiredDocs, type DocStatus } from "@/lib/aml/docs";
 import { ACTING_LABEL, BUSINESS_LABEL, COUNTRY_LABEL, FATF_AS_OF, FATF_BLACK, FATF_GREY, FUNDS_LABEL, HIGH_RISK_AS_OF, HIGH_RISK_COUNTRIES, ID_METHOD_LABEL, evaluateRisk, highRiskCountry, type ActingRole, type AmlAnswers, type BusinessType, type CountryRisk, type FundsType, type IdMethod, type ScreeningSummary } from "@/lib/aml/risk";
+import { parseBirthNumber } from "@/lib/aml/rc";
 
 type Article = { title: string; link: string; source?: string; date?: string; snippet?: string; categories: string[]; about: string };
 type Match = { subject: string; roles: string[]; strength: "strong" | "possible"; score?: number; type: string; list: string; name: string; dob?: string[]; citizenship?: string[]; positions?: string[]; pepType?: string; listedOn?: string };
@@ -63,7 +64,8 @@ export default function AmlPage() {
   const [type, setType] = useState<"PO" | "FO">("PO");
   const [ico, setIco] = useState("");
   const [cz, setCz] = useState(false);
-  const [fo, setFo] = useState<{ name: string; dob: string; nationality: string; address: string; idDocument: string; purpose?: string; confirmFo?: boolean }>({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "", purpose: "", confirmFo: false });
+  const [fo, setFo] = useState<{ name: string; dob: string; nationality: string; address: string; idDocument: string; purpose?: string; confirmFo?: boolean; birthNumber?: string; noBirthNumber?: boolean }>({ name: "", dob: "", nationality: "slovenská", address: "", idDocument: "", purpose: "", confirmFo: false, birthNumber: "", noBirthNumber: false });
+  const rcState = (v?: string) => (v?.trim() ? parseBirthNumber(v) : null);
   // splnomocnenec / zástupca známy pred preverením – preverí sa v sankciách a PEP spolu s ostatnými osobami
   const [proxyIn, setProxyIn] = useState({ on: false, name: "", dob: "", role: "proxy" as ActingRole });
   const typeState = type;
@@ -302,7 +304,7 @@ export default function AmlPage() {
           ? { role: acting.role, name: acting.name, dob: acting.dob }
           : type === "PO"
             ? { role: "statutory", name: st0?.name || "", authority: st0 ? "výpis z obchodného registra (oprávnenie konať za spoločnosť)" : "" }
-            : { role: "client", name: fo.name, dob: fo.dob, idDocument: fo.idDocument },
+            : { role: "client", name: fo.name, dob: fo.dob, idDocument: fo.idDocument, birthNumber: rcState(fo.birthNumber)?.normalized, noBirthNumber: fo.noBirthNumber || undefined },
       }));
     } catch (e) {
       setErr((e as Error).message);
@@ -478,6 +480,7 @@ export default function AmlPage() {
             s odtlačkom SHA-256 na uchovanie 5 rokov (§ 19).
           </p>
           <p style={{ marginTop: 6 }}>
+            <a href="/app/aml/dotaznik">Dotazník pre klienta na tlač →</a>{" · "}
             {me?.addons?.program ? (
               <a href="/app/aml/program">Program vlastnej činnosti, školenia a interné hlásenia →</a>
             ) : (
@@ -540,6 +543,11 @@ export default function AmlPage() {
             <form onSubmit={(e) => { e.preventDefault(); screen(); }}>
               <div className="aml-grid">
                 <div className="field"><label>Meno a priezvisko *<Help title="Meno a priezvisko">Celé meno klienta presne podľa dokladu totožnosti. <b>Povinné.</b></Help></label><input required value={fo.name} onChange={(e) => setFo({ ...fo, name: e.target.value })} placeholder="Ján Novák" /></div>
+                <div className="field"><label>Rodné číslo<Help title="Rodné číslo">Zákon (§ 7 ods. 1 písm. a) žiada pri fyzickej osobe rodné číslo. Ak ho klient nemá pridelené (cudzinec), zaškrtnite „nepridelené“ – stačí dátum narodenia. Z rodného čísla sa dátum narodenia doplní sám.</Help></label>
+                  <input value={fo.birthNumber || ""} disabled={fo.noBirthNumber} onChange={(e) => { const v = e.target.value; const r = rcState(v); setFo({ ...fo, birthNumber: v, ...(r?.valid && r.dob ? { dob: r.dob } : {}) }); }} placeholder="855215/1234" inputMode="numeric" />
+                  {rcState(fo.birthNumber) && !rcState(fo.birthNumber)!.valid && <small className="err">{rcState(fo.birthNumber)!.error}</small>}
+                  <label className="rc-none"><input type="checkbox" checked={Boolean(fo.noBirthNumber)} onChange={(e) => setFo({ ...fo, noBirthNumber: e.target.checked, ...(e.target.checked ? { birthNumber: "" } : {}) })} /><span>rodné číslo nebolo pridelené</span></label>
+                </div>
                 <div className="field"><label>Dátum narodenia (spresní porovnanie)<Help title="Dátum narodenia (spresní porovnanie)">Odlíši klienta od menovcov v sankčných zoznamoch a zozname politicky exponovaných osôb. Odporúčame vyplniť.</Help></label><input type="date" value={fo.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFo({ ...fo, dob: e.target.value })} /></div>
                 <div className="field"><label>Štátna príslušnosť<Help title="Štátna príslušnosť">Podľa dokladu totožnosti. Krajiny so zvýšeným rizikom (zoznamy FATF a EÚ) vyžadujú dôkladnejšiu starostlivosť.</Help></label><input value={fo.nationality} onChange={(e) => setFo({ ...fo, nationality: e.target.value })} /></div>
                 <div className="field"><label>Adresa trvalého pobytu<Help title="Adresa trvalého pobytu">Z dokladu totožnosti. Patrí do identifikácie klienta podľa § 7 zákona č. 297/2008 Z. z.</Help></label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
@@ -626,6 +634,11 @@ export default function AmlPage() {
                 {ans.acting?.role !== "client" && <div className="field"><label>Dátum narodenia</label><input type="date" value={ans.acting?.dob || ""} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setActing({ dob: e.target.value })} /></div>}
                 {ans.acting?.role !== "client" && <div className="field"><label>Doklad totožnosti (druh a číslo)</label><input value={ans.acting?.idDocument || ""} onChange={(e) => setActing({ idDocument: e.target.value })} placeholder="OP EA123456" /></div>}
                 <div className="field"><label>Doklad platný do<Help title="Doklad platný do">Platnosť dokladu totožnosti. Neplatný doklad na overenie totožnosti nestačí.</Help></label><input type="date" value={ans.acting?.idValidUntil || ""} onChange={(e) => setActing({ idValidUntil: e.target.value })} /></div>
+                <div className="field"><label>Rodné číslo {ans.acting?.role === "client" ? "klienta" : "osoby, ktorá koná"} *<Help title="Rodné číslo">Patrí do identifikácie fyzickej osoby (§ 7 ods. 1 písm. a). Ak nebolo pridelené, zaškrtnite to – stačí dátum narodenia.</Help></label>
+                  <input value={ans.acting?.birthNumber || ""} disabled={ans.acting?.noBirthNumber} onChange={(e) => { const v = e.target.value; const r = rcState(v); setActing({ birthNumber: v, ...(r?.valid && r.dob && ans.acting?.role !== "client" ? { dob: r.dob } : {}) }); }} placeholder="855215/1234" inputMode="numeric" />
+                  {rcState(ans.acting?.birthNumber) && !rcState(ans.acting?.birthNumber)!.valid && <small className="err">{rcState(ans.acting?.birthNumber)!.error}</small>}
+                  <label className="rc-none"><input type="checkbox" checked={Boolean(ans.acting?.noBirthNumber)} onChange={(e) => setActing({ noBirthNumber: e.target.checked || undefined, ...(e.target.checked ? { birthNumber: "" } : {}) })} /><span>nebolo pridelené</span></label>
+                </div>
                 {ans.acting?.role !== "client" && (
                   <div className="field"><label>Oprávnenie konať za klienta {ans.acting?.role === "statutory" ? "" : "*"}</label>
                     <input value={ans.acting?.authority || ""} onChange={(e) => setActing({ authority: e.target.value })} placeholder={ans.acting?.role === "proxy" ? "plná moc zo dňa …, rozsah …" : ans.acting?.role === "legal_rep" ? "rozhodnutie súdu / rodný list …" : "výpis z obchodného registra"} />
@@ -636,6 +649,23 @@ export default function AmlPage() {
                 <p className="hint">Táto osoba nebola v sankciách a PEP preverená – zaškrtnite v kroku 1 „Za klienta koná splnomocnenec“ a spustite preverenie znova.</p>
               )}
 
+              {sc.profile ? (
+                <div className="field" style={{ marginTop: 8 }}><label>Skutočné miesto výkonu podnikateľskej činnosti<Help title="Skutočné miesto výkonu činnosti">Vyplňte, len ak firma reálne podniká inde ako na adrese sídla (§ 7 ods. 1 písm. b). Pri virtuálnom sídle je to bežné.</Help></label>
+                  <input value={ans.realAddress || ""} onChange={(e) => set("realAddress", e.target.value)} placeholder="len ak je iné ako sídlo" />
+                </div>
+              ) : (
+                <>
+                  <label className="check-row" style={{ marginTop: 10 }}><input type="checkbox" checked={Boolean(ans.entrepreneur?.on)} onChange={(e) => set("entrepreneur", { ...(ans.entrepreneur || {}), on: e.target.checked })} /><span>Klient je podnikateľ (živnostník) a obchod súvisí s jeho podnikaním</span></label>
+                  {ans.entrepreneur?.on && (
+                    <div className="aml-grid" style={{ marginTop: 6 }}>
+                      <div className="field"><label>IČO *</label><input value={ans.entrepreneur.ico || ""} onChange={(e) => set("entrepreneur", { ...ans.entrepreneur!, ico: e.target.value })} inputMode="numeric" /></div>
+                      <div className="field"><label>Miesto podnikania *</label><input value={ans.entrepreneur.address || ""} onChange={(e) => set("entrepreneur", { ...ans.entrepreneur!, address: e.target.value })} /></div>
+                      <div className="field"><label>Skutočné miesto výkonu činnosti</label><input value={ans.entrepreneur.realAddress || ""} onChange={(e) => set("entrepreneur", { ...ans.entrepreneur!, realAddress: e.target.value })} placeholder="len ak je iné ako miesto podnikania" /></div>
+                      <div className="field"><label>Register a číslo zápisu</label><input value={ans.entrepreneur.register || ""} onChange={(e) => set("entrepreneur", { ...ans.entrepreneur!, register: e.target.value })} placeholder="živnostenský register, OÚ …, č. …" /></div>
+                    </div>
+                  )}
+                </>
+              )}
               <div className="aml-grid" style={{ marginTop: 8 }}>
                 <div className="field"><label>Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)<Help title="Spôsob overenia totožnosti (§ 8 zákona č. 297/2008 Z. z.)">Ako ste totožnosť overili: osobne s dokladom, na diaľku (napr. videohovor so zachytením dokladu) alebo prostredníctvom inej povinnej osoby.</Help></label>
                   <select value={ans.idMethod || "physical"} onChange={(e) => set("idMethod", e.target.value as IdMethod)}>{Object.entries(ID_METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

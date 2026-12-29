@@ -10,6 +10,7 @@ import { missingDocs, requiredDocs, type RequiredDoc } from "./docs";
 import { listExtra, verifyFile, type FileMeta } from "./files";
 import { ACTING_LABEL, evaluateRisk, FUNDS_LABEL, highRiskCountry, ID_METHOD_LABEL, type ActingRole, type AmlAnswers, type RiskResult, type ScreeningSummary } from "./risk";
 import type { CheckResult, CompanyProfile, Ctx } from "../types";
+import { parseBirthNumber } from "./rc";
 
 /**
  * Samostatné AML preverenie klienta (právnická alebo fyzická osoba) a záznam o vykonaní starostlivosti (§ 10, § 19 zákona
@@ -304,7 +305,14 @@ function sanitizeExtra(a: Partial<AmlAnswers>): Partial<AmlAnswers> {
   const out: Partial<AmlAnswers> = {};
   if (a.relation === "business" || a.relation === "occasional") out.relation = a.relation;
   if (a.acting && (a.acting.role as string) in ACTING_LABEL)
-    out.acting = { role: a.acting.role, name: str(a.acting.name, 160), dob: a.acting.dob && /^\d{4}-\d{2}-\d{2}$/.test(a.acting.dob) ? a.acting.dob : undefined, idDocument: str(a.acting.idDocument, 80), authority: str(a.acting.authority, 300) };
+    out.acting = {
+      role: a.acting.role, name: str(a.acting.name, 160), dob: a.acting.dob && /^\d{4}-\d{2}-\d{2}$/.test(a.acting.dob) ? a.acting.dob : undefined, idDocument: str(a.acting.idDocument, 80), authority: str(a.acting.authority, 300),
+      idValidUntil: a.acting.idValidUntil && /^\d{4}-\d{2}-\d{2}$/.test(a.acting.idValidUntil) ? a.acting.idValidUntil : undefined,
+      birthNumber: a.acting.birthNumber ? parseBirthNumber(String(a.acting.birthNumber)).normalized : undefined,
+      noBirthNumber: a.acting.noBirthNumber && !a.acting.birthNumber ? true : undefined,
+    };
+  if (a.entrepreneur?.on) out.entrepreneur = { on: true, ico: str(a.entrepreneur.ico, 12), address: str(a.entrepreneur.address, 200), realAddress: str(a.entrepreneur.realAddress, 200), register: str(a.entrepreneur.register, 160) };
+  out.realAddress = str(a.realAddress, 200);
   if (a.idMethod && a.idMethod in ID_METHOD_LABEL) out.idMethod = a.idMethod;
   if (a.ownBehalf === "yes" || a.ownBehalf === "no") out.ownBehalf = a.ownBehalf;
   if (out.ownBehalf === "no") out.onBehalfOf = str(a.onBehalfOf, 300);

@@ -68,6 +68,15 @@ export default function PvcPrint() {
             <li>Program schvaľuje štatutárny orgán. Aktualizuje sa pri zmene zákona, predmetu činnosti, ponúkaných služieb alebo výsledku hodnotenia rizík, najmenej raz ročne pri revízii hodnotenia rizík.</li>
           </ol>
 
+          {art("Základné pojmy")}
+          <ol>
+            <li><b>Legalizácia</b> je úmyselné zakrývanie alebo zmena pôvodu majetku z trestnej činnosti – jeho prevod, ukrytie, nadobudnutie alebo užívanie s vedomím, odkiaľ pochádza, aj účasť na takom konaní (§ 2 zákona). <b>Financovanie terorizmu</b> je poskytnutie alebo zhromažďovanie prostriedkov s úmyslom použiť ich na terorizmus alebo jeho podporu (§ 3).</li>
+            <li><b>Neobvyklá obchodná operácia (NOO)</b> je úkon, ktorý nasvedčuje, že môže ísť o legalizáciu alebo financovanie terorizmu – napríklad nezvyčajne zložitý alebo veľký obchod bez zrejmého ekonomického účelu, klient, ktorý odmieta poskytnúť údaje, alebo prostriedky v nepomere k jeho činnosti (§ 4). Konkrétne príklady pre našu činnosť sú v Prílohe 3.</li>
+            <li><b>Konečný užívateľ výhod</b> je fyzická osoba, ktorá klienta skutočne vlastní alebo ovláda (spravidla podiel alebo hlasovacie práva aspoň 25 %, právo menovať orgány, iné ovládanie alebo prospech aspoň 25 %), prípadne v prospech ktorej sa obchod robí; ak taká osoba nie je, sú to členovia vrcholového manažmentu (§ 6a).</li>
+            <li><b>Politicky exponovaná osoba</b> je osoba vo významnej verejnej funkcii alebo v nej bola, ako aj jej blízke osoby a blízki spolupracovníci; povinnosti voči nej trvajú najmenej 12 mesiacov od skončenia funkcie (§ 6).</li>
+            <li><b>Identifikácia</b> je zistenie údajov podľa § 7 – pri fyzickej osobe meno, priezvisko, rodné číslo (dátum narodenia, ak nebolo pridelené), trvalý pobyt, štátna príslušnosť a doklad totožnosti, pri podnikateľovi aj miesto podnikania a IČO; pri právnickej osobe názov, sídlo, skutočné miesto podnikania, ak je iné, IČO, register, osoba oprávnená konať a členovia štatutárneho orgánu. <b>Overenie identifikácie</b> je porovnanie týchto údajov s dokladom totožnosti alebo inými spoľahlivými zdrojmi (§ 8).</li>
+          </ol>
+
           {art("Štatutárny orgán a určená osoba (§ 20 ods. 2 písm. h)")}
           <ol>
             <li>Za plnenie programu zodpovedá štatutárny orgán {blank(p.statutory)}.</li>
@@ -90,7 +99,8 @@ export default function PvcPrint() {
             <li>Identifikácia fyzickej osoby sa overuje za jej fyzickej prítomnosti podľa dokladu totožnosti (občiansky preukaz alebo cestovný doklad), alebo kvalifikovaným elektronickým podpisom či úradným autentifikátorom, prípadne technickými prostriedkami s porovnateľnou úrovňou dôveryhodnosti (§ 8). Pri klientovi, ktorý nie je fyzicky prítomný, povinná osoba podľa hodnotenia rizík uplatní dodatočné opatrenia (§ 12 ods. 2 písm. a). Údaje, ktoré klient poskytne sám (§ 10 ods. 5), sú podkladom; overenie a posúdenie robí povinná osoba.</li>
             <li>Zjednodušenú starostlivosť (§ 11) povinná osoba uplatní len pri nízkom riziku odôvodnenom v hodnotení rizík; dôvod zaznamená.</li>
             <li>Zvýšenú starostlivosť (§ 12) uplatní vždy pri obchode alebo obchodnom vzťahu s politicky exponovanou osobou (súhlas štatutárneho orgánu, zistenie pôvodu majetku a prostriedkov, zvýšené monitorovanie) a s osobou usadenou vo vysokorizikovej tretej krajine, a ďalej vždy, keď je riziko podľa hodnotenia vysoké.</li>
-            <li>Ak povinná osoba nemôže vykonať starostlivosť v potrebnom rozsahu, obchodný vzťah neuzatvorí, obchod nevykoná alebo vzťah ukončí (§ 15) a posúdi, či nejde o NOO.</li>
+            <li>Ak povinná osoba nemôže vykonať starostlivosť v potrebnom rozsahu alebo klient odmietne preukázať, v mene koho koná, obchodný vzťah neuzatvorí, obchod nevykoná alebo vzťah ukončí (§ 15) a posúdi, či nejde o NOO.</li>
+            <li>Povinná osoba môže prevziať identifikáciu klienta a údaje o konečnom užívateľovi výhod a účele obchodu od banky alebo finančnej inštitúcie, ktorá starostlivosť už vykonala (§ 13). Zodpovednosť za starostlivosť tým na ňu neprechádza; od inštitúcie vo vysokorizikovej krajine údaje nepreberá.</li>
             <li>Postup starostlivosti krok za krokom je v Prílohe 2. Starostlivosť sa vykonáva a zaznamenáva v aplikácii Obozretne (registre, register konečných užívateľov výhod, sankčné zoznamy, zoznam politicky exponovaných osôb, médiá); záznam obsahuje spôsob overenia totožnosti, dôvod overenia, hodnotenie rizika, prílohy a časovú pečať.</li>
           </ol>
 
@@ -120,6 +130,7 @@ export default function PvcPrint() {
             <li>NOO alebo pokus o jej vykonanie sa hlási FSJ bez zbytočného odkladu prostredníctvom systému podľa § 21 ods. 2 zákona (goAML); ak systém nefunguje, inou elektronickou formou zaručujúcou utajenie (§ 17 ods. 1 a 2).</li>
             <li>Hlásenie obsahuje údaje podľa § 17 ods. 3 (povinná osoba, identifikácia klienta, údaje o operácii a dôvody neobvyklosti, tretie osoby, meno a telefón určenej osoby). Nesmie obsahovať údaje o zamestnancovi, ktorý NOO zistil (§ 17 ods. 4).</li>
             <li>Hlásenie sa podáva aj o odmietnutej alebo nevykonanej NOO.</li>
+            {sectors.includes("adv") && <li>Advokát nehlási informácie o klientovi, ktoré získal pri právnom rozbore (okrem prípadu, keď rozbor slúži na legalizáciu alebo financovanie terorizmu), pri obhajobe v trestnom konaní, pri zastupovaní pred súdom alebo pri právnej rade k takému konaniu. Starostlivosť vo vzťahu ku klientovi tým nie je dotknutá.</li>}
           </ol>
 
           {art("Zdržanie NOO (§ 20 ods. 2 písm. f), § 16)")}
@@ -133,11 +144,15 @@ export default function PvcPrint() {
           <ol>
             <li>Povinná osoba ani zamestnanci neupozornia klienta ani tretiu osobu na nahlásenie NOO ani na to, že FSJ vykonáva v tejto veci úkony.</li>
             <li>Zamestnanec, ktorý NOO oznámi, je chránený pred postihom; jeho totožnosť sa neuvádza v hlásení FSJ. Interné hlásenia vidí v aplikácii len oznamovateľ, určená osoba a jej zástupca.</li>
+            <li>Mlčanlivosť platí aj pre osoby, ktoré pre povinnú osobu pracujú na základe inej zmluvy, a trvá aj po skončení spolupráce. Zbaviť jej môže FSJ – najmä na účely trestného konania alebo konania pred súdom.</li>
+            <li>Povinná osoba ani zamestnanec nezodpovedajú za škodu, ktorá vznikne ohlásením alebo zdržaním NOO, ak postupovali v dobrej viere.</li>
           </ol>
 
           {art("Uchovávanie údajov (§ 20 ods. 2 písm. g), § 19)")}
           <ol>
             <li>Údaje a doklady získané pri starostlivosti a o obchodoch sa uchovávajú 5 rokov od skončenia zmluvného vzťahu s klientom alebo od vykonania príležitostného obchodu; na žiadosť FSJ dlhšie, najviac o ďalších 5 rokov.</li>
+            <li>Pri uzatváraní vzťahu povinná osoba klienta upozorní, že jeho osobné údaje spracúva na plnenie povinností podľa zákona (bez jeho súhlasu, § 19). Kópie dokladov musia byť čitateľné a fotografia v doklade totožnosti rozpoznateľná.</li>
+            <li>Povinnosť uchovávať údaje trvá aj po skončení činnosti povinnej osoby. Na žiadosť FSJ poskytne povinná osoba údaje a doklady bez zbytočného odkladu.</li>
             <li>Miesto a spôsob uchovávania: {blank(p.storage, "aplikácia Obozretne – záznamy AML s prílohami a časovou pečaťou; listinné doklady v sídle povinnej osoby")}.</li>
           </ol>
 
@@ -150,7 +165,22 @@ export default function PvcPrint() {
           {art("Preverovanie zamestnancov a kontrola plnenia (§ 20 ods. 2 písm. k)")}
           <ol>
             <li>Pred zaradením na prácu v styku s klientmi povinná osoba primerane overí bezúhonnosť a spoľahlivosť zamestnanca.</li>
-            <li>Plnenie programu kontroluje určená osoba a štatutárny orgán najmenej raz ročne (posledná kontrola {blank(d(p.lastControl), "__________")}); kontrola zahŕňa najmä úplnosť záznamov o starostlivosti, dodržiavanie termínov aktualizácie, odbornú prípravu a vybavenie interných hlásení. Výsledok a prijaté opatrenia sa zaznamenajú.</li>
+            <li>Plnenie programu kontrolujú určená osoba a štatutárny orgán najmenej raz ročne (posledná kontrola {blank(d(p.lastControl), "__________")}); kontrola zahŕňa najmä úplnosť záznamov o starostlivosti, dodržiavanie termínov aktualizácie, odbornú prípravu a vybavenie interných hlásení. Výsledok a prijaté opatrenia sa zaznamenajú.</li>
+          </ol>
+
+          {art("Následky porušenia povinností")}
+          <ol>
+            <li>Za porušenie základných povinností (najmä starostlivosť, posudzovanie a hlásenie NOO, zdržanie, uchovávanie údajov a poskytovanie informácií FSJ) môže FSJ uložiť pokutu až do 1 000 000 € alebo do dvojnásobku získaného prospechu, ak je vyšší; za ostatné porušenia až do 200 000 €. Porušenie mlčanlivosti je priestupok s pokutou až do 3 319 €.</li>
+            <li>Pokutu možno uložiť do 3 rokov od zistenia porušenia, najneskôr do 7 rokov od jeho spáchania. Pri opakovanom alebo dlhodobom porušovaní môže FSJ navrhnúť odobratie oprávnenia na podnikanie.</li>
+            <li>Trestný zákon postihuje legalizáciu príjmu z trestnej činnosti (§ 233), jej neoznámenie osobou, ktorej to ukladá zamestnanie alebo funkcia (§ 234), a financovanie terorizmu (§ 419c).</li>
+            <li>Porušenie programu zamestnancom je porušením pracovnej disciplíny a povinná osoba voči nemu postupuje podľa pracovnoprávnych predpisov.</li>
+          </ol>
+
+          {art("Záverečné ustanovenia")}
+          <ol>
+            <li>Program je záväzný pre povinnú osobu a všetkých jej zamestnancov. Každý zamestnanec, ktorý plní úlohy podľa zákona, má k aktuálnemu programu nepretržitý prístup (v aplikácii Obozretne a v sídle povinnej osoby).</li>
+            <li>Od 10. 7. 2027 sa starostlivosť riadi priamo nariadením (EÚ) 2024/1624 (AMLR); povinná osoba program do tohto dátumu zosúladí.</li>
+            <li>Program nadobúda účinnosť dňom {blank(d(p.effectiveFrom), "__________")}{p.version ? ` (verzia ${p.version})` : ""}.</li>
           </ol>
         </section>
 
@@ -168,6 +198,7 @@ export default function PvcPrint() {
               {!sectors.length && !customRisks.length && <tr><td colSpan={4}><i>Doplňte odvetvie v nastaveniach programu – faktory pre vašu činnosť sa doplnia automaticky.</i></td></tr>}
             </tbody>
           </table>
+          <p className="src">Pri geografickom riziku vychádzajte vždy z aktuálneho zoznamu vysokorizikových tretích krajín (Európska komisia, FATF), ktorý zverejňuje FSJ – nie z príkladov v tomto programe.</p>
           <p>Celkové riziko činnosti: <b>{p.riskLevel ? LEVEL_LABEL[p.riskLevel] : "__________"}</b>. Riziko konkrétneho klienta sa určuje pri každom AML overení v aplikácii (záznam o vykonaní starostlivosti) a od neho sa odvíja rozsah starostlivosti a termín aktualizácie.</p>
         </section>
 
@@ -202,7 +233,7 @@ export default function PvcPrint() {
         <section className="card pvc-annex">
           <h2>Príloha 4 – Odborná príprava: obsah, harmonogram a potvrdenie oboznámenia</h2>
           <p><b>Harmonogram:</b> vstupná odborná príprava pred pridelením na prácu v styku s klientmi; ročná odborná príprava raz za kalendárny rok; mimoriadna pri zmene zákona alebo programu (napr. nariadenie EÚ 2024/1624 – AMLR od 10. 7. 2027).</p>
-          <p><b>Obsah:</b> 1. povinnosti podľa zákona a tohto programu; 2. starostlivosť vo vzťahu ku klientovi a overenie totožnosti; 3. konečný užívateľ výhod, politicky exponované osoby a sankcie; 4. hodnotenie rizika klienta; 5. typické NOO pre našu činnosť (Príloha 3); 6. interné hlásenie, zdržanie a zákaz upozornenia; 7. uchovávanie údajov; 8. praktické príklady a test.</p>
+          <p><b>Obsah:</b> 1. povinnosti podľa zákona a tohto programu; 2. starostlivosť vo vzťahu ku klientovi a overenie totožnosti; 3. konečný užívateľ výhod, politicky exponované osoby a sankcie; 4. hodnotenie rizika klienta; 5. typické NOO pre našu činnosť (Príloha 3); 6. interné hlásenie, zdržanie a zákaz upozornenia; 7. uchovávanie údajov a mlčanlivosť; 8. pokuty a trestné činy (legalizácia, neoznámenie, financovanie terorizmu); 9. praktické príklady a test. Z každej prípravy sa vyhotoví záznam s miestom a dátumom, obsahom, lektorom a podpismi účastníkov.</p>
           <p><b>Potvrdenie oboznámenia s programom</b> – podpisom potvrdzujem, že som sa s programom oboznámil(a) a budem ho dodržiavať:</p>
           <table className="mini pvc-table pvc-sign">
             <thead><tr><th>Meno a priezvisko</th><th>Funkcia</th><th>Dátum</th><th>Podpis</th></tr></thead>

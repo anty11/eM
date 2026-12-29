@@ -178,23 +178,26 @@ export default function AmlRecordPage({ params }: { params: Promise<{ id: string
                 <tr><th>Obchodné meno</th><td>{sc.profile.name}</td></tr>
                 <tr><th>IČO, sídlo</th><td>{sc.profile.ico}{sc.profile.address ? `, ${sc.profile.address}` : ""}</td></tr>
                 <tr><th>Právna forma, vznik</th><td>{[sc.profile.legalForm, sc.profile.established ? `vznik ${d(sc.profile.established)}` : ""].filter(Boolean).join(", ") || "–"}</td></tr>
-                <tr><th>Štatutárny orgán</th><td>{(sc.profile.statutory || []).map((p: any) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
+                {r.answers.realAddress && <tr><th>Skutočné miesto výkonu činnosti</th><td>{r.answers.realAddress}</td></tr>}
+                <tr><th>Členovia štatutárneho orgánu</th><td>{(sc.profile.statutory || []).map((p: any) => `${p.name} (${p.role})`).join("; ") || "–"}</td></tr>
                 <tr><th>Spoločníci</th><td>{(sc.profile.owners || []).map((p: any) => p.name).join("; ") || "–"}</td></tr>
                 <tr><th>Zdroj</th><td>{sc.profile.registrationOffice === "Obchodný register ČR (ARES)" ? "ARES – obchodný register ČR (MF ČR)" : "Register právnických osôb (ŠÚ SR)"}, stav k {dt(sc.at)}</td></tr>
               </>
             ) : (
               <>
                 <tr><th>Meno a priezvisko</th><td>{sc.input.name}</td></tr>
+                <tr><th>Rodné číslo</th><td>{r.answers.acting?.role === "client" && r.answers.acting.birthNumber ? r.answers.acting.birthNumber : r.answers.acting?.noBirthNumber ? "nepridelené" : "–"}</td></tr>
                 <tr><th>Dátum narodenia</th><td>{d(sc.input.dob)}</td></tr>
                 <tr><th>Štátna príslušnosť</th><td>{sc.input.nationality || "–"}</td></tr>
                 <tr><th>Trvalý pobyt</th><td>{sc.input.address || "–"}</td></tr>
                 <tr><th>Doklad totožnosti</th><td>{sc.input.idDocument || "–"}</td></tr>
+                {r.answers.entrepreneur?.on && <tr><th>Podnikateľ</th><td>IČO {r.answers.entrepreneur.ico || "–"}, miesto podnikania {r.answers.entrepreneur.address || "–"}{r.answers.entrepreneur.realAddress ? `, skutočné miesto výkonu ${r.answers.entrepreneur.realAddress}` : ""}{r.answers.entrepreneur.register ? `; ${r.answers.entrepreneur.register}` : ""}</td></tr>}
                 {sc.input.purpose && <tr><th>Dôvod overenia</th><td>{foPurposeLabel(sc.input.purpose)}</td></tr>}
               </>
             )}
             <tr><th>Overenie totožnosti (§ 8)</th><td>{r.answers.idMethod ? ID_METHOD_LABEL[r.answers.idMethod as keyof typeof ID_METHOD_LABEL] : r.answers.faceToFace ? "áno / eID / kvalifikovaný podpis" : "nie – identifikácia na diaľku"}</td></tr>
             {r.answers.acting && (
-              <tr><th>Osoba konajúca za klienta</th><td>{ACTING_LABEL[r.answers.acting.role as keyof typeof ACTING_LABEL]}{r.answers.acting.name ? ` – ${r.answers.acting.name}` : ""}{r.answers.acting.dob ? `, nar. ${d(r.answers.acting.dob)}` : ""}{r.answers.acting.idDocument ? `, doklad ${r.answers.acting.idDocument}` : ""}{r.answers.acting.idValidUntil ? ` (platný do ${d(r.answers.acting.idValidUntil)})` : ""}{r.answers.acting.authority ? `; oprávnenie: ${r.answers.acting.authority}` : ""}</td></tr>
+              <tr><th>Osoba konajúca za klienta</th><td>{ACTING_LABEL[r.answers.acting.role as keyof typeof ACTING_LABEL]}{r.answers.acting.name ? ` – ${r.answers.acting.name}` : ""}{r.answers.acting.dob ? `, nar. ${d(r.answers.acting.dob)}` : ""}{r.answers.acting.role !== "client" && r.answers.acting.birthNumber ? `, RČ ${r.answers.acting.birthNumber}` : r.answers.acting.role !== "client" && r.answers.acting.noBirthNumber ? ", RČ nepridelené" : ""}{r.answers.acting.idDocument ? `, doklad ${r.answers.acting.idDocument}` : ""}{r.answers.acting.idValidUntil ? ` (platný do ${d(r.answers.acting.idValidUntil)})` : ""}{r.answers.acting.authority ? `; oprávnenie: ${r.answers.acting.authority}` : ""}</td></tr>
             )}
             {r.answers.ownBehalf && <tr><th>Koná vo vlastnom mene</th><td>{r.answers.ownBehalf === "yes" ? "áno" : `NIE – koná v mene: ${r.answers.onBehalfOf || "neuvedené"}`}</td></tr>}
           </tbody></table>

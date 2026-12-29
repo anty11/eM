@@ -58,6 +58,7 @@ export default function ClientDeclaration({ params }: { params: Promise<{ id: st
             ) : (
               <>
                 <tr><th>Meno a priezvisko</th><td>{sc.input.name}</td></tr>
+                <tr><th>Rodné číslo</th><td>{a.acting?.role === "client" && a.acting.birthNumber ? a.acting.birthNumber : a.acting?.noBirthNumber ? "nepridelené" : "______________"}</td></tr>
                 <tr><th>Dátum narodenia</th><td>{d(sc.input.dob) || "______________"}</td></tr>
                 <tr><th>Trvalý pobyt</th><td>{sc.input.address || "________________________________________"}</td></tr>
                 <tr><th>Štátna príslušnosť</th><td>{sc.input.nationality || "______________"}</td></tr>
@@ -73,6 +74,7 @@ export default function ClientDeclaration({ params }: { params: Promise<{ id: st
             <table className="mini"><tbody>
               <tr><th>Meno a priezvisko</th><td>{a.acting.name || "________________________"}</td></tr>
               <tr><th>Vzťah ku klientovi</th><td>{ACTING_LABEL[a.acting.role as keyof typeof ACTING_LABEL]}</td></tr>
+              <tr><th>Rodné číslo</th><td>{a.acting.birthNumber || (a.acting.noBirthNumber ? "nepridelené" : "______________")}</td></tr>
               <tr><th>Dátum narodenia</th><td>{d(a.acting.dob) || "______________"}</td></tr>
               <tr><th>Doklad totožnosti</th><td>{a.acting.idDocument || "______________"}{a.acting.idValidUntil ? `, platný do ${d(a.acting.idValidUntil)}` : ""}</td></tr>
               <tr><th>Oprávnenie konať</th><td>{a.acting.authority || "______________________________"}</td></tr>

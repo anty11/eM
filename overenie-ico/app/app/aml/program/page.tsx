@@ -20,7 +20,7 @@ export default function AmlProgramPage() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [p, setP] = useState<ProgramSettings>({});
-  const [tr, setTr] = useState({ date: new Date().toISOString().slice(0, 10), kind: "annual", lecturer: "", topics: "Osnova podľa programu, body 1 – 8", durationMin: "90", participants: "" });
+  const [tr, setTr] = useState({ date: new Date().toISOString().slice(0, 10), kind: "annual", lecturer: "", place: "", topics: "Osnova podľa programu (Príloha 4), body 1 – 9", durationMin: "90", participants: "" });
   const [noo, setNoo] = useState({ client: "", clientId: "", deal: "", forms: [] as number[], suspicion: "", executed: "ongoing", attachments: "", recordId: "" });
   const [dec, setDec] = useState<Record<string, { verdict: string; reason: string; delayed: string; fsjSentAt: string; fsjRef: string; nextSteps: string }>>({});
 
@@ -141,13 +141,14 @@ export default function AmlProgramPage() {
                 <div className="field"><label>Dátum</label><input type="date" value={tr.date} onChange={(e) => setTr({ ...tr, date: e.target.value })} /></div>
                 <div className="field"><label>Druh</label><select value={tr.kind} onChange={(e) => setTr({ ...tr, kind: e.target.value })}>{Object.entries(TRAINING_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
                 <div className="field"><label>Lektor</label><input value={tr.lecturer} placeholder={p.trainer || ""} onChange={(e) => setTr({ ...tr, lecturer: e.target.value })} /></div>
+                <div className="field"><label>Miesto konania</label><input value={tr.place} placeholder={p.address ? `sídlo – ${p.address}` : "sídlo firmy / online"} onChange={(e) => setTr({ ...tr, place: e.target.value })} /></div>
                 <div className="field"><label>Trvanie (min)</label><input type="number" value={tr.durationMin} onChange={(e) => setTr({ ...tr, durationMin: e.target.value })} /></div>
               </div>
               <div className="field"><label>Obsah</label><input value={tr.topics} onChange={(e) => setTr({ ...tr, topics: e.target.value })} /></div>
               <div className="field"><label>Účastníci – jeden na riadok: meno; funkcia; výsledok testu</label><textarea value={tr.participants} placeholder={"Mária Nováková; asistentka; 90 %\nPeter Malý; advokátsky koncipient; 85 %"} onChange={(e) => setTr({ ...tr, participants: e.target.value })} /></div>
               <button className="btn" onClick={async () => {
                 const participants = tr.participants.split("\n").map((l) => l.split(";").map((x) => x.trim())).filter((x) => x[0]).map(([name, role, result]) => ({ name, role, result }));
-                if (await post({ action: "training", training: { ...tr, lecturer: tr.lecturer || p.trainer, participants } }, "Odborná príprava je zapísaná.")) setTr((x) => ({ ...x, participants: "" }));
+                if (await post({ action: "training", training: { ...tr, lecturer: tr.lecturer || p.trainer, place: tr.place || (p.address ? `sídlo – ${p.address}` : ""), participants } }, "Odborná príprava je zapísaná.")) setTr((x) => ({ ...x, participants: "" }));
               }}>Zapísať</button>
             </section>
 

@@ -52,6 +52,8 @@ export interface Training {
   kind: "entry" | "annual" | "extra";
   lecturer: string;
   topics: string;
+  /** miesto konania (sídlo, online …) – súčasť písomného záznamu o odbornej príprave */
+  place?: string;
   durationMin?: number;
   participants: { name: string; role?: string; result?: string }[];
   createdAt: string;
@@ -151,6 +153,7 @@ export async function addTraining(orgId: string, b: any, by: string): Promise<Tr
     kind: ["entry", "annual", "extra"].includes(b?.kind) ? b.kind : "annual",
     lecturer: s(b?.lecturer, 160) || "",
     topics: s(b?.topics, 1000) || "",
+    place: s(b?.place, 160),
     durationMin: Number.isFinite(Number(b?.durationMin)) && Number(b.durationMin) > 0 ? Math.min(600, Math.round(Number(b.durationMin))) : undefined,
     participants: (Array.isArray(b?.participants) ? b.participants : [])
       .slice(0, 200)

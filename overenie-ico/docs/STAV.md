@@ -642,6 +642,15 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.45.0** – AML podľa porovnania so vzormi (vlastné znenie): **rodné číslo** klienta – fyzickej osoby aj osoby, ktorá za klienta koná
+  (§ 7 ods. 1 písm. a; kontrola, dátum narodenia sa doplní sám, „nepridelené“ pri cudzincoch; bez neho je záznam nedokončený), pri
+  podnikateľovi IČO, miesto podnikania, skutočné miesto výkonu a register, pri firme skutočné miesto podnikania, ak je iné ako sídlo; oprava:
+  platnosť dokladu totožnosti sa ukladá do záznamu. Program vlastnej činnosti: nové články Základné pojmy, Následky porušenia povinností
+  (pokuty, lehoty, Trestný zákon), Záverečné ustanovenia (prístup zamestnancov, AMLR), prevzatie starostlivosti od banky (§ 13), odmietnutie
+  klienta, ktorý nepovie, v mene koho koná, mlčanlivosť a ochrana pri hlásení v dobrej viere, upozornenie klienta na spracúvanie údajov,
+  pri advokátoch výnimka z ohlasovacej povinnosti, poznámka k zoznamu vysokorizikových krajín FSJ, rozšírená osnova školení. Záznam o odbornej
+  príprave s miestom konania. Nový **Dotazník pre klienta na tlač** (`/app/aml/dotaznik`) – pomôcka na zber údajov, overenie robí povinná osoba.
+  Päta tlačených strán „obozretne.sk“ + číslo strany.
 - **v2.44.8** – Blok „Jedno, druhé, alebo oboje?“: pri „Oboje“ dva samostatné štítky (daňová kontrola, kontrola FSJ) namiesto jedného.
 - **v2.44.7** – Tlač protokolu podľa ukážky: hlavička s logom vľavo a názvom dokumentu vpravo, väčší názov firmy, údaje o preverení v štyroch
   poliach (číslo, čas, vypracoval, pre firmu), jemne podfarbený verdikt, väčšie nadpisy sekcií, číslovanie strán v päte a na konci podpisový

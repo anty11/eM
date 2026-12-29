@@ -1078,7 +1078,7 @@ textarea { width: 100%; min-height: 80px; }
 /* tlač protokolu – hlavička a podpis podľa ukážky protokolu (v2.44.7) */
 .proto-sign { display: none; }
 @media print {
-  @page { @bottom-left { content: "Obozretne · protokol o preverení obchodného partnera"; font: 7px "JetBrains Mono", monospace; color: #6b6878; } @bottom-right { content: counter(page) " / " counter(pages); font: 7px "JetBrains Mono", monospace; color: #6b6878; } }
+  @page { @bottom-left { content: "obozretne.sk"; font: 7px "JetBrains Mono", monospace; color: #6b6878; } @bottom-right { content: counter(page) " / " counter(pages); font: 7px "JetBrains Mono", monospace; color: #6b6878; } }
   .print-head.ph2 { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
   .ph2-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
   .ph2-top .ph-word { font-size: 18px; }
@@ -1103,3 +1103,25 @@ textarea { width: 100%; min-height: 80px; }
   .proto-sign b.line { border-bottom: 1px solid #1d1a2b; min-height: 22px; }
   .sign { display: none !important; }
 }
+
+/* Dotazník pre klienta na tlač */
+.dq-note { margin: 10px 0 4px; padding: 12px 14px; background: #fbf3e2; border-left: 3px solid #b8893a; font-size: 14px; line-height: 1.5; }
+.dq-intro { margin: 0 0 10px; line-height: 1.55; }
+.dq-hint { margin: 2px 0 6px; font-size: 13px; color: #55555c; }
+.dq-small { font-size: 12.5px; line-height: 1.5; }
+.dq-sub { font-size: 14px; margin: 12px 0 4px; }
+.dq-table { width: 100%; }
+.dq-table th { width: 46%; font-weight: 500; text-align: left; vertical-align: top; }
+.dq-table td { border-bottom: 1px solid #c9c6d3; min-width: 200px; height: 26px; }
+.dq-yn { white-space: nowrap; }
+.dq-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
+.dq-sign th { width: 30%; } .dq-sign td { border-bottom: 1px solid #1d1a2b; height: 34px; }
+@media print { .dq-doc .card { break-inside: avoid; } .dq-table td { height: 20px; } }
+@media print {
+  .dq-doc p, .dq-doc li, .dq-hint, .dq-small { font-size: 8.5px !important; line-height: 1.45; }
+  .dq-table th, .dq-table td { font-size: 8.5px; }
+  .dq-doc h2 { font-size: 10px; }
+  .dq-sub { font-size: 9.5px; }
+}
+.field label.rc-none { display: flex !important; justify-content: flex-start !important; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--muted, #55555c); }
+.field label.rc-none input { width: auto; margin: 0; }
