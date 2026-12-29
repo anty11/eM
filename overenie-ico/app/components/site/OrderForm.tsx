@@ -69,6 +69,8 @@ export default function OrderForm() {
       else setOneOff("aml");
     }
     if (q.get("aml") === "1") setAmlAddon(true);
+    if (q.get("strazca") === "1") setWatchAddon(true);
+    if (q.get("spatne") === "1") setRetroAddon(true);
     if ((PLANS as string[]).includes(p)) choose(p as Plan, q.get("variant") || q.get("skolenie") || (b === "aml-docs" ? "aml-docs" : undefined) || undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -120,8 +122,8 @@ export default function OrderForm() {
   const tierPrice = tier ? (plan === "start" ? tier.variants.find((v) => String(v.checks) === option)?.price || tier.variants[0].price : tier.variants[0].price) : 0;
   const summary =
     plan === "jednorazove" ? `${eur(one.price)} jednorazovo`
-    : tier ? `${e0(tierPrice + (amlAddon ? 39 : 0) + (watchAddon ? 19 : 0))} mesačne${plan === "premium" ? " (od)" : ""}${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`
-    : plan === "aml" ? (option === "aml-docs" ? "199 € jednorazovo" : `${e0((option === "aml-20" ? 49 : 29) + (watchAddon ? 19 : 0))} mesačne${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`)
+    : tier ? `${e0(tierPrice + (amlAddon ? 39 : 0) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${plan === "premium" ? " (od)" : ""}${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`
+    : plan === "aml" ? (option === "aml-docs" ? "199 € jednorazovo" : `${eur((option === "aml-20" ? 49 : 29) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`)
     : plan === "skolenie" ? `${e0(TRAININGS[Math.max(0, TRAINING_KEYS.indexOf(option))].alone)} bez balíka (s balíkom menej)`
     : "";
   const usersShown = kind === "balik" || (plan === "aml" && option !== "aml-docs");
@@ -213,7 +215,7 @@ export default function OrderForm() {
                   {(plan === "start" || (plan === "aml" && option !== "aml-docs")) && (
                     <>
                       <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – v Balíku Pro a Premium je v cene)</label>
-                      <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (9,90 € za každé, platíte len použité)</label>
+                      <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – v Balíku Pro a Premium je v cene)</label>
                     </>
                   )}
                   {(["start", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
@@ -221,7 +223,7 @@ export default function OrderForm() {
                       <select value={training} onChange={(e) => setTraining(e.target.value)}>
                         <option value="">bez školenia</option>
                         {TRAININGS.map((t, i) => {
-                          const price = plan === "premium" ? (i === 2 ? "v cene namiesto jedného" : "1 ročne v cene") : e0(plan === "pro" ? t.pro : t.start);
+                          const price = plan === "premium" ? (i === 2 ? "v cene jedného školenia" : "v cene (1 ročne)") : e0(plan === "pro" ? t.pro : t.start);
                           return <option key={t.name} value={TRAINING_KEYS[i]}>{t.name} ({t.length}) – {price}</option>;
                         })}
                       </select>
@@ -246,7 +248,7 @@ export default function OrderForm() {
                   {(plan === "start" || (plan === "aml" && option !== "aml-docs")) && (
                     <>
                       <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – v Balíku Pro a Premium je v cene)</label>
-                      <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (9,90 € za každé, platíte len použité)</label>
+                      <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – v Balíku Pro a Premium je v cene)</label>
                     </>
                   )}
                   {(["start", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
@@ -254,7 +256,7 @@ export default function OrderForm() {
                       <select value={training} onChange={(e) => setTraining(e.target.value)}>
                         <option value="">bez školenia</option>
                         {TRAININGS.map((t, i) => {
-                          const price = plan === "premium" ? (i === 2 ? "v cene namiesto jedného" : "1 ročne v cene") : e0(plan === "pro" ? t.pro : t.start);
+                          const price = plan === "premium" ? (i === 2 ? "v cene jedného školenia" : "v cene (1 ročne)") : e0(plan === "pro" ? t.pro : t.start);
                           return <option key={t.name} value={TRAINING_KEYS[i]}>{t.name} ({t.length}) – {price}</option>;
                         })}
                       </select>
@@ -269,7 +271,7 @@ export default function OrderForm() {
                 <div className="n-tiles">
                   {TRAININGS.map((t, i) => (
                     <button type="button" key={t.name} className={option === TRAINING_KEYS[i] ? "on" : undefined} onClick={() => setOption(TRAINING_KEYS[i])}>
-                      <b>{i === 0 ? "Preverovanie partnerov" : i === 1 ? "AML" : "Oboje"}</b>
+                      <b>{i === 0 ? "Preverovanie partnerov" : i === 1 ? "AML" : "Obe školenia"}</b>
                       <span className="pr">{e0(t.alone)}</span>
                       <small>{t.length} · s balíkom od {e0(t.pro)}</small>
                     </button>

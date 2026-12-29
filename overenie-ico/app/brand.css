@@ -782,3 +782,7 @@
 .n-addons b { font-size: 18px; letter-spacing: -0.02em; }
 .n-addons .pr { font-weight: 800; color: var(--b-pur); font-size: 20px; }
 .n-addons small { font-size: 14px; color: var(--b-body); line-height: 1.45; }
+/* Školenia – vysvetlivky pod tabuľkou */
+.n-train-notes { list-style: none; margin: 16px 0 0; padding: 14px 18px; display: grid; gap: 6px; background: #fff; border-left: 3px solid var(--b-gold); font-size: 15px; line-height: 1.5; color: var(--b-body); }
+.n-train-notes b { color: var(--b-ink); }
+.n-strip.n-strip-gap { margin-top: 32px; }

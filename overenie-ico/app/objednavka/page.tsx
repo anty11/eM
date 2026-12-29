@@ -133,11 +133,11 @@ export default function PricingPage() {
 
       <section className="n-sec last" id="skolenia">
         <div className="n-wrap">
-          <SecHead title="Školenia" accent="s právnikom." side="60 alebo 90 minút vo vašej firme v Bratislavskom kraji alebo online. Vždy ho vedie osoba s právnickým vzdelaním." />
+          <SecHead title="Školenia" accent="s právnikom." side="Jedno školenie trvá 60 minút, obe spolu 90 minút – vo vašej firme v Bratislavskom kraji alebo online. Vždy ho vedie osoba s právnickým vzdelaním." />
           <div className="n-table-wrap">
             <table className="n-table">
               <thead>
-                <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart alebo AML</th><th>S Balíkom Pro</th><th>Balík Premium</th><th></th></tr>
+                <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart alebo AML</th><th>S Balíkom Pro</th><th>S Balíkom Premium</th><th></th></tr>
               </thead>
               <tbody>
                 {TRAININGS.map((t, i) => (
@@ -153,8 +153,13 @@ export default function PricingPage() {
               </tbody>
             </table>
           </div>
-          <p className="n-note" style={{ marginTop: 14 }}>Ceny jednorazovo bez DPH. Mimo Bratislavského kraja cena dohodou. Kto do 30 dní po školení objedná balík, rozdiel oproti cene s balíkom odpočítame. AML školenie môže slúžiť ako ročná odborná príprava zamestnancov.</p>
-          <div className="n-strip n-strip-cta">
+          <ul className="n-train-notes">
+            <li><b>Balík Premium:</b> jedno školenie ročne je v cene. Ak chcete obe, dostanete ich spolu v jednom 90-minútovom školení – stále v cene jedného.</li>
+            <li><b>Ak si balík objednáte do 30 dní po školení,</b> rozdiel oproti cene s balíkom vám odpočítame.</li>
+            <li><b>AML školenie</b> môže slúžiť ako ročná odborná príprava zamestnancov podľa § 20 ods. 3 zákona č. 297/2008 Z. z.</li>
+            <li>Ceny sú za školenie pre celý tím, jednorazovo a bez DPH. Mimo Bratislavského kraja cena dohodou.</li>
+          </ul>
+          <div className="n-strip n-strip-cta n-strip-gap">
             <div><span className="n-eyebrow">Pripravení objednať?</span><b>Nezáväzná objednávka – alebo vám pripravíme balík na mieru.</b></div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, flex: "0 0 auto" }}>
               <a className="n-btn" href="/objednat">Objednať →</a>

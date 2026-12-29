@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.47.3** – Spätné preverenie ako doplnok +9,90 € mesačne (nie za každé; počítanie `usage:retro` zrušené). Poradca balíka: samostatné
+  voľby Strážca, Spätné preverenie, Hromadné preverenie (Excel → Pro; Štart s doplnkami za cenu Pro a viac → Pro), odkaz do objednávky
+  s predvyplnenými doplnkami (`strazca=1`, `spatne=1`). Školenia: „Obe školenia“, Premium „v cene“ / „obe v cene jedného“ s vysvetlením,
+  prehľadné poznámky pod tabuľkou a medzera pred výzvou na objednávku.
 - **v2.47.2** – VOP: nový čl. 13a Ukončenie prevádzky Služby (oznámenie 60 dní vopred, pri okolnostiach mimo kontroly bez zbytočného
   odkladu; stiahnutie údajov; povinnosť archivácie na strane Objednávateľa; vrátenie pomernej časti zaplateného vopred a nevyužitých
   jednorazových overení, iné nároky nevznikajú; postúpenie na nástupcu). Názov „Preverenie partnera + AML“ namiesto „Partner + AML“.

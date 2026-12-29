@@ -27,7 +27,7 @@ export interface Order {
   amlAddon?: boolean;
   /** ročná platba vopred (2 mesiace zadarmo) */
   yearly?: boolean;
-  /** doplnky k Balíku Štart / AML balíku: Strážca (19 € mesačne), spätné preverenie (9,90 € za každé) */
+  /** doplnky k Balíku Štart / AML balíku: Strážca (19 € mesačne), spätné preverenie (9,90 € mesačne) */
   watchAddon?: boolean;
   retroAddon?: boolean;
   /** školenie k balíku (nevylučuje sa s balíkom): obozretne / aml / oboje */
@@ -111,7 +111,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   return o;
 }
 
-const TRAINING_NAME: Record<string, string> = { obozretne: "Preverovanie partnerov", aml: "AML", oboje: "Oboje" };
+const TRAINING_NAME: Record<string, string> = { obozretne: "Preverovanie partnerov", aml: "AML", oboje: "Obe školenia" };
 const PLAN_NAME: Record<string, string> = { start: "Balík Štart", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
 
 /** E-maily k objednávke: potvrdenie zákazníkovi a upozornenie na ORDER_NOTIFY_EMAIL (inak ADMIN_EMAILS). Bez Resendu sa neposiela nič. */
@@ -129,7 +129,7 @@ async function mailOrder(o: Order, text: string) {
 
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca (19 €/mes.)" : ""}${o.retroAddon ? " + spätné preverenie (9,90 € za každé)" : ""}${o.training ? ` + školenie ${TRAINING_NAME[o.training] || o.training}` : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca (19 €/mes.)" : ""}${o.retroAddon ? " + spätné preverenie (9,90 €/mes.)" : ""}${o.training ? ` + školenie ${TRAINING_NAME[o.training] || o.training}` : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await mailOrder(o, text);
   if (!url) return;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });

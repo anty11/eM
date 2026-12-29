@@ -12,9 +12,11 @@ export default function PlanAdvisor() {
   const [ai, setAi] = useState(0);
   const [users, setUsers] = useState(1);
   const [watch, setWatch] = useState(false);
+  const [retro, setRetro] = useState(false);
+  const [bulk, setBulk] = useState(false);
   const partners = P_STEPS[pi];
   const aml = A_STEPS[ai];
-  const a = useMemo(() => advise({ partners, aml, users, watch }), [partners, aml, users, watch]);
+  const a = useMemo(() => advise({ partners, aml, users, watch, retro, bulk }), [partners, aml, users, watch, retro, bulk]);
   const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
   return (
     <div className="n-advisor">
@@ -25,7 +27,10 @@ export default function PlanAdvisor() {
         <input type="range" min={0} max={A_STEPS.length - 1} value={ai} onChange={(e) => setAi(Number(e.target.value))} aria-label="Počet AML overení mesačne" />
         <label>Koľko ľudí s tým bude pracovať?</label>
         <div className="n-segctl">{[1, 2, 5, 10].map((u) => <button type="button" key={u} className={users === u ? "on" : undefined} onClick={() => setUsers(u)}>{u === 10 ? "6+" : u === 5 ? "3–5" : u}</button>)}</div>
-        <label className="n-cb"><input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} /><span>Chcem priebežne sledovať stálych partnerov (Strážca) alebo preverovať zoznam z Excelu</span></label>
+        <label>Čo ešte potrebujete?</label>
+        <label className="n-cb"><input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} /><span><b>Strážca</b> – priebežne sledovať stálych partnerov (zmena konateľa, nový dlh, konkurz)</span></label>
+        <label className="n-cb"><input type="checkbox" checked={retro} onChange={(e) => setRetro(e.target.checked)} /><span><b>Spätné preverenie</b> – stav partnera k dátumu začiatku spolupráce (napr. pri daňovej kontrole)</span></label>
+        <label className="n-cb"><input type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} /><span><b>Hromadné preverenie</b> – celý zoznam partnerov z Excelu naraz</span></label>
       </div>
       <div className="r" aria-live="polite">
         <span className="n-eyebrow">Odporúčame</span>

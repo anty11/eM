@@ -13,7 +13,10 @@ assert.equal(advise({ partners: 50, aml: 0, users: 2, watch: false }).monthly, 1
 const sAml = advise({ partners: 10, aml: 5, users: 2, watch: false });
 assert.deepEqual([sAml.title, sAml.monthly, sAml.href], ["Balík Štart 10 + AML", 78, "/objednat?plan=start&variant=10&aml=1"]);
 assert.equal(advise({ partners: 10, aml: 0, users: 5, watch: false }).plan, "pro", "3–5 používateľov → Pro");
-assert.equal(advise({ partners: 5, aml: 0, users: 1, watch: true }).plan, "pro", "Strážca → Pro");
+{ const w = advise({ partners: 5, aml: 0, users: 1, watch: true }); assert.deepEqual([w.plan, w.monthly], ["start", 58], "Strážca ako doplnok k Štartu (39 + 19)"); }
+{ const wr = advise({ partners: 5, aml: 0, users: 1, watch: true, retro: true }); assert.equal(wr.monthly, 67.9, "Štart + Strážca + spätné"); assert.ok(wr.href.includes("strazca=1") && wr.href.includes("spatne=1")); }
+assert.equal(advise({ partners: 5, aml: 0, users: 1, watch: false, bulk: true }).plan, "pro", "Excel → Pro");
+assert.equal(advise({ partners: 0, aml: 5, users: 1, watch: true }).monthly, 48, "AML 5 + Strážca");
 assert.equal(advise({ partners: 150, aml: 0, users: 2, watch: false }).plan, "premium");
 assert.equal(advise({ partners: 25, aml: 40, users: 2, watch: false }).plan, "premium", "veľa AML pri Štarte → Premium");
 { const a25 = advise({ partners: 25, aml: 0, users: 2, watch: false }); assert.ok(a25.oneOffCost > a25.monthly && !a25.why.some((w) => /Jednorazovo/.test(w)), "porovnanie s jednorazovou cenou sa zobrazuje zvlášť"); }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { selectedOrg, withOrg } from "./org";
 
-type U = { plan: { name: string; amlAddon?: boolean } | null; period: string; checks: { used: number; limit: number | null; over: number; overPrice?: number }; aml: { used: number; limit: number | null; over: number; overPrice?: number }; retro?: { used: number; limit: number | null; over: number; overPrice?: number } };
+type U = { plan: { name: string; amlAddon?: boolean } | null; period: string; checks: { used: number; limit: number | null; over: number; overPrice?: number }; aml: { used: number; limit: number | null; over: number; overPrice?: number } };
 const d = (iso: string) => new Date(iso).toLocaleDateString("sk-SK");
 const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
@@ -36,9 +36,6 @@ export default function UsageBar({ kind = "both", isAdmin = false }: { kind?: "c
       <span className="src">Balík {u.plan.name}{u.plan.amlAddon ? " + AML" : ""} · obdobie od {d(u.period)}</span>
       {(kind === "check" || kind === "both") && item("Preverenia", u.checks)}
       {(kind === "aml" || kind === "both") && item("AML overenia", u.aml)}
-      {(kind === "check" || kind === "both") && u.retro && u.retro.used > 0 && (
-        <span className="usage-item"><b>Spätné preverenia:</b> {u.retro.used} × {eur(u.retro.overPrice || 0)} – doúčtuje sa v ďalšej faktúre</span>
-      )}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export interface Org {
   disabled?: boolean;
   note?: string;
   /** Doplnky za poplatok: program vlastnej činnosti a AML agenda (`program`), prioritná podpora (`priority`) */
-  addons?: { program?: boolean; priority?: boolean; /** Strážca dokúpený k Balíku Štart / AML (19 € mesačne, do 25 partnerov) */ watch?: boolean; /** spätné preverenie dokúpené k nižšiemu balíku (9,90 € za každé) */ retro?: boolean };
+  addons?: { program?: boolean; priority?: boolean; /** Strážca dokúpený k Balíku Štart / AML (19 € mesačne, do 25 partnerov) */ watch?: boolean; /** spätné preverenie dokúpené k nižšiemu balíku (9,90 € mesačne) */ retro?: boolean };
   /** Zmluvný balík a limity (lib/plans.ts) – podľa neho sa počíta využitie za fakturačné obdobie */
   plan?: import("./plans").OrgPlan;
   /** Číslo objednávky, z ktorej firma vznikla */
