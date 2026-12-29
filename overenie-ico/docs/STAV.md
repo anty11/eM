@@ -642,6 +642,9 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.44.7** – Tlač protokolu podľa ukážky: hlavička s logom vľavo a názvom dokumentu vpravo, väčší názov firmy, údaje o preverení v štyroch
+  poliach (číslo, čas, vypracoval, pre firmu), jemne podfarbený verdikt, väčšie nadpisy sekcií, číslovanie strán v päte a na konci podpisový
+  blok (meno povereného zamestnanca vypísané, dátum a čas, miesto na podpis) – `app/components/ProtoPrint.tsx`, aj v zapečatenom archíve.
 - **v2.44.6** – AML stránka: „Prečo práve teraz“ svetlá verzia (biely blok so zlatým okrajom namiesto tmavého), štítok „Oboje“ svetlý.
 - **v2.44.5** – Web, menej textu: z Cenníka vypadla porovnávacia tabuľka partner/AML a „Prečo sa to oplatí“ (presunuté na koniec Pre koho,
   skrátené), dve záverečné výzvy spojené do jednej. Plávajúce tlačidlá vpravo dole: e-mail a WhatsApp (`ContactFab`, číslo v

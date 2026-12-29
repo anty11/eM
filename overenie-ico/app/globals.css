@@ -1074,3 +1074,32 @@ textarea { width: 100%; min-height: 80px; }
 .pw-toggle:hover { background: rgba(0, 0, 0, .05); }
 .pw-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .oneoff-admin { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--brand); border-radius: 8px; font-size: 14px; }
+
+/* tlač protokolu – hlavička a podpis podľa ukážky protokolu (v2.44.7) */
+.proto-sign { display: none; }
+@media print {
+  @page { @bottom-left { content: "Obozretne · protokol o preverení obchodného partnera"; font: 7px "JetBrains Mono", monospace; color: #6b6878; } @bottom-right { content: counter(page) " / " counter(pages); font: 7px "JetBrains Mono", monospace; color: #6b6878; } }
+  .print-head.ph2 { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
+  .ph2-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .ph2-top .ph-word { font-size: 18px; }
+  .ph2-doc { text-align: right; }
+  .ph2 .ph-label { font-family: "JetBrains Mono", monospace; font-size: 7.5px; letter-spacing: .14em; color: #8a6420; }
+  .ph2-mode { font-family: "JetBrains Mono", monospace; font-size: 7px; letter-spacing: .1em; text-transform: uppercase; color: #6b6878; margin-top: 2px; }
+  .ph2 h1 { font-size: 21px !important; font-weight: 800; letter-spacing: -0.035em; margin: 0 !important; line-height: 1.1; }
+  .ph2-sub { font-size: 9px; color: #45454c; margin-top: 2px; }
+  .ph2-meta { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 0 14px; margin-top: 8px; padding: 6px 0; border-top: 1px solid #1d1a2b; border-bottom: 1px solid #1d1a2b; }
+  .ph2-meta small, .proto-sign small { display: block; font-family: "JetBrains Mono", monospace; font-size: 6.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a6420; margin-bottom: 2px; }
+  .ph2-meta b { font-size: 9px; font-weight: 700; overflow-wrap: anywhere; }
+  /* verdikt jemne podfarbený ako vo vzore */
+  .vpanel { background: #f8f6fd !important; border: 1px solid #ddd6f0 !important; }
+  /* nadpisy sekcií ako vo vzore – väčšie, s čiarou */
+  .card > h2, .cat > h3 { font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: -0.01em !important; text-transform: none !important; color: #1d1a2b !important; border-bottom: 1.5px solid #1d1a2b; padding-bottom: 2px; margin: 4px 0 4px !important; }
+  .card { border-top: 0 !important; margin-top: 8px !important; }
+  /* kľúčové otázky – striedavé riadky */
+  .kf-row:nth-child(even), .facts > div:nth-child(even) { background: #faf9fc; }
+  /* podpis */
+  .proto-sign { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 0 18px; margin-top: 14px; padding-top: 8px; border-top: 1.5px solid #1d1a2b; break-inside: avoid; }
+  .proto-sign b { display: block; font-size: 11px; font-weight: 700; min-height: 16px; }
+  .proto-sign b.line { border-bottom: 1px solid #1d1a2b; min-height: 22px; }
+  .sign { display: none !important; }
+}

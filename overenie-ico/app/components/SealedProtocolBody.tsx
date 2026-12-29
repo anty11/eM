@@ -4,6 +4,7 @@ import KeyFacts from "./KeyFacts";
 import SearchLogView from "./SearchLogView";
 import VerdictPanel from "./VerdictPanel";
 import SealQr from "./SealQr";
+import { ProtoHead, ProtoSign } from "./ProtoPrint";
 import { DOMAIN } from "./site/SiteShell";
 import { shortHash } from "@/lib/seal-shared";
 import type { Seal } from "@/lib/seal";
@@ -31,17 +32,7 @@ export default function SealedProtocolBody({ seal, doc, printHead = true }: { se
   const grouped = (Object.keys(CATEGORIES) as CategoryId[]).map((c) => [c, checks.filter((x) => x.category === c)] as const).filter(([, l]) => l.length);
   return (
     <>
-      {printHead && (
-        <div className="print-only print-head">
-          <div className="ph-row">
-            <div>
-              <div className="ph-label">Protokol o preverení obchodného partnera</div>
-              <h1>{p.name || "Neznámy subjekt"} <span className="ph-ico">· IČO {p.ico || doc.ico}</span></h1>
-            </div>
-            <span className="ph-word"><span className="o">o</span>bozretne<span className="d">.</span></span>
-          </div>
-        </div>
-      )}
+      {printHead && <ProtoHead name={p.name} ico={p.ico || doc.ico} address={p.address} scanId={doc.scanId || seal.scanId} scannedAt={doc.scannedAt} author={doc.author || seal.by} orgName={seal.orgName} asOf={doc.asOf} />}
       {v.level ? (
         <VerdictPanel verdict={v} checks={checks} profile={{ ...p, ico: p.ico || doc.ico }} scannedAt={doc.scannedAt} scanId={doc.scanId} asOf={doc.asOf} incomplete={doc.incomplete} />
       ) : null}
@@ -98,9 +89,10 @@ export default function SealedProtocolBody({ seal, doc, printHead = true }: { se
       <section className="card">
         <h2>Poznámky</h2>
         <div style={{ whiteSpace: "pre-wrap" }}>{doc.note?.trim() || "–"}</div>
-        <div className="sign" style={{ marginTop: 12 }}>
+        <div className="sign no-print" style={{ marginTop: 12 }}>
           <div>Vypracoval (poverený zamestnanec): {doc.author || seal.by}</div>
         </div>
+        <ProtoSign author={doc.author || seal.by} at={doc.scannedAt} />
         <div className="seal-print seal-box" style={{ marginTop: 12 }}>
           <SealQr scanId={seal.scanId} code={seal.code} />
           <div>

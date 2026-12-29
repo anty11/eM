@@ -31,6 +31,7 @@ import UsageBar from "../components/UsageBar";
 import Help from "../components/Help";
 import OneOffPanel from "../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
+import { ProtoHead, ProtoSign } from "../components/ProtoPrint";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
 /** Registre, ktoré sa nikdy neskúšajú automaticky (platený výpis, zákaz automatizácie) */
@@ -920,17 +921,7 @@ export default function Page() {
 
         {report && !report.notFound && verdict && p && (
           <>
-            <div className="print-only print-head">
-              <div className="ph-row">
-                <div>
-                  <div className="ph-label">Protokol o preverení obchodného partnera</div>
-                  <h1>{p.name || "Neznámy subjekt"} <span className="ph-ico">· IČO {p.ico}</span></h1>
-                </div>
-                <span className="ph-word"><span className="o">o</span>bozretne<span className="d">.</span></span>
-              </div>
-              {report.asOf && <div className="ph-retro">Spätné preverenie vyhotovené {fmtDate(report.scannedAt)} k rozhodnému dátumu začiatku spolupráce {new Date(report.asOf).toLocaleDateString("sk-SK")}</div>}
-              <div className="ph-meta">Číslo preverenia {report.scanId} · Stav k {fmtDate(report.scannedAt)}{report.orgName ? ` · Preverila ${report.orgName}` : ""}{report.scannedBy ? ` (${report.scannedBy})` : ""} · {lawyer ? "rozšírené overenie" : "štandardné overenie"}</div>
-            </div>
+            <ProtoHead name={p.name} ico={p.ico} address={p.address} scanId={report.scanId} scannedAt={report.scannedAt} author={author || me?.name} orgName={report.orgName} mode={`${lawyer ? "rozšírené" : "štandardné"} overenie`} asOf={report.asOf} />
 
             {pendingCount > 0 ? (
               <section className="card vpanel vprogress">
@@ -1301,10 +1292,7 @@ export default function Page() {
                 <b>*</b> Meno toho, kto preverenie vypracoval, sa uvedie v protokole. Protokol uložte <b>vždy – aj keď sú v ňom rizikové zistenia</b>:
                 je to váš doklad, že ste partnera preverili ešte pred obchodom. O tom, či spoluprácu uzavriete, rozhodujete vy.
               </p>
-              <div className="print-only sign">
-                <div>Vypracoval (poverený zamestnanec): {author || me?.name || "………………………"}</div>
-                <div>Dátum a podpis</div>
-              </div>
+              <ProtoSign author={author || me?.name} at={report.scannedAt} />
               <div className="print-only seal-print">
                 {seal ? (
                   <div className="seal-box">
