@@ -283,7 +283,7 @@
      {
       "r": [
        {
-        "t": "Jednorazové overenie vykoná Objednávateľ sám v aplikácii – preverenie partnera, AML overenie alebo oboje k jednému subjektu (Partner + AML). "
+        "t": "Jednorazové overenie vykoná Objednávateľ sám v aplikácii – preverenie partnera, AML overenie alebo oboje k jednému subjektu (Preverenie partnera + AML). "
        },
        {
         "b": true,
@@ -935,6 +935,54 @@
       "r": [
        {
         "t": "Každá strana môže od zmluvy odstúpiť pri jej podstatnom porušení druhou stranou, najmä ak Objednávateľ je v omeškaní s úhradou viac ako 30 dní alebo porušuje Čl. 5."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "h3",
+    "r": [
+     {
+      "t": "Čl. 13a Ukončenie prevádzky Služby"
+     }
+    ]
+   },
+   {
+    "t": "ol",
+    "items": [
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže prevádzku Služby alebo jej časti ukončiť. Ukončenie oznámi Objednávateľom e-mailom a v aplikácii spravidla aspoň 60 dní vopred. Ak ho vyvolajú okolnosti, ktoré Poskytovateľ nemôže ovplyvniť (najmä rozhodnutie orgánu verejnej moci, zmena právnych predpisov, zánik alebo podstatné obmedzenie prístupu k Zdrojom, výpadok poskytovateľa infraštruktúry alebo platobná neschopnosť), oznámi ho bez zbytočného odkladu, len čo to okolnosti dovolia. Dňom ukončenia prevádzky zanikajú zmluvy o Balíku aj o Jednorazovom overení. Ukončenie prevádzky podľa tohto článku nie je porušením zmluvy."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Do dňa ukončenia prevádzky si Objednávateľ môže stiahnuť Protokoly, Záznamy AML, prílohy a export všetkých údajov firmy (Čl. 7); ak to okolnosti dovolia, Poskytovateľ na to ponechá aspoň 30 dní od oznámenia. Po ukončení prevádzky Poskytovateľ údaje vymaže v lehotách podľa Zásad ochrany osobných údajov, okrem údajov, ktoré musí uchovať podľa právnych predpisov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Povinnosť uchovávať záznamy podľa § 19 zákona č. 297/2008 Z. z. a doklady na účely daňovej kontroly má Objednávateľ. Vyhotovené Protokoly a Záznamy AML si preto priebežne ukladá aj do vlastného archívu. Stiahnutý Protokol zostáva dokladom o stave verejných registrov k času preverenia aj po ukončení prevádzky; overovacia stránka Poskytovateľa však potom nemusí byť dostupná."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Pri ukončení prevádzky Poskytovateľ vráti pomernú časť ceny zaplatenej vopred za obdobie po dni ukončenia a cenu zaplatených a nevyužitých Jednorazových overení. Iné nároky, najmä na náhradu ušlého zisku, nákladov na náhradné riešenie alebo na prechod k inému poskytovateľovi, Objednávateľovi z ukončenia prevádzky nevznikajú."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Poskytovateľ môže práva a povinnosti zo zmluvy postúpiť na nástupcu, ktorý bude Službu prevádzkovať za rovnakých alebo pre Objednávateľa nie horších podmienok; Objednávateľ s tým súhlasí. O postúpení ho Poskytovateľ vopred upovedomí a Objednávateľ môže zmluvu vypovedať ku dňu postúpenia."
        }
       ]
      }

@@ -115,7 +115,7 @@ export interface AmlRecord {
   risk: RiskResult;
   appVersion: string;
   /**
-   * Spoločný protokol (Partner + AML): pripojený zapečatený protokol o preverení partnera tej istej firmy a toho istého
+   * Spoločný protokol (Preverenie partnera + AML): pripojený zapečatený protokol o preverení partnera tej istej firmy a toho istého
    * IČO. Je súčasťou obsahu, z ktorého sa počíta odtlačok – záznam AML tak viaže presne túto pečať partnera.
    */
   partner?: PartnerLink;

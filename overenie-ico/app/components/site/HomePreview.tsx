@@ -54,7 +54,7 @@ export default function HomePreview() {
           <p>Dlhy, DPH, konkurzy, exekúcie, sankcie a ostatné z 21 zdrojov ukáže preverenie partnera s protokolom.</p>
           <div className="n-hprev-cta">
             <a className="n-btn" href={`/objednat?druh=partner&ciel=${p.ico}`}>Preverenie partnera – 14,90 €</a>
-            <a className="n-btn ghost" href={`/objednat?druh=complete&ciel=${p.ico}`}>Partner + AML – 19,90 €</a>
+            <a className="n-btn ghost" href={`/objednat?druh=complete&ciel=${p.ico}`}>Preverenie partnera + AML – 19,90 €</a>
           </div>
         </div>
       ) : err ? (

@@ -178,7 +178,7 @@ export function PartnerOrAml() {
   const C: { who: string; title: string; tag: string; cls: string; text: string; cta: string; href: string }[] = [
     { who: "Nie ste povinná osoba", title: "Preverenie partnera", tag: "daňová kontrola", cls: "", text: "Test obozretnosti pred obchodom s dodávateľom alebo odberateľom: DPH, dlhy, konkurz, súdy. AML zákon sa vás netýka.", cta: "Preveriť partnera · 14,90 €", href: "/objednat?druh=partner" },
     { who: "Ste povinná osoba – klient", title: "AML overenie klienta", tag: "kontrola FSJ", cls: "g", text: "Pri každom klientovi, vždy – aj keď ste ho už preverili ako partnera. Preverenie partnera AML povinnosť nesplní.", cta: "Overiť klienta · 9,90 €", href: "/objednat?druh=aml" },
-    { who: "Povinná osoba s dodávateľmi", title: "Oboje", tag: "daňová kontrola + FSJ", cls: "both", text: "Klientov overujete podľa AML, dodávateľov a odberateľov preverujete ako partnerov. K jednému subjektu oboje v jednom protokole.", cta: "Partner + AML · 19,90 €", href: "/objednat?druh=complete" },
+    { who: "Povinná osoba s dodávateľmi", title: "Oboje", tag: "daňová kontrola + FSJ", cls: "both", text: "Klientov overujete podľa AML, dodávateľov a odberateľov preverujete ako partnerov. K jednému subjektu oboje v jednom protokole.", cta: "Preverenie partnera + AML · 19,90 €", href: "/objednat?druh=complete" },
   ];
   return (
     <div className="n-poa">

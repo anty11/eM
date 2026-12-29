@@ -37,7 +37,7 @@ export default function OrdersPanel({ onCreateOrg }: { onCreateOrg?: (o: Order) 
 
   /** jednorazové overenie zaplatené → účet firmy + overenie, kód e-mailom (bez e-mailu ho ukáže správcovi) */
   async function fulfill(o: Order) {
-    if (!confirm(`Objednávka ${o.id} je zaplatená? Sprístupní sa ${o.oneOff === "aml" ? "AML overenie" : o.oneOff === "complete" ? "Partner + AML" : "preverenie partnera"} pre ${o.email} na 30 dní.`)) return;
+    if (!confirm(`Objednávka ${o.id} je zaplatená? Sprístupní sa ${o.oneOff === "aml" ? "AML overenie" : o.oneOff === "complete" ? "Preverenie partnera + AML" : "preverenie partnera"} pre ${o.email} na 30 dní.`)) return;
     const r = await fetch("/api/admin/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: o.id }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return alert(j.error || `Chyba ${r.status}`);

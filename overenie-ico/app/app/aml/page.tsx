@@ -841,7 +841,7 @@ export default function AmlPage() {
                 )}
                 {sc.profile && (
                   <div className="aml-joint">
-                    <b>Spoločný protokol (Partner + AML)</b>
+                    <b>Spoločný protokol (Preverenie partnera + AML)</b>
                     {sealed.length ? (
                       <>
                         <select value={partnerKey} onChange={(e) => setPartnerKey(e.target.value)} aria-label="Pripojiť preverenie partnera">

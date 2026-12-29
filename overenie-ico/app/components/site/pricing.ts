@@ -5,7 +5,7 @@
 export const ONE_OFF_PRICES = [
   { key: "aml", name: "AML overenie klienta", price: 9.9, note: "firma alebo fyzická osoba: sankčné zoznamy, politicky exponované osoby (PEP), koneční užívatelia výhod, hodnotenie rizika, záznam podľa § 10 a § 19 zákona č. 297/2008 Z. z." },
   { key: "partner", name: "Preverenie partnera", price: 14.9, note: "21 registrov a zdrojov, skóre, kľúčové otázky, protokol s pečaťou" },
-  { key: "complete", name: "Partner + AML", price: 19.9, note: "preverenie partnera aj AML overenie v jednom" },
+  { key: "complete", name: "Preverenie partnera + AML", price: 19.9, note: "preverenie partnera aj AML overenie v jednom" },
 ] as const;
 
 export const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;

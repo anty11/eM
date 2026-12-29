@@ -41,7 +41,7 @@ async function main() {
   // AML osoba
   assert.equal((await useCredit(org, "aml", "fo:jan vzorovy|1985-04-12", "Ján Vzorový", t0))?.id, a.id);
 
-  // Partner + AML: obe časti k tomu istému subjektu
+  // Preverenie partnera + AML: obe časti k tomu istému subjektu
   const c = await addCredit(org, "complete", "OBJ-3", t0);
   assert.equal((await useCredit(org, "check", "ico:333", "333", t0))?.id, c.id);
   assert.equal(await useCredit(org, "aml", "ico:444", "444", t0), null);
@@ -105,7 +105,7 @@ async function main() {
   assert.ok(await useCredit("orgext1", "aml", "ico:1", "x", tLate), "po predĺžení sa dá použiť");
   await assert.rejects(extendCredit("orgext1", ce.id, 30, "admin", "", tLate), /celé spustené/);
 
-  console.log("OK – jednorazové overenia: platnosť 30 dní, priradenie k subjektu, koncepty, Partner + AML, ponuka balíka, sprístupnenie účtu.");
+  console.log("OK – jednorazové overenia: platnosť 30 dní, priradenie k subjektu, koncepty, Preverenie partnera + AML, ponuka balíka, sprístupnenie účtu.");
 }
 
 main().catch((e) => {

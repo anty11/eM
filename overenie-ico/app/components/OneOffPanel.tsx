@@ -7,7 +7,7 @@ type Use = { at: string; subject: string; label?: string };
 type Credit = { id: string; kind: "partner" | "aml" | "complete"; boughtAt: string; expiresAt: string; check?: Use; aml?: Use; active: boolean; open: ("check" | "aml")[]; extended?: { at: string; by: string; days: number; note?: string }[] };
 type Summary = { oneOff: true; credits: Credit[]; left: { check: number; aml: number }; recent: number; upsell: { show: boolean; text: string; href: string } };
 
-const KIND: Record<Credit["kind"], string> = { partner: "Preverenie partnera", aml: "AML overenie", complete: "Partner + AML" };
+const KIND: Record<Credit["kind"], string> = { partner: "Preverenie partnera", aml: "AML overenie", complete: "Preverenie partnera + AML" };
 const d = (iso: string) => new Date(iso).toLocaleDateString("sk-SK");
 const n = (k: number, one: string, few: string, many: string) => `${k} ${k === 1 ? one : k >= 2 && k <= 4 ? few : many}`;
 

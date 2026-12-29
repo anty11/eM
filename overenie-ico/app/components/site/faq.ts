@@ -94,7 +94,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Koľko to stojí?",
-        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, Partner + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Pro 249 € mesačne, Balík Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
+        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, preverenie partnera + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Pro 249 € mesačne, Balík Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
         home: true,
       },
       {

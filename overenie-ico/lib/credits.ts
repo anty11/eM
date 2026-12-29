@@ -13,7 +13,7 @@ import { orgKey } from "./orgs";
 export type CreditKind = "partner" | "aml" | "complete";
 export type CreditPart = "check" | "aml";
 export const CREDIT_DAYS = 30;
-export const CREDIT_LABEL: Record<CreditKind, string> = { partner: "Preverenie partnera", aml: "AML overenie", complete: "Partner + AML (preverenie partnera aj AML overenie)" };
+export const CREDIT_LABEL: Record<CreditKind, string> = { partner: "Preverenie partnera", aml: "AML overenie", complete: "Preverenie partnera + AML" };
 
 export interface CreditUse { at: string; subject: string; label?: string }
 export interface Credit {
@@ -68,7 +68,7 @@ export async function useCredit(orgId: string, part: CreditPart, subject: string
   const live = list.filter((c) => active(c, +now) && partsOf(c.kind).includes(part));
   const same = live.find((c) => c[part]?.subject === subject);
   if (same) return same;
-  // pri Partner + AML musí ísť o ten istý subjekt v oboch častiach
+  // pri preverení partnera + AML musí ísť o ten istý subjekt v oboch častiach
   const free = live
     .filter((c) => !c[part] && (c.kind !== "complete" || !c[part === "check" ? "aml" : "check"] || c[part === "check" ? "aml" : "check"]!.subject === subject))
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))[0];
