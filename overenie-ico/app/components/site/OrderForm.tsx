@@ -192,7 +192,7 @@ export default function OrderForm() {
                   <div className="n-tiles">
                     {TIERS.map((t) => (
                       <button type="button" key={t.key} className={plan === t.key ? "on" : undefined} onClick={() => choose(t.key, t.key === "start" ? (plan === "start" ? option : "10") : undefined)}>
-                        <b>{t.name}</b>
+                        <b>Balík {t.name}</b>
                         <span className="pr">{t.key === "premium" ? "od " : ""}{e0(t.key === "start" && plan === "start" ? tierPrice : t.variants[0].price)}<small> / mes.</small></span>
                         <small>{t.key === "start" ? "len preverenie partnerov" : t.key === "pro" ? "+ Strážca, spätné preverenie, Excel" : "všetko vrátane AML a školenia"}</small>
                       </button>
@@ -229,7 +229,7 @@ export default function OrderForm() {
                 <div className="n-tiles">
                   {TRAININGS.map((t, i) => (
                     <button type="button" key={t.name} className={option === TRAINING_KEYS[i] ? "on" : undefined} onClick={() => setOption(TRAINING_KEYS[i])}>
-                      <b>{i === 0 ? "Obozretne" : i === 1 ? "AML" : "Oboje"}</b>
+                      <b>{i === 0 ? "Preverovanie partnerov" : i === 1 ? "AML" : "Oboje"}</b>
                       <span className="pr">{e0(t.alone)}</span>
                       <small>{t.length} · s balíkom od {e0(t.pro)}</small>
                     </button>

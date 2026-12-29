@@ -61,7 +61,7 @@ export const TIERS: Tier[] = [
     items: [
       "Neobmedzený počet preverení (primerané používanie pre vlastnú firmu)",
       "AML overovanie klientov a AML podklady (program vlastnej činnosti) v cene",
-      "Jedno školenie ročne v cene – Obozretne, AML alebo oboje",
+      "Jedno školenie ročne v cene – preverovanie partnerov, AML alebo oboje",
       "Prednostný kontakt na advokáta pri rizikovom náleze",
       "Prioritná podpora",
     ],
@@ -80,7 +80,7 @@ export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výh
 
 /** Školenia – vždy osoba s právnickým vzdelaním; Bratislavský kraj alebo online. */
 export const TRAININGS: { name: string; length: string; alone: number; start: number; pro: number; premium: string }[] = [
-  { name: "Obozretne – preverovanie partnerov", length: "60 min", alone: 399, start: 299, pro: 199, premium: "jedno ročne v cene" },
+  { name: "Preverovanie partnerov", length: "60 min", alone: 399, start: 299, pro: 199, premium: "jedno ročne v cene" },
   { name: "AML – povinnosti povinnej osoby", length: "60 min", alone: 399, start: 299, pro: 199, premium: "jedno ročne v cene" },
   { name: "Oboje", length: "90 min", alone: 599, start: 449, pro: 299, premium: "v cene namiesto jedného" },
 ];
