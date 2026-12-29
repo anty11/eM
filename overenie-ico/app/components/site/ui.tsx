@@ -168,7 +168,7 @@ export function PartnerVsAml({ title = true }: { title?: boolean }) {
           </div>
         ))}
       </div>
-      <small className="n-vs-note">Ste povinná osoba a preverujete aj dodávateľov? Potrebujete oboje – <a href="/objednavka">kompletné preverenie alebo balík s AML</a>. Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test za minútu →</a></small>
+      <small className="n-vs-note">Ste povinná osoba? AML overenie klienta robíte vždy – bez ohľadu na to, či ho preverujete aj ako partnera; preverenie partnera ho nenahrádza a nie je jeho podmienkou. Ak preverujete aj dodávateľov, <a href="/objednavka">kompletné preverenie alebo balík s AML</a> pokryje oboje. Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test za minútu →</a></small>
     </div>
   );
 }

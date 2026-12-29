@@ -702,3 +702,13 @@
 .n-once-peek { margin-top: 14px; }
 .n-once-peek summary { cursor: pointer; font-weight: 600; font-size: 15px; color: var(--b-pur); }
 .n-once-peek[open] summary { margin-bottom: 10px; }
+.n-note.n-both { max-width: 980px; background: var(--b-gold-soft); padding: 16px 20px; }
+.n-note.n-both b { color: var(--b-ink); }
+.n-note .links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; font-weight: 700; }
+/* AML stránka – ceny balíkov a programu vlastnej činnosti výrazne */
+.n-strip-prices > div.lead { flex: 1 1 300px; }
+.n-strip-prices > div.pp { flex: 0 1 auto; gap: 2px; padding-left: 24px; border-left: 3px solid var(--b-pur); }
+.n-strip-prices > div.pp.gold { border-left-color: var(--b-gold); }
+.n-strip-prices .big { font-size: 40px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--b-pur); }
+.n-strip-prices .gold .big { color: var(--b-ink); }
+.n-strip-prices small { font-size: 14px; color: var(--b-muted); }

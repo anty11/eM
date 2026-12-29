@@ -31,7 +31,12 @@ export default function WhatPage() {
           <div>{REGISTERS.slice(third, 2 * third).map((r, i) => item(r, i + third))}</div>
           <div>{REGISTERS.slice(2 * third).map((r, i) => item(r, i + 2 * third))}</div>
         </div>
-        <div className="n-wrap"><p className="n-note" style={{ marginTop: 20 }}>Ste povinná osoba a overujete klientov podľa AML zákona? To je samostatná služba – <a href="/aml">AML overenie klienta →</a></p></div>
+        <div className="n-wrap"><div className="n-note n-both" style={{ marginTop: 20 }}>
+          <b>Ste povinná osoba podľa AML zákona?</b> Preverenie partnera a AML overenie klienta sú dve samostatné veci – jedno nenahrádza druhé a ani jedno nie je podmienkou toho druhého.
+          Preverenie partnera vás chráni pri obchode s dodávateľom alebo odberateľom (DPH, dlhy, konkurz). AML overenie je vaša zákonná povinnosť pri každom klientovi podľa
+          zákona č. 297/2008 Z. z. – musíte ho vykonať aj vtedy, keď toho istého klienta preveríte ako partnera, a preverenie partnera ho nenahradí.
+          <span className="links"><a href="/aml">AML overenie klienta →</a><a href="/objednat?druh=complete">Partner + AML v jednom protokole za 19,90 € →</a></span>
+        </div></div>
       </section>
       <section className="n-sec last">
         <div className="n-wrap">
