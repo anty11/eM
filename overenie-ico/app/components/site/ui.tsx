@@ -189,7 +189,11 @@ export function PartnerOrAml() {
           <div key={c.title}>
             <span className="who">{c.who}</span>
             <h3>{c.title}</h3>
-            <span className={`tag ${c.cls}`}>{c.tag}</span>
+            {c.cls === "both" ? (
+              <span className="tags"><span className="tag">daňová kontrola</span><span className="tag g">kontrola FSJ</span></span>
+            ) : (
+              <span className={`tag ${c.cls}`}>{c.tag}</span>
+            )}
             <p>{c.text}</p>
             <a className="go" href={c.href}>{c.cta} →</a>
           </div>

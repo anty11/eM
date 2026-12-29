@@ -732,7 +732,7 @@
 .n-poa h3 { font-size: 22px; letter-spacing: -0.03em; margin: 0; }
 .n-poa .tag { align-self: flex-start; font: 700 12px var(--b-mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 8px; background: var(--b-pur-soft); color: var(--b-deep); }
 .n-poa .tag.g { background: var(--b-gold-soft); color: var(--b-gold-t); }
-.n-poa .tag.both { background: linear-gradient(90deg, var(--b-pur-soft) 0 50%, var(--b-gold-soft) 50% 100%); color: var(--b-deep); }
+.n-poa .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .n-poa .grid p { font-size: 15px; line-height: 1.5; color: var(--b-body); margin: 0; flex: 1; }
 .n-poa .go { font-weight: 700; color: var(--b-pur); text-decoration: none; margin-top: 4px; }
 .n-poa .foot { margin: 14px 0 0; font-size: 15px; color: var(--b-body); }
