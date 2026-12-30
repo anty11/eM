@@ -47,7 +47,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     setTier(t);
     const users = t && t !== "oneoff" ? TIER_DEFS[t].users : t === "oneoff" ? 1 : 3;
     setF((x) => ({ ...x, seats: String(users), mode: t === "pro" || t === "premium" || t === "namieru" || t === "" ? "advokat" : "firma" }));
-    if (!(t.startsWith("start") || t === "pro")) setNewAml(false);
+    if (!(t.startsWith("start") || t === "plus" || t === "pro")) setNewAml(false);
   };
   const [busy, setBusy] = useState(false);
 
@@ -129,6 +129,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                       <option value="start10">Štart 10</option>
                       <option value="start25">Štart 25</option>
                       <option value="start50">Štart 50</option>
+                      <option value="plus">Plus</option>
                       <option value="pro">Pro</option>
                       <option value="premium">Premium</option>
                       <option value="aml5">AML 5</option>
@@ -137,7 +138,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                     </select>
                     {o.plan && (
                       <div className="src">
-                        {(o.plan.tier.startsWith("start") || o.plan.tier === "pro") && (
+                        {(o.plan.tier.startsWith("start") || o.plan.tier === "plus" || o.plan.tier === "pro") && (
                           <label className="check-row"><input type="checkbox" checked={Boolean(o.plan.amlAddon)} onChange={(e) => patch(o.id, { plan: { ...o.plan, amlAddon: e.target.checked } })} /><span>+ AML (20)</span></label>
                         )}
                         <button className="linkbtn src" onClick={() => { const n = prompt("Deň aktivácie (RRRR-MM-DD) – od neho sa počíta fakturačné obdobie", o.plan!.activatedAt); if (n) patch(o.id, { plan: { ...o.plan, activatedAt: n } }); }}>od {o.plan.activatedAt}</button>
@@ -161,8 +162,8 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                   <td className="src">
                     <label className="check-row" title="Program vlastnej činnosti, školenia a interné hlásenia (AML predplatné alebo Premium)"><input type="checkbox" checked={Boolean(o.addons?.program)} onChange={(e) => patch(o.id, { addons: { program: e.target.checked } })} /><span>Program</span></label>
                     <label className="check-row" title="Prioritná podpora (súčasť balíka Premium)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
-                    <label className="check-row" title="Strážca dokúpený k Balíku Štart / AML – 19 € mesačne, do 25 partnerov (v Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.watch)} onChange={(e) => patch(o.id, { addons: { watch: e.target.checked } })} /><span>Strážca</span></label>
-                    <label className="check-row" title="Spätné preverenie dokúpené k Balíku Štart / AML – 9,90 € mesačne (v Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.retro)} onChange={(e) => patch(o.id, { addons: { retro: e.target.checked } })} /><span>Spätné preverenie</span></label>
+                    <label className="check-row" title="Strážca dokúpený k Balíku Štart / AML – 19 € mesačne, do 25 partnerov (v Plus, Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.watch)} onChange={(e) => patch(o.id, { addons: { watch: e.target.checked } })} /><span>Strážca</span></label>
+                    <label className="check-row" title="Spätné preverenie dokúpené k Balíku Štart / AML – 9,90 € mesačne (v Plus, Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.retro)} onChange={(e) => patch(o.id, { addons: { retro: e.target.checked } })} /><span>Spätné preverenie</span></label>
                   </td>
                   <td><span className={`pill ${o.disabled ? "s-critical" : "s-ok"}`}>{o.disabled ? "Pozastavená" : "Aktívna"}</span></td>
                   <td className="src">{dt(o.createdAt)}</td>
@@ -194,7 +195,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
               <option value="oneoff">Jednorazové overenia (bez balíka)</option>
               <option value="">Bez balíka (test, interné)</option>
             </select>
-            {(tier.startsWith("start") || tier === "pro") && <label className="check-row"><input type="checkbox" checked={newAml} onChange={(e) => setNewAml(e.target.checked)} /><span>+ AML (20 overení)</span></label>}
+            {(tier.startsWith("start") || tier === "plus" || tier === "pro") && <label className="check-row"><input type="checkbox" checked={newAml} onChange={(e) => setNewAml(e.target.checked)} /><span>+ AML (20 overení)</span></label>}
           </div>
           <div className="field"><label>Počet používateľských miest</label><input type="number" min={1} max={500} required value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })} /></div>
         </div>

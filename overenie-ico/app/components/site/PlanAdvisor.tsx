@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { advise } from "@/lib/advisor";
+import { ADDON_RETRO_PRICE, ADDON_WATCH_PRICE } from "@/lib/plans";
+import { eur } from "./pricing";
 
-const P_STEPS = [0, 1, 2, 5, 10, 25, 50, 100, 150];
+const P_STEPS = [0, 1, 2, 5, 10, 25, 50, 75, 100, 150];
 const A_STEPS = [0, 1, 2, 5, 10, 20, 40];
 
 /** „Ktorý balík potrebujem?“ – tri otázky a odporúčanie s cenou a odkazom na objednávku. */
@@ -26,11 +28,11 @@ export default function PlanAdvisor() {
         <label><span>Koľko AML klientov mesačne overíte? <small>(len povinné osoby)</small></span><b>{aml === 40 ? "viac ako 20" : aml}</b></label>
         <input type="range" min={0} max={A_STEPS.length - 1} value={ai} onChange={(e) => setAi(Number(e.target.value))} aria-label="Počet AML overení mesačne" />
         <label>Koľko ľudí s tým bude pracovať?</label>
-        <div className="n-segctl">{[1, 2, 5, 10].map((u) => <button type="button" key={u} className={users === u ? "on" : undefined} onClick={() => setUsers(u)}>{u === 10 ? "6+" : u === 5 ? "3–5" : u}</button>)}</div>
-        <label>Čo ešte potrebujete?</label>
-        <label className="n-cb"><input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} /><span><b>Strážca</b> – priebežne sledovať stálych partnerov (zmena konateľa, nový dlh, konkurz)</span></label>
-        <label className="n-cb"><input type="checkbox" checked={retro} onChange={(e) => setRetro(e.target.checked)} /><span><b>Spätné preverenie</b> – stav partnera k dátumu začiatku spolupráce (napr. pri daňovej kontrole)</span></label>
-        <label className="n-cb"><input type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} /><span><b>Hromadné preverenie</b> – celý zoznam partnerov z Excelu naraz</span></label>
+        <div className="n-segctl">{[1, 2, 3, 5, 10].map((u) => <button type="button" key={u} className={users === u ? "on" : undefined} onClick={() => setUsers(u)}>{u === 10 ? "6+" : u === 5 ? "4–5" : u}</button>)}</div>
+        <label>Čo ešte potrebujete? <small>(Strážca a spätné preverenie sú v cene od Balíka Plus)</small></label>
+        <label className="n-cb"><input type="checkbox" checked={watch} onChange={(e) => setWatch(e.target.checked)} /><span><b>Strážca</b> <em className="pr">+{ADDON_WATCH_PRICE} € mesačne</em><br />sledovanie stálych partnerov (zmena konateľa, nový dlh, konkurz)</span></label>
+        <label className="n-cb"><input type="checkbox" checked={retro} onChange={(e) => setRetro(e.target.checked)} /><span><b>Spätné preverenie</b> <em className="pr">+{eur(ADDON_RETRO_PRICE)} mesačne</em><br />stav partnera k dátumu začiatku spolupráce (napr. pri daňovej kontrole)</span></label>
+        <label className="n-cb"><input type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} /><span><b>Hromadné preverenie</b> <em className="pr">v Balíku Pro a Premium</em><br />celý zoznam partnerov z Excelu naraz</span></label>
       </div>
       <div className="r" aria-live="polite">
         <span className="n-eyebrow">Odporúčame</span>

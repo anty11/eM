@@ -1130,3 +1130,16 @@ textarea { width: 100%; min-height: 80px; }
 .watch-cta .check-row { margin: 0; }
 .vpanel .vp-scanid b { color: var(--ink, #1d1a2b); font-weight: 700; }
 .watch-cta .watch-link { margin-left: auto; font-weight: 600; }
+/* upozornenie k údajom v protokole (VOP Čl. 6) – obrazovka aj tlač */
+.proto-notice { margin-top: 12px; padding: 10px 12px; border-left: 3px solid #b8893a; background: #fbf3e2; font-size: 12.5px; line-height: 1.5; color: #45454c; text-align: justify; hyphens: auto; }
+.proto-notice b { color: #1d1a2b; }
+@media print { .proto-notice { font-size: 7.5px; line-height: 1.4; padding: 5px 8px; margin-top: 8px; break-inside: avoid; } }
+/* „česká firma (ARES)“ pod vyhľadávaním – zaškrtávacie pole nesmie dediť štýl veľkého poľa IČO */
+.search .cz-row { flex: 1 1 100%; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 14px; color: var(--muted, #55555c); }
+.search .cz-row input { flex: none; width: 16px; height: 16px; padding: 0; margin: 0; font-size: inherit; letter-spacing: 0; border: 0; }
+/* AML formulár: polia zarovnané zhora po riadkoch, skupiny s nadpisom, akcie a zástupca oddelené čiarou */
+.aml-grid { align-items: start; }
+.aml-sub { grid-column: 1 / -1; margin: 14px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font: 600 11px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #8a6420; }
+.aml-sub:first-child { margin-top: 4px; }
+.aml-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.aml-proxy { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); width: 100%; }

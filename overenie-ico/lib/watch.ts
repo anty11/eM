@@ -185,11 +185,42 @@ export async function checkWatched(orgId: string, w: Watched, now = Date.now(), 
   return changes;
 }
 
+const repKey = (org: string) => orgKey(org, "watch:report");
+/** Mesačný prehľad Strážcu chodí raz za 30 dní – aj keď sa u sledovaných partnerov nič nezmenilo. */
+export const REPORT_EVERY_MS = 30 * 864e5;
+export interface WatchMonthly {
+  from: string;
+  to: string;
+  /** sledovaní partneri a zdroje, v ktorých majú teraz rizikový záznam */
+  partners: { ico: string; name: string; addedBy: string; issues: string[] }[];
+  /** zmeny za obdobie (najnovšie prvé) */
+  events: WatchEvent[];
+}
+
+/** Podklad mesačného prehľadu, ak je čas ho poslať (prvý 30 dní po pridaní prvého partnera, potom každých 30 dní). */
+export async function monthlyReport(orgId: string, now = Date.now()): Promise<WatchMonthly | null> {
+  const list = await all(orgId);
+  if (!list.length) return null;
+  const last = await kv().get<string>(repKey(orgId)).catch(() => null);
+  const fromTs = +new Date(last || list.map((w) => w.addedAt).sort()[0]);
+  if (!Number.isFinite(fromTs) || now - fromTs < REPORT_EVERY_MS) return null;
+  const from = new Date(fromTs).toISOString();
+  const to = new Date(now).toISOString();
+  const events = (await listEvents(orgId, 500)).filter((e) => e.at >= from && e.at <= to);
+  const partners = list
+    .map((w) => ({ ico: w.ico, name: w.name, addedBy: w.addedBy, issues: Object.entries(w.snap?.status || {}).filter(([, v]) => BAD.has(v.s)).map(([id]) => SRC_LABEL[id] || id) }))
+    .sort((a, b) => b.issues.length - a.issues.length || a.name.localeCompare(b.name, "sk"));
+  return { from, to, partners, events };
+}
+export async function markReported(orgId: string, now = Date.now()) {
+  await kv().set(repKey(orgId), new Date(now).toISOString());
+}
+
 /** Denný beh pre všetky firmy: partneri, ktorí dnes ešte neboli skontrolovaní (najviac `limit` za beh, ~4 min). */
 export async function runWatch(now = Date.now(), opts: { limit?: number; deadlineMs?: number } = {}) {
   const limit = opts.limit ?? 150;
   const deadline = Date.now() + (opts.deadlineMs ?? 240_000);
-  const out = { checked: 0, changed: 0, left: 0, mailed: 0 };
+  const out = { checked: 0, changed: 0, left: 0, mailed: 0, reports: 0 };
   for (const org of await listOrgs()) {
     if (org.disabled) continue;
     const digest: import("./notify").WatchDigestItem[] = [];
@@ -207,6 +238,12 @@ export async function runWatch(now = Date.now(), opts: { limit?: number; deadlin
       }
     }
     if (digest.length) out.mailed += await (await import("./notify")).mailWatchDigest(org.id, digest).catch(() => 0);
+    // mesačný prehľad aj bez zmien („sledovanie beží, nič sa nezmenilo“); obdobie sa posunie len po odoslaní
+    const rep = await monthlyReport(org.id, now).catch(() => null);
+    if (rep && (await (await import("./notify")).mailWatchMonthly(org.id, rep).catch(() => 0)) > 0) {
+      out.reports++;
+      await markReported(org.id, now);
+    }
   }
   return out;
 }

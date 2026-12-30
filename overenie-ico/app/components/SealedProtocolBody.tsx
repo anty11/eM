@@ -4,7 +4,7 @@ import KeyFacts from "./KeyFacts";
 import SearchLogView from "./SearchLogView";
 import VerdictPanel from "./VerdictPanel";
 import SealQr from "./SealQr";
-import { ProtoHead, ProtoSign } from "./ProtoPrint";
+import { ProtoHead, ProtoNotice, ProtoSign } from "./ProtoPrint";
 import { DOMAIN } from "./site/SiteShell";
 import { shortHash } from "@/lib/seal-shared";
 import type { Seal } from "@/lib/seal";
@@ -92,6 +92,7 @@ export default function SealedProtocolBody({ seal, doc, printHead = true }: { se
         <div className="sign no-print" style={{ marginTop: 12 }}>
           <div>Vypracoval (poverený zamestnanec): {doc.author || seal.by}</div>
         </div>
+        <ProtoNotice scanId={doc.scanId || seal.scanId} />
         <ProtoSign author={doc.author || seal.by} at={doc.scannedAt} />
         <div className="seal-print seal-box" style={{ marginTop: 12 }}>
           <SealQr scanId={seal.scanId} code={seal.code} />

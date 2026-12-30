@@ -37,3 +37,23 @@ export function ProtoSign({ author, at }: { author?: string; at?: string }) {
     </div>
   );
 }
+
+/**
+ * Upozornenie k údajom zo zdrojov – na obrazovke aj v tlači každého protokolu (živý výsledok aj archív).
+ * Obmedzuje právne riziko pri chybnom alebo neaktuálnom zápise v registri: kto za údaj zodpovedá, čo znamená
+ * „bez záznamu“, povinnosť overiť negatívne zistenie v zdroji a kam nahlásiť nesúlad (VOP Čl. 6).
+ */
+export function ProtoNotice({ scanId }: { scanId?: string }) {
+  const subject = encodeURIComponent(`Nesúlad údaja – preverenie ${scanId || ""}`.trim());
+  return (
+    <div className="proto-notice">
+      <b>Upozornenie k údajom.</b> Protokol je súhrn záznamov verejných registrov a zoznamov v čase preverenia uvedenom v protokole.
+      Údaje preberáme bez zmeny – za ich správnosť, úplnosť a aktuálnosť zodpovedá správca príslušného registra a register môže
+      skutočnosť zapísať s oneskorením. „Bez záznamu“ znamená len to, že sa záznam v danom zdroji a čase nenašiel. Pred rozhodnutím
+      na základe negatívneho zistenia (najmä odmietnutím obchodu) overte záznam priamo v zdroji – odkaz je pri každej kontrole.
+      Hodnotenie je informačný podklad, nie posudok o subjekte; o obchode rozhoduje objednávateľ. Nesúlad s registrom nahláste
+      do 30 dní na <a href={`mailto:info@obozretne.sk?subject=${subject}`}>info@obozretne.sk</a>{scanId ? ` s číslom preverenia ${scanId}` : ""};
+      preverená osoba podáva námietku na obozretne.sk/oprava-udajov.
+    </div>
+  );
+}

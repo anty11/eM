@@ -4,7 +4,7 @@ import OrderForm from "../components/site/OrderForm";
 
 export const metadata: Metadata = {
   title: "Objednávka",
-  description: "Nezáväzná objednávka Balíka Štart, Balíka Pro alebo Balíka Premium, AML, školenia, balíka na mieru alebo jednorazového overenia.",
+  description: "Nezáväzná objednávka Balíka Štart, Plus, Pro alebo Premium, AML, školenia, balíka na mieru alebo jednorazového overenia.",
   alternates: { canonical: "/objednat" },
 };
 

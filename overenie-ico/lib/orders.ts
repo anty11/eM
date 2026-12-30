@@ -20,7 +20,7 @@ export interface Order {
   users: number;
   /** Od 27. 12. 2026: start / pro / premium (balíky), aml (AML 5, AML 20, AML podklady), skolenie, namieru, jednorazove.
    *  standard / rozsirene = staršie objednávky (Základný / Rozšírený balík). */
-  plan: "start" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove" | "standard" | "rozsirene";
+  plan: "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove" | "standard" | "rozsirene";
   /** voľba v rámci plánu: Štart 10/25/50, AML aml-5/aml-20/aml-docs, školenie obozretne/aml/oboje */
   option?: string;
   /** AML k balíku Štart alebo Pro */
@@ -74,7 +74,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (phone && !/^[+\d][\d\s/()-]{5,}$/.test(phone)) throw new OrderError("Neplatné telefónne číslo.");
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
-  const plan: Order["plan"] = (["start", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
+  const plan: Order["plan"] = (["start", "plus", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
   // jednorazové overenie objednáva podnikateľ (IČO) – prístup do klientskej sekcie patrí firme. Údaje o fyzickej osobe, dôvod overenia
   // a potvrdenie obchodného vzťahu sa zadávajú až v klientskej sekcii (AML overenie ich vyžaduje – ochrana pred lustráciou).
   if (plan === "jednorazove" && !ico) throw new OrderError("Jednorazové overenie objednáva podnikateľ – zadajte IČO objednávateľa.");
@@ -94,12 +94,12 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     ...(purpose ? { purpose } : {}),
     ...(str(input.volume, 40) ? { volume: str(input.volume, 40) } : {}),
     ...(str(input.option, 40) ? { option: str(input.option, 40) } : {}),
-    ...((input.amlAddon === true || input.amlAddon === "on") && (plan === "start" || plan === "pro") ? { amlAddon: true } : {}),
-    ...((input.yearly === true || input.yearly === "on") && ["start", "pro", "premium", "aml"].includes(plan) ? { yearly: true } : {}),
+    ...((input.amlAddon === true || input.amlAddon === "on") && (plan === "start" || plan === "plus" || plan === "pro") ? { amlAddon: true } : {}),
+    ...((input.yearly === true || input.yearly === "on") && ["start", "plus", "pro", "premium", "aml"].includes(plan) ? { yearly: true } : {}),
     ...(input.strazca === true || input.strazca === "on" ? { strazca: true } : {}),
     ...((input.watchAddon === true || input.watchAddon === "on") && (plan === "start" || plan === "aml") ? { watchAddon: true } : {}),
     ...((input.retroAddon === true || input.retroAddon === "on") && (plan === "start" || plan === "aml") ? { retroAddon: true } : {}),
-    ...(["start", "pro", "premium", "aml"].includes(plan) && ["obozretne", "aml", "oboje"].includes(String(input.training)) ? { training: String(input.training) } : {}),
+    ...(["start", "plus", "pro", "premium", "aml"].includes(plan) && ["obozretne", "aml", "oboje"].includes(String(input.training)) ? { training: String(input.training) } : {}),
     message: str(input.message, 2000),
     consent: true,
     ip,
@@ -112,7 +112,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
 }
 
 const TRAINING_NAME: Record<string, string> = { obozretne: "Preverovanie partnerov", aml: "AML", oboje: "Obe školenia" };
-const PLAN_NAME: Record<string, string> = { start: "Balík Štart", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
+const PLAN_NAME: Record<string, string> = { start: "Balík Štart", plus: "Balík Plus", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
 
 /** E-maily k objednávke: potvrdenie zákazníkovi a upozornenie na ORDER_NOTIFY_EMAIL (inak ADMIN_EMAILS). Bez Resendu sa neposiela nič. */
 async function mailOrder(o: Order, text: string) {

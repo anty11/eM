@@ -90,10 +90,11 @@ async function api(url: string, method = "GET", body?: unknown) {
   return j;
 }
 
-/** Zmluvný balík podľa objednávky (Štart s variantom, Pro, Premium, AML 5/20) */
+/** Zmluvný balík podľa objednávky (Štart s variantom, Plus, Pro, Premium, AML 5/20) */
 function planOfOrder(o: Order): { tier: string; amlAddon?: boolean } | undefined {
   const opt = String((o as any).option || "");
   if (o.plan === "start") return { tier: ["10", "25", "50"].includes(opt) ? `start${opt}` : "start10", amlAddon: Boolean((o as any).amlAddon) };
+  if (o.plan === "plus") return { tier: "plus", amlAddon: Boolean((o as any).amlAddon) };
   if (o.plan === "pro") return { tier: "pro", amlAddon: Boolean((o as any).amlAddon) };
   if (o.plan === "premium") return { tier: "premium" };
   if (o.plan === "aml") return opt === "aml-5" ? { tier: "aml5" } : opt === "aml-20" ? { tier: "aml20" } : undefined;

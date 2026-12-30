@@ -51,7 +51,7 @@ export default function AmlPackagesPage() {
 
       <section className="n-sec">
         <div className="n-wrap">
-          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K Balíku Štart alebo Balíku Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
+          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K Balíku Štart, Plus alebo Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
           <div className="aml-tiers">
             {CARDS.map((t) => (
               <article key={t.key} className={`aml-tier${t.dark ? " dark" : ""}`}>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Ukážka záznamu AML – Obozretne</title>
+<link rel="stylesheet" href="../brozura/fonts.css">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1d1a2b; --pur: #4419a8; --night: #1d1530; --gold: #b8893a; --gold-t: #8a6420; --gold-soft: #fbf3e2;
+    --body: #45454c; --muted: #6a6a72; --line: #e4e2ec; --soft: #efeaf9; --ok: #145c37; --ok-soft: #e6f4ec;
+    --sans: "Inter Tight", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--sans); color: var(--ink); font-size: 8.6pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 13mm 15mm 16mm; }
+  .page:last-child { page-break-after: auto; }
+  .wm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .wm span { transform: rotate(-32deg); font-weight: 800; font-size: 96pt; letter-spacing: .08em; color: rgba(68, 25, 168, .045); }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 3mm; border-bottom: 1.5px solid var(--ink); }
+  .word { font-weight: 800; letter-spacing: -0.04em; font-size: 17pt; line-height: 1; }
+  .word .o { color: var(--gold); } .word .d { color: var(--pur); }
+  .ribbon { font: 600 7pt var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--pur); padding: 1.4mm 2.6mm; }
+  .eyebrow { font: 500 6.8pt var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-t); }
+  h1 { font-size: 15pt; letter-spacing: -0.03em; margin: 4mm 0 1mm; line-height: 1.15; }
+  .sub { color: var(--body); margin: 0 0 3mm; }
+  .meta { display: grid; grid-template-columns: 1.1fr 1.3fr 1fr 1fr; border: 1px solid var(--line); margin-bottom: 4mm; }
+  .meta div { padding: 2mm 2.6mm; border-right: 1px solid var(--line); }
+  .meta div:last-child { border-right: 0; }
+  .meta small { display: block; font: 500 6pt var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-t); margin-bottom: .6mm; }
+  .meta b { font-size: 8.6pt; }
+  .result { border: 1px solid var(--line); border-left: 3px solid var(--ok); background: var(--ok-soft); padding: 3mm 3.6mm; margin-bottom: 4mm; }
+  .result .head { display: flex; align-items: center; gap: 3mm; margin-bottom: 1.5mm; }
+  .pill { font: 700 7pt var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: .8mm 2mm; background: var(--ok); color: #fff; }
+  .pill.soft { background: #fff; color: var(--ok); border: 1px solid var(--ok); }
+  .result p { margin: 0 0 1mm; }
+  .result ul { margin: 1mm 0 0; padding-left: 4mm; color: var(--body); }
+  h2 { font-size: 10pt; letter-spacing: -0.01em; margin: 0 0 1.6mm; padding-top: 2.6mm; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
+  h2 span { font: 500 6.4pt var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-t); }
+  section { margin-bottom: 3.4mm; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 1.1mm 0; border-bottom: 1px solid var(--line); }
+  th { width: 38%; font-weight: 500; color: var(--muted); padding-right: 3mm; }
+  td { color: var(--ink); }
+  p { margin: 0 0 1.4mm; color: var(--body); }
+  .ok { color: var(--ok); font-weight: 700; }
+  .hint { color: var(--muted); font-size: 7.6pt; }
+  .sign { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 0 6mm; margin-top: 5mm; padding-top: 2.4mm; border-top: 1.5px solid var(--ink); }
+  .sign small { display: block; font: 500 6pt var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-t); margin-bottom: .8mm; }
+  .sign b { font-size: 9pt; } .sign .line { display: block; border-bottom: 1px solid var(--ink); height: 6mm; }
+  .notice { margin-top: 4mm; padding: 2.4mm 3mm; border-left: 3px solid var(--gold); background: var(--gold-soft); font-size: 7.2pt; line-height: 1.45; color: var(--body); text-align: justify; }
+  .seal { margin-top: 3mm; display: grid; grid-template-columns: 18mm 1fr; gap: 3mm; align-items: center; border: 1px solid var(--line); padding: 2.4mm; font-size: 7pt; color: var(--body); }
+  .qr { width: 18mm; height: 18mm; background:
+      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 6px); opacity: .18; }
+  .mono { font-family: var(--mono); font-size: 6.6pt; word-break: break-all; }
+  .foot { position: absolute; left: 15mm; right: 15mm; bottom: 8mm; display: flex; justify-content: space-between; font: 500 6.4pt var(--mono); letter-spacing: .06em; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="wm"><span>UKÁŽKA</span></div>
+  <div class="top">
+    <div class="word"><span class="o">o</span>bozretne<span class="d">.</span></div>
+    <span class="ribbon">Ukážka · fiktívny klient</span>
+  </div>
+  <span class="eyebrow" style="display:block;margin-top:4mm">Zákon č. 297/2008 Z. z. · § 10 a § 19</span>
+  <h1>Záznam o vykonaní starostlivosti vo vzťahu ku klientovi</h1>
+  <p class="sub">Identifikácia, koneční užívatelia výhod, sankčné zoznamy, politicky exponované osoby, médiá, účel obchodu a hodnotenie rizika v jednom zázname na uchovanie 5 rokov.</p>
+  <div class="meta">
+    <div><small>Číslo záznamu</small><b>AML-2026-0042</b></div>
+    <div><small>Povinná osoba</small><b>Vzorová účtovná kancelária s.r.o.</b></div>
+    <div><small>Vypracoval</small><b>Mária Vzorová</b></div>
+    <div><small>Dátum a čas</small><b>29. 12. 2026 10:42</b></div>
+  </div>
+
+  <div class="result">
+    <div class="head"><span class="pill">Nízke riziko</span><span class="hint">ďalšie preverenie najneskôr 29. 12. 2031</span></div>
+    <p><b>Obchod možno uzavrieť.</b> Základná starostlivosť (§ 10); zjednodušenú (§ 11) možno uplatniť len pri splnení zákonných podmienok.</p>
+    <ul>
+      <li>Klient so sídlom na Slovensku, jednoduchá vlastnícka štruktúra (dve fyzické osoby).</li>
+      <li>Bez zhody v sankčných zoznamoch a v zozname politicky exponovaných osôb, bez negatívnych správ.</li>
+      <li>Bez hotovostných platieb, platby prevodom z účtu klienta.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>1. Identifikácia klienta <span>§ 7, § 10 ods. 1 písm. a, b</span></h2>
+    <table><tbody>
+      <tr><th>Typ</th><td>právnická osoba / podnikateľ</td></tr>
+      <tr><th>Obchodné meno</th><td>VZOROVÁ FIRMA s.r.o.</td></tr>
+      <tr><th>IČO, sídlo</th><td>12 345 678 (fiktívne), Hlavná 1, 811 01 Bratislava</td></tr>
+      <tr><th>Právna forma, vznik</th><td>spoločnosť s ručením obmedzeným, vznik 4. 3. 2015</td></tr>
+      <tr><th>Členovia štatutárneho orgánu</th><td>Peter Vzorový (konateľ)</td></tr>
+      <tr><th>Spoločníci</th><td>Peter Vzorový; Anna Vzorová</td></tr>
+      <tr><th>Zdroj</th><td>Register právnických osôb (ŠÚ SR), stav k 29. 12. 2026</td></tr>
+      <tr><th>Osoba konajúca za klienta</th><td>štatutárny orgán – Peter Vzorový, konateľ</td></tr>
+      <tr><th>Overenie totožnosti (§ 8)</th><td>fyzická prítomnosť – doklad totožnosti (OP, pas)</td></tr>
+      <tr><th>Koná vo vlastnom mene</th><td>áno</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>2. Koneční užívatelia výhod <span>§ 6a, § 10 ods. 1 písm. b</span></h2>
+    <table><tbody>
+      <tr><th>Podľa RPVS</th><td>subjekt nie je zapísaný v RPVS</td></tr>
+      <tr><th>Priami spoločníci</th><td>Peter Vzorový 60 %, Anna Vzorová 40 %</td></tr>
+      <tr><th>Návrh KUV z registra</th><td>Peter Vzorový (60 %) – podiel nad 25 %; Anna Vzorová (40 %) – podiel nad 25 %</td></tr>
+      <tr><th>Zistenie a overenie</th><td>overené – výpis z obchodného registra a vyhlásenie konateľa</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>3. Sankčné zoznamy</h2>
+    <p><span class="ok">Bez zhody.</span> Konsolidovaný zoznam EÚ, zoznam OSN, OFAC SDN (USA) a zoznam UK – stav k 29. 12. 2026 06:30.</p>
+    <p class="hint">Porovnávané mená: VZOROVÁ FIRMA s.r.o. (klient); Peter Vzorový (konateľ, spoločník, KUV); Anna Vzorová (spoločník, KUV).</p>
+  </section>
+
+  <div class="foot"><span>Ukážka s fiktívnymi údajmi · obozretne.sk</span><span>1 / 2</span></div>
+</div>
+
+<div class="page">
+  <div class="wm"><span>UKÁŽKA</span></div>
+  <div class="top">
+    <div class="word"><span class="o">o</span>bozretne<span class="d">.</span></div>
+    <span class="eyebrow">AML-2026-0042 · VZOROVÁ FIRMA s.r.o.</span>
+  </div>
+
+  <section style="margin-top:4mm">
+    <h2>4. Politicky exponované osoby <span>§ 6, § 12 ods. 2 písm. c</span></h2>
+    <p><span class="ok">Bez zhody</span> v zozname politicky exponovaných osôb (konateľ a koneční užívatelia výhod).</p>
+    <p>Čestné vyhlásenie klienta: <b>nie je politicky exponovanou osobou</b>.</p>
+  </section>
+
+  <section>
+    <h2>5. Negatívne správy v médiách</h2>
+    <p><span class="ok">Bez negatívnych správ</span> (Google News, Bing News, slovensky aj anglicky, posledných 10 rokov; prehľadané: VZOROVÁ FIRMA s.r.o., Peter Vzorový, Anna Vzorová).</p>
+  </section>
+
+  <section>
+    <h2>6. Obchodný vzťah <span>§ 10 ods. 1 písm. c, e</span></h2>
+    <table><tbody>
+      <tr><th>Účel a povaha</th><td>vedenie účtovníctva a mzdovej agendy od 1. 1. 2027, platby prevodom z účtu klienta</td></tr>
+      <tr><th>Predmet</th><td>bežný obchod / služba</td></tr>
+      <tr><th>Hodnota / objem</th><td>3 600 € ročne</td></tr>
+      <tr><th>Hotovosť ≥ 10 000 €</th><td>nie</td></tr>
+      <tr><th>Krajina klienta</th><td>Slovensko</td></tr>
+      <tr><th>Druh vzťahu</th><td>obchodný vzťah</td></tr>
+      <tr><th>Pôvod prostriedkov</th><td>podnikateľská činnosť – tržby z predaja služieb</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>7. Doklady do spisu klienta <span>kompletné</span></h2>
+    <table><tbody>
+      <tr><th>Kópia dokladu totožnosti konateľa</th><td>priložené</td></tr>
+      <tr><th>Výpis z registrov</th><td>vytvorí aplikácia (Výpis z registrov) – priložené</td></tr>
+      <tr><th>Vyhlásenie klienta (PEP, konečný užívateľ výhod, vlastné meno)</th><td>podpísané online 29. 12. 2026</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>Uchovanie a aktualizácia</h2>
+    <p>Záznam a doklady uchovávame 5 rokov od skončenia obchodného vzťahu (§ 19). Pri zmene údajov klienta alebo pri ďalšom obchode sa záznam aktualizuje a vznikne nová verzia s vlastnou pečaťou; predchádzajúce verzie zostávajú v histórii.</p>
+  </section>
+
+  <div class="sign">
+    <div><small>Vypracoval (poverený zamestnanec)</small><b>Mária Vzorová</b></div>
+    <div><small>Dátum a čas</small><b>29. 12. 2026 10:42</b></div>
+    <div><small>Podpis</small><span class="line"></span></div>
+  </div>
+
+  <div class="seal">
+    <div class="qr" aria-hidden="true"></div>
+    <div><b>Pečať záznamu:</b> odtlačok SHA-256 zapísaný 29. 12. 2026 10:43 · overovací kód <b>UKAZKA</b> · overenie na obozretne.sk/overit.
+      <div class="mono">úplný odtlačok: v ukážke neplatný – skutočný záznam má jedinečný odtlačok, ktorý si overí aj kontrolór</div></div>
+  </div>
+
+  <div class="notice"><b>Upozornenie k údajom.</b> Záznam je súhrn údajov verejných registrov a zoznamov v čase preverenia a údajov, ktoré zadala povinná osoba. Údaje registrov preberáme bez zmeny – za ich správnosť zodpovedá správca registra. „Bez zhody“ znamená, že sa v danom zozname a čase nenašla zhoda. O obchodnom vzťahu a o hlásení neobvyklej obchodnej operácie rozhoduje povinná osoba.</div>
+
+  <p class="hint" style="margin-top:3mm">Táto ukážka obsahuje fiktívne údaje (firma, IČO, osoby). Skutočný záznam vytvoríte v klientskej sekcii Obozretne – AML overenie klienta od 9,90 € bez zmluvy alebo v Balíku AML od 29 € mesačne.</p>
+
+  <div class="foot"><span>Ukážka s fiktívnymi údajmi · obozretne.sk</span><span>2 / 2</span></div>
+</div>
+
+</body>
+</html>

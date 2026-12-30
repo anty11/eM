@@ -642,6 +642,19 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.49.0** – **Balík Plus** 179 € mesačne (75 preverení, nad limit 2,70 €, 3 používatelia, Strážca do 50 partnerov a spätné preverenie
+  v cene, AML k balíku +39 €; `TIER_DEFS.plus`, `hasRetro`, `WATCH_TIERS`, `PLUS_WATCH_MAX`) – cenník (4 balíky), objednávka, poradca (51 – 75
+  preverení alebo 3 používatelia; voľba 1/2/3/4–5/6+), administrácia, VOP, FAQ, brožúra a prezentácia. Spätné preverenie sa v aplikácii
+  zobrazí každému, kto naň má nárok (`me.addons.retro`), nielen v rozsahu Rozšírené. **Strážca: mesačný prehľad e-mailom aj bez zmien**
+  (`monthlyReport`, `mailWatchMonthly`). **Riziko chybného údaja z registra:** upozornenie k údajom v každom protokole (živý aj archív,
+  `ProtoNotice`) namiesto starého odseku, VOP Čl. 6 – overenie negatívneho zistenia v zdroji pred rozhodnutím, nesúlad oznámiť do 30 dní
+  (oprava protokolu alebo vrátenie ceny, chyba v zdroji nie je vada služby), odpovede zdrojov súčasťou zapečateného protokolu; Právne
+  upozornenie – „Chybný údaj v registri“. Web: blok „Jedno, druhé, alebo oboje?“ ako rovnica (partner + AML = oboje) len na úvode, na
+  /aml a /co-overujeme jednoriadková poznámka; Strážca na úvode opäť s prepínačom; poradca s cenami doplnkov a menším písmom; nadpisy
+  sekcií s textom bližšie k nadpisu; Pre koho – príklad ako časová os. Formuláre: AML formulár fyzickej osoby v skupinách (totožnosť,
+  doklad a adresa, účel) zarovnaný po riadkoch, opravené zaškrtávacie pole „česká firma (ARES)“, objednávka – doplnky a platba v
+  samostatnom bloku, telefón a počet používateľov v jednom riadku. Ukážka AML záznamu (PDF, fiktívny klient) – `public/ukazka-aml-zaznamu.pdf`,
+  zdroj `marketing/ukazka-aml/`. Poradňa: 4 nové články (neplatiteľ DPH, preverenie IČO zadarmo, AML pre advokátov a notárov, PEP).
 - **v2.48.0** – Úprava webu podľa auditu: úvod bez duplicitných blokov („Vieme, s kým podpisujete“ a porovnávacia tabuľka nahradené blokom
   „Jedno, druhé, alebo oboje?“), na mobile len nevyhnutné (`.n-hide-m`: bez ukážky protokolu, porovnania, zoznamu AML a Strážcu; úvod
   z ~11 200 na ~7 100 px); spodné tlačidlo „Objednať overenie“ na mobile až po odscrollovaní (`MobileCta`); Strážca na úvode bez

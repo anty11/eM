@@ -32,7 +32,7 @@ import Help from "../components/Help";
 import WatchToggle from "../components/WatchToggle";
 import OneOffPanel from "../components/OneOffPanel";
 import DraftsPanel, { deleteDraftRemote, loadDraftRemote, saveDraftRemote } from "../components/DraftsPanel";
-import { ProtoHead, ProtoSign } from "../components/ProtoPrint";
+import { ProtoHead, ProtoNotice, ProtoSign } from "../components/ProtoPrint";
 
 const NON_PUBLIC = MANUAL.map((m) => m.id);
 /** Registre, ktoré sa nikdy neskúšajú automaticky (platený výpis, zákaz automatizácie) */
@@ -179,6 +179,8 @@ export default function Page() {
     return () => clearInterval(t);
   }, [aiBusy, loading]);
   const lawyer = me?.mode === "advokat";
+  // spätné preverenie: Rozšírené, Balík Plus / Pro / Premium alebo dokúpený doplnok
+  const canRetro = lawyer || Boolean(me?.addons?.retro);
   const autoRan = useRef(false);
 
   const [restored, setRestored] = useState<number | null>(null);
@@ -377,8 +379,8 @@ export default function Page() {
     setAiErr({});
     setAiLive({});
     try {
-      const asOf = lawyer && coop === "existing" && coopDate ? `&asOf=${coopDate}` : "";
-      if (lawyer && coop === "existing" && !coopDate) {
+      const asOf = canRetro && coop === "existing" && coopDate ? `&asOf=${coopDate}` : "";
+      if (canRetro && coop === "existing" && !coopDate) {
         setError("Zadajte dátum začiatku existujúcej spolupráce, alebo zvoľte novú spoluprácu.");
         setLoading(false);
         return;
@@ -862,7 +864,7 @@ export default function Page() {
           </form>
           <WarmBadge state={warmer.state} />
           <div className="hero-row">
-          {lawyer && (
+          {canRetro && (
             <div className="coop">
               <label className="check-row"><input type="radio" name="coop" checked={coop === "new"} onChange={() => setCoop("new")} /><span>Nová spolupráca</span></label>
               <label className="check-row">
@@ -1294,6 +1296,7 @@ export default function Page() {
                 <b>*</b> Meno toho, kto preverenie vypracoval, sa uvedie v protokole. Protokol uložte <b>vždy – aj keď sú v ňom rizikové zistenia</b>:
                 je to váš doklad, že ste partnera preverili ešte pred obchodom. O tom, či spoluprácu uzavriete, rozhodujete vy.
               </p>
+              <ProtoNotice scanId={report.scanId} />
               <ProtoSign author={author || me?.name} at={report.scannedAt} />
               <div className="print-only seal-print">
                 {seal ? (
@@ -1326,13 +1329,6 @@ export default function Page() {
                 {srcNotes.list.map((x) => <p key={x.n}><sup>{x.n})</sup> {x.text}</p>)}
               </div>
             )}
-            <p className="disclaimer">
-              Hodnotenie je automatizovaný súhrn záznamov dostupných vo verejných registroch k uvedenému času preverenia. Nie je
-              záväzné, nie je odporúčaním ani stanoviskom prevádzkovateľa a nenahrádza právne posúdenie – o obchodnom vzťahu rozhoduje
-              výlučne používateľ bez ohľadu na výsledok. Údaje v registroch môžu byť oneskorené{lawyer ? "; kontroly označené ako manuálne je potrebné overiť priamo v zdroji" : ""}.
-              Zdroje: RPO (ŠÚ SR), RÚZ (MF SR), OpenData Finančnej správy SR, Sociálna poisťovňa, REPLIK a RPVS (MS SR), Google News.
-              Námietky k údajom: obozretne.sk/oprava-udajov.
-            </p>
             {lawyer && showManual && openManual > 0 && (
               <div className="modal-bg no-print" role="dialog" aria-modal="true" aria-labelledby="mtitle" onClick={(e) => e.target === e.currentTarget && setShowManual(false)}>
                 <div className="modal">

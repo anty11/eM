@@ -140,7 +140,7 @@
            "t": "Balík"
           },
           {
-           "t": " – opakované poskytovanie Služby na základe zmluvy: Balík Štart, Balík Pro, Balík Premium, AML balíky alebo balík na mieru; rozsah a ceny sú uvedené na webe alebo v zmluve."
+           "t": " – opakované poskytovanie Služby na základe zmluvy: Balík Štart, Balík Plus, Balík Pro, Balík Premium, AML balíky alebo balík na mieru; rozsah a ceny sú uvedené na webe alebo v zmluve."
           }
          ]
         },
@@ -553,6 +553,35 @@
       "r": [
        {
         "t": "Protokol zodpovedá stavu Zdrojov v čase Preverenia uvedenom v Protokole. Poskytovateľ nemá povinnosť Objednávateľa informovať o neskorších zmenách, ak to výslovne nevyplýva zo zmluvy o Balíku (napr. služba Strážca)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Overenie negatívneho zistenia."
+       },
+       {
+        "t": " Pred rozhodnutím, ktoré môže preverenému subjektu spôsobiť ujmu (najmä odmietnutie alebo ukončenie obchodu pre negatívne zistenie), Objednávateľ overí zistenie priamo v Zdroji cez odkaz uvedený v Protokole. Ak tak neurobí, nesie riziko nesprávneho alebo neaktuálneho záznamu sám."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Nesúlad Protokolu so Zdrojom."
+       },
+       {
+        "t": " Nesúlad medzi Protokolom a Zdrojom Objednávateľ oznámi Poskytovateľovi bez zbytočného odkladu, najneskôr do 30 dní od vyhotovenia Protokolu, na e-maile info@obozretne.sk s číslom preverenia. Ak nesúlad spôsobilo spracovanie v aplikácii, Poskytovateľ bezplatne vyhotoví opravený Protokol, a ak to nie je možné, vráti cenu daného Preverenia. Chybný, neúplný alebo oneskorený záznam v Zdroji nie je vadou Služby. Ak Objednávateľ nesúlad v uvedenej lehote neoznámi, práva z vady Protokolu zanikajú. Pre náhradu škody platí Čl. 9."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Súčasťou zapečateného Protokolu je pri každej kontrole jej výsledok a priebeh vyhľadávania v Zdroji. Slúži ako doklad o tom, aký údaj Zdroj v čase Preverenia poskytol."
        }
       ]
      },
@@ -2019,6 +2048,17 @@
        },
        {
         "t": " Údaje preberáme z registrov a zoznamov, ktoré spravujú orgány verejnej moci a iné subjekty. Nemeníme ich a neručíme za ich úplnosť, správnosť ani aktuálnosť. Register môže skutočnosť zapísať s oneskorením alebo vôbec. Ak register pri preverení neodpovie, protokol môže obsahovať zálohu – vždy označenú dátumom a zdrojom."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Chybný údaj v registri."
+       },
+       {
+        "t": " Opraviť záznam v registri môže len jeho správca – údaje registrov nemeníme. Pred rozhodnutím na základe negatívneho zistenia overte záznam v zdroji cez odkaz v protokole. Nesúlad medzi protokolom a registrom nahláste do 30 dní na info@obozretne.sk s číslom preverenia; ak ho spôsobilo naše spracovanie, protokol bezplatne opravíme. Preverená firma alebo osoba môže podať námietku na stránke obozretne.sk/oprava-udajov."
        }
       ]
      },

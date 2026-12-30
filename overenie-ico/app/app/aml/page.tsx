@@ -542,6 +542,7 @@ export default function AmlPage() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); screen(); }}>
               <div className="aml-grid">
+                <div className="aml-sub">Totožnosť</div>
                 <div className="field"><label>Meno a priezvisko *<Help title="Meno a priezvisko">Celé meno klienta presne podľa dokladu totožnosti. <b>Povinné.</b></Help></label><input required value={fo.name} onChange={(e) => setFo({ ...fo, name: e.target.value })} placeholder="Ján Novák" /></div>
                 <div className="field"><label>Rodné číslo<Help title="Rodné číslo">Zákon (§ 7 ods. 1 písm. a) žiada pri fyzickej osobe rodné číslo. Ak ho klient nemá pridelené (cudzinec), zaškrtnite „nepridelené“ – stačí dátum narodenia. Z rodného čísla sa dátum narodenia doplní sám.</Help></label>
                   <input value={fo.birthNumber || ""} disabled={fo.noBirthNumber} onChange={(e) => { const v = e.target.value; const r = rcState(v); setFo({ ...fo, birthNumber: v, ...(r?.valid && r.dob ? { dob: r.dob } : {}) }); }} placeholder="855215/1234" inputMode="numeric" />
@@ -550,15 +551,20 @@ export default function AmlPage() {
                 </div>
                 <div className="field"><label>Dátum narodenia (spresní porovnanie)<Help title="Dátum narodenia (spresní porovnanie)">Odlíši klienta od menovcov v sankčných zoznamoch a zozname politicky exponovaných osôb. Odporúčame vyplniť.</Help></label><input type="date" value={fo.dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFo({ ...fo, dob: e.target.value })} /></div>
                 <div className="field"><label>Štátna príslušnosť<Help title="Štátna príslušnosť">Podľa dokladu totožnosti. Krajiny so zvýšeným rizikom (zoznamy FATF a EÚ) vyžadujú dôkladnejšiu starostlivosť.</Help></label><input value={fo.nationality} onChange={(e) => setFo({ ...fo, nationality: e.target.value })} /></div>
-                <div className="field"><label>Adresa trvalého pobytu<Help title="Adresa trvalého pobytu">Z dokladu totožnosti. Patrí do identifikácie klienta podľa § 7 zákona č. 297/2008 Z. z.</Help></label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
-                <div className="field"><label>Dôvod overenia *<Help title="Dôvod overenia">Vzťah osoby k vašej firme. Fyzickú osobu môžete overiť len v súvislosti s obchodným vzťahom alebo obchodom – nie na súkromné účely (zakazujú to obchodné podmienky). Dôvod sa zapíše do záznamu a do protokolu činností. <b>Povinné.</b></Help></label><select required value={fo.purpose || ""} onChange={(e) => setFo({ ...fo, purpose: e.target.value })}><option value="">Vyberte…</option>{FO_PURPOSES.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
+                <div className="aml-sub">Doklad a adresa</div>
                 <div className="field"><label>Doklad totožnosti (druh a číslo)<Help title="Doklad totožnosti (druh a číslo)">Druh a číslo dokladu, ktorý ste videli, napr. „OP EA123456“. Patrí do identifikácie klienta.</Help></label><input value={fo.idDocument} onChange={(e) => setFo({ ...fo, idDocument: e.target.value })} placeholder="OP EA123456" /></div>
+
+                <div className="field"><label>Adresa trvalého pobytu<Help title="Adresa trvalého pobytu">Z dokladu totožnosti. Patrí do identifikácie klienta podľa § 7 zákona č. 297/2008 Z. z.</Help></label><input value={fo.address} onChange={(e) => setFo({ ...fo, address: e.target.value })} /></div>
+                <div className="aml-sub">Účel overenia</div>
+                <div className="field"><label>Dôvod overenia *<Help title="Dôvod overenia">Vzťah osoby k vašej firme. Fyzickú osobu môžete overiť len v súvislosti s obchodným vzťahom alebo obchodom – nie na súkromné účely (zakazujú to obchodné podmienky). Dôvod sa zapíše do záznamu a do protokolu činností. <b>Povinné.</b></Help></label><select required value={fo.purpose || ""} onChange={(e) => setFo({ ...fo, purpose: e.target.value })}><option value="">Vyberte…</option>{FO_PURPOSES.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
               </div>
-              <label className="check-row" style={{ margin: "4px 0 12px" }}><input type="checkbox" required checked={Boolean(fo.confirmFo)} onChange={(e) => setFo({ ...fo, confirmFo: e.target.checked })} /><span>{FO_CONFIRM}</span></label>
-              <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
+              <div className="aml-actions">
+                <label className="check-row"><input type="checkbox" required checked={Boolean(fo.confirmFo)} onChange={(e) => setFo({ ...fo, confirmFo: e.target.checked })} /><span>{FO_CONFIRM}</span></label>
+                <button className="btn" disabled={busy}>{busy ? "Preverujem…" : "Preveriť sankcie a PEP"}</button>
+              </div>
             </form>
           )}
-          <label className="check-row" style={{ marginTop: 10 }}>
+          <label className="check-row aml-proxy">
             <input type="checkbox" checked={proxyIn.on} onChange={(e) => setProxyIn({ ...proxyIn, on: e.target.checked })} />
             <span>Za klienta koná splnomocnenec alebo zákonný zástupca (preverí sa aj v sankciách a PEP)</span>
           </label>

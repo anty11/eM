@@ -52,7 +52,7 @@ export default function PricingPage() {
       <section className="n-sec n-compact" id="balik">
         <div className="n-wrap">
           <SecHead title="Balíky overení" accent="na zmluvu." side="Všetky balíky preverujú všetkých 21 registrov a zdrojov – líšia sa objemom a funkciami. Ceny mesačne bez DPH." />
-          <div className="n-pkgs n-pkgs3">
+          <div className="n-pkgs n-pkgs3 n-pkgs4">
             {TIERS.map((t) => {
               const v = t.key === "start" ? t.variants[startVariant] : t.variants[0];
               const dark = t.key === "pro";
@@ -82,7 +82,7 @@ export default function PricingPage() {
             })}
           </div>
           <div className="n-addons">
-            <span className="n-eyebrow">Doplnky k Balíku Štart a AML balíkom · v Balíku Pro a Premium v cene</span>
+            <span className="n-eyebrow">Doplnky k Balíku Štart a AML balíkom · od Balíka Plus v cene</span>
             <div className="grid">
               {ADDONS.map((a) => <div key={a.name}><b>{a.name}</b><span className="pr">{a.price}</span><small>{a.text}</small></div>)}
             </div>
@@ -136,14 +136,14 @@ export default function PricingPage() {
           <div className="n-table-wrap">
             <table className="n-table n-table-cards">
               <thead>
-                <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart alebo AML</th><th>S Balíkom Pro</th><th>S Balíkom Premium</th><th></th></tr>
+                <tr><th>Školenie</th><th>Bez balíka</th><th>S Balíkom Štart, Plus alebo AML</th><th>S Balíkom Pro</th><th>S Balíkom Premium</th><th></th></tr>
               </thead>
               <tbody>
                 {TRAININGS.map((t, i) => (
                   <tr key={t.name}>
                     <td><b>{t.name}</b><small>{t.length}</small></td>
                     <td data-label="Bez balíka">{e0(t.alone)}</td>
-                    <td data-label="S Balíkom Štart alebo AML">{e0(t.start)}</td>
+                    <td data-label="S Balíkom Štart, Plus alebo AML">{e0(t.start)}</td>
                     <td data-label="S Balíkom Pro">{e0(t.pro)}</td>
                     <td data-label="S Balíkom Premium">{t.premium}</td>
                     <td><a className="n-btn ghost sm" href={`/objednat?plan=skolenie&skolenie=${["obozretne", "aml", "oboje"][i]}`}>Objednať</a></td>

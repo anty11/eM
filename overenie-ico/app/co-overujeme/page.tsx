@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
 import { REGISTERS } from "../components/site/content";
-import { CtaBand, PageHero, PartnerOrAml, SecHead, SegBar } from "../components/site/ui";
+import { CtaBand, PageHero, PartnerAmlNote, SecHead, SegBar } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "Preverenie partnera – čo overujeme",
@@ -26,7 +26,7 @@ export default function WhatPage() {
       <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
         lead="Preverenie partnera (test obozretnosti) pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
       <section style={{ paddingTop: 20 }}>
-        <div className="n-wrap"><PartnerOrAml /></div>
+        <div className="n-wrap"><PartnerAmlNote on="partner" /></div>
       </section>
       <section style={{ paddingTop: 40 }}>
         <div className="n-wrap n-list3">

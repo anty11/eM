@@ -39,7 +39,7 @@ export default function HomePreview() {
 
   return (
     <>
-      <form className="n-search" onSubmit={submit}>
+      <form className="n-search" id="nahlad" onSubmit={submit}>
         <label className="n-sr" htmlFor="home-q">IČO alebo názov firmy</label>
         <input id="home-q" value={q} onChange={(e) => { setQ(e.target.value); setP(null); setErr(""); }} placeholder="IČO firmy – náhľad zadarmo" autoComplete="off" inputMode="text" />
         <button type="submit" disabled={busy}>{busy ? "Hľadám…" : "Zobraziť"}</button>

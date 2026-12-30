@@ -8,14 +8,14 @@ const STATUS: Record<Order["status"], { label: string; cls: string }> = {
   contacted: { label: "Oslovená", cls: "s-info" },
   done: { label: "Vybavená", cls: "s-ok" },
 };
-const PLAN: Record<Order["plan"], string> = { start: "Balík Štart", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Na mieru", jednorazove: "Jednorazové", standard: "Základný (starší)", rozsirene: "Rozšírený (starší)" };
+const PLAN: Record<Order["plan"], string> = { start: "Balík Štart", plus: "Balík Plus", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Na mieru", jednorazove: "Jednorazové", standard: "Základný (starší)", rozsirene: "Rozšírený (starší)" };
 const fmt = (iso: string) => new Date(iso).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" });
 
 /** Objednávky z verejného webu – administrátor ich tu vidí a mení stav. */
  /** Jednorazové overenie tej istej firmy (IČO alebo e-mail) do 30 dní pred objednávkou balíka → jeho cena sa odpočíta z prvej faktúry (VOP čl. 4). */
 const ONE_OFF_EUR: Record<string, string> = { aml: "9,90", partner: "14,90", complete: "19,90" };
 function creditFor(o: Order, all: Order[]): { id: string; price: string } | null {
-  if (!["start", "pro", "premium", "aml"].includes(o.plan) || o.option === "aml-docs") return null;
+  if (!["start", "plus", "pro", "premium", "aml"].includes(o.plan) || o.option === "aml-docs") return null;
   const t = new Date(o.at).getTime();
   const hit = all.find((x) => x.plan === "jednorazove" && x.id !== o.id && ((o.ico && x.ico === o.ico) || x.email.toLowerCase() === o.email.toLowerCase()) && new Date(x.at).getTime() <= t && t - new Date(x.at).getTime() <= 30 * 86400000);
   return hit ? { id: hit.id, price: ONE_OFF_EUR[hit.oneOff || "partner"] || "14,90" } : null;

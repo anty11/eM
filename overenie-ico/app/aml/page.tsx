@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../components/site/SiteShell";
-import { Acc, PageHero, PartnerOrAml, PriceCards, SecHead } from "../components/site/ui";
+import { Acc, PageHero, PartnerAmlNote, PriceCards, SecHead } from "../components/site/ui";
 
 export const metadata: Metadata = {
   title: "AML overenie klienta pre povinné osoby",
@@ -33,11 +33,11 @@ export default function AmlPage() {
         </div>
       </PageHero>
       <section style={{ paddingTop: 32 }}>
-        <div className="n-wrap"><PartnerOrAml /></div>
+        <div className="n-wrap"><PartnerAmlNote on="aml" /></div>
       </section>
       <section className="n-sec">
         <div className="n-wrap">
-          <SecHead title="Čo obsahuje" accent="AML záznam." />
+          <SecHead title="Čo obsahuje" accent="AML záznam." side={<>Každý bod nájdete v zázname s odkazom na paragraf zákona. <a href="/ukazka-aml-zaznamu.pdf" target="_blank" rel="noreferrer">Pozrite si ukážku záznamu (PDF, 2 strany) ↗</a></>} />
           <div className="n-ruled">
             {CHECKS.map(([h, p], i) => <div key={h}><span className="num">{i + 1}</span><h3>{h}</h3><p>{p}</p></div>)}
           </div>

@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.48.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.49.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -456,7 +456,10 @@ preverenie nie sú dostupné; po nastavení balíka sa `oneOff` zruší a dáta 
 
 `lib/watch.ts`, stránka `/app/strazca`, prepínač v Databáze preverení, API `/api/watch`, denný cron `/api/cron/watch` (najviac 150
 partnerov za beh). Denne: `fs-debtors`, `socpoist`, `sanctions`; raz za 30 dní aj `rpo`, `fs-vat`, `insolvency` (cez `runOne`). Zmena
-oproti poslednej snímke = udalosť (`org:{id}:watch:events`) a záznam v audite; chyba zdroja sa ignoruje. E-mailové upozornenia zatiaľ nie.
+oproti poslednej snímke = udalosť (`org:{id}:watch:events`) a záznam v audite; chyba zdroja sa ignoruje. Po dennom behu súhrn zmien
+e-mailom (`mailWatchDigest`). Raz za 30 dní (prvý 30 dní po pridaní prvého partnera) **mesačný prehľad aj bez zmien** (`monthlyReport` →
+`mailWatchMonthly`, text `watchMonthlyText`): počet sledovaných, zmeny za obdobie, partneri s aktuálnym rizikovým záznamom; čas posledného
+odoslania v `org:{id}:watch:report` (posunie sa len po úspešnom odoslaní).
 
 ### Ranná kontrola zdrojov
 
@@ -532,10 +535,10 @@ flowchart LR
 | `loadtest` | Administrácia → Záťažová skúška: vlny súbežných preverení cez `/api/check?loadtest=1` (len správca; naostro, bez zápisu do zoznamu firiem a auditu; `start` vracia inštanciu, studený štart a región), samozastavenie pri odmietaní registrami |
 | `cz.test.ts` | preverenie českej firmy (`lib/sources/cz.ts`): ARES (základné údaje + obchodný rejstřík), spoľahlivosť platiteľa DPH a zverejnené účty (MF ČR, SOAP), insolvenčný register (ISIR, SOAP; WS2 = bez záznamu), zaniknutý subjekt, odkazy bez vplyvu na skóre |
 | `retention.test.ts` | lehoty uchovávania (`lib/retention.ts`): AML 5 rokov od skončenia vzťahu pre všetky verzie klienta (prílohy, vyhlásenia, dotazník, verejné overenie, zoznam), protokoly 5 rokov od zapečatenia, upozornenie 30 dní vopred, ponechanie s dôvodom, audit starší ako 5 rokov, nepoužité dotazníky po roku |
-| `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom |
+| `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom, mesačný prehľad (až po 30 dňoch, aj bez zmien, text so zmenami a bez nich); nárok na Strážcu a spätné preverenie podľa balíka (Balík Plus: Strážca do 50 partnerov, `hasRetro`, `watchLimitOf`, limity 75 preverení) |
 | `drafts.test.ts` | Koncepty (`lib/drafts.ts`): uloženie a prepis, oddelenie firiem, zoznam podľa druhu, limit veľkosti 900 kB, dočistenie konceptov bez úpravy 30 dní, zmazanie |
 | `plans.test.ts` | Balíky a využitie (`lib/plans.ts`, `lib/usage.ts`): fakturačné obdobie od dňa aktivácie (kratší mesiac, prvé obdobie), limity s doplnkom AML a na mieru, počítanie preverení a AML, nad limit, neznámy balík, IČO zo súboru pre hromadné preverenie |
-| `advisor.test.ts` | Odporúčanie balíka na stránke Cenník (`lib/advisor.ts`): jednorazovo pri 1 – 2 overeniach, AML 5/20, Štart 10/25/50, Pro (Strážca, 3 – 5 používateľov, nad 50), Premium, AML k balíku, porovnanie s jednorazovou cenou |
+| `advisor.test.ts` | Odporúčanie balíka na stránke Cenník (`lib/advisor.ts`): jednorazovo pri 1 – 2 overeniach, AML 5/20, Štart 10/25/50, Plus (51 – 75 preverení alebo 3 používatelia), Pro (Excel, 4 – 5 používateľov, nad 75), Premium, AML k balíku, porovnanie s jednorazovou cenou |
 | `credits.test.ts` | Jednorazové overenia (`lib/credits.ts`, `lib/oneoff.ts`): platnosť 30 dní, priradenie k subjektu (opakované spustenie zadarmo, IČO nenájdené = vrátenie), komplexné overenie k jednému subjektu, koncepty, ponuka balíka od 3 nákupov, predĺženie správcom (aj prepadnuté, nie celé spustené); sprístupnenie po zaplatení – nový účet s kódom, ďalší nákup do toho istého účtu, kolega z tej istej firmy, e-mail inej firmy sa nespojí |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
 | `intake.test.ts` | dotazník klienta vopred (`lib/aml/intake.ts`): odkaz 14 dní, verejný pohľad bez internej poznámky a e-mailu, povinné polia (PO/FO, KUV, hotovosť, PEP, vlastné meno, potvrdenie, dátumy), jednorazové odoslanie s odtlačkom, expirácia, oddelenie firiem, pripojenie k AML záznamu len raz, predvyplnenie preverenia (`intakeToScreen`) |

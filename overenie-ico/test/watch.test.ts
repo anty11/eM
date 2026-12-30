@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
 import { createOrg } from "../lib/orgs";
-import { hasWatch } from "../lib/plans";
+import { hasRetro, hasWatch, limitsOf, watchLimitOf } from "../lib/plans";
 import type { CheckResult } from "../lib/types";
-import { addWatch, checkWatched, diffSnap, listEvents, listWatched, removeWatch, runWatch, setWatchRunner, snapFrom, WATCH_MAX } from "../lib/watch";
+import { watchMonthlyText } from "../lib/notify";
+import { addWatch, checkWatched, diffSnap, listEvents, listWatched, markReported, monthlyReport, removeWatch, runWatch, setWatchRunner, snapFrom, WATCH_MAX } from "../lib/watch";
 
 const chk = (id: string, status: CheckResult["status"], summary: string, findings: CheckResult["findings"] = []): CheckResult =>
   ({ id, status, summary, findings, category: "registry", name: id, source: "", sourceUrl: "", checkedAt: "", durationMs: 0, automated: true }) as unknown as CheckResult;
@@ -78,11 +79,27 @@ async function main() {
   assert.equal(r.checked, 1);
   assert.equal(r.left, 1);
 
+  // mesačný prehľad: prvý 30 dní po pridaní partnera, aj bez zmien; po odoslaní ďalší až o 30 dní
+  const now0 = Date.now();
+  assert.equal(await monthlyReport(o, now0), null, "pred uplynutím 30 dní sa neposiela");
+  const rep = await monthlyReport(o, now0 + 31 * 864e5);
+  assert.ok(rep && rep.partners.length >= 3, "prehľad obsahuje všetkých sledovaných");
+  const quiet = watchMonthlyText({ ...rep!, events: [] }, "https://x");
+  assert.match(quiet.subject, /bez zmien/);
+  assert.match(quiet.text, /nezistili žiadnu zmenu/);
+  assert.match(quiet.text, /Sledujete \d+ partnerov/);
+  const loud = watchMonthlyText({ ...rep!, events: [{ at: rep!.to, ico: "36554211", name: "Test", changes: [{ field: "statutory", label: "Zmena konateľa", before: "a", after: "b", severity: "warning" }] }] }, "https://x");
+  assert.match(loud.subject, /zmeny u 1 partnera/);
+  assert.match(loud.text, /Test \(IČO 36554211\): Zmena konateľa/);
+  await markReported(o, now0 + 31 * 864e5);
+  assert.equal(await monthlyReport(o, now0 + 45 * 864e5), null, "ďalší až o 30 dní");
+  assert.ok(await monthlyReport(o, now0 + 62 * 864e5));
+
   await removeWatch(o, "36554211");
   assert.ok(!(await listWatched(o)).some((x) => x.ico === "36554211"));
   assert.ok(WATCH_MAX >= 100);
   setWatchRunner(null);
-  console.log("OK – Strážca: východisková snímka, denné a mesačné zdroje, zmeny (dlh, konateľ, zánik), výpadok nie je zmena, denný beh");
+  console.log("OK – Strážca: východisková snímka, denné a mesačné zdroje, zmeny (dlh, konateľ, zánik), výpadok nie je zmena, denný beh, mesačný prehľad");
   // nárok na Strážcu podľa balíka
   const at = "2026-12-01";
   assert.equal(hasWatch({ plan: { tier: "start10", activatedAt: at } }), false, "Štart bez doplnku");
@@ -91,6 +108,18 @@ async function main() {
   assert.equal(hasWatch({ plan: { tier: "aml5", activatedAt: at } }), false, "AML balík");
   assert.equal(hasWatch({ oneOff: true }), false, "jednorazový účet");
   assert.equal(hasWatch({}), true, "staršia firma bez zmluvného balíka");
+  // Balík Plus: Strážca (do 50 partnerov) a spätné preverenie v cene, 75 preverení, AML k balíku
+  const plus = { plan: { tier: "plus" as const, activatedAt: at } };
+  assert.equal(hasWatch(plus), true);
+  assert.equal(watchLimitOf(plus), 50);
+  assert.equal(watchLimitOf({ plan: { tier: "start10", activatedAt: at }, addons: { watch: true } }), 25);
+  assert.equal(watchLimitOf({ plan: { tier: "pro", activatedAt: at } }), null);
+  assert.equal(hasRetro(plus), true);
+  assert.equal(hasRetro({ plan: { tier: "start25", activatedAt: at } }), false);
+  assert.equal(hasRetro({ plan: { tier: "start25", activatedAt: at }, addons: { retro: true } }), true);
+  assert.equal(hasRetro({ oneOff: true }, false), false);
+  assert.equal(hasRetro({ oneOff: true }, true), true, "rozsah Rozšírené");
+  assert.deepEqual(limitsOf({ tier: "plus", activatedAt: at, amlAddon: true }), { checks: 75, aml: 20, overCheck: 2.7, overAml: 2.9 });
 }
 
 main().catch((e) => {

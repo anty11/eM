@@ -9,6 +9,7 @@ import { recordScan } from "@/lib/companies";
 import { countUsage } from "@/lib/usage";
 import { effectiveMode, getOrg } from "@/lib/orgs";
 import { warmUp } from "@/lib/warm";
+import { hasRetro } from "@/lib/plans";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export const GET = handler(async (req) => {
   const asOfRaw = new URL(req.url).searchParams.get("asOf") || "";
   let asOf: string | undefined;
   if (asOfRaw) {
-    if (effectiveMode(org, me.role === "admin") !== "advokat" && !org.addons?.retro) return NextResponse.json({ error: "Spätné preverenie je v Balíku Pro a Premium; k Balíku Štart alebo AML balíku ho dokúpite za 9,90 € mesačne – stačí nám napísať." }, { status: 403 });
+    if (!hasRetro(org, effectiveMode(org, me.role === "admin") === "advokat")) return NextResponse.json({ error: "Spätné preverenie je v Balíku Plus, Pro a Premium; k Balíku Štart alebo AML balíku ho dokúpite za 9,90 € mesačne – stačí nám napísať." }, { status: 403 });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(asOfRaw) || isNaN(+new Date(asOfRaw)) || asOfRaw > new Date().toISOString().slice(0, 10) || asOfRaw < "1993-01-01")
       return NextResponse.json({ error: "Rozhodný dátum musí byť platný dátum v minulosti." }, { status: 400 });
     asOf = asOfRaw;

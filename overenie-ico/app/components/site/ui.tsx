@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ONE_OFF_PRICES, eur } from "./pricing";
 import { ListsUpdated } from "./live";
 
@@ -174,6 +174,15 @@ export function PartnerVsAml({ title = true }: { title?: boolean }) {
 }
 
 /** „Jedno, druhé, alebo oboje?“ – preverenie partnera a AML overenie sa nenahrádzajú ani nepodmieňujú (AML a Čo overujeme). */
+/** Jednoriadkové upozornenie namiesto celého bloku „Jedno, druhé, alebo oboje?“ (ten je len na úvode). */
+export function PartnerAmlNote({ on }: { on: "aml" | "partner" }) {
+  return on === "aml" ? (
+    <p className="n-note n-both"><b>Preverenie partnera a AML overenie klienta sú dve samostatné veci.</b> Preverenie partnera AML povinnosť nesplní a AML overenie nenahradí preverenie dodávateľa pre daňovú kontrolu. Potrebujete k jednému subjektu oboje? <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
+  ) : (
+    <p className="n-note n-both"><b>Ste povinná osoba podľa AML zákona?</b> Preverenie partnera povinnosť overiť klienta nesplní – na to slúži <a href="/aml">AML overenie klienta</a>. K jednému subjektu môžete mať oboje naraz: <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
+  );
+}
+
 export function PartnerOrAml() {
   const C: { who: string; title: string; tag: string; cls: string; text: string; cta: string; href: string }[] = [
     { who: "Nie ste povinná osoba", title: "Preverenie partnera", tag: "daňová kontrola", cls: "", text: "Test obozretnosti pred obchodom s dodávateľom alebo odberateľom: DPH, dlhy, konkurz, súdy. AML zákon sa vás netýka.", cta: "Preveriť partnera · 14,90 €", href: "/objednat?druh=partner" },
@@ -184,19 +193,22 @@ export function PartnerOrAml() {
     <div className="n-poa">
       <h2 className="n-h2 sm">Jedno, druhé, <Acc>alebo oboje?</Acc></h2>
       <p className="lead">Preverenie partnera a AML overenie klienta sú dve samostatné veci s iným účelom aj iným kontrolórom. Jedno nenahrádza druhé ani nie je jeho podmienkou.</p>
-      <div className="grid">
-        {C.map((c) => (
-          <div key={c.title}>
-            <span className="who">{c.who}</span>
-            <h3>{c.title}</h3>
-            {c.cls === "both" ? (
-              <span className="tags"><span className="tag">daňová kontrola</span><span className="tag g">kontrola FSJ</span></span>
-            ) : (
-              <span className={`tag ${c.cls}`}>{c.tag}</span>
-            )}
-            <p>{c.text}</p>
-            <a className="go" href={c.href}>{c.cta} →</a>
-          </div>
+      <div className="eq">
+        {C.map((c, i) => (
+          <Fragment key={c.title}>
+            {i > 0 && <span className="op" aria-hidden>{i === 1 ? "+" : "="}</span>}
+            <div className={`card ${c.cls}`}>
+              <span className="who">{c.who}</span>
+              <h3>{c.title}</h3>
+              {c.cls === "both" ? (
+                <span className="tags"><span className="tag">daňová kontrola</span><span className="tag g">kontrola FSJ</span></span>
+              ) : (
+                <span className={`tag ${c.cls}`}>{c.tag}</span>
+              )}
+              <p>{c.text}</p>
+              <a className="go" href={c.href}>{c.cta} →</a>
+            </div>
+          </Fragment>
         ))}
       </div>
       <p className="foot">Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test podľa IČO za minútu →</a></p>

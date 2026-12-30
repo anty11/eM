@@ -12,7 +12,7 @@ export const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFraction
 
 /** Balíky na zmluvu – schválené 27. 12. 2026 (dokument „Obozretne – balíky, ceny a úhrady“). Ceny mesačne bez DPH. */
 export interface Tier {
-  key: "start" | "pro" | "premium";
+  key: "start" | "plus" | "pro" | "premium";
   name: string;
   lead: string;
   /** cena za mesiac; pri Štarte podľa počtu preverení */
@@ -41,14 +41,25 @@ export const TIERS: Tier[] = [
     ],
   },
   {
+    key: "plus",
+    name: "Plus",
+    lead: "Všetko z Balíka Štart a navyše sledovanie stálych partnerov:",
+    variants: [{ checks: 75, price: 179, over: 2.7 }],
+    users: 3,
+    items: [
+      "Strážca v cene – sleduje do 50 stálych partnerov, raz mesačne prehľad",
+      "Spätné preverenie k dátumu začiatku spolupráce",
+      "AML k balíku +39 € mesačne",
+    ],
+  },
+  {
     key: "pro",
     name: "Pro",
-    lead: "Všetko z Balíka Štart a navyše nástroje pre firmy s viacerými partnermi:",
+    lead: "Všetko z Balíka Plus a navyše nástroje pre firmy s viacerými partnermi:",
     variants: [{ checks: 100, price: 249, over: 2.5 }],
     users: 5,
     items: [
-      "Strážca – opakovaná kontrola partnerov (dlžníci a sankcie denne, register mesačne)",
-      "Spätné preverenie k dátumu začiatku spolupráce",
+      "Strážca pre všetkých stálych partnerov (do 200)",
       "Hromadné preverenie zoznamu partnerov z Excelu a export do Excelu",
       "Zľava na školenia",
     ],
@@ -74,7 +85,7 @@ export const TIERS: Tier[] = [
 export const AML_PLANS: { key: string; name: string; price: string; text: string }[] = [
   { key: "aml-5", name: "Balík AML 5", price: "29 € mesačne", text: "5 AML overení mesačne, 2\u00a0používatelia" },
   { key: "aml-20", name: "Balík AML 20", price: "49 € mesačne", text: "20 AML overení mesačne, 2\u00a0používatelia" },
-  { key: "aml-addon", name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart alebo Balíku Pro · 20 AML overení mesačne" },
+  { key: "aml-addon", name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart, Plus alebo Pro · 20 AML overení mesačne" },
   { key: "aml-docs", name: "AML podklady", price: "199 € jednorazovo", text: "program vlastnej činnosti vyplnený údajmi vašej firmy, hodnotenie rizík, určená osoba" },
 ];
 export const AML_INCLUDES = "Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), hodnotenie rizika, záznam na 5 rokov, evidencia interných hlásení a školení. AML overenie nad limit 2,90 € za každé overenie. V prípade potreby program právne prispôsobia aj advokáti podľa svojej hodinovej sadzby.";
@@ -86,11 +97,11 @@ export const TRAININGS: { name: string; length: string; alone: number; start: nu
   { name: "Obe školenia", length: "90 min", alone: 599, start: 449, pro: 299, premium: "v cene jedného" },
 ];
 
-/** Doplnky k Balíku Štart a AML balíkom (v Balíku Pro, Premium a na mieru sú v cene). */
+/** Doplnky k Balíku Štart a AML balíkom (v Balíku Plus, Pro, Premium a na mieru sú Strážca a spätné preverenie v cene). */
 export const ADDONS: { name: string; price: string; text: string }[] = [
-  { name: "Strážca", price: "+19 € mesačne", text: "sleduje do 25 stálych partnerov – dlžníci a sankcie denne, register, DPH a konkurzy mesačne; pri zmene e-mail" },
+  { name: "Strážca", price: "+19 € mesačne", text: "sleduje do 25 stálych partnerov – dlžníci a sankcie denne, register, DPH a konkurzy mesačne; pri zmene e-mail, raz mesačne prehľad aj bez zmien" },
   { name: "Spätné preverenie", price: "+9,90 € mesačne", text: "stav partnera k dátumu začiatku spolupráce – napríklad pri daňovej kontrole spätne k dátumu faktúry" },
-  { name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart alebo Balíku Pro – 20 AML overení mesačne" },
+  { name: "AML k balíku", price: "+39 € mesačne", text: "k Balíku Štart, Plus alebo Pro – 20 AML overení mesačne" },
 ];
 export const BILLING_NOTE = "Ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov a 2 mesiace máte zadarmo (napr. Balík Pro 2 490 € namiesto 2 988 €); zmluva potom trvá najmenej do konca zaplateného roka. Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.";
 

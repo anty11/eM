@@ -34,22 +34,26 @@ export default function WhoPage() {
           ))}
         </div>
       </section>
-      <section style={{ paddingTop: 24 }}>
-        <div className="n-wrap n-split">
-          <div className="n-example">
+      <section className="n-sec">
+        <div className="n-wrap n-story">
+          <div>
             <span className="n-eyebrow">Ilustračný príklad · nie skutočný prípad</span>
-            <h3>Faktúra za 90 000 €, DPH 18 000 €</h3>
-            <p>Stavebná firma si objedná práce u nového subdodávateľa a odpočíta si DPH z faktúry. Subdodávateľ daň nezaplatí a o pol roka zanikne. Pri kontrole sa správca dane pýta, čo firma o partnerovi vedela v deň obchodu – a firma nevie ukázať nič. Hrozí jej odopretie odpočtu alebo ručenie za nezaplatenú DPH (§ 69 ods. 13 zákona o DPH).</p>
-            <p><b>S protokolom z dňa obchodu</b> firma ukáže, že partner v tom čase nebol v zozname dlžníkov ani v konkurze, mal platnú registráciu DPH a platila na zverejnený účet. Presne to súdy skúmajú.</p>
+            <h2 className="n-h2 sm">Faktúra za 90 000 €, <span className="n-acc">DPH 18 000 €.</span></h2>
+            <ol className="n-story-steps">
+              <li><b>Deň obchodu</b><span>Stavebná firma si objedná práce u nového subdodávateľa a odpočíta si DPH z faktúry.</span></li>
+              <li><b>O pol roka</b><span>Subdodávateľ daň nezaplatí a zanikne.</span></li>
+              <li><b>Daňová kontrola</b><span>Správca dane sa pýta, čo firma o partnerovi vedela v deň obchodu. Bez dôkazu jej hrozí odopretie odpočtu alebo ručenie za nezaplatenú DPH (§ 69 ods. 13 zákona o DPH).</span></li>
+            </ol>
+            <p className="n-story-out"><b>S protokolom z dňa obchodu</b> firma ukáže, že partner v tom čase nebol v zozname dlžníkov ani v konkurze, mal platnú registráciu DPH a platila na zverejnený účet. Presne to súdy skúmajú.</p>
           </div>
-          <div className="n-example light">
+          <aside>
             <span className="n-eyebrow">Kedy Obozretne nepotrebujete</span>
-            <p>Ak s partnerom obchodujete roky, poznáte ho a nemáte povinnosti podľa AML zákona, balík nepotrebujete – stačí raz za čas jednorazové preverenie za 14,90 €.</p>
+            <p>Ak s partnerom obchodujete roky, poznáte ho a nemáte povinnosti podľa AML zákona, balík nepotrebujete – stačí raz za čas jednorazové preverenie za 14,90 €.</p>
             <p>Fyzické osoby na súkromné účely (nájomník, sused, nový partner) preverovať nesmiete – AML overenie fyzickej osoby je len pre povinné osoby a súvisí s obchodom.</p>
-          </div>
+          </aside>
         </div>
       </section>
-      <section style={{ paddingTop: 24 }}>
+      <section style={{ paddingTop: 64 }}>
         <div className="n-wrap">
           <div className="n-chooser">
             <h2 className="n-h2 sm">Podrobne <span className="n-acc">pre vaše odvetvie.</span></h2>

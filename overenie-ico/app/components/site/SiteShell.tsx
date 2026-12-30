@@ -118,6 +118,7 @@ export function SiteFooter() {
             <a href="/navod-preverenie-partnera.pdf" target="_blank" rel="noreferrer">Preverenie partnera krok za krokom (PDF)</a>
             <a href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">AML overenie krok za krokom (PDF)</a>
             <a href="/ukazka-protokolu.pdf" target="_blank" rel="noreferrer">Ukážka protokolu (PDF)</a>
+            <a href="/ukazka-aml-zaznamu.pdf" target="_blank" rel="noreferrer">Ukážka AML záznamu (PDF)</a>
             <a href="/som-povinna-osoba">Test: som povinná osoba?</a>
             <h4 style={{ marginTop: 8 }}>Poradňa a odvetvia</h4>
             <a href="/poradna">Poradňa</a>
