@@ -82,7 +82,7 @@ export function hasRetro(org?: { plan?: OrgPlan; addons?: { retro?: boolean }; o
   if (!org || org.oneOff) return false;
   return Boolean(org.addons?.retro) || Boolean(org.plan && WATCH_TIERS.includes(org.plan.tier));
 }
-export const WATCH_UPSELL = "Strážca je súčasťou Balíka Plus, Pro a Premium. K Balíku Štart alebo AML balíku ho dokúpite za 19 € mesačne (do 25 sledovaných partnerov) – stačí nám napísať.";
+export const WATCH_UPSELL = "Strážca je súčasťou Balíka Plus, Pro a Premium. K Balíku Štart alebo AML balíku ho dokúpite za 19 € mesačne (do 25 sledovaných partnerov) – stačí nám napísať.";
 /** doplnky k Balíku Štart a AML balíkom (v Balíku Pro, Premium a na mieru sú v cene) */
 export const ADDON_WATCH_PRICE = 19;
 export const ADDON_WATCH_MAX = 25;

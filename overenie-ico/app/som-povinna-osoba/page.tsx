@@ -7,7 +7,7 @@ import ObligedTest from "./ObligedTest";
 export const metadata: Metadata = {
   title: "Som povinná osoba podľa AML zákona? – test",
   description:
-    "Krátky test podľa § 5 zákona č. 297/2008 Z. z.: účtovník, daňový poradca, realitná kancelária, advokát, obchod s hotovosťou nad 10 000 € a ďalší. Čo z toho vyplýva a ako si splniť povinnosti.",
+    "Krátky test podľa § 5 zákona č. 297/2008 Z. z.: účtovník, daňový poradca, realitná kancelária, advokát, obchod s hotovosťou nad 10 000 € a ďalší. Čo z toho vyplýva a ako si splniť povinnosti.",
   alternates: { canonical: "/som-povinna-osoba" },
 };
 
@@ -34,10 +34,10 @@ export default function ObligedPage() {
                 <a href="https://www.minv.sk/swift_data/source/policia/fsj/kpo/UgoAML.pdf" target="_blank" rel="noreferrer" style={{ fontWeight: 600 }}>Usmernenie FSJ (PDF) ↗</a>
               </div>
               <div>
-                <h3>Až pri obchode od 10&nbsp;000&nbsp;€</h3>
+                <h3>Až pri obchode od 10&nbsp;000&nbsp;€</h3>
                 <ul>
                   <li>Záložne, obchod a sprostredkovanie so starožitnosťami, umením, šperkami a drahými kovmi (§ 5 ods. 1 písm. m).</li>
-                  <li>Sprostredkovanie prenájmu nehnuteľností s mesačným nájomným od 10&nbsp;000&nbsp;€.</li>
+                  <li>Sprostredkovanie prenájmu nehnuteľností s mesačným nájomným od 10&nbsp;000&nbsp;€.</li>
                   <li>Akýkoľvek podnikateľ, ktorý prijme alebo zaplatí v hotovosti 10&nbsp;000&nbsp;€ a viac (§ 5 ods. 3).</li>
                 </ul>
               </div>

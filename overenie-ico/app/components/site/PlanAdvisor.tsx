@@ -19,7 +19,7 @@ export default function PlanAdvisor() {
   const partners = P_STEPS[pi];
   const aml = A_STEPS[ai];
   const a = useMemo(() => advise({ partners, aml, users, watch, retro, bulk }), [partners, aml, users, watch, retro, bulk]);
-  const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+  const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
   return (
     <div className="n-advisor">
       <div className="q">

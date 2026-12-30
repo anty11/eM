@@ -25,7 +25,7 @@ export default function WhatPage() {
       <SiteHeader active="what" />
       <PageHero eyebrow="Preverenie partnera" title="Dvadsaťjeden zdrojov," accent="jeden výsledok."
         lead="Preverenie partnera (test obozretnosti) pre každú firmu pred obchodom s dodávateľom alebo odberateľom. Každý nález má v protokole odkaz na oficiálny zdroj." />
-      <section style={{ paddingTop: 20 }}>
+      <section style={{ paddingTop: 0 }}>
         <div className="n-wrap"><PartnerAmlNote on="partner" /></div>
       </section>
       <section style={{ paddingTop: 40 }}>
@@ -42,7 +42,7 @@ export default function WhatPage() {
             <div>
               <SegBar score={84} />
               <h3>Výsledok a skóre</h3>
-              <p>Každý nález má bodovú váhu. <b>Bez rizikových zistení</b> od 85 bodov, <b>S výhradou</b> 60 – 84, inak <b>Rizikové zistenia</b>. Daňový dlh, konkurz, záporné imanie alebo chýbajúce závierky za dve obdobia znamenajú Rizikové zistenia bez ohľadu na body. Hodnotenie nie je záväzné ani odporúčaním – o spolupráci rozhodujete vy. Neoverené položky nikdy nejdú v neprospech partnera.</p>
+              <p>Každý nález má bodovú váhu. <b>Bez rizikových zistení</b> od 85 bodov, <b>S výhradou</b> 60 – 84, inak <b>Rizikové zistenia</b>. Daňový dlh, konkurz, záporné imanie alebo chýbajúce závierky za dve obdobia znamenajú Rizikové zistenia bez ohľadu na body. Hodnotenie nie je záväzné ani odporúčaním – o spolupráci rozhodujete vy. Neoverené položky nikdy nejdú v neprospech partnera.</p>
             </div>
             <div>
               <h3>Kľúčové otázky</h3>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { kv } from "@/lib/auth/kv";
 import { handler } from "@/lib/auth/guard";
 import { runOne } from "@/lib/scan";
+import { bump } from "@/lib/metrics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export const GET = handler(async (req) => {
   if ((await kv().incr(`rl:nahlad:${ipOf(req)}`, 3600)) > 20) return NextResponse.json({ error: "Príliš veľa dopytov – skúste to o hodinu alebo pokračujte v objednávke." }, { status: 429 });
   const ico = (new URL(req.url).searchParams.get("ico") || "").replace(/\D/g, "");
   if (ico.length < 6 || ico.length > 8) return NextResponse.json({ error: "IČO má 6 až 8 číslic." }, { status: 400 });
+  await bump("preview");
   const r = await runOne(ico.padStart(8, "0"), "rpo", {}).catch(() => null);
   const p = r?.profile;
   if (!p?.name || p.notFound)

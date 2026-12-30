@@ -1,7 +1,7 @@
 /**
  * Odporúčanie balíka podľa počtu preverení a AML overení mesačne, počtu používateľov a doplnkov (Strážca, spätné preverenie,
  * hromadné preverenie z Excelu). Ceny z app/components/site/pricing.ts a lib/plans.ts. Čistá funkcia – stránka Cenník a test.
- * Strážca (+19 €) a spätné preverenie (+9,90 €) sa k Balíku Štart / AML pridajú ako doplnky; ak by Štart s doplnkami stál
+ * Strážca (+19 €) a spätné preverenie (+9,90 €) sa k Balíku Štart / AML pridajú ako doplnky; ak by Štart s doplnkami stál
  * toľko ako Balík Plus alebo viac, odporučí sa Plus (oboje má v cene). Plus: 51 – 75 preverení alebo 3 používatelia. Excel
  * (hromadné preverenie) je len v Pro a vyššom.
  */
@@ -14,7 +14,7 @@ const ONE = { partner: 14.9, aml: 9.9 };
 const PRO = 249;
 const PLUS = 179;
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+const eur = (n: number) => `${n.toLocaleString("sk-SK", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 
 export function advise(i: AdvisorInput): Advice {
   const partners = Math.max(0, Math.round(i.partners));
@@ -37,7 +37,7 @@ export function advise(i: AdvisorInput): Advice {
   if (!partners && !bulk && users <= 2 && aml <= 20) {
     const base = aml <= 5 ? 29 : 49;
     const monthly = r2(base + extras);
-    why.push(aml <= 5 ? "5 AML overení mesačne a 2 používatelia." : "20 AML overení mesačne a 2 používatelia.", "AML overenie nad limit 2,90 € za každé overenie.");
+    why.push(aml <= 5 ? "5 AML overení mesačne a 2 používatelia." : "20 AML overení mesačne a 2 používatelia.", "AML overenie nad limit 2,90 € za každé overenie.");
     addonWhy();
     return { plan: "aml", title: `Balík AML ${aml <= 5 ? 5 : 20}${watch || retro ? " + doplnky" : ""}`, monthly, href: `/objednat?balik=aml-${aml <= 5 ? 5 : 20}${q}`, why, oneOffCost };
   }
@@ -66,7 +66,7 @@ export function advise(i: AdvisorInput): Advice {
     else if (bulk) why.push("Hromadné preverenie zoznamu z Excelu je v Balíku Pro a Premium.");
   }
   if (plan === "premium") why.push("Neobmedzené preverenia, AML v cene, Strážca, spätné preverenie, 10 používateľov a jedno školenie ročne.");
-  if (addon) why.push(`Cena ${eur(monthly)} už zahŕňa AML k balíku: ${eur(r2(monthly - 39))} balík${plan === "start" && extras ? " s doplnkami" : ""} + 39 € AML (20 AML overení mesačne)${aml > 20 ? "; nad 20 overení 2,90 € za každé overenie" : ""}.`);
+  if (addon) why.push(`Cena ${eur(monthly)} už zahŕňa AML k balíku: ${eur(r2(monthly - 39))} balík${plan === "start" && extras ? " s doplnkami" : ""} + 39 € AML (20 AML overení mesačne)${aml > 20 ? "; nad 20 overení 2,90 € za každé overenie" : ""}.`);
   const href = plan === "start" ? `/objednat?plan=start&variant=${variant}${addon ? "&aml=1" : ""}${q}` : plan === "plus" || plan === "pro" ? `/objednat?plan=${plan}${addon ? "&aml=1" : ""}` : "/objednat?plan=premium";
   const title = plan === "start" ? `Balík Štart ${variant}${addon ? " + AML" : ""}${watch || retro ? " + doplnky" : ""}` : plan === "plus" ? `Balík Plus${addon ? " + AML" : ""}` : plan === "pro" ? `Balík Pro${addon ? " + AML" : ""}` : "Balík Premium";
   return { plan, title, monthly, from: plan === "premium", href, why, oneOffCost };

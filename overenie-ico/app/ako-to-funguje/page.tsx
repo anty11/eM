@@ -41,7 +41,7 @@ export default function HowPage() {
         </div>
       </section>
       <CtaBand title="Vyskúšajte to" accent="na vlastnom partnerovi." text="Prvé preverenie zvládnete skôr, ako dočítate túto stránku."
-        primary={{ href: "/objednat?plan=jednorazove&druh=partner", label: "Preveriť partnera · 14,90 €" }} secondary={{ href: "/pre-koho", label: "Pre koho →" }} />
+        primary={{ href: "/objednat?plan=jednorazove&druh=partner", label: "Preveriť partnera · 14,90 €" }} secondary={{ href: "/pre-koho", label: "Pre koho →" }} />
       <SiteFooter />
     </div>
   );

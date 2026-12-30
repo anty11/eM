@@ -239,7 +239,7 @@ export async function runWatch(now = Date.now(), opts: { limit?: number; deadlin
     }
     if (digest.length) out.mailed += await (await import("./notify")).mailWatchDigest(org.id, digest).catch(() => 0);
     // mesačný prehľad aj bez zmien („sledovanie beží, nič sa nezmenilo“); obdobie sa posunie len po odoslaní
-    const rep = await monthlyReport(org.id, now).catch(() => null);
+    const rep = org.notify?.watchMonthly === false ? null : await monthlyReport(org.id, now).catch(() => null);
     if (rep && (await (await import("./notify")).mailWatchMonthly(org.id, rep).catch(() => 0)) > 0) {
       out.reports++;
       await markReported(org.id, now);

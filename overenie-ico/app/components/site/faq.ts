@@ -20,7 +20,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Čo znamená skóre a ako sa počíta?",
-        a: "Skóre začína na 100 bodoch. Každé zistenie (napríklad dlh alebo strata) body uberie, pozitívne údaje (napríklad dlhodobá registrácia DPH bez problémov) môžu pridať najviac 10 bodov. Od 85 bodov je výsledok „Bez rizikových zistení“, od 60 „S výhradou“, pod 60 „Rizikové zistenia“. Kritický nález, napríklad daňový dlh alebo konkurz, znamená „Rizikové zistenia“ vždy. Pri každom preverení vidíte presný rozpis bodov.",
+        a: "Skóre začína na 100 bodoch. Každé zistenie (napríklad dlh alebo strata) body uberie, pozitívne údaje (napríklad dlhodobá registrácia DPH bez problémov) môžu pridať najviac 10 bodov. Od 85 bodov je výsledok „Bez rizikových zistení“, od 60 „S výhradou“, pod 60 „Rizikové zistenia“. Kritický nález, napríklad daňový dlh alebo konkurz, znamená „Rizikové zistenia“ vždy. Pri každom preverení vidíte presný rozpis bodov.",
         home: true,
       },
       {
@@ -64,7 +64,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Som povinná osoba podľa AML zákona?",
-        a: "Povinnými osobami sú napríklad účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a notári pri vybraných činnostiach, ale aj predajcovia, ktorí prijímajú hotovosť od 10 000 €. Podľa Finančnej spravodajskej jednotky stačí, že máte činnosť zapísanú v predmete podnikania, aj keď ju nevykonávate (výnimkou je organizačné a ekonomické poradenstvo). Overte si to krátkym testom na stránke Som povinná osoba? – alebo zadajte IČO a podľa predmetu podnikania vám to vyhodnotíme.",
+        a: "Povinnými osobami sú napríklad účtovníci, daňoví poradcovia, audítori, realitné kancelárie, advokáti a notári pri vybraných činnostiach, ale aj predajcovia, ktorí prijímajú hotovosť od 10 000 €. Podľa Finančnej spravodajskej jednotky stačí, že máte činnosť zapísanú v predmete podnikania, aj keď ju nevykonávate (výnimkou je organizačné a ekonomické poradenstvo). Overte si to krátkym testom na stránke Som povinná osoba? – alebo zadajte IČO a podľa predmetu podnikania vám to vyhodnotíme.",
         home: true,
       },
       {
@@ -94,7 +94,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Koľko to stojí?",
-        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, preverenie partnera + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Plus 179 € mesačne (75 preverení, Strážca), Balík Pro 249 € mesačne, Balík Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
+        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, preverenie partnera + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Plus 179 € mesačne (75 preverení, Strážca), Balík Pro 249 € mesačne, Balík Premium od 449 € mesačne. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
         home: true,
       },
       {
@@ -103,7 +103,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Ako funguje „2 mesiace zadarmo“ pri ročnej platbe?",
-        a: "Ak zaplatíte balík na celý rok vopred, zaplatíte len 10 mesačných platieb a dostanete 12 mesiacov služby. Napríklad Balík Pro stojí 249 € mesačne – pri mesačnej platbe 2 988 € za rok, pri platbe na rok vopred 2 490 €. Zmluva potom trvá najmenej do konca zaplateného roka; pri mesačnej platbe ju môžete vypovedať s mesačnou výpovednou lehotou.",
+        a: "Ak zaplatíte balík na celý rok vopred, zaplatíte len 10 mesačných platieb a dostanete 12 mesiacov služby. Napríklad Balík Pro stojí 249 € mesačne – pri mesačnej platbe 2 988 € za rok, pri platbe na rok vopred 2 490 €. Zmluva potom trvá najmenej do konca zaplateného roka; pri mesačnej platbe ju môžete vypovedať s mesačnou výpovednou lehotou.",
       },
       {
         q: "Aký je rozdiel medzi Balíkom Štart, Plus, Pro a Premium?",
@@ -115,7 +115,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Ako funguje podpora a čo keď register neodpovedá?",
-        a: "Podporu poskytujeme e-mailom v pracovné dni od 8:00 do 17:00, odpovedáme najneskôr nasledujúci pracovný deň. Stav všetkých zdrojov kontrolujeme každé ráno o 6:00. Keď register neodpovedá, aplikácia použije zálohu a uvedie, z akého dňa je posledný záznam; ak vám to nestačí, napíšte nám a overenie dokončíme.",
+        a: "Podporu poskytujeme e-mailom v pracovné dni od 8:00 do 17:00, odpovedáme najneskôr nasledujúci pracovný deň. Stav všetkých zdrojov kontrolujeme každé ráno o 6:00. Keď register neodpovedá, aplikácia použije zálohu a uvedie, z akého dňa je posledný záznam; ak vám to nestačí, napíšte nám a overenie dokončíme.",
       },
       {
         q: "Čo s mojimi údajmi, keď skončím?",

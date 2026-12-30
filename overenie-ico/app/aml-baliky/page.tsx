@@ -5,7 +5,7 @@ import { Acc, PageHero, SecHead } from "../components/site/ui";
 export const metadata: Metadata = {
   title: "AML balíky pre povinné osoby – program, školenia, overovanie klientov",
   description:
-    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, overovanie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
+    "Kompletné AML pre účtovníkov, daňových poradcov, realitné kancelárie a ďalšie povinné osoby: program vlastnej činnosti, školenia, overovanie klientov, interné hlásenia a záznamy na 5 rokov. AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo.",
   alternates: { canonical: "/aml-baliky" },
 };
 
@@ -13,24 +13,24 @@ const CARDS: { key: string; name: string; price: string; lead: string; items: st
   {
     key: "aml-5",
     name: "Balík AML 5",
-    price: "29 € mesačne",
+    price: "29 € mesačne",
     lead: "Keď prijímate pár klientov mesačne.",
-    items: ["5 AML overení mesačne, 2 používatelia, nad limit 2,90 € za každé overenie", "Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
+    items: ["5 AML overení mesačne, 2 používatelia, nad limit 2,90 € za každé overenie", "Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, hodnotenie rizika", "Záznamy so SHA-256 pečaťou na 5 rokov, evidencia interných hlásení a školení"],
     href: "/objednat?plan=aml&variant=aml-5",
   },
   {
     key: "aml-20",
     name: "Balík AML 20",
-    price: "49 € mesačne",
+    price: "49 € mesačne",
     lead: "Pre kancelárie s pravidelným prílevom klientov.",
-    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z Balíka AML 5", "AML overenie nad limit 2,90 € za každé overenie"],
+    items: ["20 AML overení mesačne, 2 používatelia", "Všetko z Balíka AML 5", "AML overenie nad limit 2,90 € za každé overenie"],
     href: "/objednat?plan=aml&variant=aml-20",
     dark: true,
   },
   {
     key: "aml-docs",
     name: "AML podklady",
-    price: "199 € jednorazovo",
+    price: "199 € jednorazovo",
     lead: "Keď ešte nemáte program vlastnej činnosti.",
     items: ["Program vlastnej činnosti podľa šablóny vyplnený údajmi vašej firmy", "Hodnotenie rizík, určená osoba, schválenie a verzie v aplikácii"],
     href: "/objednat?plan=aml&variant=aml-docs",
@@ -51,7 +51,7 @@ export default function AmlPackagesPage() {
 
       <section className="n-sec">
         <div className="n-wrap">
-          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K Balíku Štart, Plus alebo Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
+          <SecHead title="AML od" accent="29 € mesačne." side="Overovanie klientov mesačne, program vlastnej činnosti jednorazovo. K Balíku Štart, Plus alebo Pro pridáte AML za 39 € mesačne; v balíku Premium je AML aj s podkladmi v cene. Ceny bez DPH." />
           <div className="aml-tiers">
             {CARDS.map((t) => (
               <article key={t.key} className={`aml-tier${t.dark ? " dark" : ""}`}>
@@ -64,7 +64,7 @@ export default function AmlPackagesPage() {
             ))}
           </div>
           <p className="n-note" style={{ marginTop: 18 }}>
-            Školenie AML s právnikom (60 minút, vo firme alebo online) od 199 €, bez balíka 399 € – môže slúžiť ako ročná odborná príprava zamestnancov.{" "}
+            Školenie AML s právnikom (60 minút, vo firme alebo online) od 199 €, bez balíka 399 € – môže slúžiť ako ročná odborná príprava zamestnancov.{" "}
             <a href="/objednavka#skolenia">Školenia →</a> · <a href="/objednavka#balik">Balíky preverenia partnerov →</a>
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function AmlPackagesPage() {
           <div className="n-split">
             <div>
               <span className="n-eyebrow">Prečo teraz</span>
-              <h2 className="n-h2 sm">AMLR mení pravidlá<br /><Acc>od 10. 7. 2027.</Acc></h2>
+              <h2 className="n-h2 sm">AMLR mení pravidlá<br /><Acc>od 10. 7. 2027.</Acc></h2>
               <p>Starostlivosť o klienta sa v celej EÚ bude riadiť priamo nariadením (EÚ) 2024/1624. Program vlastnej činnosti treba aktualizovať a rizikových klientov preverovať opakovane.</p>
             </div>
             <div>

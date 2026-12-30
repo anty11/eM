@@ -6,7 +6,7 @@ import { ARTICLES } from "../components/site/articles";
 
 export const metadata: Metadata = {
   title: "Poradňa – preverenie partnerov, DPH a AML",
-  description: "Krátke články o tom, ako overiť dodávateľa, kedy ručíte za DPH, aké AML povinnosti má účtovník a čo prinesie AMLR od 10. 7. 2027.",
+  description: "Krátke články o tom, ako overiť dodávateľa, kedy ručíte za DPH, aké AML povinnosti má účtovník a čo prinesie AMLR od 10. 7. 2027.",
   alternates: { canonical: "/poradna" },
 };
 

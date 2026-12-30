@@ -642,6 +642,17 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.0** – **Týždenný prehľad pre prevádzkovateľa** (`lib/weekly.ts`, cron `/api/cron/weekly` v pondelok, e-mail na ADMIN_EMAILS):
+  objednávky, začaté vs. odoslané (`POST /api/order/start`), náhľady podľa IČO, preverenia a AML, nové firmy, odbery, firmy nad 80 % limitu,
+  stav zdrojov; počítadlá `lib/metrics.ts`. **Odvetvia:** predaj áut a luxusného tovaru (hotovosť od 10 000 €), doprava a logistika,
+  veľkoobchod a e-shopy; v päte „Všetky odvetvia“. **Google Search Console:** `GOOGLE_SITE_VERIFICATION` → meta značka. **Servisné e-maily:**
+  VOP Čl. 5 a Ochrana údajov (bez reklamy, plnenie zmluvy), mesačný prehľad Strážcu môže správca firmy vypnúť na stránke Strážca
+  (`org.notify.watchMonthly`, `PUT /api/watch`); e-mail o 80 % limitu bez propagačnej vety. **VOP:** Balík Premium aj na jeden mesiac (viaže
+  sa len školenie v cene), návrh KUV nie je identifikáciou ani overením, zoznam PEP nemusí byť úplný (aj Právne upozornenie). **Web:** úvod
+  opäť s blokmi „Vieme, s kým podpisujete“ a porovnaním Preverenie partnera vs. AML (dodávateľ aj odberateľ), text nadpisov sekcií pod
+  nadpisom v šírke úvodného textu, menšie medzery pod hlavičkou na /aml a /co-overujeme, sumy sa nelámu (pevná medzera pred €), AML ako
+  doplnok k balíku jasne označený, Plus bez riadku o AML, Premium – školenie raz ročne v cene (jedna téma alebo obe). Vennov diagram
+  „Jedno, druhé, alebo oboje?“ pripravený v `PartnerOrAml` (zatiaľ nepoužitý).
 - **v2.49.0** – **Balík Plus** 179 € mesačne (75 preverení, nad limit 2,70 €, 3 používatelia, Strážca do 50 partnerov a spätné preverenie
   v cene, AML k balíku +39 €; `TIER_DEFS.plus`, `hasRetro`, `WATCH_TIERS`, `PLUS_WATCH_MAX`) – cenník (4 balíky), objednávka, poradca (51 – 75
   preverení alebo 3 používatelia; voľba 1/2/3/4–5/6+), administrácia, VOP, FAQ, brožúra a prezentácia. Spätné preverenie sa v aplikácii

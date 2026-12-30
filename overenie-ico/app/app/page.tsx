@@ -59,7 +59,7 @@ const SOURCES = [
 ];
 
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toLocaleString("sk-SK", { dateStyle: "long", timeStyle: "medium" }) : "–");
-const eur = (n?: number) => (n === undefined || n === null ? "–" : `${Math.round(n).toLocaleString("sk-SK")} €`);
+const eur = (n?: number) => (n === undefined || n === null ? "–" : `${Math.round(n).toLocaleString("sk-SK")} €`);
 
 function safeGet<T>(k: string, d: T): T {
   try {

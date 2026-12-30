@@ -14,6 +14,7 @@ export async function countUsage(orgId: string, kind: UsageKind, now = new Date(
     const o = await getOrg(orgId);
     const period = periodStart(o?.plan?.activatedAt || "", now);
     const n = await kv().incr(key(orgId, period, kind), 400 * 86400);
+    await (await import("./metrics")).bump(kind, now);
     // upozornenie správcom firmy raz pri 80 % a raz pri prvom preverení nad limit
     if (o?.plan) {
       const lim = limitsOf(o.plan);

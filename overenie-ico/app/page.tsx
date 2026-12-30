@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FIRMS, SiteFooter, SiteHeader } from "./components/site/SiteShell";
-import { Acc, Kicker, PartnerOrAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
+import { Acc, Kicker, PartnerVsAml, PriceCards, ProtocolPreview, SecHead } from "./components/site/ui";
 import { ListsUpdated, WatchDemo } from "./components/site/live";
 import HomePreview from "./components/site/HomePreview";
 import Chooser from "./components/site/Chooser";
@@ -52,8 +52,19 @@ export default function Home() {
         <div className="n-wrap"><Chooser /></div>
       </section>
 
-      <section className="n-hide-m" style={{ paddingTop: 8, paddingBottom: 8 }}>
-        <div className="n-wrap"><PartnerOrAml /></div>
+      <section className="n-dark n-hide-m">
+        <div className="n-wrap" style={{ padding: "64px 32px" }}>
+          <h2 className="n-h2" style={{ fontSize: "clamp(40px, 5vw, 76px)", marginBottom: 40 }}>Vieme, s kým<br /><Acc light>podpisujete.</Acc></h2>
+          <div className="n-cols3">
+            <div><span className="no">01</span><h3>Partner</h3><p>Dodávateľ aj odberateľ: dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
+            <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z.</p></div>
+            <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="n-hide-m" style={{ paddingTop: 56 }}>
+        <div className="n-wrap"><PartnerVsAml /></div>
       </section>
 
       <section className="n-sec">
@@ -74,7 +85,7 @@ export default function Home() {
               <span className="n-eyebrow">§ Pre povinné osoby podľa zákona č. 297/2008 Z. z.</span>
               <h2 className="n-h2 sm">AML záznam<br /><Acc>bez tabuliek.</Acc></h2>
               <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
-              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Som povinná osoba? Test za minútu →</a></div>
+              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Som povinná osoba? Test za minútu →</a></div>
             </div>
             <div className="n-hide-m" style={{ gap: 0 }}>
               <div className="n-kv"><span>Identifikácia a overenie klienta</span><b>§ 10 zák. č. 297/2008</b></div>
@@ -98,7 +109,7 @@ export default function Home() {
           <PriceCards cta />
           <p className="n-note n-oneoff-how"><b>Ako prebieha jednorazové overenie:</b> zaplatíte, e-mailom vám príde kód do klientskej sekcie, overenie vyplníte sami a výsledok s protokolom máte hneď. Overenie platí 30 dní.</p>
           <div className="n-strip">
-            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Balíky od 39 € mesačne, AML od 29 € mesačne.</b></div>
+            <div><span className="n-eyebrow">Balíky na zmluvu</span><b>Pravidelne overujete? Balíky od 39 € mesačne, AML od 29 € mesačne.</b></div>
             <a className="n-btn dark" href="/objednavka#balik">Pozrieť balíky →</a>
           </div>
         </div>

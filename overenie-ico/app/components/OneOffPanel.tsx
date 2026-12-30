@@ -91,8 +91,8 @@ export default function OneOffPanel({ compact = false, part, admin = false }: { 
       )}
       {msg && <p className="hint" role="status">{msg}</p>}
       <div className="row-actions" style={{ marginTop: 12 }}>
-        <a className="mbtn" href={buy("partner")}>+ Preverenie partnera 14,90 €</a>
-        <a className="mbtn" href={buy("aml")}>+ AML overenie 9,90 €</a>
+        <a className="mbtn" href={buy("partner")}>+ Preverenie partnera 14,90 €</a>
+        <a className="mbtn" href={buy("aml")}>+ AML overenie 9,90 €</a>
       </div>
       {s.upsell.show && (
         <div className="oneoff-upsell">

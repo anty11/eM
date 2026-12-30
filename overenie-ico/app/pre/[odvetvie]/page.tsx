@@ -54,7 +54,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ odvet
           </div>
         </div>
       </section>
-      <CtaBand title="Vyskúšajte to na" accent="prvom prípade." text="Jednorazové overenie bez zmluvy – AML za 9,90 €, preverenie partnera za 14,90 €." primary={{ href: i.aml ? "/objednat?druh=aml" : "/objednat?druh=partner", label: i.aml ? "Overiť klienta" : "Preveriť partnera" }} secondary={{ href: "/poradna", label: "Poradňa" }} />
+      <CtaBand title="Vyskúšajte to na" accent="prvom prípade." text="Jednorazové overenie bez zmluvy – AML za 9,90 €, preverenie partnera za 14,90 €." primary={{ href: i.aml ? "/objednat?druh=aml" : "/objednat?druh=partner", label: i.aml ? "Overiť klienta" : "Preveriť partnera" }} secondary={{ href: "/poradna", label: "Poradňa" }} />
       <SiteFooter />
     </div>
   );

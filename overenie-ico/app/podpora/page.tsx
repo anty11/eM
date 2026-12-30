@@ -14,7 +14,7 @@ export default function SupportPage() {
   return (
     <div className="n-site">
       <SiteHeader />
-      <PageHero eyebrow="Podpora" title="Napíšte nám," accent="ozveme sa." lead={`Podporu poskytujeme e-mailom na ${mail} v pracovné dni od 8:00 do 17:00. Odpovedáme najneskôr nasledujúci pracovný deň.`} />
+      <PageHero eyebrow="Podpora" title="Napíšte nám," accent="ozveme sa." lead={`Podporu poskytujeme e-mailom na ${mail} v pracovné dni od 8:00 do 17:00. Odpovedáme najneskôr nasledujúci pracovný deň.`} />
       <section className="n-sec last" style={{ paddingTop: 44 }}>
         <div className="n-wrap">
           <article className="n-article" style={{ maxWidth: 760 }}>

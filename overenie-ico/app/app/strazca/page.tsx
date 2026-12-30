@@ -13,7 +13,7 @@ const SEV: Record<Change["severity"], string> = { critical: "s-critical", warnin
 /** Strážca – sledovaní partneri a zmeny u nich. */
 export default function WatchPage() {
   const me = useMe();
-  const [data, setData] = useState<{ watched: W[]; events: Ev[] } | null>(null);
+  const [data, setData] = useState<{ watched: W[]; events: Ev[]; monthly?: boolean } | null>(null);
   const [ico, setIco] = useState("");
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -53,14 +53,14 @@ export default function WatchPage() {
           <h1>Strážca</h1>
           <p>
             Sledovaných partnerov kontrolujeme automaticky: zoznamy dlžníkov (Finančná správa, Sociálna poisťovňa) a sankčné zoznamy každý deň,
-            obchodný register (štatutári, spoločníci, sídlo, zánik, právne skutočnosti), DPH a konkurzy raz za 30 dní. Zmeny uvidíte tu;
-            pri závažnej zmene odporúčame partnera preveriť znova a uložiť nový protokol.
+            obchodný register (štatutári, spoločníci, sídlo, zánik, právne skutočnosti), DPH a konkurzy raz za 30 dní. Zmeny uvidíte tu a pošleme vám
+            ich e-mailom; raz mesačne príde aj prehľad, keď sa nič nezmenilo. Pri závažnej zmene odporúčame partnera preveriť znova a uložiť nový protokol.
           </p>
         </section>
         {blocked && <div className="err">Ako správca platformy najprv v hornej lište zvoľte firmu.</div>}
         {err && <div className="err">{err}</div>}
         {me && !blocked && !me.addons?.watch && (
-          <div className="watch-cta">Strážca je v Balíku Pro a v Balíku Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=pro">prejsť na Balík Pro</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></div>
+          <div className="watch-cta">Strážca je v Balíku Plus, Pro a Premium. <a href="/objednavka#balik">Pozrieť balíky</a> · <a href="/objednat?plan=plus">prejsť na Balík Plus</a> alebo <a href="mailto:info@obozretne.sk?subject=Strážca k balíku">dokúpiť k vášmu balíku →</a></div>
         )}
 
         {canEdit && !blocked && me?.addons?.watch && (
@@ -99,6 +99,16 @@ export default function WatchPage() {
         {data && (
           <div className="card">
             <h2>Sledovaní partneri ({data.watched.length})</h2>
+            {(me?.orgRole === "spravca" || me?.role === "admin") && (
+              <label className="check-row" style={{ margin: "0 0 10px" }} title="Upozornenia na zmeny chodia vždy; mesačný prehľad je súhrn aj bez zmien.">
+                <input type="checkbox" checked={data.monthly !== false} disabled={busy === "monthly"} onChange={async (e) => {
+                  const v = e.target.checked;
+                  setBusy("monthly");
+                  try { await call("PUT", { monthly: v }); setData((d) => (d ? { ...d, monthly: v } : d)); } catch (x) { setErr((x as Error).message); } finally { setBusy(""); }
+                }} />
+                <span>Posielať raz mesačne prehľad sledovaných partnerov e-mailom (aj keď sa nič nezmenilo)</span>
+              </label>
+            )}
             {data.watched.length ? (
               <div className="tbl-wrap">
                 <table className="tbl">

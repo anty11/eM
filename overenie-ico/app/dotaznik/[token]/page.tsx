@@ -169,7 +169,7 @@ export default function ClientIntake({ params }: { params: Promise<{ token: stri
                           </div>
                           <div className="n-field" style={{ flex: "1 1 220px" }}><label>Predpokladaná hodnota (€, nepovinné)</label><input value={f.value} onChange={set("value")} inputMode="decimal" /></div>
                         </div>
-                        <p className="decl-hint" style={{ marginBottom: 4 }}>Budete platiť alebo prijímať hotovosť 10 000 € a viac?</p>
+                        <p className="decl-hint" style={{ marginBottom: 4 }}>Budete platiť alebo prijímať hotovosť 10 000 € a viac?</p>
                         <label className="n-cb"><input type="radio" name="cash" value="no" checked={f.cash === "no"} onChange={set("cash")} required /> <span>Nie</span></label>
                         <label className="n-cb"><input type="radio" name="cash" value="yes" checked={f.cash === "yes"} onChange={set("cash")} /> <span>Áno</span></label>
                         <div className="n-row">

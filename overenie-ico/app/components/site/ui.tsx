@@ -145,12 +145,12 @@ export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; comp
 
 /** Rozlíšenie dvoch služieb – preverenie partnera (každá firma, DPH) a AML overenie klienta (povinné osoby, AML zákon). */
 const VS_ROWS: [string, string, string][] = [
-  ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitné kancelárie, advokáti, obchod v hotovosti od 10 000 €"],
+  ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitné kancelárie, advokáti, obchod v hotovosti od 10 000 €"],
   ["Otázka", "Je partner spoľahlivý a neručím za jeho DPH?", "Smiem prijať klienta a splnil som starostlivosť podľa AML zákona?"],
-  ["Koho overíte", "Firmu podľa IČO – dodávateľa alebo odberateľa", "Klienta – firmu aj fyzickú osobu, jeho konečných užívateľov výhod"],
+  ["Koho overíte", "Firmu podľa IČO – dodávateľa aj odberateľa", "Klienta – firmu aj fyzickú osobu, jeho konečných užívateľov výhod"],
   ["Čo overíme", "21 registrov: dlhy, DPH, závierky, konkurzy, exekúcie, súdy, médiá", "Identifikácia, sankcie, politicky exponované osoby, riziko, pôvod prostriedkov"],
   ["Výstup", "Protokol s pečaťou pre daňovú kontrolu", "AML záznam na 5 rokov pre kontrolu FSJ"],
-  ["Cena", "14,90 € jednorazovo, balíky od 39 € mesačne", "9,90 € jednorazovo, AML od 29 € mesačne"],
+  ["Cena", "14,90 € jednorazovo, balíky od 39 € mesačne", "9,90 € jednorazovo, AML od 29 € mesačne"],
 ];
 export function PartnerVsAml({ title = true }: { title?: boolean }) {
   return (
@@ -168,7 +168,7 @@ export function PartnerVsAml({ title = true }: { title?: boolean }) {
           </div>
         ))}
       </div>
-      <small className="n-vs-note">Ste povinná osoba? AML overenie klienta robíte vždy – bez ohľadu na to, či ho preverujete aj ako partnera; preverenie partnera ho nenahrádza a nie je jeho podmienkou. Ak preverujete aj dodávateľov, <a href="/objednavka">kompletné preverenie alebo balík s AML</a> pokryje oboje. Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test za minútu →</a></small>
+      <small className="n-vs-note">Ste povinná osoba? AML overenie klienta robíte vždy – bez ohľadu na to, či ho preverujete aj ako partnera; preverenie partnera ho nenahrádza a nie je jeho podmienkou. Ak preverujete aj dodávateľov či odberateľov, <a href="/objednavka">Preverenie partnera + AML alebo balík s AML</a> pokryje oboje. Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test za minútu →</a></small>
     </div>
   );
 }
@@ -177,39 +177,47 @@ export function PartnerVsAml({ title = true }: { title?: boolean }) {
 /** Jednoriadkové upozornenie namiesto celého bloku „Jedno, druhé, alebo oboje?“ (ten je len na úvode). */
 export function PartnerAmlNote({ on }: { on: "aml" | "partner" }) {
   return on === "aml" ? (
-    <p className="n-note n-both"><b>Preverenie partnera a AML overenie klienta sú dve samostatné veci.</b> Preverenie partnera AML povinnosť nesplní a AML overenie nenahradí preverenie dodávateľa pre daňovú kontrolu. Potrebujete k jednému subjektu oboje? <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
+    <p className="n-note n-both n-note-tight"><b>Preverenie partnera a AML overenie klienta sú dve samostatné veci.</b> Preverenie partnera AML povinnosť nesplní a AML overenie nenahradí preverenie obchodného partnera – dodávateľa aj odberateľa – pred obchodom. Potrebujete k jednému subjektu oboje? <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
   ) : (
-    <p className="n-note n-both"><b>Ste povinná osoba podľa AML zákona?</b> Preverenie partnera povinnosť overiť klienta nesplní – na to slúži <a href="/aml">AML overenie klienta</a>. K jednému subjektu môžete mať oboje naraz: <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
+    <p className="n-note n-both n-note-tight"><b>Ste povinná osoba podľa AML zákona?</b> Preverenie partnera povinnosť overiť klienta nesplní – na to slúži <a href="/aml">AML overenie klienta</a>. K jednému subjektu môžete mať oboje naraz: <a href="/objednat?druh=complete">Preverenie partnera + AML · 19,90 € →</a></p>
   );
 }
 
 export function PartnerOrAml() {
-  const C: { who: string; title: string; tag: string; cls: string; text: string; cta: string; href: string }[] = [
-    { who: "Nie ste povinná osoba", title: "Preverenie partnera", tag: "daňová kontrola", cls: "", text: "Test obozretnosti pred obchodom s dodávateľom alebo odberateľom: DPH, dlhy, konkurz, súdy. AML zákon sa vás netýka.", cta: "Preveriť partnera · 14,90 €", href: "/objednat?druh=partner" },
-    { who: "Ste povinná osoba – klient", title: "AML overenie klienta", tag: "kontrola FSJ", cls: "g", text: "Pri každom klientovi, vždy – aj keď ste ho už preverili ako partnera. Preverenie partnera AML povinnosť nesplní.", cta: "Overiť klienta · 9,90 €", href: "/objednat?druh=aml" },
-    { who: "Povinná osoba s dodávateľmi", title: "Oboje", tag: "daňová kontrola + FSJ", cls: "both", text: "Klientov overujete podľa AML, dodávateľov a odberateľov preverujete ako partnerov. K jednému subjektu oboje v jednom protokole.", cta: "Preverenie partnera + AML · 19,90 €", href: "/objednat?druh=complete" },
+  const R: { who: string; what: string; cta: string; href: string; cls: string }[] = [
+    { who: "Nie ste povinná osoba podľa AML zákona", what: "Preverenie partnera – test obozretnosti pred obchodom s dodávateľom aj odberateľom: DPH, dlhy, konkurz, súdy. Pre daňovú kontrolu.", cta: "Preveriť partnera · 14,90 €", href: "/objednat?druh=partner", cls: "a" },
+    { who: "Ste povinná osoba", what: "AML overenie klienta – pri každom klientovi, aj keď ste ho už preverili ako partnera. Pre kontrolu FSJ.", cta: "Overiť klienta · 9,90 €", href: "/objednat?druh=aml", cls: "b" },
+    { who: "Ste povinná osoba a preverujete aj obchodných partnerov", what: "Klientov overujete podľa AML, dodávateľov aj odberateľov preverujete pred obchodom. K jednému subjektu oboje v jednom protokole.", cta: "Preverenie partnera + AML · 19,90 €", href: "/objednat?druh=complete", cls: "ab" },
   ];
   return (
     <div className="n-poa">
       <h2 className="n-h2 sm">Jedno, druhé, <Acc>alebo oboje?</Acc></h2>
       <p className="lead">Preverenie partnera a AML overenie klienta sú dve samostatné veci s iným účelom aj iným kontrolórom. Jedno nenahrádza druhé ani nie je jeho podmienkou.</p>
-      <div className="eq">
-        {C.map((c, i) => (
-          <Fragment key={c.title}>
-            {i > 0 && <span className="op" aria-hidden>{i === 1 ? "+" : "="}</span>}
-            <div className={`card ${c.cls}`}>
-              <span className="who">{c.who}</span>
-              <h3>{c.title}</h3>
-              {c.cls === "both" ? (
-                <span className="tags"><span className="tag">daňová kontrola</span><span className="tag g">kontrola FSJ</span></span>
-              ) : (
-                <span className={`tag ${c.cls}`}>{c.tag}</span>
-              )}
-              <p>{c.text}</p>
-              <a className="go" href={c.href}>{c.cta} →</a>
-            </div>
-          </Fragment>
-        ))}
+      <div className="venn-wrap">
+        <svg className="venn" viewBox="0 0 440 280" role="img" aria-label="Preverenie partnera a AML overenie klienta sa prekrývajú len pri Preverení partnera + AML">
+          <circle cx="155" cy="140" r="122" className="c-a" />
+          <circle cx="285" cy="140" r="122" className="c-b" />
+          <text x="98" y="128" className="t">Preverenie</text>
+          <text x="98" y="150" className="t">partnera</text>
+          <text x="98" y="174" className="s">daňová kontrola</text>
+          <text x="342" y="128" className="t">AML overenie</text>
+          <text x="342" y="150" className="t">klienta</text>
+          <text x="342" y="174" className="s">kontrola FSJ</text>
+          <text x="220" y="136" className="t o">Oboje</text>
+          <text x="220" y="158" className="s o">19,90 €</text>
+        </svg>
+        <ol className="venn-list">
+          {R.map((r) => (
+            <li key={r.cls} className={r.cls}>
+              <span className="dot" aria-hidden />
+              <div>
+                <b>{r.who}</b>
+                <p>{r.what}</p>
+                <a href={r.href}>{r.cta} →</a>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
       <p className="foot">Neviete, či ste povinná osoba? <a href="/som-povinna-osoba">Test podľa IČO za minútu →</a></p>
     </div>

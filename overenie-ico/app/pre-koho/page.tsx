@@ -38,7 +38,7 @@ export default function WhoPage() {
         <div className="n-wrap n-story">
           <div>
             <span className="n-eyebrow">Ilustračný príklad · nie skutočný prípad</span>
-            <h2 className="n-h2 sm">Faktúra za 90 000 €, <span className="n-acc">DPH 18 000 €.</span></h2>
+            <h2 className="n-h2 sm">Faktúra za 90 000 €, <span className="n-acc">DPH 18 000 €.</span></h2>
             <ol className="n-story-steps">
               <li><b>Deň obchodu</b><span>Stavebná firma si objedná práce u nového subdodávateľa a odpočíta si DPH z faktúry.</span></li>
               <li><b>O pol roka</b><span>Subdodávateľ daň nezaplatí a zanikne.</span></li>
@@ -76,7 +76,7 @@ export default function WhoPage() {
           <WhyBuy compact />
         </div>
       </section>
-      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazové overenie za pár eur bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík od 39 € mesačne."
+      <CtaBand title="Jedno overenie" accent="alebo balík na zmluvu." text="Jednorazové overenie za pár eur bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík od 39 € mesačne."
         primary={{ href: "/objednavka", label: "Cenník a objednávka" }} secondary={{ href: "/pravny-zaklad", label: "Právny základ →" }} />
       <SiteFooter />
     </div>

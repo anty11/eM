@@ -59,7 +59,7 @@ export function WatchDemo() {
           <span style={{ fontSize: 14, fontWeight: 700, color: "var(--b-pur)" }}>Otvoriť nový protokol →</span>
         </div>
         <span style={{ fontSize: 13, color: "#9c93b8" }}>{on ? "Strážcu zapnete pri každom partnerovi jedným klikom – priamo pod výsledkom preverenia." : "Strážca je vypnutý – upozornenia neprídu."}</span>
-        <a className="n-watch-price" href="/objednavka#balik">V Balíku Plus, Pro a Premium · k Štartu +19 € mesačne →</a>
+        <a className="n-watch-price" href="/objednavka#balik">V Balíku Plus, Pro a Premium · k Štartu +19 € mesačne →</a>
       </div>
     </div>
   );

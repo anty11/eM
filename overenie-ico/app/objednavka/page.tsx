@@ -7,7 +7,7 @@ import { ADDONS, AML_PLANS, TIERS, TRAININGS, eur } from "../components/site/pri
 import { Acc, Kicker, PriceCards, SecHead } from "../components/site/ui";
 import { ListsUpdated } from "../components/site/live";
 
-const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
+const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
 
 /** Cenník: jednorazové overenia, balíky, AML, školenia; objednávka je na samostatnej stránke /objednat. */
 export default function PricingPage() {
@@ -26,7 +26,7 @@ export default function PricingPage() {
         <div className="n-wrap">
           <Kicker left="Cenník a objednávka" right={<ListsUpdated />} />
           <h1 className="n-h1 mid">Jedno overenie<br /><Acc>alebo celý tím.</Acc></h1>
-          <p className="n-lead" style={{ marginTop: 20 }}>Jednorazové overenie bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík na zmluvu – od 39 € mesačne, AML od 29 € mesačne. Neviete si vybrať? Pripravíme vám balík na mieru.</p>
+          <p className="n-lead" style={{ marginTop: 20 }}>Jednorazové overenie bez zmluvy. Ak overujete pravidelne, vyjde vám lacnejšie balík na zmluvu – od 39 € mesačne, AML od 29 € mesačne. Neviete si vybrať? Pripravíme vám balík na mieru.</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
             <a className="n-btn" href="#balik">Vybrať balík →</a>
             <a className="n-btn ghost" href="/objednat?plan=namieru">Balík na mieru</a>
@@ -82,15 +82,15 @@ export default function PricingPage() {
             })}
           </div>
           <div className="n-addons">
-            <span className="n-eyebrow">Doplnky k Balíku Štart a AML balíkom · od Balíka Plus v cene</span>
+            <span className="n-eyebrow">Voliteľné doplnky · Strážca a spätné preverenie sú od Balíka Plus v cene</span>
             <div className="grid">
               {ADDONS.map((a) => <div key={a.name}><b>{a.name}</b><span className="pr">{a.price}</span><small>{a.text}</small></div>)}
             </div>
           </div>
           <ul className="n-train-notes">
-            <li><b>Ceny sú bez DPH.</b> Preverenia nad limit balíka sa doúčtujú v ďalšej faktúre.</li>
-            <li><b>Platba na rok vopred:</b> platíte len 10 mesiacov z 12 (napr. Balík Pro 2 490 € namiesto 2 988 €); zmluva potom trvá do konca zaplateného roka.</li>
-            <li><b>Balík Premium:</b> viazanosť 6 mesiacov; pri skoršom zrušení sa doplatí školenie podľa cien pre Balík Pro. Komunikácia s advokátom nie je v cene, účtuje sa podľa jeho hodinovej sadzby.</li>
+            <li><b>Ceny sú bez DPH.</b> Preverenia a AML overenia nad limit balíka doúčtujeme v ďalšej faktúre.</li>
+            <li><b>Mesačne alebo na rok:</b> každý balík platíte mesačne a zrušíte ho s mesačnou výpovednou lehotou. Pri platbe na rok vopred platíte len 10 mesiacov z 12 (napr. Balík Pro 2 490 € namiesto 2 988 €) a zmluva trvá do konca zaplateného roka.</li>
+            <li><b>Balík Premium</b> objednáte aj na jeden mesiac. Viaže sa len školenie v cene: ak ho vyčerpáte a balík zrušíte skôr ako po 6 mesiacoch, školenie doplatíte podľa cien pre Balík Pro. Komunikáciu s advokátom účtuje advokát podľa svojej hodinovej sadzby.</li>
             <li><b>Jednorazové overenie</b> vám odpočítame z prvej faktúry, ak do 30 dní objednáte balík.</li>
           </ul>
         </div>
@@ -120,13 +120,13 @@ export default function PricingPage() {
                   <span>Program podľa šablóny vyplnený údajmi vašej firmy, hodnotenie rizík a určená osoba – schválený a verzovaný v aplikácii.</span>
                 </div>
                 <div className="n-aml-docs-buy">
-                  <span className="n-aml-price">199 €<small> jednorazovo</small></span>
+                  <span className="n-aml-price">199 €<small> jednorazovo</small></span>
                   <a className="n-btn dark sm" href="/objednat?plan=aml&variant=aml-docs">Objednať →</a>
                 </div>
               </div>
             );
           })()}
-          <p className="n-note" style={{ marginTop: 18 }}>Každé AML overenie obsahuje identifikáciu klienta, konečných užívateľov výhod, sankčné zoznamy, politicky exponované osoby a hodnotenie rizika; záznam s pečaťou sa uchová 5 rokov. Nad limit balíka 2,90 € za každé overenie. <a href="/aml">Viac o AML overení →</a></p>
+          <p className="n-note" style={{ marginTop: 18 }}>Každé AML overenie obsahuje identifikáciu klienta, konečných užívateľov výhod, sankčné zoznamy, politicky exponované osoby a hodnotenie rizika; záznam s pečaťou sa uchová 5 rokov. Nad limit balíka 2,90 € za každé overenie. <a href="/aml">Viac o AML overení →</a></p>
         </div>
       </section>
 
@@ -153,7 +153,7 @@ export default function PricingPage() {
             </table>
           </div>
           <ul className="n-train-notes">
-            <li><b>Balík Premium:</b> jedno školenie ročne je v cene. Ak chcete obe, dostanete ich spolu v jednom 90-minútovom školení – stále v cene jedného.</li>
+            <li><b>Balík Premium:</b> školenie máte raz ročne v cene. Vyberiete si tému – preverovanie partnerov, AML, alebo obe spolu v jednom 90-minútovom školení – a nič nedoplácate.</li>
             <li><b>Ak si balík objednáte do 30 dní po školení,</b> rozdiel oproti cene s balíkom vám odpočítame.</li>
             <li><b>AML školenie</b> môže slúžiť ako ročná odborná príprava zamestnancov podľa § 20 ods. 3 zákona č. 297/2008 Z. z.</li>
             <li>Ceny sú za školenie pre celý tím, jednorazovo a bez DPH. Mimo Bratislavského kraja cena dohodou.</li>
@@ -162,7 +162,7 @@ export default function PricingPage() {
             <span className="n-eyebrow">Časté otázky k cenám</span>
             <details><summary>Čo ak minieme preverenia v balíku?</summary><p>Preverovať môžete ďalej – preverenia nad limit sa doúčtujú v nasledujúcej faktúre podľa ceny pri balíku. Pri 80 % limitu vám pošleme upozornenie e-mailom.</p></details>
             <details><summary>Môžeme balík zmeniť?</summary><p>Áno. Napíšte nám na info@obozretne.sk, ktorý balík chcete a od kedy – zmenu nastavíme a upravíme fakturáciu.</p></details>
-            <details><summary>Ako balík zrušíme?</summary><p>Výpoveďou s lehotou jeden mesiac, ktorá skončí posledným dňom fakturačného obdobia. Pri platbe na rok vopred zmluva skončí najskôr koncom zaplateného roka, Balík Premium má viazanosť 6 mesiacov.</p></details>
+            <details><summary>Ako balík zrušíme?</summary><p>Výpoveďou s lehotou jeden mesiac, ktorá skončí posledným dňom fakturačného obdobia. Pri platbe na rok vopred zmluva skončí najskôr koncom zaplateného roka. Pri Balíku Premium doplatíte len školenie v cene, ak ste ho vyčerpali a balík končí skôr ako po 6 mesiacoch.</p></details>
           </div>
           <div className="n-strip n-strip-cta n-strip-gap">
             <div><span className="n-eyebrow">Pripravení objednať?</span><b>Nezáväzná objednávka – alebo vám pripravíme balík na mieru.</b></div>

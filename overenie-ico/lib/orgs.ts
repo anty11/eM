@@ -29,6 +29,8 @@ export interface Org {
   orderId?: string;
   /** Účet na jednorazové overenia (bez balíka): kontroly len s voľným overením (`lib/credits.ts`), bez Strážcu a hromadného preverenia */
   oneOff?: boolean;
+  /** Servisné e-maily, ktoré môže správca firmy vypnúť (mesačný prehľad Strážcu); upozornenia na zmeny chodia vždy */
+  notify?: { watchMonthly?: boolean };
   createdAt: string;
   createdBy: string;
   updatedAt?: string;
@@ -106,7 +108,7 @@ export async function createOrg(input: { name: string; ico?: string; mode?: OrgM
   return o;
 }
 
-export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons" | "plan" | "oneOff">>): Promise<Org> {
+export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "ico" | "mode" | "seats" | "disabled" | "note" | "addons" | "plan" | "oneOff" | "notify">>): Promise<Org> {
   const o = await getOrg(id);
   if (!o) throw new OrgError("Firma neexistuje.", 404);
   if (change.name !== undefined) {
@@ -124,6 +126,9 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
   if (change.disabled !== undefined) o.disabled = Boolean(change.disabled);
   if (change.oneOff !== undefined) o.oneOff = change.oneOff ? true : undefined;
   if (change.note !== undefined) o.note = str(change.note, 500) || undefined;
+  if (change.notify && typeof change.notify === "object" && change.notify.watchMonthly !== undefined) {
+    o.notify = { ...(o.notify || {}), watchMonthly: Boolean(change.notify.watchMonthly) };
+  }
   if (change.addons && typeof change.addons === "object") {
     const a = { ...(o.addons || {}) };
     if (change.addons.program !== undefined) a.program = Boolean(change.addons.program);

@@ -855,3 +855,30 @@
 @media (max-width: 700px) { .n-pkgs.n-pkgs4 { grid-template-columns: 1fr; } }
 .n-head > p a { font-weight: 700; color: var(--b-pur); }
 .n-story-steps span { text-align: left; hyphens: manual; }
+/* nadpis sekcie: doplňujúci text pod nadpisom, zarovnaný vľavo (nie vedľa ani na opačnom kraji) */
+.n-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; row-gap: 12px; }
+.n-head > p { max-width: 760px; font-size: 16px; line-height: 1.55; }
+/* „Jedno, druhé, alebo oboje?“ – Vennov diagram a zoznam (bez kariet, aby sa neopakovali tri boxy pod sebou) */
+.n-poa .venn-wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-top: 26px; }
+.n-poa .venn { width: 100%; height: auto; max-width: 460px; }
+.n-poa .venn .c-a { fill: rgba(68, 25, 168, .13); stroke: var(--b-pur); stroke-width: 2; }
+.n-poa .venn .c-b { fill: rgba(184, 137, 58, .16); stroke: var(--b-gold); stroke-width: 2; }
+.n-poa .venn text { text-anchor: middle; font-family: var(--b-sans); fill: var(--b-ink); }
+.n-poa .venn .t { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.n-poa .venn .s { font-size: 11px; font-family: var(--b-mono); letter-spacing: .06em; text-transform: uppercase; fill: var(--b-gold-t); }
+.n-poa .venn .o { fill: var(--b-deep); }
+.n-poa .venn .t.o { font-family: var(--b-serif); font-style: italic; font-size: 22px; font-weight: 600; }
+.n-poa .venn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.n-poa .venn-list li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--b-line); }
+.n-poa .venn-list li:first-child { border-top: 2px solid var(--b-ink); }
+.n-poa .venn-list .dot { width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; background: rgba(68, 25, 168, .25); border: 2px solid var(--b-pur); }
+.n-poa .venn-list li.b .dot { background: rgba(184, 137, 58, .3); border-color: var(--b-gold); }
+.n-poa .venn-list li.ab .dot { background: linear-gradient(90deg, rgba(68, 25, 168, .35) 50%, rgba(184, 137, 58, .4) 50%); border-color: var(--b-ink); }
+.n-poa .venn-list b { font-size: 17px; letter-spacing: -0.02em; }
+.n-poa .venn-list p { margin: 4px 0 6px; font-size: 15px; line-height: 1.5; color: var(--b-body); }
+.n-poa .venn-list a { font-weight: 700; color: var(--b-pur); text-decoration: none; }
+@media (max-width: 900px) { .n-poa .venn-wrap { grid-template-columns: 1fr; gap: 20px; } .n-poa .venn { max-width: 360px; margin: 0 auto; } }
+.n-note.n-note-tight { margin-top: 8px; }
+.n-advisor .r .save b, .n-pkg-price b, .n-advisor .r .price { white-space: nowrap; }
+.n-pkgs.n-pkgs4 .n-pkg-variants { flex-wrap: nowrap; gap: 4px; }
+.n-pkgs.n-pkgs4 .n-pkg-variants button { padding: 6px 7px; font-size: 12px; white-space: nowrap; }

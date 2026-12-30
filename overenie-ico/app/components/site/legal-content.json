@@ -489,6 +489,17 @@
      {
       "r": [
        {
+        "b": true,
+        "t": "Servisné e-maily."
+       },
+       {
+        "t": " Poskytovateľ posiela na e-maily Používateľov správy, ktoré sú súčasťou Služby: prístupové a bezpečnostné správy, upozornenia Strážcu na zmeny u sledovaných partnerov a jeho mesačný prehľad, upozornenia na využitie Balíka a preverenia nad limit, pripomienky a oznámenia o zmenách VOP alebo prevádzky. Servisné e-maily nie sú obchodnými oznámeniami a neobsahujú reklamu. Mesačný prehľad Strážcu môže správca firmy kedykoľvek vypnúť v aplikácii; ostatné servisné e-maily sú nevyhnutné na poskytovanie Služby. Novinky a ponuky Poskytovateľ posiela len tým, ktorí sa na ich odber prihlásili."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
         "t": "Pri porušení tohto článku môže Poskytovateľ prístup okamžite obmedziť alebo zrušiť."
        }
       ]
@@ -539,6 +550,24 @@
       "r": [
        {
         "t": "Zhoda mena so sankčným zoznamom, zoznamom politicky exponovaných osôb alebo mediálnou správou nemusí znamenať zhodu osoby. Posúdiť, či ide o tú istú osobu, je povinnosťou Objednávateľa."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Zoznam politicky exponovaných osôb nemusí obsahovať všetkých rodinných príslušníkov a osoby známe ako blízki spolupracovníci politicky exponovaných osôb. Tento status zisťuje Objednávateľ aj od svojho klienta (najmä jeho vyhlásením)."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Koneční užívatelia výhod."
+       },
+       {
+        "t": " Vlastnícka štruktúra a návrh konečných užívateľov výhod sú automatizovaným odvodením z verejných registrov k uvedenému dátumu. Registre nemusia byť úplné, aktuálne ani navzájom v súlade a nezachytávajú kontrolu inými spôsobmi (napríklad dohodou, hlasovacími právami alebo prostredníctvom nastrčenej osoby). Návrh nie je identifikáciou ani overením konečného užívateľa výhod podľa zákona č. 297/2008 Z. z.; tieto povinnosti vrátane overenia z hodnoverných zdrojov a dokladov od klienta plní Objednávateľ."
        }
       ]
      },
@@ -956,7 +985,7 @@
      {
       "r": [
        {
-        "t": "Balík Premium sa uzaviera s viazanosťou 6 mesiacov. Ak ho Objednávateľ vypovie tak, že skončí skôr, doplatí cenu školenia čerpaného v cene Balíka podľa cien školení pre Balík Pro."
+        "t": "Balík Premium možno uzavrieť aj na jeden mesiac a vypovedať ho ako ostatné Balíky. Ak Objednávateľ čerpal školenie v cene Balíka Premium a Balík skončí skôr ako po 6 mesiacoch od jeho začiatku, doplatí cenu čerpaného školenia podľa cien školení pre Balík Pro."
        }
       ]
      },
@@ -1229,6 +1258,11 @@
       "Poskytovanie služby, správa účtov a používateľov, zákaznícka podpora",
       "plnenie zmluvy (čl. 6 ods. 1 písm. b); pri kontaktných osobách zákazníka oprávnený záujem (písm. f)",
       "počas trvania zmluvy a 4 roky po jej skončení (premlčacia doba podľa § 397 Obchodného zákonníka)"
+     ],
+     [
+      "Servisné e-maily používateľom (upozornenia a mesačný prehľad Strážcu, využitie balíka, bezpečnosť účtu, zmeny podmienok) – bez reklamy",
+      "plnenie zmluvy (čl. 6 ods. 1 písm. b); mesačný prehľad Strážcu môže správca firmy vypnúť",
+      "počas trvania zmluvy"
      ],
      [
       "Fakturácia a účtovníctvo",
@@ -2081,6 +2115,17 @@
        },
        {
         "t": " Zhoda so sankčným zoznamom, zoznamom politicky exponovaných osôb alebo mediálnou správou môže byť menovec. O tom, či ide o tú istú osobu, rozhoduje používateľ po porovnaní ďalších údajov."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Koneční užívatelia výhod"
+       },
+       {
+        "t": " navrhnutí z registrov nie sú identifikáciou ani overením podľa AML zákona – registre nezachytávajú kontrolu dohodou, hlasovacími právami ani cez nastrčené osoby. Overenie z dokladov a od klienta robí povinná osoba. Zoznam politicky exponovaných osôb nemusí obsahovať všetkých rodinných príslušníkov a blízkych spolupracovníkov."
        }
       ]
      },

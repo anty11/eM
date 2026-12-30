@@ -75,7 +75,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CtaBand title="Vyskúšajte to na" accent="svojom partnerovi." text="Zadajte IČO a pozrite si náhľad zadarmo. Jednorazové overenie bez zmluvy od 9,90 €." primary={{ href: "/objednat", label: "Objednať overenie" }} secondary={{ href: "/ukazka-protokolu.pdf", label: "Ukážka protokolu (PDF)" }} />
+      <CtaBand title="Vyskúšajte to na" accent="svojom partnerovi." text="Zadajte IČO a pozrite si náhľad zadarmo. Jednorazové overenie bez zmluvy od 9,90 €." primary={{ href: "/objednat", label: "Objednať overenie" }} secondary={{ href: "/ukazka-protokolu.pdf", label: "Ukážka protokolu (PDF)" }} />
       <SiteFooter />
     </div>
   );

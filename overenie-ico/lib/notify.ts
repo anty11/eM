@@ -3,7 +3,8 @@ import { appUrl, mailEnabled, sendMail } from "./mail";
 /**
  * Upozornenia e-mailom pre firmy klientov (cez Resend, bez neho sa neposiela nič):
  * - súhrn zmien zo Strážcu po dennom behu – správcom firmy a tomu, kto partnera pridal,
- * - mesačný prehľad Strážcu (aj bez zmien) – tým istým adresátom,
+ * - mesačný prehľad Strážcu (aj bez zmien) – tým istým adresátom; správca firmy ho môže vypnúť (`org.notify.watchMonthly`),
+ * Všetko sú servisné e-maily podľa VOP Čl. 5 – bez reklamy (novinky len so súhlasom, lib/newsletter.ts).
  * - využitie balíka na 80 % a prvé preverenie nad limit – správcom firmy.
  */
 async function recipients(orgId: string, extra: string[] = []): Promise<string[]> {
@@ -65,7 +66,7 @@ export async function mailUsage(orgId: string, kind: "check" | "aml", used: numb
   const what = kind === "check" ? "preverení partnerov" : "AML overení";
   const over = used > limit;
   const text = over
-    ? `Dobrý deň,\n\nvaša firma prekročila mesačný limit ${what} v balíku (${limit}). Preverovať môžete ďalej – každé ďalšie sa doúčtuje v nasledujúcej faktúre${overPrice ? ` za ${overPrice.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € bez DPH` : ""}.\n\nAk preverujete pravidelne viac, vyšší balík vyjde lacnejšie – stačí odpovedať na tento e-mail.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`
+    ? `Dobrý deň,\n\nvaša firma prekročila mesačný limit ${what} v balíku (${limit}). Preverovať môžete ďalej – každé ďalšie sa doúčtuje v nasledujúcej faktúre${overPrice ? ` za ${overPrice.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € bez DPH` : ""}.\n\nAk potrebujete vyšší mesačný limit, balík môžete zmeniť – stačí odpovedať na tento e-mail.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`
     : `Dobrý deň,\n\nvaša firma využila ${used} z ${limit} ${what} v tomto fakturačnom období (80 %) – zostáva vám ešte ${Math.max(0, limit - used)}. Po dosiahnutí limitu môžete pokračovať ďalej, každé ďalšie sa doúčtuje v nasledujúcej faktúre${overPrice ? ` za ${overPrice.toLocaleString("sk-SK", { minimumFractionDigits: 2 })} € bez DPH` : ""}.\n\nVyužitie: ${appUrl()}/account\n\nTím Obozretne`;
   let sent = 0;
   for (const t of await recipients(orgId)) if ((await sendMail({ to: t, subject: over ? `Prekročený limit balíka – ${what}` : `Využitých 80 % balíka – ${what}`, text }).catch(() => ({ sent: false }))).sent) sent++;

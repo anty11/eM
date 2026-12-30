@@ -126,6 +126,7 @@ export function SiteFooter() {
             <a href="/pre/advokati">Pre advokátov</a>
             <a href="/pre/realitky">Pre realitné kancelárie</a>
             <a href="/pre/stavebnictvo">Pre stavebníctvo</a>
+            <a href="/pre-koho">Všetky odvetvia</a>
           </nav>
           <nav aria-label="Právne dokumenty">
             <h4>Právne</h4>

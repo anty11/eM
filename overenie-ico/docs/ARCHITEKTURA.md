@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.49.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.50.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -459,7 +459,16 @@ partnerov za beh). Denne: `fs-debtors`, `socpoist`, `sanctions`; raz za 30 dní 
 oproti poslednej snímke = udalosť (`org:{id}:watch:events`) a záznam v audite; chyba zdroja sa ignoruje. Po dennom behu súhrn zmien
 e-mailom (`mailWatchDigest`). Raz za 30 dní (prvý 30 dní po pridaní prvého partnera) **mesačný prehľad aj bez zmien** (`monthlyReport` →
 `mailWatchMonthly`, text `watchMonthlyText`): počet sledovaných, zmeny za obdobie, partneri s aktuálnym rizikovým záznamom; čas posledného
-odoslania v `org:{id}:watch:report` (posunie sa len po úspešnom odoslaní).
+odoslania v `org:{id}:watch:report` (posunie sa len po úspešnom odoslaní). Správca firmy ho vypne na stránke Strážca (`PUT /api/watch`
+{ monthly }, `org.notify.watchMonthly`). Všetky e-maily klientom sú servisné (VOP Čl. 5, bez reklamy); novinky len so súhlasom.
+
+### Týždenný prehľad prevádzkovateľa
+
+`lib/weekly.ts`, cron `/api/cron/weekly` v pondelok 06:10 UTC (`?dry=1` len vráti JSON), e-mail na `ADMIN_EMAILS`: objednávky za 7 dní
+podľa druhu a nevybavené, začaté objednávky (`POST /api/order/start` pri prvom vyplnení formulára, 5 / IP / hod.) a podiel dokončených,
+náhľady podľa IČO (`/api/nahlad`), spustené preverenia a AML overenia (z `countUsage`), nové firmy a odbery noviniek (audit platformy),
+firmy nad 80 % limitu balíka a výsledok rannej kontroly zdrojov. Počítadlá bez osobných údajov `metrics:{názov}:{deň}` (`lib/metrics.ts`,
+120 dní).
 
 ### Ranná kontrola zdrojov
 
@@ -538,6 +547,7 @@ flowchart LR
 | `watch.test.ts` | Strážca (`lib/watch.ts`): východisková snímka, denné zdroje (dlžníci FS a SP, sankcie) a mesačné (RPO, DPH, konkurzy), zmeny (dlh, konateľ, spoločník, zánik, právne skutočnosti), výpadok zdroja nie je zmena, denný beh s limitom, mesačný prehľad (až po 30 dňoch, aj bez zmien, text so zmenami a bez nich); nárok na Strážcu a spätné preverenie podľa balíka (Balík Plus: Strážca do 50 partnerov, `hasRetro`, `watchLimitOf`, limity 75 preverení) |
 | `drafts.test.ts` | Koncepty (`lib/drafts.ts`): uloženie a prepis, oddelenie firiem, zoznam podľa druhu, limit veľkosti 900 kB, dočistenie konceptov bez úpravy 30 dní, zmazanie |
 | `plans.test.ts` | Balíky a využitie (`lib/plans.ts`, `lib/usage.ts`): fakturačné obdobie od dňa aktivácie (kratší mesiac, prvé obdobie), limity s doplnkom AML a na mieru, počítanie preverení a AML, nad limit, neznámy balík, IČO zo súboru pre hromadné preverenie |
+| `weekly.test.ts` | Týždenný prehľad prevádzkovateľa (`lib/weekly.ts`) a denné počítadlá (`lib/metrics.ts`): súčet za 7 dní, objednávky podľa druhu, začaté vs. odoslané, náhľady, preverenia z `countUsage`, firmy nad 80 % limitu, text e-mailu |
 | `advisor.test.ts` | Odporúčanie balíka na stránke Cenník (`lib/advisor.ts`): jednorazovo pri 1 – 2 overeniach, AML 5/20, Štart 10/25/50, Plus (51 – 75 preverení alebo 3 používatelia), Pro (Excel, 4 – 5 používateľov, nad 75), Premium, AML k balíku, porovnanie s jednorazovou cenou |
 | `credits.test.ts` | Jednorazové overenia (`lib/credits.ts`, `lib/oneoff.ts`): platnosť 30 dní, priradenie k subjektu (opakované spustenie zadarmo, IČO nenájdené = vrátenie), komplexné overenie k jednému subjektu, koncepty, ponuka balíka od 3 nákupov, predĺženie správcom (aj prepadnuté, nie celé spustené); sprístupnenie po zaplatení – nový účet s kódom, ďalší nákup do toho istého účtu, kolega z tej istej firmy, e-mail inej firmy sa nespojí |
 | `obliged.test.ts` | test „Som povinná osoba?“ podľa IČO (`lib/obliged.ts`, verejné `/api/povinna-osoba`, 10 dopytov / IP / hod.): predmety podnikania z RPO → písmená § 5 ods. 1 zákona č. 297/2008 Z. z., bežné činnosti bez nálezu, upozornenie na hotovosť (§ 5 ods. 3) |
@@ -577,6 +587,7 @@ s IČO, stránkovanie, dátumový rozsah, neaktívne polia a prepínače, „nev
 | `SESSION_SECRET` | Vercel | relácie, šifrovanie kľúčov a hesiel v Redise |
 | `ADMIN_EMAILS`, `ADMIN_SETUP_CODE` | Vercel | správcovia platformy (nikdy cez objednávku) |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Vercel (verejná, pri builde) | číslo WhatsApp spoločnosti v medzinárodnom tvare (napr. 421900123456) – plávajúce tlačidlo vpravo dole na webe (`ContactFab`); bez neho sa zobrazí len tlačidlo e-mailu |
+| `GOOGLE_SITE_VERIFICATION` | Vercel | kód z Google Search Console (spôsob overenia „Značka HTML“) – vloží sa ako `<meta name="google-site-verification">` do hlavičky všetkých stránok; bez neho sa nevkladá nič |
 | `RESEND_API_KEY`, `MAIL_FROM`, `RESEND_BASE_URL`, `APP_URL` | Vercel (voliteľné) | e-maily cez Resend (`lib/mail.ts`): pozvánky s kódom, nový kód od správcu, zabudnuté heslo. `MAIL_FROM` napr. `Obozretne <noreply@obozretne.sk>` (doména overená v Resende – SPF/DKIM). Bez nich sa kódy zobrazia správcovi ako doteraz a „Zabudli ste heslo?“ odkáže na správcu. `APP_URL` = verejná adresa pre odkazy v e-mailoch (inak podľa požiadavky), `RESEND_BASE_URL` len testy |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` (alebo Upstash ekvivalent), `ALLOW_MEMORY_STORE` | Vercel | databáza; pamäťová len lokálne |
 | `APP_MODE` | Vercel | predvolená verzia rozhrania (`firma` = Štandard, `advokat` = Rozšírené) |

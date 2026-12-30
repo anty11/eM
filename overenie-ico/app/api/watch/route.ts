@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { addWatch, checkWatched, listEvents, listWatched, removeWatch } from "@/lib/watch";
-import { getOrg } from "@/lib/orgs";
+import { getOrg, updateOrg } from "@/lib/orgs";
 import { WATCH_UPSELL, hasWatch, watchLimitOf } from "@/lib/plans";
 
 const ONE_OFF_MSG = "Strážca (denná kontrola stálych partnerov) je súčasťou balíkov na zmluvu – pri jednorazovom overení nie je k dispozícii.";
@@ -14,8 +14,8 @@ export const maxDuration = 120;
 export const GET = handler(async (req) => {
   const me = await requireUser();
   const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
-  const [watched, events] = await Promise.all([listWatched(orgId), listEvents(orgId, 100)]);
-  return NextResponse.json({ watched: watched.map(({ profile: _p, ...w }) => (void _p, w)), events }, { headers: { "Cache-Control": "no-store" } });
+  const [watched, events, org] = await Promise.all([listWatched(orgId), listEvents(orgId, 100), getOrg(orgId)]);
+  return NextResponse.json({ watched: watched.map(({ profile: _p, ...w }) => (void _p, w)), events, monthly: org?.notify?.watchMonthly !== false }, { headers: { "Cache-Control": "no-store" } });
 });
 
 /** { ico, name? } – sledovať; prvá kontrola prebehne hneď (východisková snímka). */
@@ -59,4 +59,13 @@ export const DELETE = handler(async (req) => {
   const orgId = orgScope(me, u.searchParams.get("org"));
   await removeWatch(orgId, u.searchParams.get("ico") || "");
   return NextResponse.json({ ok: true });
+});
+
+/** { monthly: boolean } – mesačný prehľad Strážcu e-mailom zapnúť alebo vypnúť (správca firmy). */
+export const PUT = handler(async (req) => {
+  const me = await requireUser({ can: "team" });
+  const orgId = orgScope(me, new URL(req.url).searchParams.get("org"));
+  const b = await req.json().catch(() => ({}));
+  await updateOrg(orgId, { notify: { watchMonthly: Boolean(b.monthly) } });
+  return NextResponse.json({ ok: true, monthly: Boolean(b.monthly) });
 });

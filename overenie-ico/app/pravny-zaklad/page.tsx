@@ -128,7 +128,7 @@ export default function LawPage() {
             <p>
               Zákon č. 297/2008 Z. z. o ochrane pred legalizáciou príjmov z trestnej činnosti ukladá povinnosti <b>povinným osobám podľa § 5</b> – okrem bánk
               napríklad účtovníkom, daňovým poradcom, audítorom, realitným kanceláriám, advokátom a notárom pri vybraných činnostiach, ale aj každému
-              podnikateľovi pri obchode v hotovosti od 10 000 €. Či sa vás to týka, zistíte v teste <a href="/som-povinna-osoba">Som povinná osoba?</a>
+              podnikateľovi pri obchode v hotovosti od 10 000 €. Či sa vás to týka, zistíte v teste <a href="/som-povinna-osoba">Som povinná osoba?</a>
             </p>
             <ul>
               <li><b>Starostlivosť vo vzťahu ku klientovi (§ 10)</b> – identifikácia a overenie klienta, zistenie konečného užívateľa výhod, účel a povaha obchodného vzťahu, pôvod prostriedkov a priebežné sledovanie vzťahu; podľa rizika zjednodušená (§ 11) alebo zvýšená (§ 12), napríklad pri politicky exponovanej osobe alebo klientovi z vysokorizikovej krajiny.</li>
@@ -139,7 +139,7 @@ export default function LawPage() {
               <li><b>Registrácia v goAML (§ 21 ods. 2)</b> – do 30 dní odo dňa, keď sa subjekt stal povinnou osobou.</li>
             </ul>
             <p>
-              Za porušenie povinností môže Finančná spravodajská jednotka uložiť pokutu až do 200 000 € (§ 33). Od <b>10. 7. 2027</b> sa starostlivosť o klienta
+              Za porušenie povinností môže Finančná spravodajská jednotka uložiť pokutu až do 200 000 € (§ 33). Od <b>10. 7. 2027</b> sa starostlivosť o klienta
               v celej EÚ bude riadiť priamo nariadením (EÚ) 2024/1624 (AMLR).
             </p>
 
@@ -158,7 +158,7 @@ export default function LawPage() {
             </div>
             <p style={{ fontSize: 13, color: "var(--b-muted)", marginTop: 28, lineHeight: 1.55 }}>
               Zdroje: rozsudky Súdneho dvora EÚ C‑439/04 a C‑440/04 (Kittel a Recolta Recycling), C‑80/11 a C‑142/11 (Mahagében a Dávid), C‑277/14 (PPUH Stehcemp),
-              C‑610/19 (Vikingo), C‑281/20 (Ferimet), C‑512/21 (Aquila Part Prod Com); zákon č. 222/2004 Z. z. o DPH, § 49 – 51, § 69 ods. 13, § 69b a § 69c (znenie účinné od 1. 1. 2026); rozhodnutia NS SR / NSS SR
+              C‑610/19 (Vikingo), C‑281/20 (Ferimet), C‑512/21 (Aquila Part Prod Com); zákon č. 222/2004 Z. z. o DPH, § 49 – 51, § 69 ods. 13, § 69b a § 69c (znenie účinné od 1. 1. 2026); rozhodnutia NS SR / NSS SR
               sp. zn. 6Sžfk/52/2020 a 10Sžfk/26/2021; zákon č. 297/2008 Z. z. (§ 5, § 10 – 12, § 14, § 17 – 21, § 33), zákon č. 289/2016 Z. z., nariadenie (EÚ) 2024/1624; usmernenia Finančnej spravodajskej jednotky. Text je informatívny a zodpovedá stavu právnej úpravy k dátumu zverejnenia.
             </p>
           </article>

@@ -94,7 +94,7 @@ export default function PvcPrint() {
 
           {art("Starostlivosť vo vzťahu ku klientovi (§ 20 ods. 2 písm. b), § 10 až § 12)")}
           <ol>
-            <li>Povinná osoba vykonáva základnú starostlivosť najmä pri uzatváraní obchodného vzťahu; pri príležitostnom obchode mimo obchodného vzťahu v hodnote najmenej 15 000 € a pri obchode v hotovosti v hodnote najmenej 10 000 €, aj ak ide o viac spojených obchodov; pri podozrení z NOO bez ohľadu na hodnotu obchodu; pri pochybnostiach o pravdivosti alebo úplnosti predtým získaných údajov; a priebežne podľa rizika a pri podstatnej zmene okolností u klienta (§ 10 ods. 2). Identifikácia klienta sa vykonáva aj pri obchode v hodnote najmenej 1 000 € (§ 10 ods. 3).</li>
+            <li>Povinná osoba vykonáva základnú starostlivosť najmä pri uzatváraní obchodného vzťahu; pri príležitostnom obchode mimo obchodného vzťahu v hodnote najmenej 15 000 € a pri obchode v hotovosti v hodnote najmenej 10 000 €, aj ak ide o viac spojených obchodov; pri podozrení z NOO bez ohľadu na hodnotu obchodu; pri pochybnostiach o pravdivosti alebo úplnosti predtým získaných údajov; a priebežne podľa rizika a pri podstatnej zmene okolností u klienta (§ 10 ods. 2). Identifikácia klienta sa vykonáva aj pri obchode v hodnote najmenej 1 000 € (§ 10 ods. 3).</li>
             <li>Základná starostlivosť zahŕňa: a) identifikáciu klienta a overenie jeho identifikácie; b) identifikáciu konečného užívateľa výhod a primerané opatrenia na overenie jeho identifikácie zo spoľahlivých zdrojov vrátane vlastníckej a riadiacej štruktúry – povinná osoba sa nesmie spoliehať výlučne na údaje z registra; c) získanie informácií o účele a povahe obchodného vzťahu alebo obchodu; d) zistenie, či klient alebo konečný užívateľ výhod nie je politicky exponovanou osobou alebo osobou, voči ktorej sú uplatňované medzinárodné sankcie; e) zistenie pôvodu prostriedkov a majetku podľa rizika; f) zistenie, či klient koná vo vlastnom mene; g) priebežné monitorovanie obchodného vzťahu (§ 10 ods. 1).</li>
             <li>Identifikácia fyzickej osoby sa overuje za jej fyzickej prítomnosti podľa dokladu totožnosti (občiansky preukaz alebo cestovný doklad), alebo kvalifikovaným elektronickým podpisom či úradným autentifikátorom, prípadne technickými prostriedkami s porovnateľnou úrovňou dôveryhodnosti (§ 8). Pri klientovi, ktorý nie je fyzicky prítomný, povinná osoba podľa hodnotenia rizík uplatní dodatočné opatrenia (§ 12 ods. 2 písm. a). Údaje, ktoré klient poskytne sám (§ 10 ods. 5), sú podkladom; overenie a posúdenie robí povinná osoba.</li>
             <li>Zjednodušenú starostlivosť (§ 11) povinná osoba uplatní len pri nízkom riziku odôvodnenom v hodnotení rizík; dôvod zaznamená.</li>
@@ -171,7 +171,7 @@ export default function PvcPrint() {
 
           {art("Následky porušenia povinností")}
           <ol>
-            <li>Za porušenie základných povinností (najmä starostlivosť, posudzovanie a hlásenie NOO, zdržanie, uchovávanie údajov a poskytovanie informácií FSJ) môže FSJ uložiť pokutu až do 1 000 000 € alebo do dvojnásobku získaného prospechu, ak je vyšší; za ostatné porušenia až do 200 000 €. Porušenie mlčanlivosti je priestupok s pokutou až do 3 319 €.</li>
+            <li>Za porušenie základných povinností (najmä starostlivosť, posudzovanie a hlásenie NOO, zdržanie, uchovávanie údajov a poskytovanie informácií FSJ) môže FSJ uložiť pokutu až do 1 000 000 € alebo do dvojnásobku získaného prospechu, ak je vyšší; za ostatné porušenia až do 200 000 €. Porušenie mlčanlivosti je priestupok s pokutou až do 3 319 €.</li>
             <li>Pokutu možno uložiť do 3 rokov od zistenia porušenia, najneskôr do 7 rokov od jeho spáchania. Pri opakovanom alebo dlhodobom porušovaní môže FSJ navrhnúť odobratie oprávnenia na podnikanie.</li>
             <li>Trestný zákon postihuje legalizáciu príjmu z trestnej činnosti (§ 233), jej neoznámenie osobou, ktorej to ukladá zamestnanie alebo funkcia (§ 234), a financovanie terorizmu (§ 419c).</li>
             <li>Porušenie programu zamestnancom je porušením pracovnej disciplíny a povinná osoba voči nemu postupuje podľa pracovnoprávnych predpisov.</li>
@@ -206,7 +206,7 @@ export default function PvcPrint() {
         <section className="card pvc-annex">
           <h2>Príloha 2 – Postup starostlivosti krok za krokom</h2>
           <ol>
-            <li>Pred uzavretím obchodného vzťahu alebo obchodu: zistiť, či ide o prípad podľa § 10 ods. 2 (nový vzťah, príležitostný obchod od 15 000 €, hotovosť od 10 000 €, podozrenie, pochybnosti).</li>
+            <li>Pred uzavretím obchodného vzťahu alebo obchodu: zistiť, či ide o prípad podľa § 10 ods. 2 (nový vzťah, príležitostný obchod od 15 000 €, hotovosť od 10 000 €, podozrenie, pochybnosti).</li>
             <li>Identifikovať klienta a osobu, ktorá koná v jeho mene (pri fyzickej osobe meno, dátum narodenia, rodné číslo, adresa, štátna príslušnosť, doklad totožnosti; pri právnickej osobe názov, sídlo, IČO, členovia štatutárneho orgánu).</li>
             <li>Overiť totožnosť: osobne podľa dokladu, kvalifikovaným elektronickým podpisom alebo úradným autentifikátorom, prípadne technickými prostriedkami; zaznamenať spôsob overenia.</li>
             <li>Zistiť konečného užívateľa výhod a vlastnícku štruktúru a overiť ich zo spoľahlivých zdrojov (register partnerov verejného sektora, obchodný register, doklady klienta) – nie len zo záznamu v registri.</li>
@@ -233,7 +233,7 @@ export default function PvcPrint() {
 
         <section className="card pvc-annex">
           <h2>Príloha 4 – Odborná príprava: obsah, harmonogram a potvrdenie oboznámenia</h2>
-          <p><b>Harmonogram:</b> vstupná odborná príprava pred pridelením na prácu v styku s klientmi; ročná odborná príprava raz za kalendárny rok; mimoriadna pri zmene zákona alebo programu (napr. nariadenie EÚ 2024/1624 – AMLR od 10. 7. 2027).</p>
+          <p><b>Harmonogram:</b> vstupná odborná príprava pred pridelením na prácu v styku s klientmi; ročná odborná príprava raz za kalendárny rok; mimoriadna pri zmene zákona alebo programu (napr. nariadenie EÚ 2024/1624 – AMLR od 10. 7. 2027).</p>
           <p><b>Obsah:</b> 1. povinnosti podľa zákona a tohto programu; 2. starostlivosť vo vzťahu ku klientovi a overenie totožnosti; 3. konečný užívateľ výhod, politicky exponované osoby a sankcie; 4. hodnotenie rizika klienta; 5. typické NOO pre našu činnosť (Príloha 3); 6. interné hlásenie, zdržanie a zákaz upozornenia; 7. uchovávanie údajov a mlčanlivosť; 8. pokuty a trestné činy (legalizácia, neoznámenie, financovanie terorizmu); 9. praktické príklady a test. Z každej prípravy sa vyhotoví záznam s miestom a dátumom, obsahom, lektorom a podpismi účastníkov.</p>
           <p><b>Potvrdenie oboznámenia s programom</b> – podpisom potvrdzujem, že som sa s programom oboznámil(a) a budem ho dodržiavať:</p>
           <table className="mini pvc-table pvc-sign">
@@ -243,7 +243,7 @@ export default function PvcPrint() {
         </section>
 
         <section className="card aml-foot">
-          <p className="hint">Text vychádza zo šablóny Obozretne (návrh na posúdenie advokátom); nenahrádza právne posúdenie. Odkazy na paragrafy podľa zákona č. 297/2008 Z. z. v znení účinnom od 17. 8. 2026.</p>
+          <p className="hint">Text vychádza zo šablóny Obozretne (návrh na posúdenie advokátom); nenahrádza právne posúdenie. Odkazy na paragrafy podľa zákona č. 297/2008 Z. z. v znení účinnom od 17. 8. 2026.</p>
         </section>
       </main>
     </>

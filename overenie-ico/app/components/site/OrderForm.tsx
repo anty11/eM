@@ -14,13 +14,13 @@ import { Acc } from "./ui";
 type Plan = "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove";
 type Kind = "jednorazove" | "balik" | "aml" | "skolenie" | "namieru";
 const PLANS: Plan[] = ["start", "plus", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove"];
-const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
+const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
 const kindOf = (p: Plan): Kind => (p === "start" || p === "plus" || p === "pro" || p === "premium" ? "balik" : p);
 const KINDS: { k: Kind; title: string; note: string }[] = [
-  { k: "jednorazove", title: "Jednorazové overenie", note: "bez zmluvy, od 9,90 €" },
-  { k: "balik", title: "Balík na zmluvu", note: "Balík Štart, Plus, Pro alebo Premium – od 39 € mesačne" },
-  { k: "aml", title: "AML", note: "od 29 € mesačne, podklady 199 €" },
-  { k: "skolenie", title: "Školenie", note: "s právnikom, od 199 €" },
+  { k: "jednorazove", title: "Jednorazové overenie", note: "bez zmluvy, od 9,90 €" },
+  { k: "balik", title: "Balík na zmluvu", note: "Balík Štart, Plus, Pro alebo Premium – od 39 € mesačne" },
+  { k: "aml", title: "AML", note: "od 29 € mesačne, podklady 199 €" },
+  { k: "skolenie", title: "Školenie", note: "s právnikom, od 199 €" },
   { k: "namieru", title: "Na mieru", note: "neviete si vybrať" },
 ];
 const TRAINING_KEYS = ["obozretne", "aml", "oboje"];
@@ -94,7 +94,7 @@ export default function OrderForm() {
   // meranie: prvé vyplnenie formulára (začatá objednávka) – porovnanie so začatými a odoslanými objednávkami
   const started = useRef(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    if (!started.current) { started.current = true; track("objednavka_zacata", { plan }); }
+    if (!started.current) { started.current = true; track("objednavka_zacata", { plan }); navigator.sendBeacon?.("/api/order/start"); }
     setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
   };
 
@@ -127,7 +127,7 @@ export default function OrderForm() {
   const summary =
     plan === "jednorazove" ? `${eur(one.price)} jednorazovo`
     : tier ? `${e0(tierPrice + (amlAddon ? 39 : 0) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${plan === "premium" ? " (od)" : ""}${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`
-    : plan === "aml" ? (option === "aml-docs" ? "199 € jednorazovo" : `${eur((option === "aml-20" ? 49 : 29) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`)
+    : plan === "aml" ? (option === "aml-docs" ? "199 € jednorazovo" : `${eur((option === "aml-20" ? 49 : 29) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`)
     : plan === "skolenie" ? `${e0(TRAININGS[Math.max(0, TRAINING_KEYS.indexOf(option))].alone)} bez balíka (s balíkom menej)`
     : "";
   const usersShown = kind === "balik" || (plan === "aml" && option !== "aml-docs");
@@ -217,11 +217,11 @@ export default function OrderForm() {
                   )}
                   <div className="n-addbox">
                     <span className="n-addbox-h">Doplnky a platba</span>
-                    {(plan === "start" || plan === "plus" || plan === "pro") && <label className="n-cb"><input type="checkbox" checked={amlAddon} onChange={(e) => setAmlAddon(e.target.checked)} /> Pridať AML overovanie klientov (+39 € mesačne, 20 overení)</label>}
+                    {(plan === "start" || plan === "plus" || plan === "pro") && <label className="n-cb"><input type="checkbox" checked={amlAddon} onChange={(e) => setAmlAddon(e.target.checked)} /> Pridať AML overovanie klientov (+39 € mesačne, 20 overení)</label>}
                     {(plan === "start" || (plan === "aml" && option !== "aml-docs")) && (
                       <>
-                        <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – od Balíka Plus je v cene)</label>
-                        <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
+                        <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – od Balíka Plus je v cene)</label>
+                        <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
                       </>
                     )}
                     {(["start", "plus", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
@@ -229,7 +229,7 @@ export default function OrderForm() {
                         <select value={training} onChange={(e) => setTraining(e.target.value)}>
                           <option value="">bez školenia</option>
                           {TRAININGS.map((t, i) => {
-                            const price = plan === "premium" ? (i === 2 ? "v cene jedného školenia" : "v cene (1 ročne)") : e0(plan === "pro" ? t.pro : t.start);
+                            const price = plan === "premium" ? "v cene (raz ročne)" : e0(plan === "pro" ? t.pro : t.start);
                             return <option key={t.name} value={TRAINING_KEYS[i]}>{t.name} ({t.length}) – {price}</option>;
                           })}
                         </select>
@@ -256,8 +256,8 @@ export default function OrderForm() {
                     <span className="n-addbox-h">Doplnky a platba</span>
                     {(plan === "start" || (plan === "aml" && option !== "aml-docs")) && (
                       <>
-                        <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – od Balíka Plus je v cene)</label>
-                        <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
+                        <label className="n-cb"><input type="checkbox" checked={watchAddon} onChange={(e) => setWatchAddon(e.target.checked)} /> Pridať Strážcu (+19 € mesačne, sleduje do 25 partnerov – od Balíka Plus je v cene)</label>
+                        <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
                       </>
                     )}
                     {(["start", "plus", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
@@ -265,7 +265,7 @@ export default function OrderForm() {
                         <select value={training} onChange={(e) => setTraining(e.target.value)}>
                           <option value="">bez školenia</option>
                           {TRAININGS.map((t, i) => {
-                            const price = plan === "premium" ? (i === 2 ? "v cene jedného školenia" : "v cene (1 ročne)") : e0(plan === "pro" ? t.pro : t.start);
+                            const price = plan === "premium" ? "v cene (raz ročne)" : e0(plan === "pro" ? t.pro : t.start);
                             return <option key={t.name} value={TRAINING_KEYS[i]}>{t.name} ({t.length}) – {price}</option>;
                           })}
                         </select>
