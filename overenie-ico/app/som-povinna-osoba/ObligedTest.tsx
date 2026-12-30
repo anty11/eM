@@ -77,6 +77,7 @@ function IcoCheck() {
               ) : (
                 <p>Pri organizačnom a ekonomickom poradenstve rozhoduje, či služby, ktoré zákon vymenúva, naozaj poskytujete – samotný zápis tu povinnosť nezakladá.</p>
               )}
+              <GoamlDeadline />
               <div className="obl-cta"><a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a><a className="n-btn ghost" href="/navod-aml-overenie.pdf" target="_blank" rel="noreferrer">Krok za krokom – AML (PDF)</a></div>
             </>
           ) : (
@@ -89,6 +90,28 @@ function IcoCheck() {
           {r.terminated && <p className="n-err">Subjekt je podľa registra zaniknutý ({r.terminated}).</p>}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Pripomienka termínu goAML po výsledku testu. Opatrenie FSJ PPZ z 26. 11. 2026: žiadosť o registráciu podaná do 31. 1. 2027 = bez pokuty
+ * len za oneskorenú registráciu (zákonný termín bol 30. 11. 2026); kto do 31. 1. 2027 podá žiadosť o zrušenie alebo pozastavenie činnosti
+ * (a inú činnosť povinnej osoby nemá), predloží v registračnom postupe len potvrdenie o podaní. Po termíne sa zobrazí všeobecná lehota.
+ */
+export function GoamlDeadline({ now = new Date() }: { now?: Date }) {
+  const before = now.toISOString().slice(0, 10) <= "2027-01-31";
+  return before ? (
+    <div className="obl-deadline">
+      <span className="n-eyebrow">Termín goAML · do 31. 1. 2027</span>
+      <p><b>Ešte ste sa nezaregistrovali?</b> Ak podáte žiadosť o registráciu v goAML najneskôr do 31. 1. 2027, Finančná spravodajská jednotka neuloží pokutu len za to, že ste sa registrovali neskoro (zákonný termín bol 30. 11. 2026). Ostatné povinnosti platia ďalej.</p>
+      <p><b>Činnosť nevykonávate?</b> Stačí do 31. 1. 2027 podať žiadosť o zrušenie alebo pozastavenie tejto činnosti (živnosti, predmetu podnikania). V registračnom postupe FSJ potom postačí potvrdenie o podaní žiadosti – uschovajte si ho. Platí, ak nemáte inú činnosť, pre ktorú ste povinnou osobou.</p>
+      <p className="obl-src">Opatrenie FSJ PPZ z 26. 11. 2026. Text je informatívny a nenahrádza právne posúdenie.</p>
+    </div>
+  ) : (
+    <div className="obl-deadline">
+      <span className="n-eyebrow">Registrácia v goAML</span>
+      <p>Povinná osoba sa registruje v systéme goAML Finančnej spravodajskej jednotky do 30 dní od vzniku povinnosti. Ak činnosť nevykonávate, zvážte jej zrušenie alebo pozastavenie.</p>
     </div>
   );
 }
@@ -141,6 +164,7 @@ export default function ObligedTest() {
                 {DUTIES.map(([t, d]) => <div key={t}><b>{t}</b><span>{d}</span></div>)}
               </div>
               <p>Obozretne vám s tým pomôže: AML overenie klienta so sankciami, politicky exponovanými osobami (PEP) a konečnými užívateľmi výhod, záznam s pečaťou na 5 rokov, program vlastnej činnosti, evidencia školení a interné hlásenia v jednej aplikácii.</p>
+              <GoamlDeadline />
               <div className="obl-cta">
                 <a className="n-btn" href="/objednat?druh=aml">Jednorazové AML overenie – 9,90 €</a>
                 <a className="n-btn ghost" href="/objednavka#aml">AML balík od 29 € mesačne</a>

@@ -3,7 +3,7 @@ const PATHS: { k: string; title: string; text: string; cta: string; href: string
   { k: "01", title: "Preveriť jedného partnera", text: "Test obozretnosti pred podpisom zmluvy alebo prvou faktúrou. Dlhy, DPH, exekúcie, konkurzy, sankcie a protokol s pečaťou.", cta: "Preveriť partnera", href: "/objednat?druh=partner", price: "14,90 €" },
   { k: "02", title: "Overiť klienta podľa AML", text: "Som povinná osoba (účtovník, advokát, realitná kancelária…). Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod a záznam na 5 rokov.", cta: "Overiť klienta", href: "/objednat?druh=aml", price: "9,90 €" },
   { k: "03", title: "Preverovať pravidelne", text: "Viac partnerov mesačne, kolegovia, Strážca stálych partnerov. V cenníku odpoviete na tri otázky a poradca odporučí balík s cenou.", cta: "Vybrať balík", href: "/objednavka#poradca", price: "od 39 € / mes." },
-  { k: "04", title: "Neviem, či som povinná osoba", text: "Zadajte IČO vašej firmy – podľa zapísaných činností vám povieme, či sa vás AML zákon týka a čo musíte mať.", cta: "Test podľa IČO", href: "/som-povinna-osoba", price: "zadarmo" },
+  { k: "04", title: "Neviem, či som povinná osoba", text: "goAML kontrola: zadajte IČO vašej firmy – podľa zapísaných činností vám povieme, či sa musíte registrovať v goAML a čo musíte mať.", cta: "goAML kontrola podľa IČO", href: "/som-povinna-osoba", price: "zadarmo" },
 ];
 
 export default function Chooser() {

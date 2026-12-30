@@ -882,3 +882,9 @@
 .n-advisor .r .save b, .n-pkg-price b, .n-advisor .r .price { white-space: nowrap; }
 .n-pkgs.n-pkgs4 .n-pkg-variants { flex-wrap: nowrap; gap: 4px; }
 .n-pkgs.n-pkgs4 .n-pkg-variants button { padding: 6px 7px; font-size: 12px; white-space: nowrap; }
+/* test povinnej osoby – pripomienka termínu goAML */
+.obl-deadline { margin: 16px 0 6px; padding: 14px 16px; background: #fff; border: 1px solid var(--b-line); border-left: 4px solid var(--b-crit); display: flex; flex-direction: column; gap: 8px; }
+.obl-deadline .n-eyebrow { color: var(--b-crit); }
+.obl-deadline p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--b-body); }
+.obl-deadline p b { color: var(--b-ink); }
+.obl-deadline .obl-src { font-size: 12.5px; color: var(--b-muted); }

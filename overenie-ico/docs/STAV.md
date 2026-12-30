@@ -642,6 +642,10 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.1** – „goAML kontrola“: test povinnej osoby podľa IČO pomenovaný aj takto (titulok, hlavička, päta, rozcestník, presmerovanie
+  `/goaml-kontrola` → `/som-povinna-osoba`). Po výsledku testu (kvíz aj IČO) pripomienka termínu 31. 1. 2027 podľa opatrenia FSJ PPZ
+  z 26. 11. 2026 (`GoamlDeadline` – registrácia bez pokuty za oneskorenie; pri zrušení alebo pozastavení činnosti stačí potvrdenie o podaní;
+  po termíne všeobecná lehota 30 dní). Článok v poradni „goAML do 31. 1. 2027“.
 - **v2.50.0** – **Týždenný prehľad pre prevádzkovateľa** (`lib/weekly.ts`, cron `/api/cron/weekly` v pondelok, e-mail na ADMIN_EMAILS):
   objednávky, začaté vs. odoslané (`POST /api/order/start`), náhľady podľa IČO, preverenia a AML, nové firmy, odbery, firmy nad 80 % limitu,
   stav zdrojov; počítadlá `lib/metrics.ts`. **Odvetvia:** predaj áut a luxusného tovaru (hotovosť od 10 000 €), doprava a logistika,

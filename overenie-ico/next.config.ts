@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     "/api/browser/flow": ["./node_modules/@sparticuz/chromium/**", "./node_modules/playwright-core/**"],
     "/api/diag": ["./node_modules/@sparticuz/chromium/**", "./node_modules/playwright-core/**"],
   },
+  // „goAML kontrola“ – názov, ktorý ľudia hľadajú; test povinnej osoby podľa IČO je na /som-povinna-osoba
+  async redirects() {
+    return [{ source: "/goaml-kontrola", destination: "/som-povinna-osoba", permanent: true }];
+  },
 };
 
 export default nextConfig;
