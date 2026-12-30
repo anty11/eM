@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.3** – Nočná kópia RPVS: OpenData RPVS od 12/2026 odmieta parameter `$top` (HTTP 400) – kópia stránkuje podľa `@odata.nextLink`, inak `$skip`.
 - **v2.50.2** – **Balík Premium od 499 €** (konečná cena podľa požiadaviek – cenník, poradca, objednávka, FAQ, brožúra, prezentácia).
   Poradca: úspora na dvoch riadkoch (sumy sa nelámu). Zarovnanie do bloku aj na /som-povinna-osoba, v „Prečo práve teraz“ a v časovej osi.
   Finálna kontrola textov: „Preveriť partnera + AML“ namiesto „Overiť kompletne“, „AML ako doplnok“, „k Balíku Štart“. VOP: Strážca –

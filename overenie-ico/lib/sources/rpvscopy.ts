@@ -15,8 +15,10 @@ export async function buildRpvsCopy(maxPages = 400): Promise<RpvsCopyMeta> {
   const prev = (await kv().get<RpvsCopyMeta>(META).catch(() => null)) || {};
   try {
     const rows: [string, string][] = [];
-    let url: string | null = `${BASE}/PartneriVerejnehoSektora?$expand=Partner&$top=1000`;
+    // RPVS od 12/2026 odmieta $top („The limit of '0' for Top query has been exceeded“) – stránkujeme podľa nextLink, inak $skip
+    let url: string | null = `${BASE}/PartneriVerejnehoSektora?$expand=Partner`;
     let skip = 0;
+    let pageSize = 0;
     for (let page = 0; url && page < maxPages; page++) {
       const raw: any = await getJson<any>(url, { timeoutMs: 30000 });
       const list: any[] = Array.isArray(raw) ? raw : raw?.value || [];
@@ -27,7 +29,7 @@ export async function buildRpvsCopy(maxPages = 400): Promise<RpvsCopyMeta> {
       }
       const next = raw?.["@odata.nextLink"] || raw?.["odata.nextLink"];
       if (next) url = String(next).startsWith("http") ? String(next) : `${BASE}/${String(next).replace(/^\//, "")}`;
-      else if (list.length >= 1000) { skip += 1000; url = `${BASE}/PartneriVerejnehoSektora?$expand=Partner&$top=1000&$skip=${skip}`; }
+      else if (list.length && (!pageSize || list.length >= pageSize)) { pageSize = pageSize || list.length; skip += list.length; url = `${BASE}/PartneriVerejnehoSektora?$expand=Partner&$skip=${skip}`; }
       else url = null;
     }
     if (rows.length < 5000) throw new Error(`RPVS vrátil neočakávane málo zápisov (${rows.length})`);
