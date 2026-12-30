@@ -37,7 +37,7 @@ export const INDUSTRIES: Industry[] = [
       "Program vlastnej činnosti, evidencia školení a interných hlásení",
       "Preverenie partnerov pre vašich klientov s protokolom do spisu",
     ],
-    plan: { name: "Balík AML 5 / AML 20 alebo Balík Štart + AML", text: "Malá kancelária vystačí s Balíkom AML 5 (29 € mesačne); ak preverujete aj obchodných partnerov – dodávateľov aj odberateľov –, Balík Štart s AML k balíku.", href: "/objednavka#poradca" },
+    plan: { name: "Balík AML 5 / AML 20 alebo Balík Štart + AML", text: "Malá kancelária vystačí s Balíkom AML 5 (29 € mesačne); ak preverujete aj obchodných partnerov – dodávateľov aj odberateľov –, Balík Štart s AML ako doplnkom.", href: "/objednavka#poradca" },
     faq: [
       { q: "Som povinná osoba, aj keď účtovníctvo vediem len pár klientom?", a: "Podľa usmernenia FSJ zo 14. 10. 2026 zakladá postavenie povinnej osoby už oprávnenie (zápis predmetu podnikania), aj keď činnosť nevykonávate. Rozsah povinností sa však riadi rizikom – pri malej kancelárii je postup jednoduchší." },
       { q: "Musím mať program vlastnej činnosti?", a: "Áno, povinná osoba ho musí mať vypracovaný a aktualizovaný (§ 20 zákona č. 297/2008 Z. z.). Pripravíme ho z údajov vašej kancelárie v rámci AML podkladov." },
@@ -89,7 +89,7 @@ export const INDUSTRIES: Industry[] = [
       "Záznam s pečaťou na 5 rokov ku každému obchodu",
       "Program vlastnej činnosti a evidencia školení maklérov",
     ],
-    plan: { name: "Balík AML 20 alebo Balík Štart + AML", text: "Pre maklérov s viacerými obchodmi mesačne Balík AML 20 (49 € mesačne); ak preverujete aj firmy, Balík Štart s AML k balíku.", href: "/objednavka#poradca" },
+    plan: { name: "Balík AML 20 alebo Balík Štart + AML", text: "Pre maklérov s viacerými obchodmi mesačne Balík AML 20 (49 € mesačne); ak preverujete aj firmy, Balík Štart s AML ako doplnkom.", href: "/objednavka#poradca" },
     faq: [
       { q: "Musím overovať aj nájomcu?", a: "Pri sprostredkovaní prenájmu je realitná kancelária povinnou osobou len vtedy, ak mesačné nájomné dosahuje aspoň 10 000 € (§ 5 ods. 1 písm. i))." },
       { q: "Stačí kópia občianskeho preukazu?", a: "Nie. Identifikácia je len prvý krok – treba aj overenie v sankčných zoznamoch a v zozname politicky exponovaných osôb (PEP), účel obchodu, pri firme konečných užívateľov výhod a záznam o tom, čo ste zistili." },

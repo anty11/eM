@@ -71,7 +71,7 @@ export function CtaBand({ title, accent, text, primary, secondary }: { title: Re
 const SHORT: Record<string, { note: string; cta: string }> = {
   aml: { note: "sankcie, politicky exponované osoby, koneční užívatelia výhod, médiá, riziko", cta: "Overiť klienta →" },
   partner: { note: "21 registrov, skóre, protokol", cta: "Preveriť partnera →" },
-  complete: { note: "partner aj AML v jednom", cta: "Overiť kompletne →" },
+  complete: { note: "partner aj AML v jednom", cta: "Preveriť partnera + AML →" },
 };
 
 /** Tri jednorazové ceny (bez DPH). Kým nie je spustená platba kartou, tlačidlá vedú na objednávku jednorazového overenia. */

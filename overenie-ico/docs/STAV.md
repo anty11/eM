@@ -642,6 +642,11 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.2** – **Balík Premium od 499 €** (konečná cena podľa požiadaviek – cenník, poradca, objednávka, FAQ, brožúra, prezentácia).
+  Poradca: úspora na dvoch riadkoch (sumy sa nelámu). Zarovnanie do bloku aj na /som-povinna-osoba, v „Prečo práve teraz“ a v časovej osi.
+  Finálna kontrola textov: „Preveriť partnera + AML“ namiesto „Overiť kompletne“, „AML ako doplnok“, „k Balíku Štart“. VOP: Strážca –
+  rozsah a obmedzenia (nie nepretržité sledovanie), spätné preverenie – historické údaje môžu byť neúplné, predĺženie platnosti
+  jednorazového overenia na žiadosť. Článok AMLR prepísaný na konkrétne zmeny (10 000 €, KUV od 25 %, aktualizácia 1/5 rokov, PEP 12 mesiacov).
 - **v2.50.1** – „goAML kontrola“: test povinnej osoby podľa IČO pomenovaný aj takto (titulok, hlavička, päta, rozcestník, presmerovanie
   `/goaml-kontrola` → `/som-povinna-osoba`). Po výsledku testu (kvíz aj IČO) pripomienka termínu 31. 1. 2027 podľa opatrenia FSJ PPZ
   z 26. 11. 2026 (`GoamlDeadline` – registrácia bez pokuty za oneskorenie; pri zrušení alebo pozastavení činnosti stačí potvrdenie o podaní;

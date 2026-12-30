@@ -204,7 +204,7 @@ export default function OrderForm() {
                       <button type="button" key={t.key} className={plan === t.key ? "on" : undefined} onClick={() => choose(t.key, t.key === "start" ? (plan === "start" ? option : "10") : undefined)}>
                         <b>Balík {t.name}</b>
                         <span className="pr">{t.key === "premium" ? "od " : ""}{e0(t.key === "start" && plan === "start" ? tierPrice : t.variants[0].price)}<small> / mes.</small></span>
-                        <small>{t.key === "start" ? "len preverenie partnerov" : t.key === "plus" ? "+ Strážca a spätné preverenie" : t.key === "pro" ? "+ Excel, 100 preverení, 5 ľudí" : "všetko vrátane AML a školenia"}</small>
+                        <small>{t.key === "start" ? "len preverenie partnerov" : t.key === "plus" ? "+ Strážca a spätné preverenie" : t.key === "pro" ? "+ Excel, 100 preverení, 5 ľudí" : "všetko vrátane AML a školenia, cena podľa požiadaviek"}</small>
                       </button>
                     ))}
                   </div>

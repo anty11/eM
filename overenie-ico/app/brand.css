@@ -888,3 +888,10 @@
 .obl-deadline p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--b-body); }
 .obl-deadline p b { color: var(--b-ink); }
 .obl-deadline .obl-src { font-size: 12.5px; color: var(--b-muted); }
+/* poradca: úspora na dvoch pevných riadkoch, sumy sa nelámu */
+.n-advisor .r .save { display: flex; flex-direction: column; gap: 2px; }
+.n-advisor .r .save span { display: block; }
+.n-pkg-quote { color: var(--b-gold-t) !important; font-weight: 600; }
+.ext .n-pkg-quote { color: var(--b-gold-light) !important; }
+.obl-know p, .obl-know li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.n-now-item p, .n-story-steps span { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }

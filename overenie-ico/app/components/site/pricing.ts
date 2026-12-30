@@ -67,7 +67,7 @@ export const TIERS: Tier[] = [
     key: "premium",
     name: "Premium",
     lead: "Všetko v jednom – Balík Pro, AML a školenie:",
-    variants: [{ checks: "neobmedzene", price: 449 }],
+    variants: [{ checks: "neobmedzene", price: 499 }],
     users: 10,
     items: [
       "Neobmedzený počet preverení (primerané používanie pre vlastnú firmu)",
@@ -76,7 +76,7 @@ export const TIERS: Tier[] = [
       "Prednostný kontakt na advokáta pri rizikovom náleze",
       "Prioritná podpora",
     ],
-    note: "Objednáte aj na jeden mesiac. Ak vyčerpáte školenie v cene a balík zrušíte skôr ako po 6 mesiacoch, školenie doplatíte podľa cien pre Balík Pro.",
+    note: "Konečnú cenu určíme podľa vašich požiadaviek (počet používateľov, objem, AML, školenie) – pripravíme ponuku. Objednáte aj na jeden mesiac. Ak vyčerpáte školenie v cene a balík zrušíte skôr ako po 6 mesiacoch, školenie doplatíte podľa cien pre Balík Pro.",
   },
 ];
 

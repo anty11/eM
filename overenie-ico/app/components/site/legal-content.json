@@ -246,6 +246,28 @@
       "r": [
        {
         "b": true,
+        "t": "Strážca"
+       },
+       {
+        "t": " je opakovaná automatická kontrola partnerov, ktorých Objednávateľ sleduje, v rozsahu a s počtom partnerov podľa Balíka alebo doplnku. Zoznamy dlžníkov a sankčné zoznamy kontroluje spravidla denne, ostatné Zdroje (najmä obchodný register, DPH a konkurzy) spravidla raz za 30 dní. Nejde o nepretržité sledovanie: Strážca nezaručuje zachytenie každej zmeny ani jej okamžité oznámenie, najmä ak Zdroj zmenu nezverejní alebo neodpovedá."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
+        "t": "Spätné preverenie"
+       },
+       {
+        "t": " zobrazuje, čo bolo k rozhodnému dátumu zistiteľné z historických údajov, ktoré Zdroje poskytujú. Nie všetky Zdroje uchovávajú históriu, preto môže byť neúplné; Protokol vždy uvádza skutočný dátum a čas vyhotovenia a nenahrádza preverenie vykonané v rozhodný deň."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "b": true,
         "t": "Odborná záštita."
        },
        {
@@ -290,7 +312,7 @@
         "t": "Overenie možno využiť do 30 dní od sprístupnenia."
        },
        {
-        "t": " Spotrebuje sa prvým spustením kontrol a priradí sa k preverenému subjektu (IČO, pri fyzickej osobe meno a dátum narodenia); opakované spustenie k tomu istému subjektu počas platnosti sa nepočíta ako ďalšie overenie a ak subjekt v registroch neexistuje, overenie sa nespotrebuje. Rozpracované overenie možno uložiť ako koncept, a to jeden na každé platné overenie. Nevyužité overenie po 30 dňoch prepadá bez náhrady. Strážca, hromadné preverenie a ďalší Používatelia nad rámec objednávky nie sú súčasťou Jednorazového overenia."
+        "t": " Spotrebuje sa prvým spustením kontrol a priradí sa k preverenému subjektu (IČO, pri fyzickej osobe meno a dátum narodenia); opakované spustenie k tomu istému subjektu počas platnosti sa nepočíta ako ďalšie overenie a ak subjekt v registroch neexistuje, overenie sa nespotrebuje. Rozpracované overenie možno uložiť ako koncept, a to jeden na každé platné overenie. Nevyužité overenie po 30 dňoch prepadá bez náhrady; Poskytovateľ môže jeho platnosť na žiadosť Objednávateľa predĺžiť. Strážca, hromadné preverenie a ďalší Používatelia nad rámec objednávky nie sú súčasťou Jednorazového overenia."
        }
       ]
      },

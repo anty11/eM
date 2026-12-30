@@ -52,7 +52,7 @@ export function advise(i: AdvisorInput): Advice {
   const start: Record<number, number> = { 10: 39, 25: 79, 50: 129 };
   // Štart s doplnkami za cenu Balíka Plus alebo viac → Plus (Strážca aj spätné preverenie v cene)
   if (plan === "start" && start[variant] + extras >= PLUS) plan = "plus";
-  let monthly = plan === "start" ? r2(start[variant] + extras) : plan === "plus" ? PLUS : plan === "pro" ? PRO : 449;
+  let monthly = plan === "start" ? r2(start[variant] + extras) : plan === "plus" ? PLUS : plan === "pro" ? PRO : 499;
   const addon = (plan === "start" || plan === "plus" || plan === "pro") && aml > 0;
   if (addon) monthly = r2(monthly + 39);
   if (plan === "start") { why.push(`${variant} preverení mesačne, 2 používatelia, protokol s pečaťou a databáza preverení.`); addonWhy(); }
@@ -65,7 +65,7 @@ export function advise(i: AdvisorInput): Advice {
     if (users > 3) why.push(`Balík Plus má 3 používateľov – pre ${users === 5 ? "4 – 5" : users} treba Balík Pro.`);
     else if (bulk) why.push("Hromadné preverenie zoznamu z Excelu je v Balíku Pro a Premium.");
   }
-  if (plan === "premium") why.push("Neobmedzené preverenia, AML v cene, Strážca, spätné preverenie, 10 používateľov a jedno školenie ročne.");
+  if (plan === "premium") why.push("Neobmedzené preverenia, AML v cene, Strážca, spätné preverenie, 10 používateľov a jedno školenie ročne.", "Konečnú cenu určíme podľa vašich požiadaviek – pripravíme ponuku.");
   if (addon) why.push(`Cena ${eur(monthly)} už zahŕňa AML k balíku: ${eur(r2(monthly - 39))} balík${plan === "start" && extras ? " s doplnkami" : ""} + 39 € AML (20 AML overení mesačne)${aml > 20 ? "; nad 20 overení 2,90 € za každé overenie" : ""}.`);
   const href = plan === "start" ? `/objednat?plan=start&variant=${variant}${addon ? "&aml=1" : ""}${q}` : plan === "plus" || plan === "pro" ? `/objednat?plan=${plan}${addon ? "&aml=1" : ""}` : "/objednat?plan=premium";
   const title = plan === "start" ? `Balík Štart ${variant}${addon ? " + AML" : ""}${watch || retro ? " + doplnky" : ""}` : plan === "plus" ? `Balík Plus${addon ? " + AML" : ""}` : plan === "pro" ? `Balík Pro${addon ? " + AML" : ""}` : "Balík Premium";

@@ -61,6 +61,7 @@ export default function PricingPage() {
                   {dark && <span className="n-pkg-badge">Najčastejšia voľba</span>}
                   <div className="t"><h3>Balík {t.name}</h3></div>
                   <div className="n-pkg-price"><b>{t.key === "premium" ? `od ${e0(v.price)}` : e0(v.price)}</b><span> / mesiac</span></div>
+                  {t.key === "premium" && <small className="n-pkg-meta n-pkg-quote">konečná cena podľa vašich požiadaviek – pripravíme ponuku</small>}
                   {t.key === "start" && (
                     <div className="n-pkg-variants" role="group" aria-label="Počet preverení mesačne">
                       {t.variants.map((x, i) => (
