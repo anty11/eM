@@ -24,6 +24,23 @@ export const FS_EXPORT = {
   debtors: process.env.FS_EXPORT_DEBTORS || "https://report.financnasprava.sk/ds_dsdd.zip",
   ids: process.env.FS_EXPORT_IDS || "https://report.financnasprava.sk/ds_ids.zip",
 };
+/** Index daňovej spoľahlivosti – FS v 12/2026 zrušila ds_ids.zip (HTTP 404); skúšame aj názvy datasetov z OpenData. */
+export const IDS_CANDIDATES = [...new Set([FS_EXPORT.ids, "https://report.financnasprava.sk/ds_iz_ran.zip", "https://report.financnasprava.sk/ds_idsp.zip", "https://report.financnasprava.sk/ds_indexds.zip", "https://report.financnasprava.sk/ds_iz.zip"])];
+
+/** Prvý export zo zoznamu, ktorý existuje (pri 404 skúsi ďalší); chyba obsahuje všetky skúšané adresy. */
+export async function downloadFirst(urls: string[]) {
+  const errs: string[] = [];
+  for (const u of urls) {
+    try {
+      return { ...(await downloadExport(u)), url: u };
+    } catch (e) {
+      const m = (e as Error).message;
+      errs.push(m);
+      if (!/HTTP 404/.test(m)) break;
+    }
+  }
+  throw new Error(errs.join("; "));
+}
 const KEY_DEBT = "fsx:debt"; // IČO → „názov|suma“
 const KEY_DEBTN = "fsx:debtn"; // názov bez diakritiky → „názov|suma“ (zoznam nemusí mať IČO)
 const KEY_IDS = "fsx:ids"; // IČO → hodnotenie
@@ -280,7 +297,7 @@ export async function buildFsExports(): Promise<FsxMeta> {
       if (prevMeta?.debtAt) Object.assign(meta, { debtAt: prevMeta.debtAt, debtDate: prevMeta.debtDate, debtCount: prevMeta.debtCount });
     }
     try {
-      const r = await downloadExport(FS_EXPORT.ids);
+      const r = await downloadFirst(IDS_CANDIDATES);
       const pr = parseXmlRows(r.text);
       const ids: [string, string][] = [];
       for (const row of pr.rows) {

@@ -3,6 +3,7 @@ import { scan } from "./scan";
 import { listsStatus } from "./aml/status";
 import { fsExportsMeta } from "./sources/fsexports";
 import { ovMeta } from "./sources/ov";
+import { getOvAccess } from "./access";
 import { rpvsCopyMeta } from "./sources/rpvscopy";
 import { sendMail, mailEnabled } from "./mail";
 import { parseEmailList } from "./auth/users";
@@ -42,7 +43,7 @@ export async function runHealth(): Promise<HealthReport> {
   } catch (e) {
     items.push({ id: "scan", name: "Preverenie testovacej firmy", state: "error", note: (e as Error).message.slice(0, 200) });
   }
-  const [ls, fx, ov, rp] = await Promise.all([listsStatus().catch(() => null), fsExportsMeta().catch(() => null), ovMeta().catch(() => null), rpvsCopyMeta().catch(() => null)]);
+  const [ls, fx, ov, rp, ovAcc] = await Promise.all([listsStatus().catch(() => null), fsExportsMeta().catch(() => null), ovMeta().catch(() => null), rpvsCopyMeta().catch(() => null), getOvAccess().catch(() => null)]);
   const indexes: HealthItem[] = [
     idx("sanctions", "Sankčné zoznamy (denná kópia)", ls?.sanctionsAt, 36),
     idx("pep", "PEP (denná kópia)", ls?.pepAt, 72),
@@ -50,11 +51,12 @@ export async function runHealth(): Promise<HealthReport> {
     idx("fsx-risk", "Dôvody na zrušenie DPH – export FS", fx?.riskAt, 36, fx?.riskError || ""),
     idx("fsx-debt", "Daňoví dlžníci – export FS", fx?.debtAt, 36, fx?.debtError || ""),
     idx("fsx-ids", "Index spoľahlivosti – export FS", fx?.idsAt, 36, fx?.idsError || ""),
-    idx("ov", "Obchodný vestník (kópia)", ov?.updatedAt, 72),
+    // kópia OV vzniká len s prístupom k exportu ministerstva; bez neho nejde o výpadok, Obchodný vestník sa overuje priamo
+    ovAcc || ov?.updatedAt ? idx("ov", "Obchodný vestník (kópia)", ov?.updatedAt, 72) : { id: "ov", name: "Obchodný vestník (kópia)", state: "manual", note: "nenastavené – export ministerstva nie je zapnutý (Administrácia → Prístupy k registrom); vestník sa overuje priamo" },
     idx("rpvs", "RPVS (nočná kópia)", rp?.at, 36, rp?.error || ""),
   ];
   const all = [...items, ...indexes];
-  const report: HealthReport = { at: new Date().toISOString(), ico, ms: Date.now() - t0, items, indexes, problems: all.filter((i) => i.state !== "ok").length };
+  const report: HealthReport = { at: new Date().toISOString(), ico, ms: Date.now() - t0, items, indexes, problems: all.filter((i) => i.state !== "ok" && !(i.id === "ov" && i.state === "manual")).length };
   await kv().set(KEY_LAST, report).catch(() => undefined);
   await kv().lpush(KEY_LOG, { at: report.at, problems: report.problems, bad: all.filter((i) => i.state !== "ok").map((i) => `${i.id}:${i.state}`) }, 30).catch(() => undefined);
   return report;
