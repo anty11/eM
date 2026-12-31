@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.10** – AML záznam: namiesto „Obchod možno uzavrieť“ vecné zistenie a veta, že o obchode rozhoduje povinná osoba (nízke, stredné aj vysoké riziko; `lib/aml/risk.ts`), rovnako ukážka PDF. Uložené záznamy sa nemenia.
 - **v2.50.9** – Sľuby výsledku na webe, v brožúre a prezentácii nahradené vecným opisom („obstojí pri kontrole“, „Neručíte za cudziu DPH“, „bez rizika pre DPH“, „dôkaz“ → čo ste preverili a kedy). Nové texty píšte rovnako: bez záruky výsledku kontroly alebo obchodu.
 - **v2.50.8** – Dôvod neúspechu verejných registrov ukazuje rozhodujúci dopyt podľa IČO (`failReason`), nie doplnkový dopyt podľa mena osoby (zakrýval príčinu pri ÚVO). Vrátené prísne pravidlo z v2.50.7: „bez záznamu“ podľa mena osoby len ak stránka potvrdí hľadané meno.
 - **v2.50.7** – ÚVO: hľadaný výraz sa porovnáva aj v dekódovanej stránke (meno býva len v adrese, napr. `Agnieszka%20Olenderek`); pri dopyte podľa mena osoby je „Zadaný výraz nebol nájdený.“ výsledok „bez záznamu“.

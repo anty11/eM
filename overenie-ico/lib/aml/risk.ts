@@ -283,7 +283,7 @@ export function evaluateRisk(a: AmlAnswers, s: ScreeningSummary, at = new Date()
               : "Základná starostlivosť (§ 10); zjednodušenú (§ 11) možno uplatniť len pri splnení zákonných podmienok."
             : "Dokončite posúdenie zhôd a povinné údaje.";
   const decision =
-    level === "forbidden" ? "Obchod NEUZATVÁRAŤ." : level === "pending" ? "Rozhodnutie zatiaľ nemožno urobiť." : level === "high" ? "Obchod možno uzavrieť len po splnení zvýšenej starostlivosti a so súhlasom štatutárneho orgánu." : "Obchod možno uzavrieť.";
+    level === "forbidden" ? "Obchod NEUZATVÁRAŤ." : level === "pending" ? "Rozhodnutie zatiaľ nemožno urobiť." : level === "high" ? "Zákon pri vysokom riziku vyžaduje zvýšenú starostlivosť a súhlas štatutárneho orgánu; o obchode rozhoduje povinná osoba." : "Podľa zadaných údajov sa nenašla prekážka; o obchode rozhoduje povinná osoba.";
   const nextReview = level === "high" ? addMonths(at, 12) : level === "medium" ? addMonths(at, 36) : level === "low" ? addMonths(at, 60) : undefined;
   return { level, label: LABELS[level], care, decision, factors: f, nextReview, missing };
 }
