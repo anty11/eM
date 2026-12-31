@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.5** – Cron rannej kontroly vracia aj zoznam problémov (`bad`: zdroj, stav, dôvod) na kontrolu behu.
 - **v2.50.4** – Index daňovej spoľahlivosti: FS zrušila `ds_ids.zip` (404) – export skúša aj `ds_iz_ran`, `ds_idsp`, `ds_indexds`, `ds_iz` (`IDS_CANDIDATES`). Ranná kontrola: chýbajúca kópia Obchodného vestníka bez nastaveného exportu ministerstva nie je chyba (stav „manuálne“, nepočíta sa do problémov). Overené: nočná kópia RPVS po oprave 7 978 partnerov.
 - **v2.50.3** – Nočná kópia RPVS: OpenData RPVS od 12/2026 odmieta parameter `$top` (HTTP 400) – kópia stránkuje podľa `@odata.nextLink`, inak `$skip`.
 - **v2.50.2** – **Balík Premium od 499 €** (konečná cena podľa požiadaviek – cenník, poradca, objednávka, FAQ, brožúra, prezentácia).
