@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.7** – ÚVO: hľadaný výraz sa porovnáva aj v dekódovanej stránke (meno býva len v adrese, napr. `Agnieszka%20Olenderek`); pri dopyte podľa mena osoby je „Zadaný výraz nebol nájdený.“ výsledok „bez záznamu“.
 - **v2.50.6** – ÚVO: vyhľadávanie podľa mena osoby len pre fyzické osoby – spoločník právnická osoba (s.r.o., a.s., S.A., GmbH …) sa vynechá (ÚVO pre ňu vracal nevyhodnotiteľný výsledok a kontrola padala na zálohu).
 - **v2.50.5** – Cron rannej kontroly vracia aj zoznam problémov (`bad`: zdroj, stav, dôvod) na kontrolu behu.
 - **v2.50.4** – Index daňovej spoľahlivosti: FS zrušila `ds_ids.zip` (404) – export skúša aj `ds_iz_ran`, `ds_idsp`, `ds_indexds`, `ds_iz` (`IDS_CANDIDATES`). Ranná kontrola: chýbajúca kópia Obchodného vestníka bez nastaveného exportu ministerstva nie je chyba (stav „manuálne“, nepočíta sa do problémov). Overené: nočná kópia RPVS po oprave 7 978 partnerov.

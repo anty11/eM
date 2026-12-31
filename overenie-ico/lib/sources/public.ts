@@ -160,7 +160,14 @@ export function judgeFor(source: string, html: string, needles: string[]): { ver
     const main = mainText(html);
     const f = fold(main);
     const term = fold(ico); // IČO alebo meno osoby (bez diakritiky)
-    const echoed = fold(html).includes(term);
+    // hľadaný výraz býva v odpovedi len zakódovaný v adrese (Nov%C3%A1k, Agnieszka%20Olenderek) – porovnávame aj dekódovanú stránku
+    let decoded = html;
+    try {
+      decoded = decodeURIComponent(html.replace(/&amp;/g, "&").replace(/\+/g, " ").replace(/%(?![0-9a-f]{2})/gi, "%25"));
+    } catch {
+      /* neplatné kódovanie – ostane pôvodné */
+    }
+    const echoed = fold(html).includes(term) || fold(decoded).includes(term);
     const m = f.match(/(\d+)\s+zaznam/);
     // ÚVO (10/2026) pri prázdnom výsledku namiesto „0 záznamov“ píše „Zadaný výraz nebol nájdený.“ – platí len pre dopyt podľa IČO
     // (IČO je v odpovedi ako hľadaný výraz); pri hľadaní podľa názvu sa pokračuje dopytom podľa IČO
@@ -613,7 +620,12 @@ async function uvoPersonProbes(ctx: Ctx): Promise<UvoPersonAttempt[]> {
       try {
         const r = await fetchWithTimeout(url, { headers: BROWSER_HEADERS, timeoutMs: 12000 });
         const html = await r.text();
-        const j = r.ok ? judgeFor("uvo", html, [x.name]) : { verdict: "unknown" as const, rows: [], evidence: undefined };
+        let j: { verdict: "found" | "clean" | "unknown"; rows: string[]; evidence?: string } = r.ok ? judgeFor("uvo", html, [x.name]) : { verdict: "unknown", rows: [], evidence: undefined };
+        // pri dopyte podľa mena osoby je „Zadaný výraz nebol nájdený.“ odpoveďou na náš dopyt, aj keď stránka meno nezopakuje
+        if (r.ok && j.verdict === "unknown") {
+          const ft = fold(mainText(html));
+          if (/zadany vyraz nebol najdeny/.test(ft) && !/\d+\s+zaznam/.test(ft)) j = { verdict: "clean", rows: [], evidence: "Zadaný výraz nebol nájdený." };
+        }
         const n = Number((fold(mainText(html)).match(/(\d+)\s+zaznam/) || [])[1]);
         return { person: x.name, attempt: { url, status: r.status, ms: Date.now() - t0, excerpt: stripHtml(html).slice(0, 400), verdict: j.verdict, evidence: j.evidence, info, person: x.name, searched: { query: x.name, returned: j.verdict === "clean" ? 0 : Number.isFinite(n) ? n : null, matched: j.verdict === "found" ? 1 : 0, note: j.verdict === "found" ? "zhoda mena – overiť totožnosť" : j.verdict === "clean" ? "register hlási „Zadaný výraz nebol nájdený“" : "odpoveď sa nedala vyhodnotiť" } } };
       } catch (e) {
