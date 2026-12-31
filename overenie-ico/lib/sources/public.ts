@@ -598,8 +598,10 @@ interface UvoPersonAttempt {
 /** ÚVO – globálne vyhľadávanie osôb so zákazom podľa mena osoby (štatutár, spoločník – FO); najviac 4 osoby, súbežne. */
 async function uvoPersonProbes(ctx: Ctx): Promise<UvoPersonAttempt[]> {
   const { diskvPersons } = await import("./diskv");
+  // len fyzické osoby – spoločník právnická osoba (s.r.o., a.s., S.A., GmbH …) sa podľa mena osoby nehľadá (ÚVO vráti nevyhodnotiteľný výsledok)
+  const LEGAL = /(^|[\s,])(s\.?\s?r\.?\s?o\.?|spol\.|a\.\s?s\.?|k\.\s?s\.|v\.\s?o\.\s?s\.|družstvo|s\.\s?a\.?|sa|gmbh|ag|se|ltd\.?|limited|llc|inc\.?|plc|b\.\s?v\.?|bv|n\.\s?v\.?|nv|s\.\s?r\.\s?l\.?|srl|sp\.\s?z\s?o\.\s?o\.?|a\.\s?g\.?|holding|fund|trust)(?=$|[\s,.])/i;
   const people = diskvPersons(ctx)
-    .filter((x) => x.kind !== "former")
+    .filter((x) => x.kind !== "former" && !LEGAL.test(x.name))
     .map((x) => ({ ...x, name: plainName(x.name) }))
     .filter((x) => x.name.split(" ").length >= 2)
     .slice(0, 4);
