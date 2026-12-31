@@ -61,7 +61,7 @@ export async function loadBackup(id: string, ico: string, reason: string, profil
   if (Date.now() - +new Date(rec.at) > backupMaxHours(id) * 3600_000) return null;
   if (profile) for (const [k, v] of Object.entries(rec.profile || {})) if ((profile as any)[k] === undefined && v !== undefined) (profile as any)[k] = v;
   const when = fmt(rec.at);
-  const why = reason.replace(/\s+/g, " ").trim().slice(0, 140);
+  const why = reason.replace(/\s+/g, " ").trim().slice(0, 300);
   const log: SearchLog = {
     dataset: `ZÁLOHA – posledný úspešný výsledok registra z ${when}`,
     asOf: when,

@@ -13,7 +13,7 @@ import { checkCourts } from "./sources/courts";
 import { checkDoveraViaFirmapi } from "./sources/firmapi";
 import { getFirmapiKey } from "./access";
 import { logError } from "./errlog";
-import { checkOvViaBrowser, ovSearchLog, PUBLIC_QUERY_IDS, queryPublicRegister } from "./sources/public";
+import { checkOvViaBrowser, failReason, ovSearchLog, PUBLIC_QUERY_IDS, queryPublicRegister } from "./sources/public";
 import { kv } from "./auth/kv";
 import { checkNews } from "./sources/news";
 import { checkRpo } from "./sources/rpo";
@@ -25,7 +25,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.50.7";
+export const APP_VERSION = "2.50.8";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -404,11 +404,10 @@ export async function resolveManual(ctx: Ctx, onProgress?: (c: CheckResult) => v
         } else if ((PUBLIC_QUERY_IDS as readonly string[]).includes(m.id)) {
           const r = await queryPublicRegister(m.id, ctx);
           auto = r.check;
-          // neúspech: stručne prečo (posledný pokus) – zobrazí sa pri manuálnej kontrole a v diagnostike
+          // neúspech: stručne prečo (rozhodujúce pokusy) – zobrazí sa pri manuálnej kontrole a v diagnostike
           if (!auto) {
             if (r.outcome.search) m.search = r.outcome.search;
-            const last = r.outcome.attempts[r.outcome.attempts.length - 1];
-            m.data = { ...(m.data || {}), autoNote: last ? `${last.info || last.url}: ${last.error || (last.status ? `HTTP ${last.status}` : "")}${last.verdict === "unknown" ? " – výsledok sa nedal vyhodnotiť" : ""}`.slice(0, 300) : undefined };
+            m.data = { ...(m.data || {}), autoNote: r.outcome.attempts.length ? failReason(r.outcome.attempts) : undefined };
           }
         }
         if (auto) {

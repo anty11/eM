@@ -37,7 +37,7 @@ export async function runHealth(): Promise<HealthReport> {
     for (const c of r.checks) {
       if (!c.automated) continue; // zdroje, ktoré sa vždy overujú ručne (CRE a pod.), nie sú výpadok
       const state: HealthState = c.backup ? "backup" : c.status === "error" ? "error" : c.status === "manual" ? "manual" : "ok";
-      const note = state === "ok" ? `${Math.round((c.durationMs || 0) / 100) / 10} s` : state === "backup" ? `register neodpovedal, použitá záloha${c.backup?.reason ? ` (${c.backup.reason.slice(0, 160)})` : ""}` : c.summary.slice(0, 200);
+      const note = state === "ok" ? `${Math.round((c.durationMs || 0) / 100) / 10} s` : state === "backup" ? `register neodpovedal, použitá záloha${c.backup?.reason ? ` (${c.backup.reason.slice(0, 400)})` : ""}` : c.summary.slice(0, 200);
       items.push({ id: c.id, name: c.name, state, note });
     }
   } catch (e) {

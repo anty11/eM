@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
 import { checkOv, classifyNotice, importOvXml, parseOvXml } from "../lib/sources/ov";
-import { judge, queryPublicRegister, searchFromOutcome } from "../lib/sources/public";
+import { failReason, judge, queryPublicRegister, searchFromOutcome } from "../lib/sources/public";
 import { debtAmount } from "../lib/sources/fs";
 import { describePoverenie, judgeExekJson } from "../lib/sources/exek";
 import { verifyTerm } from "../app/components/VerifyLink";
@@ -91,6 +91,11 @@ main().catch((e) => { console.error(e); process.exit(1); });
   assert.equal(judgeFor("union", JSON.stringify({ data: [{ rplNazov: "Iná", rplIco: "11111111" }], totalRows: 5000 }), ["31322832"]).verdict, "unknown", "nefunkčný filter nie je bez záznamu");
   const uvoPage = (body: string) => `<html><input name="globalSearch" value="31322832"><main><h1>Globálne vyhľadávanie</h1>${body}</main></html>`;
   assert.equal(judgeFor("uvo", uvoPage(`<p>0 záznamov</p>`), ["31322832"]).verdict, "clean");
+  // meno osoby len zakódované v adrese stránky = potvrdený dopyt; hlásenie bez potvrdenia hľadaného mena sa nepočíta ako „bez záznamu“
+  assert.equal(judgeFor("uvo", uvoPage(`<a href="?globalSearch=J%C3%A1n%20Nov%C3%A1k">x</a><p>Zadaný výraz nebol nájdený.</p>`), ["Ján Novák"]).verdict, "clean");
+  assert.equal(judgeFor("uvo", uvoPage(`<p>Zadaný výraz nebol nájdený.</p>`), ["Ján Novák"]).verdict, "unknown");
+  // dôvod neúspechu ukazuje dopyt podľa IČO, nie doplnkový dopyt podľa mena osoby
+  assert.match(failReason([{ url: "u", ms: 14000, error: "timeout", excerpt: "", verdict: "unknown" }, { url: "p", ms: 900, status: 200, excerpt: "", verdict: "unknown", person: "Ján Novák", info: "podľa mena osoby: Ján Novák" }] as any), /^podľa IČO: timeout/);
   // ÚVO 10/2026: prázdny výsledok = „Zadaný výraz nebol nájdený.“ (bez počtu záznamov)
   assert.equal(judgeFor("uvo", uvoPage(`<form><input name="globalSearch" value="31322832"></form><p>Zadaný výraz nebol nájdený.</p>`), ["31322832"]).verdict, "clean");
   assert.equal(judgeFor("uvo", `<html><body><input name="globalSearch" value="SLOVNAFT, a.s."><main><p>Zadaný výraz nebol nájdený.</p></main><footer>IČO: 31797903</footer></body></html>`, ["31322832"]).verdict, "unknown", "hľadanie podľa názvu bez IČO v odpovedi sa nepočíta – pokračuje sa podľa IČO");

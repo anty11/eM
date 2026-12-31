@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.50.8** – Dôvod neúspechu verejných registrov ukazuje rozhodujúci dopyt podľa IČO (`failReason`), nie doplnkový dopyt podľa mena osoby (zakrýval príčinu pri ÚVO). Vrátené prísne pravidlo z v2.50.7: „bez záznamu“ podľa mena osoby len ak stránka potvrdí hľadané meno.
 - **v2.50.7** – ÚVO: hľadaný výraz sa porovnáva aj v dekódovanej stránke (meno býva len v adrese, napr. `Agnieszka%20Olenderek`); pri dopyte podľa mena osoby je „Zadaný výraz nebol nájdený.“ výsledok „bez záznamu“.
 - **v2.50.6** – ÚVO: vyhľadávanie podľa mena osoby len pre fyzické osoby – spoločník právnická osoba (s.r.o., a.s., S.A., GmbH …) sa vynechá (ÚVO pre ňu vracal nevyhodnotiteľný výsledok a kontrola padala na zálohu).
 - **v2.50.5** – Cron rannej kontroly vracia aj zoznam problémov (`bad`: zdroj, stav, dôvod) na kontrolu behu.

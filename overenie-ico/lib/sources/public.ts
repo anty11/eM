@@ -620,12 +620,8 @@ async function uvoPersonProbes(ctx: Ctx): Promise<UvoPersonAttempt[]> {
       try {
         const r = await fetchWithTimeout(url, { headers: BROWSER_HEADERS, timeoutMs: 12000 });
         const html = await r.text();
-        let j: { verdict: "found" | "clean" | "unknown"; rows: string[]; evidence?: string } = r.ok ? judgeFor("uvo", html, [x.name]) : { verdict: "unknown", rows: [], evidence: undefined };
-        // pri dopyte podľa mena osoby je „Zadaný výraz nebol nájdený.“ odpoveďou na náš dopyt, aj keď stránka meno nezopakuje
-        if (r.ok && j.verdict === "unknown") {
-          const ft = fold(mainText(html));
-          if (/zadany vyraz nebol najdeny/.test(ft) && !/\d+\s+zaznam/.test(ft)) j = { verdict: "clean", rows: [], evidence: "Zadaný výraz nebol nájdený." };
-        }
+        // „bez záznamu“ len ak stránka potvrdí, že hľadala práve toto meno (judgeFor) – inak by mohla vzniknúť falošná čistá odpoveď
+        const j = r.ok ? judgeFor("uvo", html, [x.name]) : { verdict: "unknown" as const, rows: [], evidence: undefined };
         const n = Number((fold(mainText(html)).match(/(\d+)\s+zaznam/) || [])[1]);
         return { person: x.name, attempt: { url, status: r.status, ms: Date.now() - t0, excerpt: stripHtml(html).slice(0, 400), verdict: j.verdict, evidence: j.evidence, info, person: x.name, searched: { query: x.name, returned: j.verdict === "clean" ? 0 : Number.isFinite(n) ? n : null, matched: j.verdict === "found" ? 1 : 0, note: j.verdict === "found" ? "zhoda mena – overiť totožnosť" : j.verdict === "clean" ? "register hlási „Zadaný výraz nebol nájdený“" : "odpoveď sa nedala vyhodnotiť" } } };
       } catch (e) {
@@ -633,6 +629,18 @@ async function uvoPersonProbes(ctx: Ctx): Promise<UvoPersonAttempt[]> {
       }
     }),
   );
+}
+
+/**
+ * Prečo sa automatický dopyt nepodaril: rozhodujúce pokusy (podľa IČO a názvu), nie doplnkové dopyty podľa mien osôb – tie sú v zozname
+ * posledné a zakrývali skutočnú príčinu. Pri odpovedi bez výsledku aj začiatok textu, ktorý register vrátil (napr. ochrana pred robotmi).
+ */
+export function failReason(attempts: ProbeOutcome["attempts"]): string {
+  const main = attempts.filter((a) => !a.person && !/stránka registra/.test(a.info || ""));
+  return (main.length ? main : attempts)
+    .map((a, i) => `${a.info || (i === 0 ? "podľa IČO" : a.url)}: ${a.error || `HTTP ${a.status ?? "?"}${a.verdict === "unknown" ? ` – výsledok sa nedal vyhodnotiť, odpoveď: „${(a.excerpt || "prázdna").replace(/\s+/g, " ").trim().slice(0, 90)}“` : ""}`} (${Math.round(a.ms / 100) / 10} s)`)
+    .join(" | ")
+    .slice(0, 400);
 }
 
 export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: boolean } = {}): Promise<{ check: CheckResult | null; outcome: ProbeOutcome }> {
