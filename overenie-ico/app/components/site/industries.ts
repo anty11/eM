@@ -27,8 +27,8 @@ export const INDUSTRIES: Industry[] = [
     aml: "§ 5 ods. 1 písm. h)",
     pains: [
       { title: "Každý nový klient je AML prípad", text: "Identifikácia, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), účel vzťahu a hodnotenie rizika – a záznam, ktorý vydrží 5 rokov." },
-      { title: "Kontrola FSJ chce dôkaz", text: "Nestačí, že klienta poznáte. Kontrola chce vidieť, kedy a ako ste ho overili a čo ste urobili pri zhode." },
-      { title: "Klienti sa pýtajú na dodávateľov", text: "Pri ručení za DPH je otázka, čo podnikateľ o partnerovi vedel. Protokol s pečaťou je odpoveď, ktorú môžete klientom ponúknuť." },
+      { title: "Kontrola FSJ sa pýta na záznamy", text: "Nestačí, že klienta poznáte. Kontrola chce vidieť, kedy a ako ste ho overili a čo ste urobili pri zhode." },
+      { title: "Klienti sa pýtajú na dodávateľov", text: "Pri ručení za DPH je otázka, čo podnikateľ o partnerovi vedel. Protokol s dátumom a pečaťou zaznamená, čo sa o ňom dalo zistiť z registrov." },
     ],
     does: [
       "AML overenie klienta – sankčné zoznamy EÚ, OSN, USA a UK, politicky exponované osoby (PEP), koneční užívatelia výhod z RPVS a registrov",
@@ -175,7 +175,7 @@ export const INDUSTRIES: Industry[] = [
     slug: "velkoobchod-eshop",
     name: "Veľkoobchod a e-shopy",
     title: "Dodávateľ tovaru",
-    accent: "bez rizika pre DPH.",
+    accent: "preverený pred objednávkou.",
     lead: "Elektronika, telefóny, potraviny či palivá – pri tovaroch, kde sa často objavujú karuselové podvody s DPH, sa správca dane pýta, čo ste o dodávateľovi vedeli. Preverte ho pred prvou objednávkou a uložte si protokol.",
     meta: "Preverenie dodávateľov tovaru pre veľkoobchod a e-shopy: DPH a dôvody na zrušenie registrácie, zverejnený účet, dlhy, konkurzy, ručenie za DPH a protokol pre daňovú kontrolu.",
     pains: [

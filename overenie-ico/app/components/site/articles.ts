@@ -344,7 +344,7 @@ export const ARTICLES: Article[] = [
         "doplniť konečných užívateľov výhod od 25 % a údaje, ktoré AMLR vyžaduje,",
         "aktualizovať program vlastnej činnosti a preškoliť zamestnancov.",
       ] },
-      { p: "Obozretne pri každom AML overení zapíše hodnotenie rizika a termín ďalšieho preverenia a záznam s pečaťou uchová. Pravidlá aplikácie prispôsobíme AMLR, aby vaše záznamy zodpovedali novým požiadavkám od prvého dňa." },
+      { p: "Obozretne pri každom AML overení zapíše hodnotenie rizika a termín ďalšieho preverenia a záznam s pečaťou uchová. Aplikáciu budeme AMLR a slovenskej novele priebežne prispôsobovať." },
       { p: "Text je informatívny a nenahrádza právne posúdenie. Podrobnosti upravia technické predpisy a usmernenia úradu AMLA a slovenská novela zákona; pred rozhodnutím vychádzajte zo znenia nariadenia (EÚ) 2024/1624." },
     ],
     cta: { label: "goAML kontrola podľa IČO", href: "/som-povinna-osoba" },

@@ -42,7 +42,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     ],
   },
   {
-    title: "Protokol a dôkaz pre kontrolu",
+    title: "Protokol a kontrola",
     items: [
       {
         q: "Na čo mi je protokol pri daňovej kontrole?",

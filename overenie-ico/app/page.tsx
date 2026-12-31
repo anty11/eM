@@ -31,7 +31,7 @@ export default function Home() {
                   <span aria-hidden>{WORDS.map((w) => <span key={w}>{w}</span>)}</span>
                 </span>
               </h1>
-              <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, politicky exponovaných osôb (PEP) a médií. Výsledok so skóre, ktorý obstojí pri kontrole – zapečatený odtlačkom SHA-256.</p>
+              <p>Jedno zadanie IČO alebo mena. Dvadsaťjeden registrov a zdrojov vrátane sankčných zoznamov, politicky exponovaných osôb (PEP) a médií. Výsledkom je skóre a protokol s dátumom, časom a pečaťou SHA-256.</p>
               <HomePreview />
               <ul className="n-stats">
                 <li><b>21</b><span>registrov a zdrojov</span></li>
@@ -58,7 +58,7 @@ export default function Home() {
           <div className="n-cols3">
             <div><span className="no">01</span><h3>Partner</h3><p>Dodávateľ aj odberateľ: dlhy, DPH, závierky, konkurzy, exekúcie, Obchodný vestník. Skóre a kľúčové otázky.</p></div>
             <div><span className="no">02</span><h3>AML klient</h3><p>Sankcie, politicky exponované osoby (PEP), koneční užívatelia výhod, médiá a hodnotenie rizika podľa § 10 – § 12 zákona č. 297/2008 Z. z.</p></div>
-            <div><span className="no">03</span><h3>Dôkaz</h3><p>Protokol s pečaťou SHA-256 a archív na 5 rokov – pre kontrolu Finančnej správy aj FSJ.</p></div>
+            <div><span className="no">03</span><h3>Protokol</h3><p>Záznam o tom, čo ste preverili a kedy – s pečaťou SHA-256 a archívom na 5 rokov.</p></div>
           </div>
         </div>
       </section>
@@ -84,7 +84,7 @@ export default function Home() {
             <div>
               <span className="n-eyebrow">§ Pre povinné osoby podľa zákona č. 297/2008 Z. z.</span>
               <h2 className="n-h2 sm">AML záznam<br /><Acc>bez tabuliek.</Acc></h2>
-              <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), negatívne správy a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole FSJ.</p>
+              <p>Identifikácia klienta, koneční užívatelia výhod, sankcie, politicky exponované osoby (PEP), negatívne správy a hodnotenie rizika v jednom zázname s dátumom a pečaťou.</p>
               <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}><a className="n-btn" href="/aml">AML overenie – od 9,90 €</a><a href="/som-povinna-osoba" style={{ fontWeight: 600 }}>Som povinná osoba? Test za minútu →</a></div>
             </div>
             <div className="n-hide-m" style={{ gap: 0 }}>

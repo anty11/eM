@@ -121,12 +121,12 @@ export function ProtocolPreview() {
 
 /** Prečo si Obozretne kúpiť – dôvody pre zákazníka (koniec stránky Pre koho). Bez nepodložených čísel. */
 export const WHY_BUY: { title: string; text: string }[] = [
-  { title: "Neručíte za cudziu DPH", text: "Ak ste o riziku dodávateľa mohli vedieť, správca dane môže jeho DPH vymáhať od vás (§ 69 ods. 13 zákona o DPH)." },
-  { title: "Dôkaz, ktorý obstojí", text: "Protokol s časom a pečaťou ukáže, čo ste o partnerovi vedeli pred podpisom. Pravosť si overí aj kontrolór." },
+  { title: "Prehľad pred obchodom", text: "Zistíte, čo o partnerovi uvádzajú verejné registre. Pri ručení za DPH sa skúma, čo ste o ňom vedeli alebo mohli vedieť (§ 69 ods. 13 zákona o DPH)." },
+  { title: "Záznam s dátumom", text: "Protokol s časom a pečaťou zaznamená, čo ste preverili a s akým výsledkom. Pravosť pečate sa dá overiť na webe." },
   { title: "Minúta namiesto popoludnia", text: "Jedno IČO namiesto 21 registrov, sankčných zoznamov a médií." },
   { title: "AML bez tabuliek", text: "Aplikácia vás prevedie identifikáciou klienta, hodnotením rizika aj záznamom na 5 rokov." },
-  { title: "Varovanie včas", text: "Strážca upozorní na nový dlh, zmenu konateľa či konkurz stálych partnerov – nie až pri ďalšej faktúre." },
-  { title: "Pár eur oproti veľkej strate", text: "Preverenie za pár eur oproti DPH z jedinej faktúry alebo pokute pri AML kontrole." },
+  { title: "Zmeny u partnerov", text: "Strážca opakovane kontroluje stálych partnerov a upozorní na zistené zmeny – napríklad dlh, konateľa či konkurz." },
+  { title: "Cena vopred známa", text: "Jednorazové preverenie bez zmluvy alebo balík s mesačnou cenou podľa počtu preverení." },
 ];
 
 export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
@@ -146,7 +146,7 @@ export function WhyBuy({ dark = false, compact = false }: { dark?: boolean; comp
 /** Rozlíšenie dvoch služieb – preverenie partnera (každá firma, DPH) a AML overenie klienta (povinné osoby, AML zákon). */
 const VS_ROWS: [string, string, string][] = [
   ["Pre koho", "Každá firma, ktorá nakupuje alebo predáva", "Len povinné osoby – účtovníci, daňoví poradcovia, realitné kancelárie, advokáti, obchod v hotovosti od 10 000 €"],
-  ["Otázka", "Je partner spoľahlivý a neručím za jeho DPH?", "Smiem prijať klienta a splnil som starostlivosť podľa AML zákona?"],
+  ["Otázka", "Čo o partnerovi uvádzajú verejné registre?", "Čo mám o klientovi zistiť a zaznamenať podľa AML zákona?"],
   ["Koho overíte", "Firmu podľa IČO – dodávateľa aj odberateľa", "Klienta – firmu aj fyzickú osobu, jeho konečných užívateľov výhod"],
   ["Čo overíme", "21 registrov: dlhy, DPH, závierky, konkurzy, exekúcie, súdy, médiá", "Identifikácia, sankcie, politicky exponované osoby, riziko, pôvod prostriedkov"],
   ["Výstup", "Protokol s pečaťou pre daňovú kontrolu", "AML záznam na 5 rokov pre kontrolu FSJ"],

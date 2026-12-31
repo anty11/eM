@@ -48,7 +48,7 @@ export default function AmlPage() {
           <div className="n-split">
             <div className="n-now">
               <span className="n-eyebrow">Prečo práve teraz</span>
-              <h3>Pravidlá sa sprísňujú – a kontrola sa pýta na dôkazy.</h3>
+              <h3>Pravidlá sa sprísňujú – a kontrola sa pýta na záznamy.</h3>
               <div className="n-now-item">
                 <div className="d"><b>1. 6. 2026</b><span className="st on">už platí</span></div>
                 <p><b>Novela č. 73/2026 Z. z.</b> – povinné osoby evidujú aj <b>členov štatutárneho orgánu klienta</b>, konečného užívateľa výhod overujú <b>zo spoľahlivých zdrojov</b> (nielen z registra) a <b>registrujú sa v systéme goAML</b>.</p>

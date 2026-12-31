@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Pre každú firmu, ktorá nakupuje alebo predáva: nový dodávateľ, odberateľ na faktúru, AML klient, pravidelná kontrola stálych partnerov, daňová kontrola.",
 };
 
-const AML = { title: "AML klient", text: "Účtovník, daňový poradca, realitná kancelária alebo advokát pred prijatím klienta.", more: "Sankčné zoznamy, politicky exponované osoby, koneční užívatelia výhod a hodnotenie rizika v jednom zázname, ktorý obstojí pri kontrole Finančnej spravodajskej jednotky." };
+const AML = { title: "AML klient", text: "Účtovník, daňový poradca, realitná kancelária alebo advokát pred prijatím klienta.", more: "Sankčné zoznamy, politicky exponované osoby, koneční užívatelia výhod a hodnotenie rizika v jednom zázname, ktorý si uložíte do spisu klienta." };
 
 export default function WhoPage() {
   const list = [...AUDIENCES.slice(0, 2), AML, ...AUDIENCES.slice(2)];
@@ -42,9 +42,9 @@ export default function WhoPage() {
             <ol className="n-story-steps">
               <li><b>Deň obchodu</b><span>Stavebná firma si objedná práce u nového subdodávateľa a odpočíta si DPH z faktúry.</span></li>
               <li><b>O pol roka</b><span>Subdodávateľ daň nezaplatí a zanikne.</span></li>
-              <li><b>Daňová kontrola</b><span>Správca dane sa pýta, čo firma o partnerovi vedela v deň obchodu. Bez dôkazu jej hrozí odopretie odpočtu alebo ručenie za nezaplatenú DPH (§ 69 ods. 13 zákona o DPH).</span></li>
+              <li><b>Daňová kontrola</b><span>Správca dane sa pýta, čo firma o partnerovi vedela v deň obchodu. Bez záznamov sa jej postup preukazuje ťažšie a môže hroziť odopretie odpočtu alebo ručenie za nezaplatenú DPH (§ 69 ods. 13 zákona o DPH).</span></li>
             </ol>
-            <p className="n-story-out"><b>S protokolom z dňa obchodu</b> firma ukáže, že partner v tom čase nebol v zozname dlžníkov ani v konkurze, mal platnú registráciu DPH a platila na zverejnený účet. Presne to súdy skúmajú.</p>
+            <p className="n-story-out"><b>S protokolom z dňa obchodu</b> firma vie doložiť, čo o partnerovi zistila – napríklad že v tom čase nebol v zozname dlžníkov ani v konkurze, mal platnú registráciu DPH a zverejnený účet. Je to jeden z podkladov, výsledok kontroly závisí od všetkých okolností obchodu.</p>
           </div>
           <aside>
             <span className="n-eyebrow">Kedy Obozretne nepotrebujete</span>
