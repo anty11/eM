@@ -6,7 +6,8 @@ import { computeVerdict } from "./scoring";
 import { keyFacts } from "./keyfacts";
 import { checkIds, checkIncomeTax, checkTaxDebtors, checkVat } from "./sources/fs";
 import { checkInsolvency } from "./sources/insolvency";
-import { manualChecks } from "./sources/manual";
+import { checkConvicted } from "./sources/convicted";
+import { manualChecks, uvoReference } from "./sources/manual";
 import { checkOv } from "./sources/ov";
 import { checkExek } from "./sources/exek";
 import { checkCourts } from "./sources/courts";
@@ -25,7 +26,7 @@ import { checkSocpoist } from "./sources/socpoist";
 import type { CheckResult, CompanyProfile, Ctx, ScanReport, SearchLog } from "./types";
 import { META } from "./sources/meta";
 
-export const APP_VERSION = "2.50.10";
+export const APP_VERSION = "2.51.0";
 
 /** Celkový časový limit preverenia – čo nestihne, označí sa ako „zdroj neodpovedal“ (dá sa doplniť cez AI / znova). */
 const DEADLINE_MS = 25000;
@@ -182,7 +183,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   };
 
   // Všetky zdroje štartujú hneď. Podľa IČO sa pýtajú RÚZ, Sociálna poisťovňa, REPLIK, RPVS a registre bez API; na meno z RPO čakajú
-  // len kontroly, ktoré ho potrebujú (FS, médiá, ÚVO, diskvalifikácie) – a najviac 14 s: ak RPO (API ŠÚ SR) odpovedá pomaly,
+  // len kontroly, ktoré ho potrebujú (FS, médiá, diskvalifikácie) – a najviac 14 s: ak RPO (API ŠÚ SR) odpovedá pomaly,
   // použije sa názov z RÚZ. Pomalý register tak nezdrží ostatné (predtým všetko čakalo na RPO až 25 s pri „0 z 10“).
   const rpoP = run("rpo", checkRpo);
   ctx.rpoDone = rpoP.catch(() => undefined);
@@ -206,7 +207,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const idReady = Promise.all([nameReady, Promise.race([ctx.dicReady, sleep(8000)])]);
   const after = (id: string, fn: (c: Ctx) => Promise<CheckResult>) => idReady.then(() => run(id, fn));
 
-  // Registre bez API: server položí dopyt priamo (diskvalifikácie, ÚVO, VšZP, Union) alebo číta index Obchodného vestníka;
+  // Registre bez API: server položí dopyt priamo (diskvalifikácie, VšZP, Union) alebo číta index Obchodného vestníka;
   // ak odpoveď nie je jednoznačná, ostáva manuálna kontrola
   // výsledky registrov bez API, ako prichádzajú – pri vypršaní limitu sa použijú hotové a len zvyšok ostane manuálny
   const rpvsP = run("rpvs", checkRpvs);
@@ -224,6 +225,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
     cap("fs-dppo", after("fs-dppo", checkIncomeTax)),
     cap("socpoist", run("socpoist", checkSocpoist)),
     cap("insolvency", run("insolvency", checkInsolvency)),
+    cap("convicted", run("convicted", (c) => checkConvicted(c))),
     cap("rpvs", rpvsP),
     cap("news", nameReady.then(() => run("news", checkNews))),
     cap("sanctions", nameReady.then(() => run("sanctions", checkSanctions))),
@@ -265,7 +267,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
   const settled = await allP;
   const [rpo, ...rest] = settled;
   const persons = PERSONS_ENABLED ? rest.shift() : undefined;
-  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, rpvs, news, sanctions, pep, ...amlRest] = rest;
+  const [ruz, debtors, vat, ids, incomeTax, socpoist, insolvency, convicted, rpvs, news, sanctions, pep, ...amlRest] = rest;
   const aml = amlOn ? amlRest[0] : undefined;
   nameFallback();
 
@@ -282,7 +284,7 @@ async function scanInner(ico: string, onProgress?: Progress, opts: { asOf?: stri
       ),
     ),
   ]);
-  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), sanctions, pep, ...(aml ? [aml] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, rpvs, news, ...manual];
+  const checks: CheckResult[] = [rpo, ...(persons ? [persons] : []), sanctions, pep, ...(aml ? [aml] : []), debtors, vat, ids, incomeTax, socpoist, ruz, insolvency, convicted, rpvs, news, ...manual, uvoReference(ctx)];
   if (!icoChecksumValid(ico))
     rpo.findings.push({ severity: "info", text: "IČO nespĺňa kontrolný súčet (môže ísť o historické IČO) – overte správnosť", penalty: 0 });
 
@@ -371,7 +373,7 @@ export async function resolveManual(ctx: Ctx, onProgress?: (c: CheckResult) => v
           }
         }
         let auto: CheckResult | null = null;
-        if (m.id === "diskv" || m.id === "uvo") await ctx.rpoDone; // mená štatutárov (diskvalifikácie), obchodné meno (ÚVO)
+        if (m.id === "diskv") await ctx.rpoDone; // mená štatutárov (diskvalifikácie)
         if (m.id === "ov") {
           auto = await checkOv(ctx);
           if (!auto) {
@@ -451,6 +453,7 @@ const RUNNERS: Record<string, (c: Ctx) => Promise<CheckResult>> = {
   "fs-dppo": checkIncomeTax,
   socpoist: checkSocpoist,
   insolvency: checkInsolvency,
+  convicted: (c) => checkConvicted(c),
   rpvs: checkRpvs,
   news: checkNews,
   aml: async (c) => {
@@ -470,7 +473,6 @@ const RUNNERS: Record<string, (c: Ctx) => Promise<CheckResult>> = {
   courts: checkCourts,
   dovera: async (c) => (await checkDoveraViaFirmapi(c)) || manualChecks(c).find((m) => m.id === "dovera")!,
   diskv: async (c) => (await queryPublicRegister("diskv", c)).check || manualChecks(c).find((m) => m.id === "diskv")!,
-  uvo: async (c) => (await queryPublicRegister("uvo", c)).check || manualChecks(c).find((m) => m.id === "uvo")!,
   vszp: async (c) => (await queryPublicRegister("vszp", c)).check || manualChecks(c).find((m) => m.id === "vszp")!,
   union: async (c) => (await queryPublicRegister("union", c)).check || manualChecks(c).find((m) => m.id === "union")!,
 };

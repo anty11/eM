@@ -480,9 +480,9 @@ export default function Page() {
     const r = el.getBoundingClientRect();
     if (r.bottom > window.innerHeight && window.scrollY < el.offsetTop) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [report, pendingCount]);
-  // koliesko priebehu: všetky zdroje, ktoré server skúša sám (aj registre bez API – VšZP, Union, ÚVO, diskvalifikácie, OV, exekúcie);
-  // mimo sú len tie vždy ručné (CRE, Dôvera) a karta obchodu
-  const totalAuto = checks.filter((c) => !ALWAYS_MANUAL.includes(c.id) && c.id !== "deal").length || 1;
+  // koliesko priebehu: všetky zdroje, ktoré server skúša sám (aj registre bez API – VšZP, Union, diskvalifikácie, OV, exekúcie);
+  // mimo sú len tie vždy ručné (CRE, Dôvera), odkaz na ÚVO (offCount) a karta obchodu
+  const totalAuto = checks.filter((c) => !ALWAYS_MANUAL.includes(c.id) && c.id !== "deal" && !c.offCount).length || 1;
   const alwaysManualCount = checks.filter((c) => ALWAYS_MANUAL.includes(c.id)).length;
   // neverejné registre, ktoré sa podarilo overiť automaticky (dopyt servera, index Obchodného vestníka alebo AI), sa správajú ako bežné kontroly
   const nonPublic = useMemo(() => NON_PUBLIC.filter((id) => (baseChecks.find((c) => c.id === id)?.status ?? "manual") === "manual"), [baseChecks]);
@@ -495,7 +495,7 @@ export default function Page() {
   );
   const openManual = pendingManual.filter((c) => !answers[c.id]).length;
   /** Počet všetkých kontrol registrov (bez karty údajov o obchode) – pre zápis „X/Y položiek“ */
-  const totalChecks = checks.filter((c) => c.id !== "deal").length;
+  const totalChecks = checks.filter((c) => c.id !== "deal" && !c.offCount).length;
   const grouped = useMemo(() => {
     const g = new Map<CategoryId, CheckResult[]>();
     for (const c of checks) if (lawyer || !nonPublic.includes(c.id)) g.set(c.category, [...(g.get(c.category) || []), c]);
@@ -993,7 +993,7 @@ export default function Page() {
               <div className="ai-running no-print">AI dohľadáva údaje v zdrojoch, ktoré nie sú dostupné cez API ({Object.values(aiBusy).filter(Boolean).length})… Výsledok sa priebežne dopĺňa.</div>
             )}
             {me?.role === "admin" && typeof location !== "undefined" && new URLSearchParams(location.search).has("diag") && (() => {
-              const done = checks.filter((c) => c.status !== "manual" && c.status !== "error");
+              const done = checks.filter((c) => c.status !== "manual" && c.status !== "error" && !c.offCount);
               const failed = baseChecks.filter((c) => c.status === "error" || (c.status === "manual" && c.automated !== false));
               const noKey = baseChecks.filter((c) => c.status === "manual" && c.automated === false && c.id.startsWith("fs-"));
               const nonPub = baseChecks.filter((c) => NON_PUBLIC.includes(c.id) && c.status === "manual");
@@ -1001,7 +1001,7 @@ export default function Page() {
                 <section className="card coverage">
                   <h2>Pokrytie overenia</h2>
                   <p style={{ margin: 0 }}>
-                    <b>{done.length} z {checks.length}</b> zdrojov overených automaticky{Object.values(aiResults).some((c) => c.status !== "manual") ? " (vrátane AI)" : ""}.
+                    <b>{done.length} z {checks.filter((c) => !c.offCount).length}</b> zdrojov overených automaticky{Object.values(aiResults).some((c) => c.status !== "manual") ? " (vrátane AI)" : ""}.
                   </p>
                   <ul className="src" style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                     {noKey.length > 0 && <li>{noKey.length}× Finančná správa – chýba bezplatný kľúč <code>FS_API_KEY</code> (admin ho doplní vo Verceli).</li>}
@@ -1130,9 +1130,9 @@ export default function Page() {
                         {c.name}
                         {c.verifyUrl && refs.byUrl.has(c.verifyUrl) && <sup className="pref">[{refs.byUrl.get(c.verifyUrl)}]</sup>}
                       </div>
-                      <div className="src">{c.source} · {c.backup ? <><span className="no-print">automaticky</span><b className="bk-tag print-only">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b></> : c.ai && c.status !== "manual" ? "AI vyhľadávanie" : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
+                      <div className="src">{c.source} · {c.offCount ? "neoveruje sa automaticky" : <>{c.backup ? <><span className="no-print">automaticky</span><b className="bk-tag print-only">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b></> : c.ai && c.status !== "manual" ? "AI vyhľadávanie" : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</>}</div>
                     </div>
-                    <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status]}</span>
+                    <span className={`pill s-${c.status}`}>{c.offCount ? "Overte ručne" : STATUS_LABEL[c.status]}</span>
                     {c.backup ? (
                       <>
                         <div className="sum no-print">{c.summary}{srcNotes.byId.has(c.id) && <sup className="pref note-ref">{srcNotes.byId.get(c.id)})</sup>}</div>

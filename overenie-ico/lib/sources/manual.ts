@@ -113,17 +113,6 @@ export const MANUAL: ManualDef[] = [
     penaltyIfFound: 25,
     severityIfFound: "critical",
   },
-  {
-    id: "uvo",
-    category: "public",
-    name: "Zákaz účasti vo verejnom obstarávaní",
-    source: "Úrad pre verejné obstarávanie",
-    sourceUrl: "https://www.uvo.gov.sk",
-    verifyUrl: (ico: string) => `https://www.uvo.gov.sk/vyhladavanie/globalne-vyhladavanie?globalSearch=${ico}&searchType=OSZ`,
-    note: "Automatický dopyt do registra ÚVO sa nepodaril – overte ručne; relevantné najmä pri zákazkách pre verejný sektor.",
-    penaltyIfFound: 15,
-    severityIfFound: "warning",
-  },
 ];
 
 export function manualChecks(ctx: Ctx): CheckResult[] {
@@ -143,4 +132,27 @@ export function manualChecks(ctx: Ctx): CheckResult[] {
     durationMs: 0,
     automated: false,
   }));
+}
+
+/** ZAPARKOVANÉ (v2.51.0) – definícia ÚVO pre diagnostiku a pre návrat do MANUAL po povolení prístupu, pozri `uvoReference`. */
+export const UVO_PARKED: ManualDef = {
+  id: "uvo",
+  category: "public",
+  name: "Zákaz účasti vo verejnom obstarávaní",
+  source: "Úrad pre verejné obstarávanie",
+  sourceUrl: "https://www.uvo.gov.sk",
+  verifyUrl: (ico: string) => `https://www.uvo.gov.sk/vyhladavanie/globalne-vyhladavanie?globalSearch=${ico}&searchType=OSZ`,
+  note: "Aplikácia tento register neoveruje. Ak ide o verejnú zákazku, overte ho ručne – odkaz vedie na výsledok pre toto IČO.",
+  penaltyIfFound: 15,
+  severityIfFound: "warning",
+};
+
+/**
+ * ÚVO – register osôb so zákazom účasti vo verejnom obstarávaní: ochrana ÚVO odmieta dopyty nášho servera (12/2026), preto sa od v2.51.0
+ * neoveruje automaticky a nepočíta sa medzi zdroje ani do skóre. V protokole ostáva riadok s odkazom na výsledok pre dané IČO.
+ * Automatický dopyt (`queryPublicRegister("uvo")` v `public.ts`) ostáva v kóde – po povolení prístupu od ÚVO sa dá vrátiť do MANUAL.
+ */
+export function uvoReference(ctx: Ctx): CheckResult {
+  const { id, category, name, source, sourceUrl, verifyUrl, note } = UVO_PARKED;
+  return { id, category, name, source, sourceUrl, verifyUrl: verifyUrl(ctx.ico), status: "info", summary: note, findings: [], checkedAt: new Date().toISOString(), durationMs: 0, automated: false, offCount: true };
 }

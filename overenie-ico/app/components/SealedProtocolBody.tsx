@@ -63,10 +63,10 @@ export default function SealedProtocolBody({ seal, doc, printHead = true }: { se
             <article className={`check st-${c.status}`} key={c.id}>
               <div className="head">
                 <div className="name">{c.name}</div>
-                <div className="src">{c.source} · {c.backup ? <b className="bk-tag">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b> : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</div>
+                <div className="src">{c.source} · {c.offCount ? "neoveruje sa automaticky" : <>{c.backup ? <b className="bk-tag">{c.backup.source === "firmapi" ? "záloha FirmAPI" : "záloha"} z {new Date(c.backup.at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}</b> : c.automated ? "automaticky" : "manuálne"} · {new Date(c.checkedAt).toLocaleTimeString("sk-SK")}</>}</div>
               </div>
-              <span className={`pill s-${c.status}`}>{STATUS_LABEL[c.status] || c.status}</span>
-              <div className="sum">{c.summary}</div>
+              <span className={`pill s-${c.status}`}>{c.offCount ? "Overte ručne" : STATUS_LABEL[c.status] || c.status}</span>
+              <div className="sum">{c.summary}{c.offCount && c.verifyUrl ? <> <a className="verify" href={c.verifyUrl} target="_blank" rel="noreferrer">Overiť v zdroji ↗</a></> : null}</div>
               <SearchLogView search={c.search} />
               {c.findings?.length > 0 && <ul>{c.findings.map((f, i) => <li key={i} className={`f-${f.severity}`}>{f.text}</li>)}</ul>}
             </article>

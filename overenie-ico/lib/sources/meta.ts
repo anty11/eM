@@ -12,6 +12,7 @@ export const META: Record<string, { name: string; category: CategoryId; source: 
   "fs-dppo": { name: "Daňové priznanie k dani z príjmov", category: "tax", source: "Finančná správa SR – OpenData, Register účtovných závierok", sourceUrl: "https://opendata.financnasprava.sk" },
   socpoist: { name: "Dlžníci Sociálnej poisťovne", category: "insurance", source: "Sociálna poisťovňa – zoznam dlžníkov", sourceUrl: "https://www.socpoist.sk/nastroje-sluzby/zoznam-dlznikov" },
   insolvency: { name: "Register úpadcov a likvidácií (konkurz, reštrukturalizácia, likvidácia)", category: "insolvency", source: "Ministerstvo spravodlivosti SR – REPLIK", sourceUrl: "https://replik.justice.sk/ru-verejnost-web/" },
+  convicted: { name: "Odsúdené právnické osoby", category: "insolvency", source: "Generálna prokuratúra SR – zoznam právoplatne odsúdených (kópia)", sourceUrl: "https://esluzby.genpro.gov.sk/zoznam-odsudenych-pravnickych-osob" },
   rpvs: { name: "Register partnerov verejného sektora", category: "public", source: "Ministerstvo spravodlivosti SR – RPVS", sourceUrl: "https://rpvs.gov.sk/rpvs" },
   news: { name: "Médiá a internet (PR, správy)", category: "media", source: "Google News, Bing News a Bing web (SK)", sourceUrl: "https://news.google.com" },
 };

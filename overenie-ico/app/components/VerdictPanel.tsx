@@ -33,13 +33,19 @@ const SHORT: Record<string, string> = {
   ov: "Obchodný vestník",
   exek: "exekúcie",
   diskv: "diskvalifikácie",
+  convicted: "odsúdené firmy",
   uvo: "verejné obstarávanie",
   vszp: "VšZP",
   union: "Union",
   dovera: "Dôvera",
   persons: "prepojenia osôb",
 };
-const shortName = (c: CheckResult) => SHORT[c.id] || c.name.replace(/\s*\(.*$/, "").toLowerCase();
+const shortName = (c: CheckResult) => {
+  // zoznam odsúdených firiem je kópia – „bez záznamu“ sa vždy uvádza s dátumom, po ktorý siaha
+  const until = c.id === "convicted" ? String((c.data as any)?.listUntil || "") : "";
+  if (until) return `odsúdené firmy (zoznam do ${new Date(until).toLocaleDateString("sk-SK")})`;
+  return SHORT[c.id] || c.name.replace(/\s*\(.*$/, "").toLowerCase();
+};
 
 const plural = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("sk-SK", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -110,7 +116,7 @@ export default function VerdictPanel({
   saveHref?: string;
   note?: ReactNode;
 }) {
-  const counted = checks.filter((c) => c.id !== "deal" && !ignore.includes(c.id));
+  const counted = checks.filter((c) => c.id !== "deal" && !c.offCount && !ignore.includes(c.id));
   const verified = counted.filter((c) => ["ok", "warning", "critical", "info"].includes(c.status));
   const rows = checks
     .flatMap((c) => c.findings.filter((f) => f.severity === "critical" || f.severity === "warning").map((f) => ({ f, c })))

@@ -5,6 +5,7 @@ import { fsExportsMeta } from "./sources/fsexports";
 import { ovMeta } from "./sources/ov";
 import { getOvAccess } from "./access";
 import { rpvsCopyMeta } from "./sources/rpvscopy";
+import { convictedAgeDays, convictedMeta, MAX_AGE_DAYS, REFRESH_DAYS } from "./sources/convicted";
 import { sendMail, mailEnabled } from "./mail";
 import { parseEmailList } from "./auth/users";
 
@@ -54,6 +55,13 @@ export async function runHealth(): Promise<HealthReport> {
     // kópia OV vzniká len s prístupom k exportu ministerstva; bez neho nejde o výpadok, Obchodný vestník sa overuje priamo
     ovAcc || ov?.updatedAt ? idx("ov", "Obchodný vestník (kópia)", ov?.updatedAt, 72) : { id: "ov", name: "Obchodný vestník (kópia)", state: "manual", note: "nenastavené – export ministerstva nie je zapnutý (Administrácia → Prístupy k registrom); vestník sa overuje priamo" },
     idx("rpvs", "RPVS (nočná kópia)", rp?.at, 36, rp?.error || ""),
+    // zoznam odsúdených firiem sa zatiaľ nahráva ručne zo súboru – po REFRESH_DAYS dňoch pripomienka na nový
+    {
+      id: "convicted-copy",
+      name: "Odsúdené právnické osoby (kópia zo súboru)",
+      state: convictedAgeDays() > REFRESH_DAYS ? "error" : "ok",
+      note: `${convictedMeta().count} firiem, posledné odsúdenie ${convictedMeta().lastFinal}, súbor z ${convictedMeta().received}${convictedAgeDays() > REFRESH_DAYS ? ` – treba nahrať nový zoznam (po ${MAX_AGE_DAYS} dňoch sa kópia prestane používať)` : ""}`,
+    },
   ];
   const all = [...items, ...indexes];
   const report: HealthReport = { at: new Date().toISOString(), ico, ms: Date.now() - t0, items, indexes, problems: all.filter((i) => i.state !== "ok" && !(i.id === "ov" && i.state === "manual")).length };

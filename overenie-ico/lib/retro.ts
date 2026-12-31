@@ -54,6 +54,16 @@ export function retroLines(asOf: string, profile: CompanyProfile, checks: CheckR
     if (!b.length && !s.length && !a.length) out.push({ source: "Register úpadcov", text: "Žiadne konanie – ani k rozhodnému dátumu, ani dnes.", tone: "good" });
   } else out.push({ source: "Register úpadcov", text: "Historický stav sa nepodarilo načítať.", tone: "unknown" });
 
+  const conv = by("convicted")?.data as any;
+  if (conv?.convictions?.length) {
+    const before = (conv.convictions as { final: string | null }[]).filter((c) => c.final && c.final <= asOf.slice(0, 10));
+    out.push(
+      before.length
+        ? { source: "Odsúdené právnické osoby", text: `K rozhodnému dátumu už bolo právoplatné odsúdenie (${before.map((c) => fmt(c.final!)).join(", ")}).`, tone: "bad" }
+        : { source: "Odsúdené právnické osoby", text: "Odsúdenie uvedené v zozname nadobudlo právoplatnosť až po rozhodnom dátume alebo zoznam dátum neuvádza.", tone: "neutral" },
+    );
+  }
+
   if (news) {
     const n = news.before as any[];
     if (!n.length) out.push({ source: "Médiá", text: `Pred ${fmt(asOf)} sa nenašli relevantné články o spoločnosti ani štatutároch${news.undated ? ` (${news.undated} bez dátumu – nezaradené)` : ""}.`, tone: "neutral" });

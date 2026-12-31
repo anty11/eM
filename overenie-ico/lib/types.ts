@@ -70,6 +70,8 @@ export interface CheckResult {
   checkedAt: string;
   durationMs: number;
   automated: boolean;
+  /** Len odkaz na ručné overenie mimo počtu zdrojov a mimo skóre (ÚVO – zákaz účasti vo verejnom obstarávaní). */
+  offCount?: boolean;
   /** Výsledok z vyrovnávacej pamäte servera (čas uloženia) – registre sa menia nanajvýš denne, opakované preverenia ich nezaťažujú. */
   cachedAt?: string;
   /** Výsledok je ZÁLOHA – posledný úspešný výsledok registra (čas, za ktorý ručí, a prečo register teraz neodpovedal), `lib/backup.ts`. */
@@ -112,7 +114,7 @@ export const CATEGORIES: Record<CategoryId, string> = {
   aml: "Sankcie, PEP a kriminálne záznamy (AML)",
   tax: "Dane a DPH",
   insurance: "Sociálna a zdravotné poisťovne",
-  insolvency: "Konkurz, reštrukturalizácia, exekúcie",
+  insolvency: "Konkurz, exekúcie, súdy a odsúdenia",
   financials: "Účtovné závierky a hospodárenie",
   public: "Verejný sektor",
   media: "Médiá a internet",

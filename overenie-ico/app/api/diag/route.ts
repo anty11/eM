@@ -138,7 +138,7 @@ export const GET = handler(async (req) => {
       return NextResponse.json({ ...result, browserFlow: r, ms: Date.now() - t0 });
     }
     // 1) registre bez API – všetky pokusy s formulármi, skriptmi a surovým HTML
-    if ((PUBLIC_QUERY_IDS as readonly string[]).includes(source)) {
+    if (source === "uvo" || (PUBLIC_QUERY_IDS as readonly string[]).includes(source)) {
       const ctx: Ctx = { ico, profile: { ico, statutory: names.map((n) => ({ name: n, role: "štatutár" })) } as any };
       // bez zadaných mien: osoby z RPO ako pri skutočnom preverení (štatutári, bývalí štatutári za 3 roky, spoločníci – FO)
       if (!names.length && (source === "diskv" || source === "uvo")) {

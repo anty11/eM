@@ -34,6 +34,8 @@ export function verifyTerm(c: CheckResult, ico: string, name?: string): { term: 
       return { term: ico, where: "Zoznam poverení (MS SR): pole „IČO“ povinného; len prebiehajúce exekúcie s poverením od 1. 4. 2017" };
     case "cre":
       return { term: ico, where: "CRE – po prihlásení: vyhľadávanie podľa IČO" };
+    case "convicted":
+      return { term: ico, where: "Zoznam odsúdených právnických osôb (Generálna prokuratúra SR): vyhľadanie podľa IČO" };
     case "uvo":
       return { term: ico, where: "ÚVO – globálne vyhľadávanie (IČO je v odkaze)" };
     case "news":

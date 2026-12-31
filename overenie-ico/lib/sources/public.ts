@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { fetchWithTimeout, fold, stripHtml } from "../http";
 import type { CheckResult, Ctx, Finding, SearchLog } from "../types";
 import { sq } from "../searchlog";
-import { MANUAL } from "./manual";
+import { MANUAL, UVO_PARKED } from "./manual";
 import { kv } from "../auth/kv";
 import { describeStep } from "../browser/steps";
 import { classifyNotice } from "./ov";
@@ -485,7 +485,7 @@ export function lastPublication(now: Date): Date {
   return d.getTime() <= now.getTime() ? d : new Date(now.getFullYear(), now.getMonth() - 1, 20);
 }
 
-export const PUBLIC_QUERY_IDS = ["diskv", "uvo", "vszp", "union"] as const;
+export const PUBLIC_QUERY_IDS = ["diskv", "vszp", "union"] as const;
 
 function amountIn(rows: string[]): string | undefined {
   for (const r of rows) {
@@ -644,7 +644,7 @@ export function failReason(attempts: ProbeOutcome["attempts"]): string {
 }
 
 export async function queryPublicRegister(id: string, ctx: Ctx, opts: { diag?: boolean } = {}): Promise<{ check: CheckResult | null; outcome: ProbeOutcome }> {
-  const def = MANUAL.find((m) => m.id === id);
+  const def = id === "uvo" ? UVO_PARKED : MANUAL.find((m) => m.id === id);
   const { attempts, needles } = attemptsFor(id, ctx);
   if (!def || !attempts.length) return { check: null, outcome: { result: "unknown", rows: [], attempts: [] } };
   const t0 = Date.now();

@@ -20,7 +20,7 @@ const key = (id: string, ico: string) => `lastgood:${id}:${ico}`;
 /** Ako dlho sa záloha v databáze drží (dlhšie ako najvyšší použiteľný vek – kvôli nastaveniu BACKUP_MAX_HOURS). */
 const KEEP_SEC = 40 * 86400;
 /** Zdroje, ktoré sa zo zálohy nikdy neberú. */
-export const NO_BACKUP: readonly string[] = ["sanctions", "pep", "aml", "cre"];
+export const NO_BACKUP: readonly string[] = ["sanctions", "pep", "aml", "cre", "convicted"];
 
 export const backupEnabled = () => process.env.BACKUP_DISABLED !== "1";
 export function backupMaxHours(id: string): number {

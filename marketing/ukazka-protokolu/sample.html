@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>
+@page { size:A4; margin:0; } * { box-sizing:border-box; } body { margin:0; font-family:'Inter Tight',sans-serif; color:#1d1a2b; font-size:9.4pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; height:297mm; padding:14mm 15mm 16mm; position:relative; overflow:hidden; page-break-after:always; }
+.page:last-child { page-break-after:auto; }
+.wm { position:absolute; top:120mm; left:-10mm; right:-10mm; text-align:center; transform:rotate(-28deg); font-size:92pt; font-weight:800; color:rgba(68,25,168,.06); letter-spacing:.1em; }
+.top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1d1a2b; padding-bottom:4mm; }
+.word { font-size:18pt; font-weight:800; letter-spacing:-.04em; } .word .o { color:#b8893a; } .word .d { color:#4419a8; }
+.mono { font-family:'JetBrains Mono',monospace; font-size:7.4pt; letter-spacing:.06em; text-transform:uppercase; color:#8a6420; }
+h1 { font-size:19pt; letter-spacing:-.03em; margin:5mm 0 1mm; } .sub { color:#55555c; }
+.meta { display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:4mm 0; } .meta div { border-top:1px solid #e4e2ec; padding-top:2mm; } .meta b { display:block; font-size:9.6pt; margin-top:1mm; }
+.score { display:grid; grid-template-columns:62mm 1fr; gap:6mm; border:1.5px solid #e4e2ec; padding:5mm; }
+.big { font-size:54pt; font-weight:800; letter-spacing:-.05em; line-height:.9; } .big small { font-size:14pt; color:#6a6a72; font-weight:500; letter-spacing:0; }
+.barx { display:flex; height:3mm; margin:3mm 0; } .barx i { background:#4419a8; flex:84; } .barx s { background:#e4e2ec; flex:16; }
+.pill { display:inline-block; background:#fbf3e2; color:#8a6420; font-weight:800; padding:1.2mm 3mm; letter-spacing:.03em; }
+.f { display:flex; justify-content:space-between; padding:2.4mm 3mm; margin-bottom:1.6mm; border-left:3px solid #b8893a; background:#fbf3e2; } .f.pos { border-color:#2f7a4a; background:#e9f3ec; } .f b:last-child { color:#8a6420; } .f.pos b:last-child { color:#1f5e37; }
+.calc { font-family:'JetBrains Mono',monospace; font-size:7.8pt; margin-top:2.5mm; color:#45454c; }
+h2 { font-size:11.5pt; margin:6mm 0 2mm; letter-spacing:-.01em; }
+table { width:100%; border-collapse:collapse; } td { padding:1.15mm 2mm; border-bottom:1px solid #e4e2ec; vertical-align:top; } td:first-child { color:#8a6420; font-family:'JetBrains Mono',monospace; font-size:7.4pt; width:7mm; }
+td:nth-child(3) { width:30mm; } td:nth-child(4) { color:#55555c; } tr.warn td:nth-child(3) b { color:#8a6420; } tr.man td:nth-child(3) b { color:#4419a8; }
+.q td:nth-child(3) { width:16mm; font-weight:700; }
+.seal { display:grid; grid-template-columns:30mm 1fr; gap:5mm; border:1.5px solid #1d1a2b; padding:5mm; margin-top:6mm; }
+.qr { width:30mm; height:30mm; background:repeating-conic-gradient(#1d1a2b 0 25%, #fff 0 50%) 0 0/5mm 5mm; outline:2mm solid #fff; }
+.hash { font-family:'JetBrains Mono',monospace; font-size:8pt; word-break:break-all; margin-top:1.5mm; }
+.disc { font-size:7.6pt; color:#6a6a72; line-height:1.45; margin-top:5mm; }
+.foot { position:absolute; left:15mm; right:15mm; bottom:8mm; display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:7pt; color:#6a6a72; }
+.note { background:#efeaf9; padding:2.5mm 3.5mm; font-size:8.4pt; margin-top:4mm; }
+</style></head><body>
+<section class="page"><div class="wm">UKÁŽKA</div>
+<div class="top"><span class="word"><span class="o">o</span>bozretne<span class="d">.</span></span><div style="text-align:right"><div class="mono">Protokol o preverení obchodného partnera</div><div class="mono" style="color:#6a6a72;margin-top:1mm">Ukážka · fiktívna firma</div></div></div>
+<h1>VZOROVÁ FIRMA s.r.o.</h1><div class="sub">IČO 00 000 000 (ukážka) · Ukážková 1, 811 01 Bratislava · v registri od 2015 · platiteľ DPH</div>
+<div class="meta"><div><span class="mono">Číslo preverenia</span><b>SK-00000000-20261227101203</b></div><div><span class="mono">Čas preverenia</span><b>27. 12. 2026 10:12</b></div><div><span class="mono">Vypracoval</span><b>Mária Nováková</b></div><div><span class="mono">Pre firmu</span><b>Ukážkový klient a.s.</b></div></div>
+<div class="score"><div><div class="mono">Skóre dôveryhodnosti</div><div class="big">84<small> /100</small></div><div class="barx"><i></i><s></s></div><span class="pill">S VÝHRADOU</span><p style="margin:2.5mm 0 0;color:#45454c">Dve zistenia na posúdenie, v ostatných zdrojoch bez negatívneho záznamu.</p></div>
+<div><div class="mono" style="margin-bottom:2mm">Čo ovplyvnilo skóre</div>
+<div class="f"><b>Sídlo zmenené 3× za posledné 3 roky</b><b>−10</b></div>
+<div class="f"><b>Obchodné meno zmenené 2× za 3 roky</b><b>−6</b></div>
+<div class="f pos"><b>Dlhy, DPH, konkurzy, sankcie</b><b>bez záznamu</b></div>
+<div class="calc">Výpočet: 100 − 16 za zistenia = 84</div></div></div>
+<h2>Výsledky z 21 registrov a zdrojov</h2>
+<table><tr class="warn"><td>1</td><td>Obchodný register a RPO</td><td><b>Upozornenie</b></td><td>sídlo zmenené 3× a obchodné meno 2× za 3 roky</td></tr><tr class="ok"><td>2</td><td>Zoznam daňových dlžníkov</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>3</td><td>Registrácia DPH a dôvody na zrušenie</td><td><b>Bez záznamu</b></td><td>platiteľ DPH od 1. 3. 2015</td></tr><tr class="ok"><td>4</td><td>Účet v zozname platiteľov DPH (IBAN)</td><td><b>Overené</b></td><td>SK31 1200 0000 1987 4263 7541 je v zozname</td></tr><tr class="ok"><td>5</td><td>Index daňovej spoľahlivosti</td><td><b>Bez záznamu</b></td><td>spoľahlivý</td></tr><tr class="ok"><td>6</td><td>Daňové priznanie k dani z príjmov</td><td><b>Bez záznamu</b></td><td>podané za rok 2025</td></tr><tr class="ok"><td>7</td><td>Register účtovných závierok</td><td><b>Bez záznamu</b></td><td>závierka za rok 2025 uložená</td></tr><tr class="ok"><td>8</td><td>Dlžníci Sociálnej poisťovne</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>9</td><td>Dlžníci VšZP</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="man"><td>10</td><td>Dlžníci Dôvery</td><td><b>Overené ručne</b></td><td>Mária Nováková, 27. 12. 2026 10:14</td></tr><tr class="ok"><td>11</td><td>Dlžníci Union</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>12</td><td>Konkurz, reštrukturalizácia (REPLIK)</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>13</td><td>Obchodný vestník</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>14</td><td>Exekúcie</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>15</td><td>Súdne konania</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>16</td><td>Diskvalifikácie štatutárov</td><td><b>Bez záznamu</b></td><td></td></tr><tr class="ok"><td>17</td><td>Register partnerov verejného sektora</td><td><b>Nevzťahuje sa</b></td><td>nie je partnerom verejného sektora</td></tr><tr class="ok"><td>18</td><td>Odsúdené právnické osoby</td><td><b>Nenájdené</b></td><td>zoznam s odsúdeniami do 20. 10. 2026</td></tr><tr class="ok"><td>19</td><td>Sankčné zoznamy EÚ, OSN, USA, UK</td><td><b>Bez zhody</b></td><td>firma aj osoby vo firme</td></tr><tr class="ok"><td>20</td><td>Politicky exponované osoby</td><td><b>Bez zhody</b></td><td>štatutári, spoločníci, koneční užívatelia</td></tr><tr class="ok"><td>21</td><td>Médiá a internet</td><td><b>Bez negatívnych správ</b></td><td>posledných 5 rokov</td></tr></table>
+<div class="foot"><span>Obozretne · ukážka protokolu</span><span>1 / 2</span></div></section>
+<section class="page"><div class="wm">UKÁŽKA</div>
+<div class="top"><span class="word"><span class="o">o</span>bozretne<span class="d">.</span></span><div class="mono">VZOROVÁ FIRMA s.r.o. · SK-00000000-20261227101203</div></div>
+<h2>Varovné signály v priebehu obchodu</h2>
+<p style="color:#45454c;margin:0 0 2mm">Vypĺňa poverený zamestnanec podľa okolností obchodu (metodika SKDP 03/2024). Súdy posudzujú aj neobvyklé podmienky obchodu, nielen záznamy v registroch.</p>
+<table class="q">
+<tr><td>1</td><td>Cena výrazne pod alebo nad obvyklou cenou bez ekonomického dôvodu</td><td>Nie</td><td></td></tr>
+<tr><td>2</td><td>Platba na účet v cudzine alebo na účet tretej osoby</td><td>Nie</td><td></td></tr>
+<tr><td>3</td><td>Požiadavka na platbu v hotovosti alebo neobvyklé platobné podmienky</td><td>Nie</td><td></td></tr>
+<tr><td>4</td><td>Partner nemá prevádzku, zamestnancov ani majetok zodpovedajúci obchodu</td><td>Nie</td><td></td></tr>
+<tr><td>5</td><td>Osoba konajúca za partnera nie je zapísaná ako štatutár a nemá plnú moc</td><td>Nie</td><td>plná moc predložená 20. 12. 2026</td></tr>
+<tr><td>6</td><td>Tovar alebo služba mimo predmetu podnikania partnera</td><td>Nie</td><td></td></tr>
+</table>
+<h2>Údaje o obchode</h2>
+<table><tr><td>a</td><td>Predmet obchodu</td><td colspan="2">dodávka stavebného materiálu, rámcová zmluva</td></tr><tr><td>b</td><td>Hodnota</td><td colspan="2">48 000 € bez DPH ročne</td></tr><tr><td>c</td><td>Kontaktná osoba partnera</td><td colspan="2">Peter Vzorový, konateľ – totožnosť overená podľa výpisu z registra</td></tr></table>
+<div class="seal"><div class="qr" aria-hidden="true"></div><div><div class="mono">Pečať protokolu · SHA-256</div><div class="hash">9F3A 21C0 7B44 E1D8 0A6C 55F2 3E19 B7AD 42C8 6E01 D9F4 7735 A0BE 1C62 F84D 2E97</div>
+<p style="margin:2.5mm 0 0">Pravosť overíte na <b>obozretne.sk/overit</b> zadaním čísla preverenia a kódu alebo naskenovaním QR kódu. Zmena jediného znaku v dokumente by sa pri overení ukázala.</p></div></div>
+<p class="disc">Výsledok preverenia je súhrn záznamov dostupných vo verejných registroch a zdrojoch v čase preverenia. Nie je záväzný ani odporúčaním – o obchodnom vzťahu rozhoduje objednávateľ. Pri zdroji, ktorý v čase preverenia neodpovedal, protokol uvádza použitú zálohu s dátumom alebo ručné overenie povereným zamestnancom. Táto ukážka je vytvorená pre fiktívnu firmu a slúži len na ilustráciu obsahu protokolu; údaje, hash aj QR kód sú vymyslené.</p>
+<div class="foot"><span>Obozretne · ukážka protokolu</span><span>2 / 2</span></div></section>
+</body></html>
