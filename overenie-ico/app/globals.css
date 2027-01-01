@@ -1036,8 +1036,8 @@ textarea { width: 100%; min-height: 80px; }
 .help { position: relative; display: inline-block; margin-left: 6px; vertical-align: middle; line-height: 1; text-transform: none; letter-spacing: 0; font-weight: 400; }
 .help-i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--brand, #4419a8); background: #fff; color: var(--brand, #4419a8); font: italic 700 12px/1 Georgia, serif; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .help-i:hover, .help-i[aria-expanded="true"] { background: var(--brand, #4419a8); color: #fff; }
-.help-pop { position: absolute; z-index: 40; left: -8px; top: 26px; width: min(320px, 80vw); background: #1d1a2b; color: #fff; font-size: 13px; line-height: 1.45; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); white-space: normal; font-style: normal; }
-.help-pop::before { content: ""; position: absolute; top: -6px; left: 12px; border: 6px solid transparent; border-top: 0; border-bottom-color: #1d1a2b; }
+.help-pop { position: absolute; z-index: 40; left: calc(-8px - var(--help-shift, 0px)); top: 26px; width: min(320px, 80vw); background: #1d1a2b; color: #fff; font-size: 13px; line-height: 1.45; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); white-space: normal; font-style: normal; }
+.help-pop::before { content: ""; position: absolute; top: -6px; left: calc(12px + var(--help-shift, 0px)); border: 6px solid transparent; border-top: 0; border-bottom-color: #1d1a2b; }
 .help-pop b { color: #e2c07a; }
 
 /* poznámky k rozsahu zdrojov pod protokolom (CheckResult.note) */
@@ -1143,3 +1143,6 @@ textarea { width: 100%; min-height: 80px; }
 .aml-sub:first-child { margin-top: 4px; }
 .aml-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .aml-proxy { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); width: 100%; }
+/* zaškrtávacie políčka v zoznamoch AML programu: rovnaká veľkosť a zarovnanie v každom stĺpci */
+.noo-forms .check-row { align-items: flex-start; }
+.noo-forms .check-row input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; }

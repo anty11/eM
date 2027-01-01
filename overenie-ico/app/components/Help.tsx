@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
  * Malé „i“ pri políčku – po kliknutí krátka vysvetlivka: čo vyplniť, kedy a či je to povinné. Pre ľudí bez právnického vzdelania.
@@ -10,6 +10,15 @@ export default function Help({ children, title }: { children: React.ReactNode; t
   const [open, setOpen] = useState(false);
   const id = useId();
   const ref = useRef<HTMLSpanElement>(null);
+  // okno vysvetlivky sa posunie doľava, ak by na úzkej obrazovke presahovalo okraj (šípka ostáva pri „i“)
+  const pop = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!open || !pop.current) return setShift(0);
+    const r = pop.current.getBoundingClientRect();
+    const over = r.right - (document.documentElement.clientWidth - 12);
+    setShift(over > 0 ? Math.min(over, Math.max(0, r.left - 12)) : 0);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -39,7 +48,7 @@ export default function Help({ children, title }: { children: React.ReactNode; t
         i
       </button>
       {open && (
-        <span className="help-pop" id={id} role="note">
+        <span className="help-pop" id={id} role="note" ref={pop} style={{ "--help-shift": `${shift}px` } as CSSProperties}>
           {children}
         </span>
       )}

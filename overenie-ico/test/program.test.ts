@@ -1,5 +1,8 @@
 /** Program vlastnej činnosti, odborná príprava a interné hlásenia NOO (dôvernosť, rozhodnutie určenej osoby). Spustenie: npm test */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PROGRAM_HELP } from "../app/app/aml/program/help";
 import { useMemoryKV } from "../lib/auth/kv";
 import { SECTORS, SECTOR_KEYS, programGaps } from "../lib/aml/sectors";
 import { firmFromRegister, statutoryLine } from "../lib/aml/firm";
@@ -33,6 +36,17 @@ async function main() {
   assert.equal(p.approvedAt, undefined, "neplatný dátum sa neuloží");
   assert.equal((await getProgram("org1")).riskLevel, "medium");
   assert.deepEqual(await getProgram("org2"), {}, "iná firma");
+
+  // každé políčko stránky má vysvetlivku „i“ a žiadna vysvetlivka neostala bez políčka
+  {
+    const page = readFileSync(join(__dirname, "../app/app/aml/program/page.tsx"), "utf8");
+    const used = [...page.matchAll(/<L t="([^"]+)"/g), ...page.matchAll(/\{field\("([^"]+)"/g)].map((m) => m[1]);
+    const help = Object.keys(PROGRAM_HELP);
+    assert.ok(used.length >= 40);
+    assert.deepEqual(used.filter((x) => !help.includes(x)), [], "políčka bez vysvetlivky");
+    assert.deepEqual(help.filter((x) => !used.includes(x)), [], "vysvetlivky bez políčka");
+    assert.ok(!/<label>/.test(page), "popis bez vysvetlivky");
+  }
 
   // odvetvia a vlastné NOO: neznáme odvetvie sa vynechá, prázdne riadky sa orežú
   const ps = await saveProgram("org3", { designated: { name: "Eva", email: "eva@x.sk" }, sectors: ["uct", "xx", "real"], customNoo: "  platba z cudzieho účtu \n\n hotovosť  ", goamlRegistered: "2026-10-20" }, "Admin");
