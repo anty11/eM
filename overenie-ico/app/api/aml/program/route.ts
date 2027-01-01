@@ -3,7 +3,7 @@ import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { getOrg } from "@/lib/orgs";
 import { firmFromRegister } from "@/lib/aml/firm";
-import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "@/lib/aml/program";
+import { addTraining, confirmPrint, createNoo, decideNoo, getNoo, getProgram, hasConfirmed, listNoo, listTrainings, saveProgram, trainingStatus } from "@/lib/aml/program";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const maxDuration = 30;
 
 /**
  * Program vlastnej činnosti, školenia a interné hlásenia NOO firmy. GET – nastavenia, školenia, stav ročného školenia, viditeľné
- * hlásenia (?noo=ID – jedno hlásenie; ?register=1[&ico=] – údaje firmy z registra na predvyplnenie, nič neukladá). POST { action: "program" | "training" | "noo" | "decide", … }.
+ * hlásenia (?noo=ID – jedno hlásenie; ?register=1[&ico=] – údaje firmy z registra na predvyplnenie, nič neukladá). POST { action: "program" | "confirm" | "training" | "noo" | "decide", … }.
  */
 /** Program vlastnej činnosti je doplnok za poplatok – aktivuje ho správca platformy firme (Administrácia → Firmy). */
 async function requireAddon(me: { role: string }, orgId: string) {
@@ -37,8 +37,8 @@ export const GET = handler(async (req) => {
     const r = await firmFromRegister({ ico: q.get("ico") || o?.ico, name: o?.name }).catch(() => ({ reason: "Register teraz neodpovedá – údaje vyplňte ručne alebo to skúste neskôr." }));
     return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
   }
-  const [program, trainings, noo] = await Promise.all([getProgram(orgId), listTrainings(orgId), listNoo(orgId, me.email)]);
-  return NextResponse.json({ program, trainings, training: trainingStatus(trainings), noo }, { headers: { "Cache-Control": "no-store" } });
+  const [program, trainings, noo, confirmed] = await Promise.all([getProgram(orgId), listTrainings(orgId), listNoo(orgId, me.email), hasConfirmed(orgId, me.email)]);
+  return NextResponse.json({ confirmed, program, trainings, training: trainingStatus(trainings), noo }, { headers: { "Cache-Control": "no-store" } });
 });
 
 export const POST = handler(async (req) => {
@@ -52,6 +52,11 @@ export const POST = handler(async (req) => {
     const p = await saveProgram(orgId, b.program, by);
     await audit({ type: "aml_record", by: me.email, orgId, detail: `Program vlastnej činnosti upravený (verzia ${p.version || "–"}, určená osoba ${p.designated?.name || "–"})` });
     return NextResponse.json(p);
+  }
+  if (b.action === "confirm") {
+    const c = await confirmPrint(orgId, b, me);
+    await audit({ type: "aml_record", by: me.email, orgId, detail: `Program vlastnej činnosti – potvrdené použitie vzoru na vlastné riziko (znenie ${c.template}, verzia programu ${c.programVersion || "–"})` });
+    return NextResponse.json(c);
   }
   if (b.action === "training") {
     const t = await addTraining(orgId, b.training, by);

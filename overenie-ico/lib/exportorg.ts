@@ -2,7 +2,7 @@ import { strToU8, zipSync } from "fflate";
 import { listCompanies } from "./companies";
 import { getSealedDoc, listArchive } from "./seal";
 import { getRecord, listRecords } from "./aml/record";
-import { getProgram, listTrainings } from "./aml/program";
+import { getProgram, listConfirmations, listTrainings } from "./aml/program";
 import { listIntakes } from "./aml/intake";
 import { listEvents, listWatched } from "./watch";
 import { listAudit } from "./audit";
@@ -42,7 +42,7 @@ export async function exportOrg(orgId: string, by: string): Promise<{ zip: Uint8
     const full = await getRecord(orgId, r.id).catch(() => null);
     if (full) { put(`aml-zaznamy/${r.id}.json`, full); recs++; }
   }
-  put("aml-program.json", { program, trainings });
+  put("aml-program.json", { program, trainings, potvrdeniaPredTlacou: await listConfirmations(orgId) });
   put("dotazniky-klientov.json", intakes);
   put("strazca.json", { watched, events });
   put("protokol-cinnosti.json", audit);

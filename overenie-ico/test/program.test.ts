@@ -6,7 +6,7 @@ import { PROGRAM_HELP } from "../app/app/aml/program/help";
 import { useMemoryKV } from "../lib/auth/kv";
 import { SECTORS, SECTOR_KEYS, programGaps } from "../lib/aml/sectors";
 import { firmFromRegister, statutoryLine } from "../lib/aml/firm";
-import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "../lib/aml/program";
+import { addTraining, confirmPrint, createNoo, decideNoo, getNoo, getProgram, hasConfirmed, listNoo, listTrainings, saveProgram, trainingStatus } from "../lib/aml/program";
 
 async function main() {
   useMemoryKV();
@@ -56,6 +56,16 @@ async function main() {
   assert.ok(programGaps(ps).includes("štatutárny orgán"));
   assert.ok(!programGaps(ps).some((g) => g.startsWith("odvetvie")), "odvetvie vyplnené");
   for (const k of SECTOR_KEYS.filter((x) => x !== "ine")) assert.ok(SECTORS[k].noo.length >= 3 && SECTORS[k].risks.length >= 2, `odvetvie ${k} má príklady NOO a riziká`);
+
+  // potvrdenie pred tlačou: bez súhlasu nie, platí pre používateľa a firmu, uloží sa kto, kedy a znenie
+  await assert.rejects(confirmPrint("org1", { agree: "áno" }, { email: "eva@firma.sk" }), /vlastné riziko/);
+  assert.equal(await hasConfirmed("org1", "eva@firma.sk"), false);
+  const ack = await confirmPrint("org1", { agree: true }, { email: "Eva@firma.sk", name: "Eva Určená" });
+  assert.equal(ack.programVersion, "1.0");
+  assert.match(ack.text, /vzor.*nie právna služba.*vlastné riziko/);
+  assert.equal(await hasConfirmed("org1", "EVA@firma.sk"), true);
+  assert.equal(await hasConfirmed("org1", "jan@firma.sk"), false, "iný používateľ potvrdzuje sám");
+  assert.equal(await hasConfirmed("org2", "eva@firma.sk"), false, "iná firma");
 
   // školenia: povinné polia, stav ročného školenia
   await assert.rejects(addTraining("org1", { date: "2026-01-10", lecturer: "X", participants: [] }, "Admin"), /účastníka/);

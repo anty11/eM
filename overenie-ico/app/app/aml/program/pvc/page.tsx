@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Header, { useMe } from "../../../../components/Header";
 import { withOrg } from "../../../../components/org";
 import { NOO_FORMS, type ProgramSettings } from "@/lib/aml/program";
+import { PVC_CONFIRM_TEXT } from "@/lib/aml/pvc-confirm";
 import { COMMON_RISKS, LEVEL_LABEL, SECTORS, programGaps, type RiskFactor, type SectorKey } from "@/lib/aml/sectors";
 
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "");
@@ -19,11 +20,26 @@ export default function PvcPrint() {
   const me = useMe();
   const [p, setP] = useState<ProgramSettings | null>(null);
   const [err, setErr] = useState("");
+  // pred prvým vytlačením používateľ potvrdí, že ide o vzor na vlastné riziko (uloží sa kto a kedy)
+  const [confirmed, setConfirmed] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const [ackErr, setAckErr] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!me) return;
-    fetch(withOrg("/api/aml/program")).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setP(j.program || {}); }).catch((e) => setErr(e.message));
+    fetch(withOrg("/api/aml/program")).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setP(j.program || {}); setConfirmed(Boolean(j.confirmed)); }).catch((e) => setErr(e.message));
   }, [me]);
   if (err || !p) return (<><Header me={me} active="aml" /><main className="wrap">{err ? <div className="err">{err}</div> : <p className="hint">Načítavam…</p>}</main></>);
+  async function print() {
+    if (confirmed) return window.print();
+    setBusy(true); setAckErr("");
+    try {
+      const x = await fetch(withOrg("/api/aml/program"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "confirm", agree }) });
+      if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || `Chyba ${x.status}`);
+      setConfirmed(true);
+      setTimeout(() => window.print(), 200); // až po prekreslení – nepotvrdený program sa netlačí
+    } catch (e) { setAckErr((e as Error).message); } finally { setBusy(false); }
+  }
   const name = p.orgName || me?.orgName || "";
   const sectors = (p.sectors || []).filter((k): k is SectorKey => k in SECTORS);
   const sectorNoo = sectors.flatMap((k) => SECTORS[k].noo.map((t) => ({ t, s: SECTORS[k].label })));
@@ -40,11 +56,19 @@ export default function PvcPrint() {
   return (
     <>
       <Header me={me} active="aml" />
-      <main className="wrap aml-doc pvc-doc">
+      <main className={`wrap aml-doc pvc-doc${confirmed ? "" : " pvc-locked"}`}>
         <div className="no-print aml-doc-actions">
           <a href="/app/aml/program" className="btn ghost">← Program, školenia a hlásenia</a>
-          <button className="btn" onClick={() => window.print()}>Vytlačiť / PDF</button>
+          <button className="btn" onClick={print} disabled={busy || (!confirmed && !agree)}>{busy ? "Ukladám potvrdenie…" : "Vytlačiť / PDF"}</button>
         </div>
+        {!confirmed && (
+          <div className="no-print pvc-confirm">
+            <label className="check-row"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{PVC_CONFIRM_TEXT}</span></label>
+            <small>Potvrdenie je potrebné pred vytlačením alebo uložením do PDF. Uložíme, kto a kedy ho dal.</small>
+            {ackErr && <div className="err">{ackErr}</div>}
+          </div>
+        )}
+        <p className="pvc-lock-note">Program sa vytlačí až po potvrdení na stránke (tlačidlo „Vytlačiť / PDF“).</p>
         {gaps.length > 0 && (
           <div className="no-print pvc-gaps">
             <b>Na doplnenie pred schválením:</b> {gaps.join(", ")}. Prázdne miesta sú v texte označené čiarou. <a href="/app/aml/program">Doplniť v nastaveniach programu →</a>

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { kv } from "../auth/kv";
+import { PVC_CONFIRM_TEXT } from "./pvc-confirm";
 import { SECTOR_KEYS, type SectorKey } from "./sectors";
 
 /**
@@ -140,6 +141,28 @@ export async function saveProgram(orgId: string, b: any, by: string): Promise<Pr
   if (p.designated && !p.designated.email) throw err("Určenej osobe zadajte e-mail, ktorým sa prihlasuje do aplikácie (uvidí interné hlásenia).");
   await kv().set(progKey(orgId), p);
   return p;
+}
+
+/**
+ * Potvrdenie pred vytlačením programu: používateľ berie na vedomie, že ide o vzor a používa ho na vlastné riziko. Raz na používateľa a znenie
+ * šablóny (`PVC_TEMPLATE` – pri zmene textu šablóny ho zvýšte, potvrdenie sa vyžiada znova). Uložené: kto, kedy, znenie a verzia programu firmy.
+ */
+export const PVC_TEMPLATE = "2027-01";
+export interface PrintConfirmation { email: string; name: string; at: string; template: string; text: string; programVersion?: string; programUpdatedAt?: string }
+const ackKey = (org: string) => `aml:pvcack:${org}`;
+
+export async function listConfirmations(orgId: string): Promise<PrintConfirmation[]> {
+  return (await kv().lrange<PrintConfirmation>(ackKey(orgId), 0, 499).catch(() => [])) || [];
+}
+export async function hasConfirmed(orgId: string, mail: string): Promise<boolean> {
+  return (await listConfirmations(orgId)).some((c) => c.email === mail.toLowerCase() && c.template === PVC_TEMPLATE);
+}
+export async function confirmPrint(orgId: string, b: any, me: { email: string; name?: string }): Promise<PrintConfirmation> {
+  if (b?.agree !== true) throw err("Pred vytlačením potvrďte, že program používate na vlastné riziko.");
+  const p = await getProgram(orgId);
+  const c: PrintConfirmation = { email: me.email.toLowerCase(), name: (me.name || me.email).slice(0, 120), at: new Date().toISOString(), template: PVC_TEMPLATE, text: PVC_CONFIRM_TEXT, programVersion: p.version, programUpdatedAt: p.updatedAt };
+  await kv().lpush(ackKey(orgId), c, 500);
+  return c;
 }
 
 export async function listTrainings(orgId: string): Promise<Training[]> {

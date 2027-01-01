@@ -1146,3 +1146,10 @@ textarea { width: 100%; min-height: 80px; }
 /* zaškrtávacie políčka v zoznamoch AML programu: rovnaká veľkosť a zarovnanie v každom stĺpci */
 .noo-forms .check-row { align-items: flex-start; }
 .noo-forms .check-row input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; }
+/* program vlastnej činnosti: potvrdenie pred tlačou; bez neho sa pri tlači prehliadača (Ctrl+P) obsah neukáže */
+.pvc-confirm { margin: 12px 0 16px; padding: 14px 16px; background: #fff; border: 1px solid var(--ink); border-left: 4px solid var(--brand); }
+.pvc-confirm .check-row { font-size: 15px; line-height: 1.5; }
+.pvc-confirm .check-row input { flex: none; }
+.pvc-confirm small { display: block; margin: 6px 0 0 24px; font-size: 13px; color: var(--muted); }
+.pvc-lock-note { display: none; }
+@media print { .pvc-locked > * { display: none !important; } .pvc-locked > .pvc-lock-note { display: block !important; } }
