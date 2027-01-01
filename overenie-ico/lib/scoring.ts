@@ -54,7 +54,7 @@ export const POSITIVE_CAP = 10;
  * Skóre = 100 − kritické nálezy − upozornenia (spolu najviac WARNING_CAP) + pozitíva (najviac POSITIVE_CAP).
  * Zistenie s `cap: "caution"` (chýbajúca účtovná závierka) obmedzí verdikt najviac na „S výhradou“ a skóre na 84.
  * Kritický nález (daňový dlžník, dlh v SP, konkurz / likvidácia / zrušenie, záporné imanie, chýbajúce závierky za 2+ obdobia,
- * dôvody na zrušenie registrácie DPH) znamená „Neodporúčame“ vždy; upozornenia bez kritického nálezu najviac „S výhradou“.
+ * dôvody na zrušenie registrácie DPH, odsúdenie na zrušenie právnickej osoby alebo za daňový trestný čin za 5 rokov) znamená „Neodporúčame“ vždy; upozornenia bez kritického nálezu najviac „S výhradou“.
  */
 export function computeVerdict(checks: CheckResult[], opts: { ignore?: string[] } = {}): Verdict {
   const findings = checks.flatMap((c) => c.findings);

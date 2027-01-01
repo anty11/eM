@@ -41,14 +41,26 @@ async function main() {
   assert.equal(dissolved.status, "critical");
   assert.equal(computeVerdict([dissolved]).level, "not_recommended");
 
-  // viac odsúdení: jedna zrážka, ďalšie len ako informácia; strop „S výhradou“
+  // viac odsúdení: boduje sa len najzávažnejšie; daňový trestný čin za posledných 5 rokov = kritické
   const two = await checkConvicted(ctx("51004828"), NOW);
   assert.equal((two.data as any).convictions.length, 2);
-  assert.equal(two.findings.reduce((s, f) => s + f.penalty, 0), 25);
-  assert.match(two.findings[0].text, /^Právoplatné odsúdenia právnickej osoby \(2\) – neodvedenie dane a poistného/);
+  assert.equal(two.findings.reduce((s, f) => s + f.penalty, 0), 35);
+  assert.match(two.findings[0].text, /^Právoplatné odsúdenie za trestný čin v oblasti daní a poistného za posledných 5 rokov – neodvedenie dane a poistného/);
+  assert.match(two.findings[1].text, /^Ďalšie odsúdenie: neoprávnené nakladanie s odpadmi/);
   const v = computeVerdict([two]);
-  assert.equal(v.level, "caution");
-  assert.equal(v.score, 75);
+  assert.equal(v.level, "not_recommended");
+  assert.equal(v.score, 65);
+  // hranica 5 rokov, netrestné dane, dátum rozhodnutia namiesto chýbajúcej právoplatnosti, prednosť zrušenia
+  const at = Date.UTC(2027, 0, 1, 12);
+  const c = (sections: string[], final: string | null, penalties = ["penazny"], date: string | null = null) => ({ court: "Okresný súd X", date, ref: null, final, sections, penalties });
+  const sev = (...items: ReturnType<typeof c>[]) => { const f = convictionFindings(items, at); return [f[0].severity, f[0].penalty, f[0].cap]; };
+  assert.deepEqual(sev(c(["277"], "2022-01-01")), ["critical", 35, undefined]);
+  assert.deepEqual(sev(c(["277"], "2021-12-31")), ["warning", 25, "caution"]);
+  assert.deepEqual(sev(c(["221"], "2026-05-01")), ["warning", 25, "caution"]);
+  assert.deepEqual(sev(c(["277a"], null, ["penazny"], "2026-01-20")), ["critical", 35, undefined]);
+  assert.deepEqual(sev(c(["276"], null)), ["warning", 25, "caution"]);
+  assert.deepEqual(sev(c(["277"], "2026-05-01"), c(["221"], "2020-05-01", ["zrusenie"])), ["critical", 40, undefined]);
+  assert.match(convictionFindings([c(["221"], "2026-05-01"), c(["277"], "2020-02-02")], at)[0].text, /^Právoplatné odsúdenia právnickej osoby \(2\) – podvod/);
 
   // chýbajúci dátum právoplatnosti sa prizná
   assert.match(convictionFindings([{ court: "Okresný súd X", date: null, ref: null, final: null, sections: ["999"], penalties: [] }])[0].text, /§\u00a0999 Trestného zákona; Okresný súd X, dátum právoplatnosti zoznam neuvádza$/);
@@ -86,14 +98,14 @@ async function main() {
     assert.equal(ok.count, 420);
     assert.equal(ok.modified, "2026-12-28T10:00:00.000Z");
     const hit = await checkConvicted(ctx("10000007"));
-    assert.equal(hit.status, "warning");
+    assert.equal(hit.status, "critical");
     assert.match(hit.note!.replace(/\u00a0/g, " "), /súbor zverejnený 28\. 12\. 2026, stiahnutý \d/);
     assert.match((await checkConvicted(ctx("51004828"))).summary, /do 20\.\u00a03\.\u00a02026 sa nenašla/, "platí už stiahnutý zoznam");
     serve("chyba", 503);
     const bad = await buildConvictedCopy();
     assert.match(bad.error!, /HTTP 503/);
     assert.equal(bad.count, 420, "posledný dobrý zoznam ostal");
-    assert.equal((await checkConvicted(ctx("10000007"))).status, "warning");
+    assert.equal((await checkConvicted(ctx("10000007"))).status, "critical");
     globalThis.fetch = real;
   }
 

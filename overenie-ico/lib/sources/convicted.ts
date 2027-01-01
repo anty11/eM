@@ -54,22 +54,41 @@ const crime = (s: string) => (CRIME[s] ? `${CRIME[s]} (§${NB}${s})` : `§${NB}$
 const describe = (c: Conviction) =>
   `${c.sections.map(crime).join(", ") || "trestný čin v zozname neuvedený"}; ${c.court}${c.ref ? `, sp.${NB}zn.${NB}${c.ref}` : ""}, ${c.final ? `právoplatné ${day(c.final)}` : "dátum právoplatnosti zoznam neuvádza"}${c.penalties.length ? `; trest: ${c.penalties.map((p) => PENALTY[p] || p).join(", ")}` : ""}`;
 
-/** Nálezy z odsúdení: trest zrušenia právnickej osoby = kritické, ostatné upozornenie so stropom „S výhradou“. */
-export function convictionFindings(items: Conviction[]): Finding[] {
-  const dissolved = items.some((c) => c.penalties.includes("zrusenie"));
-  const sorted = [...items].sort((a, b) => (b.final || "9").localeCompare(a.final || "9"));
-  const head = dissolved ? "Právoplatné odsúdenie s trestom zrušenia právnickej osoby" : items.length > 1 ? `Právoplatné odsúdenia právnickej osoby (${items.length})` : "Právoplatné odsúdenie právnickej osoby";
+/** Trestné činy v oblasti daní a poistného (§ 276 – 278a Trestného zákona). */
+const TAX = new Set(["276", "277", "277a", "278", "278a"]);
+/** Odsúdenie za daňový trestný čin mladšie ako toľko rokov = „Rizikové zistenia“, staršie ostáva upozornením. */
+export const TAX_YEARS = 5;
+
+/**
+ * Nálezy z odsúdení. Kritické: trest zrušenia právnickej osoby (−40) a trestný čin v oblasti daní a poistného právoplatný za posledných
+ * TAX_YEARS rokov (−35). Ostatné odsúdenia: upozornenie −25 so stropom „S výhradou“. Boduje sa len najzávažnejšie, ďalšie sú informácia.
+ */
+export function convictionFindings(items: Conviction[], now = Date.now()): Finding[] {
+  const d = new Date(now);
+  d.setUTCFullYear(d.getUTCFullYear() - TAX_YEARS);
+  const since = d.toISOString().slice(0, 10);
+  // bez dátumu právoplatnosti rozhoduje dátum rozhodnutia; bez oboch sa odsúdenie nepovažuje za nedávne
+  const when = (c: Conviction) => c.final || c.date || "";
+  const rank = (c: Conviction) => (c.penalties.includes("zrusenie") ? 2 : c.sections.some((x) => TAX.has(x)) && when(c) >= since ? 1 : 0);
+  const [main, ...others] = [...items].sort((a, b) => rank(b) - rank(a) || when(b).localeCompare(when(a)));
+  const level = rank(main);
+  const head =
+    level === 2
+      ? "Právoplatné odsúdenie s trestom zrušenia právnickej osoby"
+      : level === 1
+        ? `Právoplatné odsúdenie za trestný čin v oblasti daní a poistného za posledných ${TAX_YEARS} rokov`
+        : items.length > 1
+          ? `Právoplatné odsúdenia právnickej osoby (${items.length})`
+          : "Právoplatné odsúdenie právnickej osoby";
   return [
     {
-      severity: dissolved ? "critical" : "warning",
-      text: `${head} – ${describe(sorted.find((c) => !dissolved || c.penalties.includes("zrusenie"))!)}`,
-      penalty: dissolved ? 40 : 25,
-      ...(dissolved ? {} : { cap: "caution" as const }),
+      severity: level ? "critical" : "warning",
+      text: `${head} – ${describe(main)}`,
+      penalty: level === 2 ? 40 : level === 1 ? 35 : 25,
+      ...(level ? {} : { cap: "caution" as const }),
       ask: "Vyžiadajte si vyjadrenie k odsúdeniu (čoho sa týkalo, či je trest vykonaný) a aktuálny výpis z registra trestov právnickej osoby.",
     },
-    ...(sorted.length > 1
-      ? sorted.filter((c) => c !== sorted.find((x) => !dissolved || x.penalties.includes("zrusenie"))).map((c): Finding => ({ severity: "info", text: `Ďalšie odsúdenie: ${describe(c)}`, penalty: 0 }))
-      : []),
+    ...others.map((c): Finding => ({ severity: "info", text: `Ďalšie odsúdenie: ${describe(c)}`, penalty: 0 })),
   ];
 }
 
@@ -95,7 +114,7 @@ export async function checkConvicted(ctx: Ctx, now = Date.now()): Promise<CheckR
       { dataset: "Zoznam odsúdených právnických osôb (Generálna prokuratúra SR, otvorené údaje)", queries: [{ by: "IČO", value: ico, returned: n, matched: n }], rule: "zhoda IČO", total: state.count, asOf: `${published}stiahnutý ${got}, posledná právoplatnosť ${until}` },
     ];
     if (!firm) return { status: "ok", search, note, summary: `V zozname s odsúdeniami do ${until} sa nenašla.`, findings: [], data: { convictions: [], listUntil: state.lastFinal, listAt: state.at }, verifyUrl: URL_LIST };
-    const findings = convictionFindings(firm.items);
+    const findings = convictionFindings(firm.items, now);
     return {
       status: statusFromFindings(findings),
       search,
