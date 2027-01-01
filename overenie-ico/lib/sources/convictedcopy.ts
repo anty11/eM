@@ -17,7 +17,7 @@ const MIN_FIRMS = 300;
 export interface Conviction { court: string; date: string | null; ref: string | null; final: string | null; sections: string[]; penalties: string[] }
 export interface ConvictedFirm { name: string; zid: string | null; items: Conviction[] }
 export interface ConvictedMeta { at?: string; lastFinal?: string; count?: number; modified?: string; skipped?: number; error?: string; errorAt?: string }
-export interface ConvictedState { at: string; lastFinal: string; count: number; origin: "download" | "bundled" }
+export interface ConvictedState { at: string; /** kedy bol súbor v zdroji naposledy zmenený (Last-Modified) */ modified?: string; lastFinal: string; count: number; origin: "download" | "bundled" }
 
 const BUNDLED = bundled as { received: string; lastFinal: string; count: number; firms: Record<string, ConvictedFirm> };
 
@@ -142,7 +142,7 @@ export async function buildConvictedCopy(): Promise<ConvictedMeta> {
 /** Zoznam, ktorý platí teraz: stiahnutý, inak súbor v aplikácii. */
 export async function convictedState(): Promise<ConvictedState> {
   const m = await convictedCopyMeta();
-  if (m?.at && m.lastFinal && m.count) return { at: m.at, lastFinal: m.lastFinal, count: m.count, origin: "download" };
+  if (m?.at && m.lastFinal && m.count) return { at: m.at, modified: m.modified, lastFinal: m.lastFinal, count: m.count, origin: "download" };
   return { at: `${BUNDLED.received}T00:00:00Z`, lastFinal: BUNDLED.lastFinal, count: BUNDLED.count, origin: "bundled" };
 }
 

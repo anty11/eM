@@ -85,7 +85,9 @@ async function main() {
     assert.equal(ok.error, undefined);
     assert.equal(ok.count, 420);
     assert.equal(ok.modified, "2026-12-28T10:00:00.000Z");
-    assert.equal((await checkConvicted(ctx("10000007"))).status, "warning");
+    const hit = await checkConvicted(ctx("10000007"));
+    assert.equal(hit.status, "warning");
+    assert.match(hit.note!.replace(/\u00a0/g, " "), /súbor zverejnený 28\. 12\. 2026, stiahnutý \d/);
     assert.match((await checkConvicted(ctx("51004828"))).summary, /do 20\.\u00a03\.\u00a02026 sa nenašla/, "platí už stiahnutý zoznam");
     serve("chyba", 503);
     const bad = await buildConvictedCopy();

@@ -78,7 +78,9 @@ export async function checkConvicted(ctx: Ctx, now = Date.now()): Promise<CheckR
     const ico = ctx.ico.replace(/\D/g, "").padStart(8, "0");
     const { state, firm } = await convictedLookup(ico);
     const until = day(state.lastFinal);
-    const got = day(new Date(state.at).toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" }));
+    const local = (iso: string) => day(new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" }));
+    const got = local(state.at);
+    const published = state.modified ? `zverejnený ${local(state.modified)}, ` : "";
     if (now - +new Date(state.at) > MAX_AGE_DAYS * 86400_000)
       return {
         status: "manual",
@@ -87,10 +89,10 @@ export async function checkConvicted(ctx: Ctx, now = Date.now()): Promise<CheckR
         data: { penaltyIfFound: 25, severityIfFound: "warning" },
         verifyUrl: URL_LIST,
       };
-    const note = `Zoznam právoplatne odsúdených právnických osôb sa overuje v kópii otvorených údajov Generálnej prokuratúry SR z ${got}; posledné odsúdenie v nej je právoplatné ${until}. Novšie a zahladené odsúdenia nemusia byť zohľadnené – aktuálny stav ukáže zdroj.`;
+    const note = `Zoznam právoplatne odsúdených právnických osôb sa overuje v kópii otvorených údajov Generálnej prokuratúry SR (súbor ${published}stiahnutý ${got}); posledné odsúdenie v nej je právoplatné ${until}. Novšie a zahladené odsúdenia nemusia byť zohľadnené – aktuálny stav ukáže zdroj.`;
     const n = firm?.items.length || 0;
     const search: SearchLog[] = [
-      { dataset: "Zoznam odsúdených právnických osôb (Generálna prokuratúra SR, otvorené údaje)", queries: [{ by: "IČO", value: ico, returned: n, matched: n }], rule: "zhoda IČO", total: state.count, asOf: `stiahnutý ${got}, posledná právoplatnosť ${until}` },
+      { dataset: "Zoznam odsúdených právnických osôb (Generálna prokuratúra SR, otvorené údaje)", queries: [{ by: "IČO", value: ico, returned: n, matched: n }], rule: "zhoda IČO", total: state.count, asOf: `${published}stiahnutý ${got}, posledná právoplatnosť ${until}` },
     ];
     if (!firm) return { status: "ok", search, note, summary: `V zozname s odsúdeniami do ${until} sa nenašla.`, findings: [], data: { convictions: [], listUntil: state.lastFinal, listAt: state.at }, verifyUrl: URL_LIST };
     const findings = convictionFindings(firm.items);

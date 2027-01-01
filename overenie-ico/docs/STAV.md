@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.51.2** – Odsúdené právnické osoby: poznámka v protokole uvádza aj dátum zverejnenia súboru v zdroji (Last-Modified; prvé stiahnutie 1. 1. 2027: súbor z 10. 12. 2026, 422 firiem).
 - **v2.51.1** – Odsúdené právnické osoby sa sťahujú denne z otvorených údajov Generálnej prokuratúry SR (cron `/api/cron/convicted` 04:10 UTC); súbor od používateľky ostáva len ako východisko do prvého stiahnutia. Zoznam je v katalógu data.slovensko.sk vedený ako „priebežne aktualizovaný“.
 - **v2.51.0** – ÚVO vyradené z automatických registrov (odmieta náš server): v protokole ostáva riadok „Overte ručne“ s odkazom na IČO, mimo počtu a skóre. Nový zdroj **Odsúdené právnické osoby** (`convicted`, Generálna prokuratúra SR) z CSV, ktoré dodala používateľka 31. 12. 2026 (422 firiem, posledná právoplatnosť 20. 10. 2026); počet zdrojov ostáva 21. Zmenené aj web, brožúra, prezentácia a ukážka protokolu.
 - **v2.50.10** – AML záznam: namiesto „Obchod možno uzavrieť“ vecné zistenie a veta, že o obchode rozhoduje povinná osoba (nízke, stredné aj vysoké riziko; `lib/aml/risk.ts`), rovnako ukážka PDF. Uložené záznamy sa nemenia.
