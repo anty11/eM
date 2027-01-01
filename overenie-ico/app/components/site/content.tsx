@@ -17,7 +17,7 @@ export const REGISTERS: { name: string; src: string; short?: string }[] = [
   { short: "Súdne konania", name: "Súdne konania – pojednávania a rozhodnutia", src: "Ministerstvo spravodlivosti SR" },
   { short: "Diskvalifikácie štatutárov", name: "Register diskvalifikácií štatutárov", src: "Ministerstvo spravodlivosti SR" },
   { short: "Register partnerov verejného sektora", name: "Register partnerov verejného sektora a koneční užívatelia výhod", src: "Ministerstvo spravodlivosti SR" },
-  { short: "Odsúdené právnické osoby", name: "Zoznam právoplatne odsúdených právnických osôb – kópia zoznamu, v protokole s dátumom", src: "Generálna prokuratúra SR" },
+  { short: "Odsúdené právnické osoby", name: "Zoznam právoplatne odsúdených právnických osôb – denne sťahovaný zoznam z otvorených údajov", src: "Generálna prokuratúra SR" },
   { short: "Sankčné zoznamy EÚ, OSN, USA, UK", name: "Sankčné zoznamy EÚ, OSN, USA (OFAC) a Spojeného kráľovstva", src: "denne obnovovaný vlastný index oficiálnych zoznamov" },
   { short: "Politicky exponované osoby", name: "Politicky exponované osoby", src: "denne obnovovaný zoznam (Wikidata, CC0)" },
   { short: "Sankcie a PEP pri osobách vo firme", name: "Sankcie a PEP pri osobách vo firme – štatutári, spoločníci, koneční užívatelia", src: "sankčné zoznamy a zoznam PEP" },

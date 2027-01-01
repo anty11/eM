@@ -4,7 +4,8 @@
  */
 import assert from "node:assert/strict";
 import { REGISTERS, SOURCE_COUNT } from "../app/components/site/content";
-import { checkConvicted, convictedMeta, convictionFindings, MAX_AGE_DAYS } from "../lib/sources/convicted";
+import { checkConvicted, convictionFindings, MAX_AGE_DAYS } from "../lib/sources/convicted";
+import { buildConvictedCopy, convictedState, parseConvictedCsv } from "../lib/sources/convictedcopy";
 import { MANUAL, uvoReference } from "../lib/sources/manual";
 import { AUTO_MANUAL_IDS } from "../lib/scan";
 import { retroLines } from "../lib/retro";
@@ -12,18 +13,23 @@ import { computeVerdict } from "../lib/scoring";
 import type { Ctx } from "../lib/types";
 
 const ctx = (ico: string) => ({ ico, profile: { ico }, rpoDone: Promise.resolve(), dicReady: Promise.resolve(), resolveDic: () => undefined }) as unknown as Ctx;
-const meta = convictedMeta();
-const NOW = +new Date(`${meta.received}T12:00:00Z`);
+const HEAD = "Názov právnickej osoby;Sídlo;IČO;Počet záznamov v zozname;Počet záznamov v detaile;Odsúdenia;Detail URL";
+const row = (i: number, final = "20.3.2026") => `"Skúšobná ""${i}"" s.r.o.";Ulica 1;${10000000 + i};1;1;1. Okresný súd Nitra; Rozsudok 1.3.2026`.replace(/;1\. Okresný.*$/, `;"1. Okresný súd Nitra; Rozsudok 1.3.2026; spisová značka 1T/${i}/2026; právoplatnosť ${final}; trestný čin: Prečin podľa § 277 odsek 1, skutok spáchaný; trest: Peňažný trest: 1500 EUR;";https://x.sk/?_zid=${i}`);
+const csv = (n: number, extra: string[] = []) => "\uFEFF" + [HEAD, ...Array.from({ length: n }, (_, i) => row(i)), ...extra].join("\r\n");
 
 async function main() {
-  assert.ok(meta.count >= 300 && /^\d{4}-\d{2}-\d{2}$/.test(meta.lastFinal) && meta.lastFinal <= meta.received);
+  // kým sa nestiahne prvý zoznam, platí súbor v aplikácii
+  const meta = await convictedState();
+  assert.equal(meta.origin, "bundled");
+  const NOW = +new Date(meta.at) + 3600_000;
+  assert.ok(meta.count >= 300 && /^\d{4}-\d{2}-\d{2}$/.test(meta.lastFinal));
 
   // nie je v zozname: vždy s dátumom, nikdy „bez odsúdenia“
   const clean = await checkConvicted(ctx("47244895"), NOW);
   assert.equal(clean.status, "ok");
   assert.match(clean.summary, /^V zozname s odsúdeniami do .*20\d\d sa nenašla\.$/);
   assert.doesNotMatch(clean.summary + clean.note, /bez odsúdenia|neodsúden/i);
-  assert.match(clean.note!, /kópii.*Novšie odsúdenia/);
+  assert.match(clean.note!, /kópii.*Novšie a zahladené odsúdenia/);
   assert.equal(clean.findings.length, 0);
 
   // IČO v zozname s nulami navyše (052566251 → 52566251) a kratšie IČO
@@ -56,6 +62,38 @@ async function main() {
   const old = await checkConvicted(ctx("52566251"), NOW + (MAX_AGE_DAYS + 2) * 86400_000);
   assert.equal(old.status, "manual");
   assert.equal(old.findings.length, 0);
+
+  // CSV: úvodzovky, IČO s nulami navyše, dve odsúdenia, preklep v roku, neznáma hlavička
+  {
+    const two2 = `Dve s.r.o.;U;000697621;2;2;"""1. Mestký súd Košice; Rozsudok 1.1.2020; spisová značka 1T/1/2020; právoplatnosť 2.1.2020; trestný čin: Prečin podľa § 221 odsek 1; trest: Peňažný trest: 1500 EUR;""; ""2. Okresný súd Zvolen; Rozsudok 3.1.2021; spisová značka 2T/1/2021; právoplatnosť 4.1.2021; trestný čin: Zločin podľa § 276 odsek 1; trest: Zrušenie právnickej osoby;""";https://x.sk/?_zid=7`;
+    const p = parseConvictedCsv(csv(3, [two2, row(50, "1.1.2062")]), "2026-12-31");
+    assert.equal(p.firms["10000000"].name, 'Skúšobná "0" s.r.o.');
+    assert.deepEqual(p.firms["00697621"].items.map((i) => [i.court, i.final, i.sections[0], i.penalties[0]]), [["Mestský súd Košice", "2020-01-02", "221", "penazny"], ["Okresný súd Zvolen", "2021-01-04", "276", "zrusenie"]]);
+    assert.equal(p.lastFinal, "2026-03-20", "dátum v budúcnosti sa nepoužije");
+    assert.throws(() => parseConvictedCsv("<html>Údržba</html>"), /chýba stĺpec/);
+  }
+
+  // denné sťahovanie: neúplný alebo chybný súbor nikdy neprepíše dobrý zoznam
+  {
+    const real = globalThis.fetch;
+    const serve = (body: string, status = 200) => { globalThis.fetch = (async () => new Response(body, { status, headers: { "last-modified": "Mon, 28 Dec 2026 10:00:00 GMT" } })) as typeof fetch; };
+    serve(csv(40));
+    assert.match((await buildConvictedCopy()).error!, /len 40 firiem/);
+    assert.equal((await convictedState()).origin, "bundled");
+    serve(csv(420));
+    const ok = await buildConvictedCopy();
+    assert.equal(ok.error, undefined);
+    assert.equal(ok.count, 420);
+    assert.equal(ok.modified, "2026-12-28T10:00:00.000Z");
+    assert.equal((await checkConvicted(ctx("10000007"))).status, "warning");
+    assert.match((await checkConvicted(ctx("51004828"))).summary, /do 20\.\u00a03\.\u00a02026 sa nenašla/, "platí už stiahnutý zoznam");
+    serve("chyba", 503);
+    const bad = await buildConvictedCopy();
+    assert.match(bad.error!, /HTTP 503/);
+    assert.equal(bad.count, 420, "posledný dobrý zoznam ostal");
+    assert.equal((await checkConvicted(ctx("10000007"))).status, "warning");
+    globalThis.fetch = real;
+  }
 
   // ÚVO: len odkaz – mimo počtu, mimo automatických registrov, bez vplyvu na skóre a predbežnosť
   assert.ok(!MANUAL.some((m) => m.id === "uvo") && !AUTO_MANUAL_IDS.includes("uvo"));

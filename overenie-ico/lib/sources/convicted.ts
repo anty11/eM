@@ -1,32 +1,22 @@
-import data from "../data/convicted.json";
 import { runCheck, statusFromFindings } from "../check";
 import type { CheckResult, Ctx, Finding, SearchLog } from "../types";
+import { convictedLookup, type Conviction } from "./convictedcopy";
 import { META } from "./meta";
 
 /**
- * Zoznam právoplatne odsúdených právnických osôb (Generálna prokuratúra SR). Zatiaľ KÓPIA zo súboru (`lib/data/convicted.json`,
- * vytvára `scripts/odsudene.py`), nie živý dopyt – preto každý výsledok uvádza dátum poslednej právoplatnosti v kópii a „nenašla sa“
- * znamená len „nie je v tejto kópii“, nikdy nie „bez odsúdenia“. Kópia staršia ako MAX_AGE_DAYS sa nepoužije (kontrola ostane
- * na ručné overenie). Po zahladení odsúdenia môže firma zo zoznamu zmiznúť, preto nález vždy žiada overiť aktuálny stav v zdroji.
+ * Odsúdené právnické osoby – zoznam právoplatne odsúdených (Generálna prokuratúra SR, otvorené údaje). Hľadá sa v dennej kópii
+ * (`lib/sources/convictedcopy.ts`), preto každý výsledok uvádza, kedy bol zoznam stiahnutý a po aký dátum siahajú odsúdenia v ňom;
+ * „nenašla sa“ znamená len „nie je v tomto zozname“, nikdy nie „bez odsúdenia“. Kópia staršia ako MAX_AGE_DAYS sa nepoužije
+ * (kontrola ostane na ručné overenie). Po zahladení odsúdenia firma zo zoznamu môže zmiznúť, preto nález žiada overiť stav v zdroji.
  */
-export interface Conviction { court: string; date: string | null; ref: string | null; final: string | null; sections: string[]; penalties: string[] }
-export interface ConvictedFirm { name: string; zid: string | null; items: Conviction[] }
-export interface ConvictedData { received: string; lastFinal: string; count: number; firms: Record<string, ConvictedFirm> }
-
-const LIST = data as ConvictedData;
 const URL_LIST = "https://esluzby.genpro.gov.sk/zoznam-odsudenych-pravnickych-osob";
 const detailUrl = (zid: string | null) =>
   zid
     ? `${URL_LIST}?p_p_id=popoportlet_WAR_popo&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_popoportlet_WAR_popo_mvcPath=%2Fpopo%2FpopoDetail.jsp&_popoportlet_WAR_popo_zid=${zid}`
     : URL_LIST;
 
-/** Po toľkých dňoch od prijatia súboru sa kópia už nepoužije. */
+/** Po toľkých dňoch od stiahnutia sa kópia už nepoužije. */
 export const MAX_AGE_DAYS = 90;
-/** Po toľkých dňoch ranná kontrola pripomenie nahratie nového súboru. */
-export const REFRESH_DAYS = 35;
-
-export const convictedMeta = () => ({ received: LIST.received, lastFinal: LIST.lastFinal, count: LIST.count });
-export const convictedAgeDays = (now = Date.now()) => Math.floor((now - +new Date(`${LIST.received}T00:00:00Z`)) / 86400_000);
 
 /** Názvy trestných činov (len tie, ktoré sa v zozname vyskytujú); ostatné sa uvedú číslom paragrafu. */
 const CRIME: Record<string, string> = {
@@ -86,31 +76,31 @@ export function convictionFindings(items: Conviction[]): Finding[] {
 export async function checkConvicted(ctx: Ctx, now = Date.now()): Promise<CheckResult> {
   return runCheck({ id: "convicted", ...META.convicted }, async () => {
     const ico = ctx.ico.replace(/\D/g, "").padStart(8, "0");
-    const until = day(LIST.lastFinal);
-    const note = `Zoznam právoplatne odsúdených právnických osôb sa overuje v kópii, ktorú sme dostali ${day(LIST.received)}; posledné odsúdenie v nej je právoplatné ${until}. Novšie odsúdenia a zahladené odsúdenia nemusia byť zohľadnené – aktuálny stav ukáže zdroj.`;
-    const age = convictedAgeDays(now);
-    if (age > MAX_AGE_DAYS)
+    const { state, firm } = await convictedLookup(ico);
+    const until = day(state.lastFinal);
+    const got = day(new Date(state.at).toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" }));
+    if (now - +new Date(state.at) > MAX_AGE_DAYS * 86400_000)
       return {
         status: "manual",
-        summary: `Kópia zoznamu odsúdených právnických osôb je staršia ako ${MAX_AGE_DAYS} dní, preto sa nepoužila – overte ručne podľa IČO.`,
+        summary: `Zoznam odsúdených právnických osôb sa nepodarilo obnoviť viac ako ${MAX_AGE_DAYS} dní, preto sa nepoužil – overte ručne podľa IČO.`,
         findings: [],
         data: { penaltyIfFound: 25, severityIfFound: "warning" },
         verifyUrl: URL_LIST,
       };
-    const firm = LIST.firms[ico];
+    const note = `Zoznam právoplatne odsúdených právnických osôb sa overuje v kópii otvorených údajov Generálnej prokuratúry SR z ${got}; posledné odsúdenie v nej je právoplatné ${until}. Novšie a zahladené odsúdenia nemusia byť zohľadnené – aktuálny stav ukáže zdroj.`;
+    const n = firm?.items.length || 0;
     const search: SearchLog[] = [
-      { dataset: "Zoznam právoplatne odsúdených právnických osôb (Generálna prokuratúra SR) – kópia", queries: [{ by: "IČO", value: ico, returned: firm ? firm.items.length : 0, matched: firm ? firm.items.length : 0 }], rule: "zhoda IČO", total: LIST.count, asOf: `posledná právoplatnosť ${until}` },
+      { dataset: "Zoznam odsúdených právnických osôb (Generálna prokuratúra SR, otvorené údaje)", queries: [{ by: "IČO", value: ico, returned: n, matched: n }], rule: "zhoda IČO", total: state.count, asOf: `stiahnutý ${got}, posledná právoplatnosť ${until}` },
     ];
-    if (!firm) return { status: "ok", search, note, summary: `V zozname s odsúdeniami do ${until} sa nenašla.`, findings: [], data: { convictions: [], listUntil: LIST.lastFinal }, verifyUrl: URL_LIST };
+    if (!firm) return { status: "ok", search, note, summary: `V zozname s odsúdeniami do ${until} sa nenašla.`, findings: [], data: { convictions: [], listUntil: state.lastFinal, listAt: state.at }, verifyUrl: URL_LIST };
     const findings = convictionFindings(firm.items);
-    const n = firm.items.length;
     return {
       status: statusFromFindings(findings),
       search,
       note,
       summary: `Je v zozname právoplatne odsúdených právnických osôb (${n} ${n === 1 ? "odsúdenie" : n < 5 ? "odsúdenia" : "odsúdení"}, zoznam do ${until}). Pred rozhodnutím overte aktuálny stav v zdroji.`,
       findings,
-      data: { convictions: firm.items, listName: firm.name, listUntil: LIST.lastFinal },
+      data: { convictions: firm.items, listName: firm.name, listUntil: state.lastFinal, listAt: state.at },
       verifyUrl: detailUrl(firm.zid),
     };
   });
