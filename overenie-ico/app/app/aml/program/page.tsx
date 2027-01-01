@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header, { useMe } from "../../../components/Header";
 import { withOrg } from "../../../components/org";
 import { NOO_FORMS, TRAINING_KIND, type NooReport, type ProgramSettings, type Training } from "@/lib/aml/program";
+import type { FirmData } from "@/lib/aml/firm";
+import type { Suggestion } from "@/lib/suggest";
 import { SECTORS, SECTOR_KEYS, programGaps } from "@/lib/aml/sectors";
 
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
@@ -29,6 +31,44 @@ export default function AmlProgramPage() {
       .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setData(j); setP(j.program || {}); })
       .catch((e) => setErr(e.message));
   useEffect(() => { if (me) load(); }, [me]);
+  // údaje firmy z registra: pri nevyplnenom programe sa doplnia samé (len prázdne polia), inak po výbere firmy, zadaní IČO alebo tlačidlom
+  const [reg, setReg] = useState<{ busy?: boolean; note?: string; warn?: boolean }>({});
+  const [sugs, setSugs] = useState<Suggestion[]>([]);
+  const [typed, setTyped] = useState("");
+  const regSeq = useRef(0);
+  const autoDone = useRef(false);
+  async function fillFromRegister(ico: string, mode: "empty" | "refresh" | "replace") {
+    const seq = ++regSeq.current;
+    setReg({ busy: true });
+    const j: { firm?: FirmData; reason?: string } = await fetch(withOrg(`/api/aml/program?register=1${ico ? `&ico=${encodeURIComponent(ico)}` : ""}`)).then((x) => x.json()).catch(() => ({ reason: "Register teraz neodpovedá – údaje vyplňte ručne." }));
+    if (seq !== regSeq.current) return; // medzitým používateľ vybral inú firmu
+    const f = j.firm;
+    if (!f) return setReg({ note: `${j.reason || "Údaje sa nepodarilo načítať."}${mode === "empty" ? "" : " Ostatné polia ostali nezmenené, skontrolujte ich."}`, warn: mode !== "empty" });
+    setP((x) => {
+      // iné IČO v rozpísanom programe sa pri automatickom doplnení nemieša s údajmi z registra
+      if (mode === "empty" && x.ico && x.ico.replace(/\D/g, "").padStart(8, "0") !== f.ico) return x;
+      const v = (cur: string | undefined, next: string | undefined) => (mode === "replace" ? next || "" : mode === "refresh" ? next || cur : cur || next);
+      return { ...x, orgName: v(x.orgName, f.name), ico: v(x.ico, f.ico), address: v(x.address, f.address), statutory: v(x.statutory, f.statutory) };
+    });
+    setReg({
+      note: `Údaje sú doplnené z Registra právnických osôb${f.by === "name" ? ` podľa obchodného mena (${f.name}, IČO ${f.ico})` : ""} – skontrolujte ich a program uložte.${f.statutory ? "" : " Štatutárny orgán register neuvádza, doplňte ho ručne."}${f.terminated ? " Pozor: firma je v registri zaniknutá." : ""}`,
+      warn: Boolean(f.terminated),
+    });
+  }
+  useEffect(() => {
+    if (!data || autoDone.current) return;
+    autoDone.current = true;
+    if (!data.program.updatedAt) void fillFromRegister("", "empty");
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const q = typed.trim();
+    if (q.length < 2) return setSugs([]);
+    const ctrl = new AbortController();
+    const t = setTimeout(() => fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: ctrl.signal }).then((r) => r.json()).then((j) => setSugs(j.items || [])).catch(() => {}), 250);
+    return () => { clearTimeout(t); ctrl.abort(); };
+  }, [typed]);
+  const pick = (ico: string) => { setTyped(""); setSugs([]); void fillFromRegister(ico, "replace"); };
+
   // rozpracované AML overenie v tejto karte – návrat bez straty údajov (obnoví ho stránka AML)
   const [amlDraft, setAmlDraft] = useState("");
   useEffect(() => {
@@ -79,11 +119,36 @@ export default function AmlProgramPage() {
               <h2>1. Program vlastnej činnosti</h2>
               <p className="hint">{data.program.updatedAt ? `Naposledy upravil ${data.program.updatedBy} ${d(data.program.updatedAt)}.` : "Program zatiaľ nie je vyplnený."} {data.program.reviewDate && data.program.reviewDate < new Date().toISOString().slice(0, 10) ? "Termín revízie hodnotenia rizík uplynul." : ""}</p>
               <div className="aml-grid">
-                {field("Obchodné meno povinnej osoby", "orgName", "text", me.orgName || "")}
-                {field("IČO", "ico")}
+                <div className="field">
+                  <label htmlFor="pvc-name">Obchodné meno povinnej osoby</label>
+                  <div style={{ position: "relative" }}>
+                    <input id="pvc-name" value={p.orgName || ""} placeholder={me.orgName || ""} autoComplete="off" onChange={(e) => { setP({ ...p, orgName: e.target.value }); setTyped(e.target.value); }} onBlur={() => setTimeout(() => setTyped(""), 150)} />
+                    {typed && sugs.length > 0 && (
+                      <ul className="suggest" role="listbox">
+                        {sugs.map((x) => (
+                          <li key={x.ico}>
+                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(x.ico)}>
+                              <span className={`sg-dot${x.terminated ? " off" : ""}`} />
+                              <span className="sg-main"><span className="sg-name">{x.name}</span><span className="sg-meta">IČO {x.ico}</span></span>
+                              <span className="sg-town">{x.town || ""}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="pvc-ico">IČO</label>
+                  <input id="pvc-ico" value={p.ico || ""} inputMode="numeric" onChange={(e) => { const v = e.target.value; setP({ ...p, ico: v }); if (v.replace(/\s/g, "").match(/^\d{8}$/)) pick(v.replace(/\s/g, "")); }} />
+                </div>
                 {field("Sídlo", "address")}
                 {field("Štatutárny orgán (zodpovedá za program)", "statutory")}
               </div>
+              <p className="hint" role="status" style={{ marginTop: 0, ...(reg.warn ? { color: "var(--warn)" } : {}) }}>
+                {reg.busy ? "Načítavam údaje firmy z registra…" : reg.note || "Stačí zadať IČO alebo vybrať firmu podľa názvu – sídlo a štatutárny orgán sa doplnia z registra."}{" "}
+                {!reg.busy && <button type="button" className="linkbtn" onClick={() => fillFromRegister((p.ico || "").replace(/\D/g, ""), "refresh")}>Načítať z registra</button>}
+              </p>
               <div className="field"><label>Odvetvie – podľa neho program doplní typické neobvyklé operácie a rizikové faktory</label>
                 <div className="noo-forms">{SECTOR_KEYS.map((k) => (
                   <label key={k} className="check-row"><input type="checkbox" checked={(p.sectors || []).includes(k)} onChange={(e) => setP({ ...p, sectors: e.target.checked ? [...(p.sectors || []), k] : (p.sectors || []).filter((x) => x !== k) })} /><span>{SECTORS[k].label} <span className="src">{SECTORS[k].ref}</span></span></label>

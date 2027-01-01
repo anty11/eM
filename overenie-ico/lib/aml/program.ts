@@ -119,7 +119,7 @@ export async function saveProgram(orgId: string, b: any, by: string): Promise<Pr
     scope: s(b?.scope, 400),
     designated: person(b?.designated),
     deputy: person(b?.deputy),
-    statutory: s(b?.statutory, 160),
+    statutory: s(b?.statutory, 400),
     approvedBy: s(b?.approvedBy, 160),
     approvedAt: date(b?.approvedAt),
     effectiveFrom: date(b?.effectiveFrom),

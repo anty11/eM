@@ -2,10 +2,30 @@
 import assert from "node:assert/strict";
 import { useMemoryKV } from "../lib/auth/kv";
 import { SECTORS, SECTOR_KEYS, programGaps } from "../lib/aml/sectors";
+import { firmFromRegister, statutoryLine } from "../lib/aml/firm";
 import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "../lib/aml/program";
 
 async function main() {
   useMemoryKV();
+  // predvyplnenie z registra: podľa IČO, podľa celého mena len pri jedinej zhode, inak sa nehádá
+  {
+    const prof = { ico: "36000001", name: "Vzor Legal s. r. o.", address: "Ulica 1, 811 01 Bratislava", statutory: [{ name: "JUDr. Jana Nová", role: "Konateľ" }, { name: "JUDr. Jana Nová", role: "Konateľ" }, { name: "Peter Starý", role: "Konateľ" }] };
+    const asked: string[] = [];
+    const deps = (items: any[], profile: any = prof, status = "ok") => ({ suggest: async () => ({ items }), rpo: async (ico: string) => { asked.push(ico); return { check: { status } as any, profile }; } });
+    const a = await firmFromRegister({ ico: "36 000 001", name: "iné" }, deps([]));
+    assert.deepEqual(a.firm, { ico: "36000001", name: "Vzor Legal s. r. o.", address: prof.address, statutory: "JUDr. Jana Nová, konateľ; Peter Starý, konateľ", terminated: undefined, by: "ico" });
+    const one = { ico: "36000001", name: "VZOR LEGAL, s.r.o." };
+    assert.equal((await firmFromRegister({ name: "Vzor Legal s.r.o." }, deps([one, { ico: "2", name: "Vzor Legal Plus s.r.o." }]))).firm?.by, "name");
+    asked.length = 0;
+    assert.match((await firmFromRegister({ name: "Vzor Legal s.r.o." }, deps([one, { ico: "36000009", name: "Vzor Legal s.r.o." }]))).reason!, /jednoznačne/);
+    assert.match((await firmFromRegister({ name: "Vzor Legal a.s." }, deps([one]))).reason!, /jednoznačne/);
+    assert.match((await firmFromRegister({ name: "Vzor Legal s.r.o." }, deps([{ ...one, terminated: "2020-01-01" }]))).reason!, /jednoznačne/);
+    assert.match((await firmFromRegister({ ico: "123" }, deps([]))).reason!, /6 až 8/);
+    assert.equal(asked.length, 0, "bez istoty sa register nevolá");
+    assert.match((await firmFromRegister({ ico: "36000001" }, deps([], { ico: "36000001" }, "error"))).reason!, /neodpovedá/);
+    assert.match((await firmFromRegister({ ico: "36000001" }, deps([], { ico: "36000001", notFound: true }))).reason!, /nenašlo/);
+    assert.ok(statutoryLine(Array.from({ length: 60 }, (_, i) => ({ name: `Osoba Číslo ${i}`, role: "člen predstavenstva" })))!.length <= 400);
+  }
   // program: určená osoba musí mať e-mail
   await assert.rejects(saveProgram("org1", { designated: { name: "Eva Určená" } }, "Admin"), /e-mail/);
   const p = await saveProgram("org1", { orgName: "Test s.r.o.", designated: { name: "Eva Určená", email: "Eva@Firma.sk" }, deputy: { name: "Ján Zástupca", email: "jan@firma.sk" }, riskLevel: "medium", reviewDate: "2027-12-31", version: "1.0", approvedAt: "neplatný" }, "Admin");

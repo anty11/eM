@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { audit } from "@/lib/audit";
 import { handler, orgScope, requireUser } from "@/lib/auth/guard";
 import { getOrg } from "@/lib/orgs";
+import { firmFromRegister } from "@/lib/aml/firm";
 import { addTraining, createNoo, decideNoo, getNoo, getProgram, listNoo, listTrainings, saveProgram, trainingStatus } from "@/lib/aml/program";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 /**
  * Program vlastnej činnosti, školenia a interné hlásenia NOO firmy. GET – nastavenia, školenia, stav ročného školenia, viditeľné
- * hlásenia (?noo=ID – jedno hlásenie). POST { action: "program" | "training" | "noo" | "decide", … }.
+ * hlásenia (?noo=ID – jedno hlásenie; ?register=1[&ico=] – údaje firmy z registra na predvyplnenie, nič neukladá). POST { action: "program" | "training" | "noo" | "decide", … }.
  */
 /** Program vlastnej činnosti je doplnok za poplatok – aktivuje ho správca platformy firme (Administrácia → Firmy). */
 async function requireAddon(me: { role: string }, orgId: string) {
@@ -28,6 +30,11 @@ export const GET = handler(async (req) => {
   if (q.get("noo")) {
     const r = await getNoo(orgId, String(q.get("noo")), me.email);
     if (!r) return NextResponse.json({ error: "Hlásenie sa nenašlo alebo k nemu nemáte prístup." }, { status: 404 });
+    return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (q.get("register")) {
+    const o = q.get("ico") ? null : await getOrg(orgId).catch(() => null);
+    const r = await firmFromRegister({ ico: q.get("ico") || o?.ico, name: o?.name }).catch(() => ({ reason: "Register teraz neodpovedá – údaje vyplňte ručne alebo to skúste neskôr." }));
     return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   const [program, trainings, noo] = await Promise.all([getProgram(orgId), listTrainings(orgId), listNoo(orgId, me.email)]);

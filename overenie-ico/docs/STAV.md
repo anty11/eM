@@ -642,6 +642,7 @@ Každý riadok je stav nasadený na Vercel, ku ktorému sa dá vrátiť. Návrat
   ukáže, „postaviť index teraz“ spustí obnovu ručne). Pri menej ako 100 000 platiteľoch sa index neprepíše (chybný súbor).
 - **v2.11.29** – Odkaz na FOAF v sekcii Médiá viedol na neexistujúcu adresu (`/firmy/<IČO>` – FOAF ju presmeruje na úvod);
   profil firmy je `https://www.foaf.sk/<IČO>` (overené 2. 11. 2026).
+- **v2.51.4** – Program vlastnej činnosti: obchodné meno, IČO, sídlo a štatutárny orgán sa predvyplnia z registra (nevyplnený program sám, inak po zadaní IČO, výbere firmy podľa názvu alebo tlačidlom „Načítať z registra“); ukladá sa až tlačidlom „Uložiť program“.
 - **v2.51.3** – Odsúdenie za trestný čin v oblasti daní a poistného (§ 276 – 278a) právoplatné za posledných 5 rokov je kritický nález (−35, „Rizikové zistenia“); staršie a ostatné odsúdenia ostávajú upozornením. Schválila používateľka 1. 1. 2027.
 - **v2.51.2** – Odsúdené právnické osoby: poznámka v protokole uvádza aj dátum zverejnenia súboru v zdroji (Last-Modified; prvé stiahnutie 1. 1. 2027: súbor z 10. 12. 2026, 422 firiem).
 - **v2.51.1** – Odsúdené právnické osoby sa sťahujú denne z otvorených údajov Generálnej prokuratúry SR (cron `/api/cron/convicted` 04:10 UTC); súbor od používateľky ostáva len ako východisko do prvého stiahnutia. Zoznam je v katalógu data.slovensko.sk vedený ako „priebežne aktualizovaný“.
