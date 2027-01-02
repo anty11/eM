@@ -1153,3 +1153,14 @@ textarea { width: 100%; min-height: 80px; }
 .pvc-confirm small { display: block; margin: 6px 0 0 24px; font-size: 13px; color: var(--muted); }
 .pvc-lock-note { display: none; }
 @media print { .pvc-locked > * { display: none !important; } .pvc-locked > .pvc-lock-note { display: block !important; } }
+/* smernica o preverovaní partnerov */
+.pol-acting { margin: 0 0 12px; padding: 10px 12px; background: #fbf3e2; border-left: 3px solid #b8893a; color: #45454c; }
+.pol-emp { align-self: end; padding-bottom: 14px; }
+.pol-paper h1 { font-size: 26px; margin: 0 0 4px; }
+.pol-paper h2 { font-size: 17px; margin: 18px 0 6px; }
+.pol-paper p, .pol-paper li { text-align: justify; line-height: 1.55; }
+.pol-paper ul, .pol-paper ol { margin: 4px 0 12px; padding-left: 22px; }
+.pol-signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 34px 40px; margin: 42px 0 10px; }
+.pol-signs > div { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.pol-line { border-top: 1px solid var(--ink); }
+@media print { .pol-paper { border: 0 !important; padding: 0 !important; } .pol-paper p, .pol-paper li { font-size: 10.5pt; } .pol-paper h1 { font-size: 17pt; } .pol-paper h2, .pol-art h2 { font-size: 11.5pt !important; text-transform: none !important; letter-spacing: 0 !important; border: 0 !important; padding: 0 !important; margin: 14px 0 4px !important; break-after: avoid; } .pol-paper li { break-inside: avoid; } .pol-signs { break-inside: avoid; } }

@@ -1,7 +1,7 @@
 /**
  * Odvetvia povinných osôb pre program vlastnej činnosti (§ 20 ods. 2 písm. a) – príklady neobvyklých obchodných operácií (NOO) typické
  * pre činnosť – a § 20a – rizikové faktory). Zákon vyžaduje, aby program zodpovedal predmetu činnosti; všeobecný vzor bez úprav nestačí.
- * Texty sú návrh na posúdenie advokátom; firma ich v programe môže doplniť vlastným textom.
+ * Texty sú vzor; firma ich v programe posúdi a môže doplniť vlastným textom.
  */
 export type SectorKey = "uct" | "real" | "adv" | "tcsp" | "fin" | "porad" | "art" | "cash" | "ine";
 export type Level = "low" | "medium" | "high";

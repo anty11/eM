@@ -3,6 +3,7 @@ import { listCompanies } from "./companies";
 import { getSealedDoc, listArchive } from "./seal";
 import { getRecord, listRecords } from "./aml/record";
 import { getProgram, listConfirmations, listTrainings } from "./aml/program";
+import { getPolicy, policyConfirmations } from "./policy";
 import { listIntakes } from "./aml/intake";
 import { listEvents, listWatched } from "./watch";
 import { listAudit } from "./audit";
@@ -43,6 +44,7 @@ export async function exportOrg(orgId: string, by: string): Promise<{ zip: Uint8
     if (full) { put(`aml-zaznamy/${r.id}.json`, full); recs++; }
   }
   put("aml-program.json", { program, trainings, potvrdeniaPredTlacou: await listConfirmations(orgId) });
+  put("smernica.json", { smernica: await getPolicy(orgId), potvrdeniaPredStiahnutim: await policyConfirmations(orgId) });
   put("dotazniky-klientov.json", intakes);
   put("strazca.json", { watched, events });
   put("protokol-cinnosti.json", audit);
@@ -56,6 +58,7 @@ export async function exportOrg(orgId: string, by: string): Promise<{ zip: Uint8
     "protokoly/                – zapečatené protokoly (obsah + pečať SHA-256; overenie na obozretne.sk/overit)",
     "aml-zaznamy/              – záznamy AML (identifikácia, sankcie, PEP, odpovede, posúdenie rizika, zoznam príloh s odtlačkami)",
     "aml-program.json          – program vlastnej činnosti a evidencia školení",
+    "smernica.json             – smernica o preverovaní obchodných partnerov (údaje firmy)",
     "dotazniky-klientov.json   – dotazníky, ktoré vyplnili klienti",
     "strazca.json              – sledované firmy a zaznamenané zmeny",
     "protokol-cinnosti.json    – kto a kedy čo v aplikácii urobil",

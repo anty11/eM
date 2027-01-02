@@ -11,9 +11,9 @@ import { Acc } from "./ui";
  * 2. výber (pri jednorazovom overení IČO s ukážkou firmy alebo osoba pre AML), 3. kontakt a fakturácia.
  * Predvyplní sa z adresy: ?plan=…&variant=… / ?druh=…&ciel=… / ?balik=aml… / ?skolenie=… / ?aml=1
  */
-type Plan = "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove";
-type Kind = "jednorazove" | "balik" | "aml" | "skolenie" | "namieru";
-const PLANS: Plan[] = ["start", "plus", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove"];
+type Plan = "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "smernica" | "namieru" | "jednorazove";
+type Kind = "jednorazove" | "balik" | "aml" | "skolenie" | "smernica" | "namieru";
+const PLANS: Plan[] = ["start", "plus", "pro", "premium", "aml", "skolenie", "smernica", "namieru", "jednorazove"];
 const e0 = (n: number) => `${n.toLocaleString("sk-SK")} €`;
 const kindOf = (p: Plan): Kind => (p === "start" || p === "plus" || p === "pro" || p === "premium" ? "balik" : p);
 const KINDS: { k: Kind; title: string; note: string }[] = [
@@ -21,6 +21,7 @@ const KINDS: { k: Kind; title: string; note: string }[] = [
   { k: "balik", title: "Balík na zmluvu", note: "Balík Štart, Plus, Pro alebo Premium – od 39 € mesačne" },
   { k: "aml", title: "AML", note: "od 29 € mesačne, podklady 199 €" },
   { k: "skolenie", title: "Školenie", note: "s právnikom, od 199 €" },
+  { k: "smernica", title: "Interná smernica", note: "o preverovaní partnerov, 49 €" },
   { k: "namieru", title: "Na mieru", note: "neviete si vybrať" },
 ];
 const TRAINING_KEYS = ["obozretne", "aml", "oboje"];
@@ -32,6 +33,7 @@ export default function OrderForm() {
   const [amlAddon, setAmlAddon] = useState(false);
   const [watchAddon, setWatchAddon] = useState(false);
   const [retroAddon, setRetroAddon] = useState(false);
+  const [policyAddon, setPolicyAddon] = useState(false);
   const [training, setTraining] = useState("");
   const [yearly, setYearly] = useState(false);
   const [f, setF] = useState({ company: "", ico: "", contactName: "", email: "", phone: "", users: "2", message: "", consent: false, website: "" });
@@ -45,12 +47,13 @@ export default function OrderForm() {
   const [done, setDone] = useState<string | null>(null);
   const kind = kindOf(plan);
 
-  const DEFAULT_OPTION: Record<Plan, string> = { start: "10", plus: "", pro: "", premium: "", aml: "aml-5", skolenie: "obozretne", namieru: "", jednorazove: "" };
+  const DEFAULT_OPTION: Record<Plan, string> = { start: "10", plus: "", pro: "", premium: "", aml: "aml-5", skolenie: "obozretne", smernica: "", namieru: "", jednorazove: "" };
   function choose(p: Plan, opt?: string) {
     setPlan(p);
     setOption(opt ?? DEFAULT_OPTION[p]);
     if (p !== "start" && p !== "plus" && p !== "pro") setAmlAddon(false);
     if (p !== "start" && p !== "aml") { setWatchAddon(false); setRetroAddon(false); }
+    if (p !== "start" && p !== "plus" && p !== "aml") setPolicyAddon(false);
   }
 
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function OrderForm() {
     if (plan === "jednorazove" && !f.ico.replace(/\D/g, "")) return setErr("Jednorazové overenie objednáva podnikateľ – zadajte IČO objednávateľa (prístup do klientskej sekcie patrí firme).");
     setBusy(true);
     try {
-      const body = { ...f, plan, option, amlAddon, yearly, watchAddon, retroAddon, training, ...(plan === "jednorazove" ? { oneOff, target, users: "1" } : {}) };
+      const body = { ...f, plan, option, amlAddon, yearly, watchAddon, retroAddon, policyAddon, training, ...(plan === "jednorazove" ? { oneOff, target, users: "1" } : {}) };
       const r = await fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Chyba ${r.status}`);
@@ -128,8 +131,10 @@ export default function OrderForm() {
     plan === "jednorazove" ? `${eur(one.price)} jednorazovo`
     : tier ? `${e0(tierPrice + (amlAddon ? 39 : 0) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${plan === "premium" ? " (od)" : ""}${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`
     : plan === "aml" ? (option === "aml-docs" ? "199 € jednorazovo" : `${eur((option === "aml-20" ? 49 : 29) + (watchAddon ? 19 : 0) + (retroAddon ? 9.9 : 0))} mesačne${yearly ? " · pri platbe na rok vopred platíte 10 mesiacov z 12" : ""}`)
+    : plan === "smernica" ? "49 € jednorazovo"
     : plan === "skolenie" ? `${e0(TRAININGS[Math.max(0, TRAINING_KEYS.indexOf(option))].alone)} bez balíka (s balíkom menej)`
     : "";
+  const policyText = policyAddon && (kind === "balik" || (plan === "aml" && option !== "aml-docs")) ? " + smernica 49 € jednorazovo" : "";
   const usersShown = kind === "balik" || (plan === "aml" && option !== "aml-docs");
 
   return (
@@ -157,7 +162,7 @@ export default function OrderForm() {
                 ))}
               </div>
 
-              <div className="n-step"><span>2</span>{kind === "jednorazove" ? "Čo chcete overiť?" : kind === "namieru" ? "Čo potrebujete?" : "Vyberte"}</div>
+              <div className="n-step"><span>2</span>{kind === "jednorazove" ? "Čo chcete overiť?" : kind === "namieru" ? "Čo potrebujete?" : kind === "smernica" ? "Čo dostanete" : "Vyberte"}</div>
 
               {kind === "jednorazove" && (
                 <div className="n-once-box">
@@ -224,6 +229,9 @@ export default function OrderForm() {
                         <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
                       </>
                     )}
+                    {(plan === "start" || plan === "plus" || (plan === "aml" && option !== "aml-docs")) && (
+                      <label className="n-cb"><input type="checkbox" checked={policyAddon} onChange={(e) => setPolicyAddon(e.target.checked)} /> Pridať smernicu o preverovaní partnerov (49 € jednorazovo – od Balíka Pro je v cene)</label>
+                    )}
                     {(["start", "plus", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
                       <label className="n-cb n-cb-select">Školenie k balíku (nepovinné):
                         <select value={training} onChange={(e) => setTraining(e.target.value)}>
@@ -260,6 +268,9 @@ export default function OrderForm() {
                         <label className="n-cb"><input type="checkbox" checked={retroAddon} onChange={(e) => setRetroAddon(e.target.checked)} /> Pridať spätné preverenie k dátumu začiatku spolupráce (+9,90 € mesačne – od Balíka Plus je v cene)</label>
                       </>
                     )}
+                    {(plan === "start" || plan === "plus" || (plan === "aml" && option !== "aml-docs")) && (
+                      <label className="n-cb"><input type="checkbox" checked={policyAddon} onChange={(e) => setPolicyAddon(e.target.checked)} /> Pridať smernicu o preverovaní partnerov (49 € jednorazovo – od Balíka Pro je v cene)</label>
+                    )}
                     {(["start", "plus", "pro", "premium"].includes(plan) || (plan === "aml" && option !== "aml-docs")) && (
                       <label className="n-cb n-cb-select">Školenie k balíku (nepovinné):
                         <select value={training} onChange={(e) => setTraining(e.target.value)}>
@@ -289,6 +300,8 @@ export default function OrderForm() {
                 </div>
               )}
 
+              {kind === "smernica" && <p className="n-hintline">Smernica o preverovaní obchodných partnerov s rozhodnutím vedenia a prílohou na podpis zamestnancov. Vyplníte ju v klientskej sekcii – firmu a štatutárov doplníme z registra – a vytlačíte na podpis. Je to vzor, ktorý si prispôsobíte svojej firme. V Balíku Pro a Premium je v cene.</p>}
+
               {kind === "namieru" && <p className="n-hintline">Napíšte do poznámky, čo potrebujete – počet preverení, používateľov, skupinu firiem, AML či školenie. Do jedného pracovného dňa pošleme návrh.</p>}
 
               <div className="n-step"><span>3</span>Kontakt a fakturácia</div>
@@ -315,13 +328,13 @@ export default function OrderForm() {
               <div aria-hidden style={{ position: "absolute", left: -9999, width: 1, height: 1, overflow: "hidden" }}><input tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} /></div>
               <label className="n-cb">
                 <input type="checkbox" required checked={f.consent} onChange={set("consent")} />
-                <span>Súhlasím so spracovaním uvedených údajov spoločnosťou {OPERATOR.name} na účel vybavenia objednávky{kind === "jednorazove" || kind === "skolenie" ? "" : " a prípravy zmluvy"}. *</span>
+                <span>Súhlasím so spracovaním uvedených údajov spoločnosťou {OPERATOR.name} na účel vybavenia objednávky{kind === "jednorazove" || kind === "skolenie" || kind === "smernica" ? "" : " a prípravy zmluvy"}. *</span>
               </label>
               <small style={{ fontSize: 13, color: "var(--b-muted)" }}>* povinné údaje</small>
               {err && <div className="n-err">{err}</div>}
               <div className="n-actions" style={{ alignItems: "center" }}>
                 <button className="n-btn" disabled={busy}>{busy ? "Odosielam…" : kind === "jednorazove" ? `Objednať overenie · ${eur(one.price)}` : kind === "namieru" ? "Odoslať požiadavku" : "Odoslať nezáväznú objednávku"}</button>
-                <span style={{ fontSize: 13, color: "var(--b-muted)" }}>{summary ? <><b style={{ color: "var(--b-ink)" }}>{summary}</b> · </> : null}bez DPH{kind === "balik" || kind === "aml" ? ", nezáväzné do podpisu zmluvy" : ""}</span>
+                <span style={{ fontSize: 13, color: "var(--b-muted)" }}>{summary ? <><b style={{ color: "var(--b-ink)" }}>{summary}{policyText}</b> · </> : null}bez DPH{kind === "balik" || kind === "aml" ? ", nezáväzné do podpisu zmluvy" : ""}</span>
               </div>
             </form>
           )}
@@ -335,9 +348,9 @@ export default function OrderForm() {
               </div>
             ) : (
               <div className="n-steps3">
-                <b className="k">1</b><span><b>Odošlete objednávku</b><small>{kind === "skolenie" ? "druh školenia, miesto, kontakt" : kind === "namieru" ? "čo potrebujete" : "balík, počet zamestnancov, kontakt"}</small></span>
-                <b className="k">2</b><span><b>Do jedného pracovného dňa</b><small>{kind === "skolenie" ? "dohodneme termín" : kind === "namieru" ? "návrh balíka a ceny" : "zmluva na podpis"}</small></span>
-                <b className="k">3</b><span><b>{kind === "skolenie" ? "Školenie" : "Po podpise zmluvy"}</b><small>{kind === "skolenie" ? "vo firme alebo online, faktúra po školení" : "prístupy do klientskej sekcie ešte v ten deň"}</small></span>
+                <b className="k">1</b><span><b>Odošlete objednávku</b><small>{kind === "skolenie" ? "druh školenia, miesto, kontakt" : kind === "namieru" ? "čo potrebujete" : kind === "smernica" ? "fakturačné údaje a kontakt" : "balík, počet zamestnancov, kontakt"}</small></span>
+                <b className="k">2</b><span><b>Do jedného pracovného dňa</b><small>{kind === "skolenie" ? "dohodneme termín" : kind === "namieru" ? "návrh balíka a ceny" : kind === "smernica" ? "pošleme faktúru" : "zmluva na podpis"}</small></span>
+                <b className="k">3</b><span><b>{kind === "skolenie" ? "Školenie" : kind === "smernica" ? "Po zaplatení" : "Po podpise zmluvy"}</b><small>{kind === "skolenie" ? "vo firme alebo online, faktúra po školení" : kind === "smernica" ? "smernicu vyplníte a vytlačíte v klientskej sekcii" : "prístupy do klientskej sekcie ešte v ten deň"}</small></span>
               </div>
             )}
             <p style={{ margin: "auto 0 0", fontSize: 14, color: "var(--b-body)", lineHeight: 1.5, paddingTop: 16, borderTop: "1px solid var(--b-line)" }}>Otázky: <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a></p>

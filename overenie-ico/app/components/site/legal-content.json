@@ -159,6 +159,17 @@
          "r": [
           {
            "b": true,
+           "t": "Smernica"
+          },
+          {
+           "t": " – vzor internej smernice o preverovaní obchodných partnerov, ktorý sa v aplikácii vyplní údajmi Objednávateľa."
+          }
+         ]
+        },
+        {
+         "r": [
+          {
+           "b": true,
            "t": "Školenie"
           },
           {
@@ -231,7 +242,14 @@
      {
       "r": [
        {
-        "t": "AML overenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza hlásenie neobvyklej obchodnej operácie ani ďalšie povinnosti povinnej osoby. AML podklady sú vzor vyplnený podľa údajov Objednávateľa, nie právna služba; ich súlad so skutočnou činnosťou posúdi Objednávateľ, prípadne advokát na základe samostatnej dohody. Objednávateľ ich pred použitím prispôsobí svojej činnosti a používa ich na vlastné riziko, čo potvrdí v aplikácii pred ich vytlačením. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
+        "t": "AML overenie pokrýva časť povinností starostlivosti vo vzťahu ku klientovi. Nenahrádza hlásenie neobvyklej obchodnej operácie ani ďalšie povinnosti povinnej osoby. AML podklady sú vzor vyplnený podľa údajov Objednávateľa, nie právna služba; ich súlad so skutočnou činnosťou posúdi Objednávateľ. Objednávateľ ich pred použitím prispôsobí svojej činnosti a používa ich na vlastné riziko, čo potvrdí v aplikácii pred ich vytlačením. Za splnenie povinností podľa zákona č. 297/2008 Z. z. zodpovedá Objednávateľ."
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "Smernica je vzorový dokument. Jej poskytnutie nie je právnou službou ani právnym poradenstvom. Objednávateľ posúdi, či Smernica zodpovedá jeho činnosti, upraví ju a schváli; jej dodržiavanie je vnútorný proces Objednávateľa. Smernicu používa na vlastné riziko, čo potvrdí v aplikácii pred jej stiahnutím. Poskytovateľ nezodpovedá za škodu, ktorá vznikne použitím Smernice bez jej prispôsobenia alebo jej nedodržiavaním. Zodpovednosť, ktorú zákon nedovoľuje vylúčiť, tým nie je dotknutá."
        }
       ]
      },
@@ -326,7 +344,7 @@
      {
       "r": [
        {
-        "t": "Školenie a AML podklady si Objednávateľ objednáva formulárom na webe. Termín a miesto školenia dohodnú zmluvné strany; školenie sa fakturuje po jeho uskutočnení, AML podklady po ich sprístupnení v aplikácii."
+        "t": "Školenie, AML podklady a Smernicu si Objednávateľ objednáva formulárom na webe. Termín a miesto školenia dohodnú zmluvné strany; školenie sa fakturuje po jeho uskutočnení, AML podklady po ich sprístupnení v aplikácii. Smernica objednaná samostatne sa sprístupní po zaplatení."
        }
       ]
      },
@@ -360,7 +378,7 @@
      {
       "r": [
        {
-        "t": "Ceny Jednorazových overení, Balíkov, AML podkladov a školení sú uvedené na webe. Cena balíka na mieru sa dohodne v zmluve."
+        "t": "Ceny Jednorazových overení, Balíkov, AML podkladov, Smernice a školení sú uvedené na webe. Cena balíka na mieru sa dohodne v zmluve."
        }
       ]
      },

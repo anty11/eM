@@ -25,6 +25,7 @@ export type AuditType =
   | "org_updated"
   | "ov_import"
   | "aml_record"
+  | "policy"
   | "password_forgot"
   | "twofa_on"
   | "twofa_off"

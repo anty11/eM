@@ -60,6 +60,7 @@ export const TIERS: Tier[] = [
     items: [
       "Strážca pre všetkých stálych partnerov (do 200)",
       "Hromadné preverenie zoznamu partnerov z Excelu a export do Excelu",
+      "Smernica o preverovaní partnerov v cene",
       "Zľava na školenia",
     ],
   },
@@ -96,11 +97,12 @@ export const TRAININGS: { name: string; length: string; alone: number; start: nu
   { name: "Obe školenia", length: "90 min", alone: 599, start: 449, pro: 299, premium: "v cene" },
 ];
 
-/** Doplnky k Balíku Štart a AML balíkom (v Balíku Plus, Pro, Premium a na mieru sú Strážca a spätné preverenie v cene). */
+/** Doplnky k Balíku Štart a AML balíkom (v Balíku Plus, Pro, Premium a na mieru sú Strážca a spätné preverenie v cene, smernica od Balíka Pro). */
 export const ADDONS: { name: string; price: string; text: string }[] = [
   { name: "Strážca", price: "+19 € mesačne", text: "sleduje do 25 stálych partnerov – dlžníci a sankcie denne, register, DPH a konkurzy mesačne; pri zmene e-mail, raz mesačne prehľad aj bez zmien" },
   { name: "Spätné preverenie", price: "+9,90 € mesačne", text: "stav partnera k dátumu začiatku spolupráce – napríklad pri daňovej kontrole spätne k dátumu faktúry" },
   { name: "AML ako doplnok", price: "+39 € mesačne", text: "k Balíku Štart, Plus alebo Pro – k preverovaniu partnerov pridá 20 AML overení mesačne" },
+  { name: "Smernica pre firmu", price: "49 € jednorazovo", text: "interná smernica o preverovaní partnerov s rozhodnutím vedenia – vyplníte, vytlačíte a podpíšete; od Balíka Pro v cene" },
 ];
 export const BILLING_NOTE = "Ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov a 2 mesiace máte zadarmo (napr. Balík Pro 2 490 € namiesto 2 988 €); zmluva potom trvá najmenej do konca zaplateného roka. Cenu jednorazového overenia odpočítame z prvej faktúry, ak do 30 dní objednáte balík.";
 

@@ -14,12 +14,12 @@ export interface OrgRow {
   note?: string;
   orderId?: string;
   createdAt: string;
-  addons?: { program?: boolean; priority?: boolean; watch?: boolean; retro?: boolean };
+  addons?: { program?: boolean; priority?: boolean; watch?: boolean; retro?: boolean; policy?: boolean };
   plan?: { tier: string; amlAddon?: boolean; activatedAt: string; checks?: number | null; aml?: number | null };
   oneOff?: boolean;
 }
 
-export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string; plan?: { tier: string; amlAddon?: boolean } }
+export interface OrgPrefill { name: string; ico?: string; mode: "firma" | "advokat"; seats: number; orderId?: string; plan?: { tier: string; amlAddon?: boolean }; /** účet bez balíka (jednorazové overenia, samostatná smernica) */ oneOff?: boolean; addons?: { watch?: boolean; retro?: boolean; policy?: boolean } }
 
 const dt = (s?: string) => (s ? new Date(s).toLocaleDateString("sk-SK") : "–");
 const selStyle = { font: "inherit", fontSize: 13, padding: "4px 8px", border: "1px solid var(--line)", borderRadius: 6, background: "var(--surface)", color: "var(--ink)" } as const;
@@ -37,6 +37,7 @@ async function api(url: string, method = "GET", body?: unknown) {
  */
 export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, onChanged }: { selected: string; onSelect: (id: string) => void; prefill?: OrgPrefill | null; onPrefillUsed?: () => void; onChanged?: () => void }) {
   const [planFromOrder, setPlanFromOrder] = useState<OrgPrefill["plan"] | null>(null);
+  const [addonsFromOrder, setAddonsFromOrder] = useState<NonNullable<OrgPrefill["addons"]>>({});
   const [orgs, setOrgs] = useState<OrgRow[]>([]);
   const [err, setErr] = useState("");
   const [f, setF] = useState({ name: "", ico: "", mode: "firma" as "firma" | "advokat", seats: "2", note: "", orderId: "" });
@@ -57,6 +58,8 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     if (prefill) {
       setF({ name: prefill.name, ico: prefill.ico || "", mode: prefill.mode, seats: String(prefill.seats || 3), note: "", orderId: prefill.orderId || "" });
       setPlanFromOrder(prefill.plan || null);
+      setAddonsFromOrder(prefill.addons || {});
+      if (prefill.oneOff) { setTier("oneoff"); setNewAml(false); }
       if (prefill.plan?.tier && prefill.plan.tier in TIER_DEFS) { setTier(prefill.plan.tier as TierKey); setNewAml(Boolean(prefill.plan.amlAddon)); }
       onPrefillUsed?.();
       document.getElementById("org-new")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -70,6 +73,8 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
     try {
       const o = await api("/api/admin/orgs", "POST", { ...f, seats: Number(f.seats), oneOff: tier === "oneoff" });
       if (tier && tier !== "oneoff") await api("/api/admin/orgs", "PATCH", { id: o.id, plan: { tier, amlAddon: newAml || undefined, activatedAt: new Date().toISOString().slice(0, 10) } }).catch(() => {});
+      if (Object.keys(addonsFromOrder).length) await api("/api/admin/orgs", "PATCH", { id: o.id, addons: addonsFromOrder }).catch((e) => setErr(`Firma je založená, ale doplnky sa nenastavili (${(e as Error).message}) – zapnite ich v zozname.`));
+      setAddonsFromOrder({});
       setPlanFromOrder(null);
       setF({ name: "", ico: "", mode: "firma", seats: "2", note: "", orderId: "" });
       setTier("start10");
@@ -164,6 +169,7 @@ export default function OrgsPanel({ selected, onSelect, prefill, onPrefillUsed, 
                     <label className="check-row" title="Prioritná podpora (súčasť balíka Premium)"><input type="checkbox" checked={Boolean(o.addons?.priority)} onChange={(e) => patch(o.id, { addons: { priority: e.target.checked } })} /><span>Prioritná podpora</span></label>
                     <label className="check-row" title="Strážca dokúpený k Balíku Štart / AML – 19 € mesačne, do 25 partnerov (v Plus, Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.watch)} onChange={(e) => patch(o.id, { addons: { watch: e.target.checked } })} /><span>Strážca</span></label>
                     <label className="check-row" title="Spätné preverenie dokúpené k Balíku Štart / AML – 9,90 € mesačne (v Plus, Pro a Premium v cene)"><input type="checkbox" checked={Boolean(o.addons?.retro)} onChange={(e) => patch(o.id, { addons: { retro: e.target.checked } })} /><span>Spätné preverenie</span></label>
+                    <label className="check-row" title="Smernica o preverovaní partnerov dokúpená jednorazovo za 49 € (v Pro, Premium a na mieru v cene)"><input type="checkbox" checked={Boolean(o.addons?.policy)} onChange={(e) => patch(o.id, { addons: { policy: e.target.checked } })} /><span>Smernica</span></label>
                   </td>
                   <td><span className={`pill ${o.disabled ? "s-critical" : "s-ok"}`}>{o.disabled ? "Pozastavená" : "Aktívna"}</span></td>
                   <td className="src">{dt(o.createdAt)}</td>

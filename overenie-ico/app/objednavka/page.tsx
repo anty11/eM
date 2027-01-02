@@ -83,7 +83,7 @@ export default function PricingPage() {
             })}
           </div>
           <div className="n-addons">
-            <span className="n-eyebrow">Voliteľné doplnky · Strážca a spätné preverenie sú od Balíka Plus v cene</span>
+            <span className="n-eyebrow">Voliteľné doplnky · Strážca a spätné preverenie sú od Balíka Plus v cene, smernica od Balíka Pro</span>
             <div className="grid">
               {ADDONS.map((a) => <div key={a.name}><b>{a.name}</b><span className="pr">{a.price}</span><small>{a.text}</small></div>)}
             </div>

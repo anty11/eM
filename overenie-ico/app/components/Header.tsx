@@ -15,7 +15,7 @@ export interface Me {
   twoFactor?: boolean;
   recoveryLeft?: number;
   /** doplnky za poplatok aktivované pre firmu */
-  addons?: { program?: boolean; priority?: boolean; bulk?: boolean; watch?: boolean; retro?: boolean };
+  addons?: { program?: boolean; priority?: boolean; bulk?: boolean; watch?: boolean; retro?: boolean; policy?: boolean };
   planName?: string;
   /** účet na jednorazové overenia (bez balíka) */
   oneOff?: boolean;

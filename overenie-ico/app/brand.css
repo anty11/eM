@@ -895,3 +895,5 @@
 .ext .n-pkg-quote { color: var(--b-gold-light) !important; }
 .obl-know p, .obl-know li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .n-now-item p, .n-story-steps span { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* šesť druhov objednávky – dva rovnaké riadky po troch */
+@media (min-width: 600px) { .n-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

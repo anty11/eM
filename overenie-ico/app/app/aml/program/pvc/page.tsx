@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Header, { useMe } from "../../../../components/Header";
+import { usePrintGate } from "../../../../components/PrintGate";
 import { withOrg } from "../../../../components/org";
 import { NOO_FORMS, type ProgramSettings } from "@/lib/aml/program";
 import { PVC_CONFIRM_TEXT } from "@/lib/aml/pvc-confirm";
@@ -12,7 +13,7 @@ const blank = (v?: string, w = "______________________") => v || w;
 const AREA: Record<RiskFactor["area"], string> = { klient: "Klient", služba: "Služba / produkt", krajina: "Krajina", kanál: "Distribučný kanál", obchod: "Obchod" };
 
 /**
- * Program vlastnej činnosti na tlač (§ 20 zákona č. 297/2008 Z. z.) – text šablóny (návrh na posúdenie advokátom) s údajmi firmy
+ * Program vlastnej činnosti na tlač (§ 20 zákona č. 297/2008 Z. z.) – text šablóny s údajmi firmy (posúdenie a použitie je na firme)
  * a s obsahom podľa odvetvia: typické neobvyklé obchodné operácie (§ 20 ods. 2 písm. a) a rizikové faktory (§ 20a) v prílohách.
  * Štruktúra článkov sleduje § 20 ods. 2 písm. a) až l).
  */
@@ -20,26 +21,12 @@ export default function PvcPrint() {
   const me = useMe();
   const [p, setP] = useState<ProgramSettings | null>(null);
   const [err, setErr] = useState("");
-  // pred prvým vytlačením používateľ potvrdí, že ide o vzor na vlastné riziko (uloží sa kto a kedy)
-  const [confirmed, setConfirmed] = useState(false);
-  const [agree, setAgree] = useState(false);
-  const [ackErr, setAckErr] = useState("");
-  const [busy, setBusy] = useState(false);
+  const gate = usePrintGate({ endpoint: "/api/aml/program", text: PVC_CONFIRM_TEXT, what: "Program" });
   useEffect(() => {
     if (!me) return;
-    fetch(withOrg("/api/aml/program")).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setP(j.program || {}); setConfirmed(Boolean(j.confirmed)); }).catch((e) => setErr(e.message));
-  }, [me]);
+    fetch(withOrg("/api/aml/program")).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setP(j.program || {}); gate.setConfirmed(Boolean(j.confirmed)); }).catch((e) => setErr(e.message));
+  }, [me]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err || !p) return (<><Header me={me} active="aml" /><main className="wrap">{err ? <div className="err">{err}</div> : <p className="hint">Načítavam…</p>}</main></>);
-  async function print() {
-    if (confirmed) return window.print();
-    setBusy(true); setAckErr("");
-    try {
-      const x = await fetch(withOrg("/api/aml/program"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "confirm", agree }) });
-      if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || `Chyba ${x.status}`);
-      setConfirmed(true);
-      setTimeout(() => window.print(), 200); // až po prekreslení – nepotvrdený program sa netlačí
-    } catch (e) { setAckErr((e as Error).message); } finally { setBusy(false); }
-  }
   const name = p.orgName || me?.orgName || "";
   const sectors = (p.sectors || []).filter((k): k is SectorKey => k in SECTORS);
   const sectorNoo = sectors.flatMap((k) => SECTORS[k].noo.map((t) => ({ t, s: SECTORS[k].label })));
@@ -56,19 +43,12 @@ export default function PvcPrint() {
   return (
     <>
       <Header me={me} active="aml" />
-      <main className={`wrap aml-doc pvc-doc${confirmed ? "" : " pvc-locked"}`}>
+      <main className={`wrap aml-doc pvc-doc${gate.locked ? " pvc-locked" : ""}`}>
         <div className="no-print aml-doc-actions">
           <a href="/app/aml/program" className="btn ghost">← Program, školenia a hlásenia</a>
-          <button className="btn" onClick={print} disabled={busy || (!confirmed && !agree)}>{busy ? "Ukladám potvrdenie…" : "Vytlačiť / PDF"}</button>
+          {gate.button}
         </div>
-        {!confirmed && (
-          <div className="no-print pvc-confirm">
-            <label className="check-row"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{PVC_CONFIRM_TEXT}</span></label>
-            <small>Potvrdenie je potrebné pred vytlačením alebo uložením do PDF. Uložíme, kto a kedy ho dal.</small>
-            {ackErr && <div className="err">{ackErr}</div>}
-          </div>
-        )}
-        <p className="pvc-lock-note">Program sa vytlačí až po potvrdení na stránke (tlačidlo „Vytlačiť / PDF“).</p>
+        {gate.box}
         {gaps.length > 0 && (
           <div className="no-print pvc-gaps">
             <b>Na doplnenie pred schválením:</b> {gaps.join(", ")}. Prázdne miesta sú v texte označené čiarou. <a href="/app/aml/program">Doplniť v nastaveniach programu →</a>
@@ -267,7 +247,7 @@ export default function PvcPrint() {
         </section>
 
         <section className="card aml-foot">
-          <p className="hint">Text vychádza zo šablóny Obozretne (návrh na posúdenie advokátom); nenahrádza právne posúdenie. Odkazy na paragrafy podľa zákona č. 297/2008 Z. z. v znení účinnom od 17. 8. 2026.</p>
+          <p className="hint">Odkazy na paragrafy podľa zákona č. 297/2008 Z. z. v znení účinnom od 17. 8. 2026.</p>
         </section>
       </main>
     </>

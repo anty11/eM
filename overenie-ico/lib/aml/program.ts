@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { kv } from "../auth/kv";
+import { addAck, hasAck, listAcks } from "../template-confirm";
 import { PVC_CONFIRM_TEXT } from "./pvc-confirm";
 import { SECTOR_KEYS, type SectorKey } from "./sectors";
 
 /**
  * Program vlastnej činnosti (§ 20 zákona č. 297/2008 Z. z.), odborná príprava zamestnancov a interné hlásenia neobvyklých obchodných
  * operácií (NOO) – evidencia firmy v aplikácii. Text programu vychádza zo šablóny (dokument „Program vlastnej činnosti a odborná
- * príprava – šablóna“), ktorú posúdi advokát; aplikácia do nej doplní údaje firmy.
+ * príprava – šablóna“), aplikácia do nej doplní údaje firmy; posúdenie a použitie je na firme.
  *  - nastavenia programu: `aml:program:{org}` (určená osoba a zástupca, schválenie, verzia, činnosť, celkové riziko, ďalšia revízia),
  *  - školenia: `aml:trainings:{org}` (zoznam, najnovšie prvé), stav „ročné školenie chýba / je po termíne“,
  *  - interné hlásenia NOO: `aml:noo:{org}:{id}`, zoznam `aml:noos:{org}`; vidí ich len oznamovateľ a určená osoba / zástupca
@@ -50,7 +51,13 @@ export interface ProgramSettings {
 export interface Training {
   id: string;
   date: string;
-  kind: "entry" | "annual" | "extra";
+  /** `exam` = len preskúšanie bez školenia – nenahrádza ročnú odbornú prípravu */
+  kind: "entry" | "annual" | "extra" | "exam";
+  /** kto prípravu alebo preskúšanie zabezpečil (staršie záznamy bez údaja) */
+  provider?: "internal" | "obozretne" | "external";
+  /** spôsob preskúšania zamestnancov a kto preskúšal */
+  exam?: "written" | "oral" | "practical";
+  examiner?: string;
   lecturer: string;
   topics: string;
   /** miesto konania (sídlo, online …) – súčasť písomného záznamu o odbornej príprave */
@@ -60,7 +67,9 @@ export interface Training {
   createdAt: string;
   createdBy: string;
 }
-export const TRAINING_KIND: Record<Training["kind"], string> = { entry: "vstupná (pred zaradením na prácu)", annual: "ročná", extra: "mimoriadna (zmena zákona / programu)" };
+export const TRAINING_KIND: Record<Training["kind"], string> = { entry: "vstupná (pred zaradením na prácu)", annual: "ročná", extra: "mimoriadna (zmena zákona / programu)", exam: "len preskúšanie (bez školenia)" };
+export const TRAINING_PROVIDER: Record<NonNullable<Training["provider"]>, string> = { internal: "interne – naša firma", obozretne: "Obozretne", external: "iný školiteľ" };
+export const TRAINING_EXAM: Record<NonNullable<Training["exam"]>, string> = { written: "písomný test", oral: "ústne preskúšanie", practical: "praktická úloha" };
 export const NOO_FORMS = [
   "obchod zjavne vybočuje z bežného rámca alebo povahy obchodu klienta",
   "obchod nemá zjavný ekonomický alebo zákonný účel",
@@ -148,21 +157,13 @@ export async function saveProgram(orgId: string, b: any, by: string): Promise<Pr
  * šablóny (`PVC_TEMPLATE` – pri zmene textu šablóny ho zvýšte, potvrdenie sa vyžiada znova). Uložené: kto, kedy, znenie a verzia programu firmy.
  */
 export const PVC_TEMPLATE = "2027-01";
-export interface PrintConfirmation { email: string; name: string; at: string; template: string; text: string; programVersion?: string; programUpdatedAt?: string }
 const ackKey = (org: string) => `aml:pvcack:${org}`;
-
-export async function listConfirmations(orgId: string): Promise<PrintConfirmation[]> {
-  return (await kv().lrange<PrintConfirmation>(ackKey(orgId), 0, 499).catch(() => [])) || [];
-}
-export async function hasConfirmed(orgId: string, mail: string): Promise<boolean> {
-  return (await listConfirmations(orgId)).some((c) => c.email === mail.toLowerCase() && c.template === PVC_TEMPLATE);
-}
-export async function confirmPrint(orgId: string, b: any, me: { email: string; name?: string }): Promise<PrintConfirmation> {
+export const listConfirmations = (orgId: string) => listAcks(ackKey(orgId));
+export const hasConfirmed = (orgId: string, mail: string) => hasAck(ackKey(orgId), mail, PVC_TEMPLATE);
+export async function confirmPrint(orgId: string, b: any, me: { email: string; name?: string }) {
   if (b?.agree !== true) throw err("Pred vytlačením potvrďte, že program používate na vlastné riziko.");
   const p = await getProgram(orgId);
-  const c: PrintConfirmation = { email: me.email.toLowerCase(), name: (me.name || me.email).slice(0, 120), at: new Date().toISOString(), template: PVC_TEMPLATE, text: PVC_CONFIRM_TEXT, programVersion: p.version, programUpdatedAt: p.updatedAt };
-  await kv().lpush(ackKey(orgId), c, 500);
-  return c;
+  return addAck(ackKey(orgId), me, { template: PVC_TEMPLATE, text: PVC_CONFIRM_TEXT, version: p.version, updatedAt: p.updatedAt });
 }
 
 export async function listTrainings(orgId: string): Promise<Training[]> {
@@ -173,7 +174,10 @@ export async function addTraining(orgId: string, b: any, by: string): Promise<Tr
   const t: Training = {
     id: `SK-${randomBytes(4).toString("hex").toUpperCase()}`,
     date: date(b?.date) || "",
-    kind: ["entry", "annual", "extra"].includes(b?.kind) ? b.kind : "annual",
+    kind: ["entry", "annual", "extra", "exam"].includes(b?.kind) ? b.kind : "annual",
+    provider: b?.provider in TRAINING_PROVIDER ? b.provider : undefined,
+    exam: b?.exam in TRAINING_EXAM ? b.exam : undefined,
+    examiner: b?.exam in TRAINING_EXAM ? s(b?.examiner, 160) : undefined,
     lecturer: s(b?.lecturer, 160) || "",
     topics: s(b?.topics, 1000) || "",
     place: s(b?.place, 160),
@@ -186,7 +190,10 @@ export async function addTraining(orgId: string, b: any, by: string): Promise<Tr
     createdBy: by.slice(0, 120),
   };
   if (!t.date) throw err("Zadajte dátum školenia.");
-  if (!t.lecturer) throw err("Zadajte lektora.");
+  if (t.kind === "exam" && !t.exam) throw err("Vyberte spôsob preskúšania.");
+  // pri samotnom preskúšaní stačí ten, kto preskúšal
+  if (t.kind === "exam" && !t.lecturer) t.lecturer = t.examiner || "";
+  if (!t.lecturer) throw err(t.kind === "exam" ? "Zadajte, kto zamestnancov preskúšal." : "Zadajte lektora.");
   if (!t.participants.length) throw err("Zadajte aspoň jedného účastníka.");
   await kv().lpush(trKey(orgId), t, 500);
   return t;
@@ -194,7 +201,7 @@ export async function addTraining(orgId: string, b: any, by: string): Promise<Tr
 
 /** Ročné školenie: posledné školenie (ročné, vstupné alebo mimoriadne) staršie ako 12 mesiacov alebo žiadne = treba naplánovať. */
 export function trainingStatus(list: Training[], now = new Date()): { last?: string; due: boolean; dueDate?: string } {
-  const last = list.map((t) => t.date).sort().pop();
+  const last = list.filter((t) => t.kind !== "exam").map((t) => t.date).sort().pop();
   if (!last) return { due: true };
   const d = new Date(last);
   d.setFullYear(d.getFullYear() + 1);

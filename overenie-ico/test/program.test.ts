@@ -40,7 +40,7 @@ async function main() {
   // každé políčko stránky má vysvetlivku „i“ a žiadna vysvetlivka neostala bez políčka
   {
     const page = readFileSync(join(__dirname, "../app/app/aml/program/page.tsx"), "utf8");
-    const used = [...page.matchAll(/<L t="([^"]+)"/g), ...page.matchAll(/\{field\("([^"]+)"/g)].map((m) => m[1]);
+    const used = [...page.matchAll(/<L t="([^"]+)"/g), ...page.matchAll(/\{field\("([^"]+)"/g), ...(page.match(/labels=\{\{([^}]+)\}\}/)?.[1] || "").matchAll(/: "([^"]+)"/g)].map((m) => m[1]);
     const help = Object.keys(PROGRAM_HELP);
     assert.ok(used.length >= 40);
     assert.deepEqual(used.filter((x) => !help.includes(x)), [], "políčka bez vysvetlivky");
@@ -75,6 +75,16 @@ async function main() {
   assert.equal(list[0].participants.length, 1);
   assert.deepEqual(trainingStatus(list, new Date("2026-12-26")), { last: "2025-11-01", due: true, dueDate: "2026-11-01" });
   assert.equal(trainingStatus(list, new Date("2026-06-01")).due, false);
+
+  // preskúšanie: aj interné; samotné preskúšanie nenahrádza ročnú prípravu
+  await assert.rejects(addTraining("org9", { date: "2026-12-01", kind: "exam", participants: [{ name: "Mária" }] }, "Admin"), /spôsob preskúšania/);
+  await assert.rejects(addTraining("org9", { date: "2026-12-01", kind: "exam", exam: "oral", participants: [{ name: "Mária" }] }, "Admin"), /kto zamestnancov preskúšal/);
+  const ex = await addTraining("org9", { date: "2026-12-01", kind: "exam", exam: "oral", examiner: "Eva Určená", provider: "internal", participants: [{ name: "Mária", result: "vyhovela" }] }, "Admin");
+  assert.deepEqual([ex.provider, ex.exam, ex.examiner, ex.lecturer, ex.participants[0].result], ["internal", "oral", "Eva Určená", "Eva Určená", "vyhovela"]);
+  assert.equal(trainingStatus(await listTrainings("org9"), new Date("2026-12-26")).due, true);
+  const withExam = await addTraining("org9", { date: "2026-12-02", kind: "annual", lecturer: "JUDr. Lektor", provider: "neznámy", exam: "written", participants: [{ name: "Mária" }] }, "Admin");
+  assert.deepEqual([withExam.provider, withExam.exam], [undefined, "written"]);
+  assert.equal(trainingStatus(await listTrainings("org9"), new Date("2026-12-26")).due, false);
 
   // NOO: vidí oznamovateľ a určená osoba, nie iný zamestnanec; rozhoduje len určená osoba
   await assert.rejects(createNoo("org1", { client: "Klient", deal: "" }, { email: "peter@firma.sk" }), /Opíšte obchod/);

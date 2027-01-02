@@ -1,4 +1,5 @@
 import { companyKey } from "../sources/fs";
+import { orsrIdentify } from "../sources/orsr";
 import { runOne } from "../scan";
 import { suggestCompanies, type Suggestion } from "../suggest";
 import type { CheckResult, CompanyProfile } from "../types";
@@ -8,7 +9,7 @@ import type { CheckResult, CompanyProfile } from "../types";
  * orgán. Podľa IČO; ak ho firma v aplikácii nemá uložené, podľa obchodného mena – len keď sa celé meno vrátane právnej formy zhoduje
  * práve s jednou existujúcou firmou (inak sa nič nehádá a používateľ si firmu vyberie).
  */
-export interface FirmData { ico: string; name: string; address?: string; statutory?: string; terminated?: string; by: "ico" | "name" }
+export interface FirmData { ico: string; name: string; address?: string; statutory?: string; terminated?: string; /** právna forma a spôsob konania podľa obchodného registra (len na vyžiadanie – smernica) */ sole?: boolean; acting?: string; by: "ico" | "name" }
 
 const digits = (v?: string) => String(v || "").replace(/\D/g, "");
 
@@ -28,10 +29,13 @@ export function statutoryLine(list: { name: string; role?: string }[] = []): str
   return out || undefined;
 }
 
-type Deps = { suggest: (q: string) => Promise<{ items: Suggestion[] }>; rpo: (ico: string) => Promise<{ check: CheckResult; profile: CompanyProfile } | null> };
-const live: Deps = { suggest: suggestCompanies, rpo: (ico) => runOne(ico, "rpo", {}) };
+/** Podnikateľ – fyzická osoba (živnostník, SZČO) podľa právnej formy z registra. */
+export const isSole = (legalForm?: string) => /fyzick|živnost|samostatne hospod|slobodné povolan/i.test(legalForm || "");
 
-export async function firmFromRegister(q: { ico?: string; name?: string }, deps: Deps = live): Promise<{ firm?: FirmData; reason?: string }> {
+type Deps = { acting?: (ico: string) => Promise<string | undefined>; suggest: (q: string) => Promise<{ items: Suggestion[] }>; rpo: (ico: string) => Promise<{ check: CheckResult; profile: CompanyProfile } | null> };
+const live: Deps = { suggest: suggestCompanies, rpo: (ico) => runOne(ico, "rpo", {}), acting: async (ico) => (await orsrIdentify(ico, 6000).catch(() => null))?.acting };
+
+export async function firmFromRegister(q: { ico?: string; name?: string; details?: boolean }, deps: Deps = live): Promise<{ firm?: FirmData; reason?: string }> {
   let ico = digits(q.ico);
   let by: FirmData["by"] = "ico";
   if (ico && (ico.length < 6 || ico.length > 8)) return { reason: "IČO má 6 až 8 číslic." };
@@ -47,5 +51,7 @@ export async function firmFromRegister(q: { ico?: string; name?: string }, deps:
   const r = await deps.rpo(ico.padStart(8, "0"));
   const p = r?.profile;
   if (!p?.name || p.notFound) return { reason: r?.check.status === "error" ? "Register teraz neodpovedá – údaje vyplňte ručne alebo to skúste neskôr." : "IČO sa v registri nenašlo." };
-  return { firm: { ico: p.ico, name: p.name, address: p.address || undefined, statutory: statutoryLine(p.statutory), terminated: p.terminated || undefined, by } };
+  const sole = q.details ? isSole(p.legalForm) : undefined;
+  const acting = q.details && !sole ? await deps.acting?.(p.ico).catch(() => undefined) : undefined;
+  return { firm: { ...(q.details ? { sole, acting } : {}), ico: p.ico, name: p.name, address: p.address || undefined, statutory: statutoryLine(p.statutory), terminated: p.terminated || undefined, by } };
 }

@@ -82,6 +82,14 @@ export function hasRetro(org?: { plan?: OrgPlan; addons?: { retro?: boolean }; o
   if (!org || org.oneOff) return false;
   return Boolean(org.addons?.retro) || Boolean(org.plan && WATCH_TIERS.includes(org.plan.tier));
 }
+/** Smernica o preverovaní partnerov: v Balíku Pro, Premium a na mieru v cene, inak dokúpená jednorazovo (49 €) – aj k účtu bez balíka. */
+export const POLICY_TIERS: TierKey[] = ["pro", "premium", "namieru"];
+export function hasPolicy(org?: { plan?: OrgPlan; addons?: { policy?: boolean }; oneOff?: boolean; mode?: string } | null): boolean {
+  if (!org) return false;
+  if (org.addons?.policy) return true;
+  if (org.oneOff) return false;
+  return org.plan ? POLICY_TIERS.includes(org.plan.tier) : org.mode === "advokat";
+}
 export const WATCH_UPSELL = "Strážca je súčasťou Balíka Plus, Pro a Premium. K Balíku Štart alebo AML balíku ho dokúpite za 19 € mesačne (do 25 sledovaných partnerov) – stačí nám napísať.";
 /** doplnky k Balíku Štart a AML balíkom (v Balíku Pro, Premium a na mieru sú v cene) */
 export const ADDON_WATCH_PRICE = 19;

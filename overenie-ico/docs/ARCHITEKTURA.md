@@ -4,7 +4,7 @@
 > (pravidlá na konci). `npm test` (súbor `test/docs.test.ts`) kontroluje, že tu je každý zdroj, každé zadanie AI a každá
 > premenná prostredia, ktorú kód používa. Diagramy sú v Mermaid – GitHub ich vykreslí priamo.
 >
-> Stav k verzii **2.51.6** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
+> Stav k verzii **2.52.0** (december 2026). Podrobnosti k jednotlivým registrom: [ZDROJE.md](ZDROJE.md), história zmien: [STAV.md](STAV.md),
 > nasadenie: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Obsah
@@ -530,6 +530,7 @@ flowchart LR
 | `aml.test.ts` | AML: porovnanie mien (diakritika, tituly, právna forma, prepis z cyriliky, dátum narodenia), odpoveď a klient dilisense (hlavička, parametre, kvóta), zoznam mien zo subjektu a KUV, vyhodnotenie zhôd (sankcia subjektu → kritické, menovec → manuálne, PEP → 0 b., chyba poskytovateľa) |
 | `backup.test.ts` | záloha posledného úspešného výsledku registra (`lib/backup.ts`): čo sa ukladá, vek, doplnenie profilu, výnimky (sankcie, PEP, AML), vypnutie; platená záloha FirmAPI (`firmapiFallback.ts`): jedno volanie na preverenie, mapovanie dlžníkov / indexu / DPH / RPO, 403 → len stav dlžníka, mesačný strop, vypnutie; v `offline.test.ts` výpadok FS a RÚZ → výsledok zo zálohy, spätné preverenie bez zálohy |
 | `program.test.ts` | predvyplnenie povinnej osoby z registra (`lib/aml/firm.ts`: IČO firmy, inak jediná zhoda celého mena; `/api/aml/program?register=1`), potvrdenie pred tlačou (`confirmPrint`, kľúč `aml:pvcack:{org}`), program vlastnej činnosti (`lib/aml/program.ts`: určená osoba s e-mailom, oddelenie firiem), odborná príprava (povinné polia, stav ročného školenia), interné hlásenia NOO (vidí len oznamovateľ a určená osoba / zástupca, rozhoduje len určená osoba, odôvodnenie) |
+| `policy.test.ts` | smernica o preverovaní partnerov (`lib/policy-text.ts` znenie, `lib/policy.ts` údaje `policy:{org}` a potvrdenia `policy:ack:{org}`, stránka `/app/smernica`, `/api/policy`): znenie podľa právnej formy, nárok (`hasPolicy` – Pro, Premium, na mieru, inak doplnok `addons.policy` 49 € jednorazovo), povinné „kto rozhoduje“, potvrdenie pred stiahnutím, spôsob konania z orsr.sk, objednávka |
 | `courts.test.ts` | súdne konania: popis záznamu, zhoda podľa obchodného mena/IČO, skúšanie názvu zdroja a jeho zapamätanie, zlyhanie → manuálne; spôsob konania z ORSR (`actingText`); prechod API RPO na `rpoapi.minv.sk` k 1. 1. 2027 (`rpoHost.ts`: poradie adries, záloha pri chybe spojenia) |
 | `ares.test.ts` | ARES: parser odpovede VR (platné obchodné meno, bez vymazaných a zaniknutých členov, podiel v percentách aj zlomkom), česká matka vo vlastníckej štruktúre (nepriami spoločníci, návrh KUV), nenájdený subjekt (404) |
 | `fsexports.test.ts` | exporty FS (ZIP+XML): parser riadkov bez schémy, denný index platiteľov DPH, história zrušení (okno dní), záloha DPH `vatFromIndex` pri výpadku API (len index nie starší ako 3 dni, vždy „Overiť manuálne“) |

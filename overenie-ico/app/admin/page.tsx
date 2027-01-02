@@ -79,6 +79,7 @@ const TYPE: Record<string, string> = {
   twofa_recovery: "Prihlásenie záložným kódom",
   mail_failed: "Neodoslaný e-mail",
   aml_record: "AML záznam",
+  policy: "Smernica",
   ov_import: "Import OV",
 };
 const dt = (s?: string) => (s ? new Date(s).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" }) : "–");
@@ -322,7 +323,7 @@ export default function AdminPage() {
           </div>
         </section>
 
-        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id, plan: planOfOrder(o) })} />
+        <OrdersPanel onCreateOrg={(o: Order) => setPrefill({ name: o.company, ico: o.ico, mode: ["rozsirene", "pro", "premium"].includes(o.plan) ? "advokat" : "firma", seats: o.users, orderId: o.id, plan: planOfOrder(o), oneOff: o.plan === "smernica", addons: { ...(o.watchAddon ? { watch: true } : {}), ...(o.retroAddon ? { retro: true } : {}), ...(o.policyAddon || o.plan === "smernica" ? { policy: true } : {}) } })} />
 
         <AiSettings />
         <NewsletterPanel />

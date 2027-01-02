@@ -787,7 +787,7 @@ export default function Page() {
 
       <main className="wrap">
         <section className={`hero no-print${report && !report.notFound ? " compact" : ""}`}>
-          <div className="app-kicker"><span>Preverenie partnera · <a href="/navod-preverenie-partnera.pdf" target="_blank" rel="noreferrer">Návod (PDF)</a></span><ListsUpdated /></div>
+          <div className="app-kicker"><span>Preverenie partnera · <a href="/navod-preverenie-partnera.pdf" target="_blank" rel="noreferrer">Návod (PDF)</a> · <a href="/app/smernica">Smernica pre firmu</a></span><ListsUpdated /></div>
           {me && <UsageBar kind="check" isAdmin={me.role === "admin"} />}
           <h1>Koho <span className="acc">preveríme?</span></h1>
           <p>

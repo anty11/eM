@@ -94,7 +94,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: "Koľko to stojí?",
-        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, preverenie partnera + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Plus 179 € mesačne (75 preverení, Strážca), Balík Pro 249 € mesačne, Balík Premium od 499 € mesačne (konečná cena podľa vašich požiadaviek). AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo. Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
+        a: `Jednorazovo bez zmluvy: AML overenie klienta ${price("aml")}, preverenie partnera ${price("partner")}, preverenie partnera + AML ${price("complete")}. Balíky na zmluvu: Balík Štart od 39 € mesačne (10, 25 alebo 50 preverení), Balík Plus 179 € mesačne (75 preverení, Strážca), Balík Pro 249 € mesačne, Balík Premium od 499 € mesačne (konečná cena podľa vašich požiadaviek). AML od 29 € mesačne, program vlastnej činnosti 199 € jednorazovo, smernica o preverovaní partnerov 49 € jednorazovo (od Balíka Pro v cene). Všetky ceny sú bez DPH. Ak zaplatíte balík na rok vopred, platíte len 10 mesiacov – 2 mesiace máte zadarmo.`,
         home: true,
       },
       {
@@ -107,7 +107,11 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: "Aký je rozdiel medzi Balíkom Štart, Plus, Pro a Premium?",
-        a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Balík Štart je len preverenie partnerov, cena podľa počtu preverení. Balík Plus pridáva Strážcu (opakovaná kontrola do 50 partnerov), spätné preverenie, 75 preverení a 3 používateľov. Balík Pro má 100 preverení, 5 používateľov, Strážcu pre všetkých stálych partnerov a prácu so zoznamami v Exceli. Balík Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
+        a: "Všetky preverujú všetkých 21 registrov a zdrojov a majú klientsku sekciu, koncepty a databázu preverení. Balík Štart je len preverenie partnerov, cena podľa počtu preverení. Balík Plus pridáva Strážcu (opakovaná kontrola do 50 partnerov), spätné preverenie, 75 preverení a 3 používateľov. Balík Pro má 100 preverení, 5 používateľov, Strážcu pre všetkých stálych partnerov, prácu so zoznamami v Exceli a smernicu o preverovaní partnerov. Balík Premium má neobmedzené preverenia, AML aj s programom vlastnej činnosti, jedno školenie ročne, prednostný kontakt na advokáta a prioritnú podporu. Ak si neviete vybrať, pripravíme balík na mieru.",
+      },
+      {
+        q: "Načo je smernica o preverovaní partnerov?",
+        a: "Je to interný dokument, ktorým sa firma rozhodne, že partnerov bude preverovať, a určí koho, kedy, kto preveruje a kto o obchode rozhoduje. Vyplníte ju v klientskej sekcii, firmu a štatutárov doplníme z registra a vytlačíte ju na podpis aj s prílohou pre zamestnancov. Je to vzor, nie právna služba – prispôsobíte si ho svojej firme. V Balíku Pro a Premium je v cene, inak stojí 49 € jednorazovo.",
       },
       {
         q: "Je v cene aj právna rada?",

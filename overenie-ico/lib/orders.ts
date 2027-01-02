@@ -20,7 +20,7 @@ export interface Order {
   users: number;
   /** Od 27. 12. 2026: start / pro / premium (balíky), aml (AML 5, AML 20, AML podklady), skolenie, namieru, jednorazove.
    *  standard / rozsirene = staršie objednávky (Základný / Rozšírený balík). */
-  plan: "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "namieru" | "jednorazove" | "standard" | "rozsirene";
+  plan: "start" | "plus" | "pro" | "premium" | "aml" | "skolenie" | "smernica" | "namieru" | "jednorazove" | "standard" | "rozsirene";
   /** voľba v rámci plánu: Štart 10/25/50, AML aml-5/aml-20/aml-docs, školenie obozretne/aml/oboje */
   option?: string;
   /** AML k balíku Štart alebo Pro */
@@ -30,6 +30,8 @@ export interface Order {
   /** doplnky k Balíku Štart / AML balíku: Strážca (19 € mesačne), spätné preverenie (9,90 € mesačne) */
   watchAddon?: boolean;
   retroAddon?: boolean;
+  /** smernica o preverovaní partnerov k Balíku Štart, Plus a AML (49 € jednorazovo; od Pro v cene) */
+  policyAddon?: boolean;
   /** školenie k balíku (nevylučuje sa s balíkom): obozretne / aml / oboje */
   training?: string;
   /** pri jednorazovom overení: druh (aml / partner / complete) a koho preveriť */
@@ -74,7 +76,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
   if (phone && !/^[+\d][\d\s/()-]{5,}$/.test(phone)) throw new OrderError("Neplatné telefónne číslo.");
   if (input.consent !== true && input.consent !== "true" && input.consent !== "on") throw new OrderError("Potvrďte súhlas so spracovaním údajov.");
   const users = Math.min(500, Math.max(1, parseInt(String(input.users || "1"), 10) || 1));
-  const plan: Order["plan"] = (["start", "plus", "pro", "premium", "aml", "skolenie", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
+  const plan: Order["plan"] = (["start", "plus", "pro", "premium", "aml", "skolenie", "smernica", "namieru", "jednorazove", "standard", "rozsirene"] as const).find((p) => p === input.plan) || "start";
   // jednorazové overenie objednáva podnikateľ (IČO) – prístup do klientskej sekcie patrí firme. Údaje o fyzickej osobe, dôvod overenia
   // a potvrdenie obchodného vzťahu sa zadávajú až v klientskej sekcii (AML overenie ich vyžaduje – ochrana pred lustráciou).
   if (plan === "jednorazove" && !ico) throw new OrderError("Jednorazové overenie objednáva podnikateľ – zadajte IČO objednávateľa.");
@@ -99,6 +101,7 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
     ...(input.strazca === true || input.strazca === "on" ? { strazca: true } : {}),
     ...((input.watchAddon === true || input.watchAddon === "on") && (plan === "start" || plan === "aml") ? { watchAddon: true } : {}),
     ...((input.retroAddon === true || input.retroAddon === "on") && (plan === "start" || plan === "aml") ? { retroAddon: true } : {}),
+    ...((input.policyAddon === true || input.policyAddon === "on") && (plan === "start" || plan === "plus" || plan === "aml") ? { policyAddon: true } : {}),
     ...(["start", "plus", "pro", "premium", "aml"].includes(plan) && ["obozretne", "aml", "oboje"].includes(String(input.training)) ? { training: String(input.training) } : {}),
     message: str(input.message, 2000),
     consent: true,
@@ -112,12 +115,12 @@ export async function createOrder(input: Record<string, unknown>, ip: string): P
 }
 
 const TRAINING_NAME: Record<string, string> = { obozretne: "Preverovanie partnerov", aml: "AML", oboje: "Obe školenia" };
-const PLAN_NAME: Record<string, string> = { start: "Balík Štart", plus: "Balík Plus", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
+const PLAN_NAME: Record<string, string> = { start: "Balík Štart", plus: "Balík Plus", pro: "Balík Pro", premium: "Balík Premium", aml: "AML balík", skolenie: "Školenie", smernica: "Smernica o preverovaní partnerov", namieru: "Balík na mieru", jednorazove: "Jednorazové overenie", standard: "Štandard", rozsirene: "Rozšírené" };
 
 /** E-maily k objednávke: potvrdenie zákazníkovi a upozornenie na ORDER_NOTIFY_EMAIL (inak ADMIN_EMAILS). Bez Resendu sa neposiela nič. */
 async function mailOrder(o: Order, text: string) {
   if (!mailEnabled()) return;
-  const what = `${PLAN_NAME[o.plan] || o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca" : ""}${o.retroAddon ? " + spätné preverenie" : ""}${o.training ? ` + školenie (${TRAINING_NAME[o.training] || o.training})` : ""}`;
+  const what = `${PLAN_NAME[o.plan] || o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca" : ""}${o.retroAddon ? " + spätné preverenie" : ""}${o.policyAddon ? " + smernica" : ""}${o.training ? ` + školenie (${TRAINING_NAME[o.training] || o.training})` : ""}`;
   await sendMail({
     to: o.email,
     subject: `Prijali sme vašu objednávku ${o.id} – Obozretne`,
@@ -129,7 +132,7 @@ async function mailOrder(o: Order, text: string) {
 
 async function notify(o: Order) {
   const url = process.env.ORDER_WEBHOOK_URL;
-  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca (19 €/mes.)" : ""}${o.retroAddon ? " + spätné preverenie (9,90 €/mes.)" : ""}${o.training ? ` + školenie ${TRAINING_NAME[o.training] || o.training}` : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
+  const text = `Nová objednávka ${o.id}: ${o.company} (IČO ${o.ico || "–"}), ${o.contactName}, ${o.email}, ${o.phone || "–"}, ${o.users} používateľov, verzia ${o.plan}${o.option ? ` ${o.option}` : ""}${o.amlAddon ? " + AML" : ""}${o.watchAddon ? " + Strážca (19 €/mes.)" : ""}${o.retroAddon ? " + spätné preverenie (9,90 €/mes.)" : ""}${o.policyAddon ? " + smernica (49 € jednorazovo)" : ""}${o.training ? ` + školenie ${TRAINING_NAME[o.training] || o.training}` : ""}${o.yearly ? ", ročne" : ""}${o.oneOff ? ` (${o.oneOff}: ${o.target || "–"}${o.purpose ? `; fyzická osoba, dôvod: ${foPurposeLabel(o.purpose)}` : ""})` : ""}${o.volume ? `, ${o.volume} overení/mes.` : ""}${o.strazca ? ", záujem o Strážcu" : ""}. ${o.message}`;
   await mailOrder(o, text);
   if (!url) return;
   await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, order: o }) });

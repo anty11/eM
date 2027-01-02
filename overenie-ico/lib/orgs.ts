@@ -22,7 +22,7 @@ export interface Org {
   disabled?: boolean;
   note?: string;
   /** Doplnky za poplatok: program vlastnej činnosti a AML agenda (`program`), prioritná podpora (`priority`) */
-  addons?: { program?: boolean; priority?: boolean; /** Strážca dokúpený k Balíku Štart / AML (19 € mesačne, do 25 partnerov) */ watch?: boolean; /** spätné preverenie dokúpené k nižšiemu balíku (9,90 € mesačne) */ retro?: boolean };
+  addons?: { program?: boolean; priority?: boolean; /** Strážca dokúpený k Balíku Štart / AML (19 € mesačne, do 25 partnerov) */ watch?: boolean; /** spätné preverenie dokúpené k nižšiemu balíku (9,90 € mesačne) */ retro?: boolean; /** smernica o preverovaní partnerov dokúpená jednorazovo (49 €; v Pro, Premium a na mieru v cene) */ policy?: boolean };
   /** Zmluvný balík a limity (lib/plans.ts) – podľa neho sa počíta využitie za fakturačné obdobie */
   plan?: import("./plans").OrgPlan;
   /** Číslo objednávky, z ktorej firma vznikla */
@@ -135,6 +135,7 @@ export async function updateOrg(id: string, change: Partial<Pick<Org, "name" | "
     if (change.addons.priority !== undefined) a.priority = Boolean(change.addons.priority);
     if (change.addons.watch !== undefined) a.watch = Boolean(change.addons.watch);
     if (change.addons.retro !== undefined) a.retro = Boolean(change.addons.retro);
+    if (change.addons.policy !== undefined) a.policy = Boolean(change.addons.policy);
     o.addons = a;
   }
   if (change.plan !== undefined) {

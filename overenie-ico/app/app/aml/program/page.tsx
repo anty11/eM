@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Header, { useMe } from "../../../components/Header";
+import FirmFields, { bodiesOf } from "../../../components/FirmFields";
 import { withOrg } from "../../../components/org";
 import { L } from "./help";
-import { NOO_FORMS, TRAINING_KIND, type NooReport, type ProgramSettings, type Training } from "@/lib/aml/program";
-import type { FirmData } from "@/lib/aml/firm";
-import type { Suggestion } from "@/lib/suggest";
+import { NOO_FORMS, TRAINING_EXAM, TRAINING_KIND, TRAINING_PROVIDER, type NooReport, type ProgramSettings, type Training } from "@/lib/aml/program";
 import { SECTORS, SECTOR_KEYS, programGaps } from "@/lib/aml/sectors";
 
 const d = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "–");
@@ -25,7 +24,7 @@ export default function AmlProgramPage() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [p, setP] = useState<ProgramSettings>({});
-  const [tr, setTr] = useState({ date: new Date().toISOString().slice(0, 10), kind: "annual", lecturer: "", place: "", topics: "Osnova podľa programu (Príloha 4), body 1 – 9", durationMin: "90", participants: "" });
+  const [tr, setTr] = useState({ date: new Date().toISOString().slice(0, 10), kind: "annual", provider: "internal", exam: "", examiner: "", lecturer: "", place: "", topics: "Osnova podľa programu (Príloha 4), body 1 – 9", durationMin: "90", participants: "" });
   const [noo, setNoo] = useState({ client: "", clientId: "", deal: "", forms: [] as number[], suspicion: "", executed: "ongoing", attachments: "", recordId: "" });
   const [dec, setDec] = useState<Record<string, { verdict: string; reason: string; delayed: string; fsjSentAt: string; fsjRef: string; nextSteps: string }>>({});
 
@@ -34,44 +33,6 @@ export default function AmlProgramPage() {
       .then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.error || `Chyba ${x.status}`); setData(j); setP(j.program || {}); })
       .catch((e) => setErr(e.message));
   useEffect(() => { if (me) load(); }, [me]);
-  // údaje firmy z registra: pri nevyplnenom programe sa doplnia samé (len prázdne polia), inak po výbere firmy, zadaní IČO alebo tlačidlom
-  const [reg, setReg] = useState<{ busy?: boolean; note?: string; warn?: boolean }>({});
-  const [sugs, setSugs] = useState<Suggestion[]>([]);
-  const [typed, setTyped] = useState("");
-  const regSeq = useRef(0);
-  const autoDone = useRef(false);
-  async function fillFromRegister(ico: string, mode: "empty" | "refresh" | "replace") {
-    const seq = ++regSeq.current;
-    setReg({ busy: true });
-    const j: { firm?: FirmData; reason?: string } = await fetch(withOrg(`/api/aml/program?register=1${ico ? `&ico=${encodeURIComponent(ico)}` : ""}`)).then((x) => x.json()).catch(() => ({ reason: "Register teraz neodpovedá – údaje vyplňte ručne." }));
-    if (seq !== regSeq.current) return; // medzitým používateľ vybral inú firmu
-    const f = j.firm;
-    if (!f) return setReg({ note: `${j.reason || "Údaje sa nepodarilo načítať."}${mode === "empty" ? "" : " Ostatné polia ostali nezmenené, skontrolujte ich."}`, warn: mode !== "empty" });
-    setP((x) => {
-      // iné IČO v rozpísanom programe sa pri automatickom doplnení nemieša s údajmi z registra
-      if (mode === "empty" && x.ico && x.ico.replace(/\D/g, "").padStart(8, "0") !== f.ico) return x;
-      const v = (cur: string | undefined, next: string | undefined) => (mode === "replace" ? next || "" : mode === "refresh" ? next || cur : cur || next);
-      return { ...x, orgName: v(x.orgName, f.name), ico: v(x.ico, f.ico), address: v(x.address, f.address), statutory: v(x.statutory, f.statutory) };
-    });
-    setReg({
-      note: `Údaje sú doplnené z Registra právnických osôb${f.by === "name" ? ` podľa obchodného mena (${f.name}, IČO ${f.ico})` : ""} – skontrolujte ich a program uložte.${f.statutory ? "" : " Štatutárny orgán register neuvádza, doplňte ho ručne."}${f.terminated ? " Pozor: firma je v registri zaniknutá." : ""}`,
-      warn: Boolean(f.terminated),
-    });
-  }
-  useEffect(() => {
-    if (!data || autoDone.current) return;
-    autoDone.current = true;
-    if (!data.program.updatedAt) void fillFromRegister("", "empty");
-  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const q = typed.trim();
-    if (q.length < 2) return setSugs([]);
-    const ctrl = new AbortController();
-    const t = setTimeout(() => fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: ctrl.signal }).then((r) => r.json()).then((j) => setSugs(j.items || [])).catch(() => {}), 250);
-    return () => { clearTimeout(t); ctrl.abort(); };
-  }, [typed]);
-  const pick = (ico: string) => { setTyped(""); setSugs([]); void fillFromRegister(ico, "replace"); };
-
   // rozpracované AML overenie v tejto karte – návrat bez straty údajov (obnoví ho stránka AML)
   const [amlDraft, setAmlDraft] = useState("");
   useEffect(() => {
@@ -91,7 +52,7 @@ export default function AmlProgramPage() {
     setMsg(ok); await load(); return true;
   }
   // štatutári z registra („meno, funkcia; …“) ako ponuka pri určenej osobe, zástupcovi a schválení
-  const bodies = (p.statutory || "").split(";").map((x) => x.trim()).filter(Boolean).map((x) => { const i = x.lastIndexOf(", "); return i > 0 ? { name: x.slice(0, i), role: x.slice(i + 2), full: x } : { name: x, role: "", full: x }; });
+  const bodies = bodiesOf(p.statutory);
   const setDesignatedName = (v: string) => setP((x) => {
     const b = bodies.find((y) => y.name === v);
     return { ...x, designated: { ...(x.designated || { name: "" }), name: v, ...(b?.role && !x.designated?.role ? { role: b.role } : {}) } };
@@ -110,7 +71,7 @@ export default function AmlProgramPage() {
           <a href="/app/aml" className="btn ghost">{amlDraft ? `← Späť na rozpracované AML overenie${amlDraft !== "1" ? ` (${amlDraft})` : ""}` : "← AML overenie"}</a>
         </div>
         <h1 style={{ margin: "8px 0 4px" }}>Program, školenia a hlásenia</h1>
-        <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny, ktorú pred použitím posúdi advokát.</p>
+        <p className="hint" style={{ marginTop: 0 }}>Povinnosti povinnej osoby podľa § 20 zákona č. 297/2008 Z. z. Text programu vychádza zo šablóny; jeho posúdenie, prispôsobenie a použitie je na zvážení spoločnosti.</p>
         {me && !me.addons?.program ? (
           <div className="fsj-box">
             <h3>Doplnok za poplatok</h3>
@@ -127,37 +88,8 @@ export default function AmlProgramPage() {
             <section className="card">
               <h2>1. Program vlastnej činnosti</h2>
               <p className="hint">{data.program.updatedAt ? `Naposledy upravil ${data.program.updatedBy} ${d(data.program.updatedAt)}.` : "Program zatiaľ nie je vyplnený."} {data.program.reviewDate && data.program.reviewDate < new Date().toISOString().slice(0, 10) ? "Termín revízie hodnotenia rizík uplynul." : ""}</p>
-              <div className="aml-grid">
-                <div className="field">
-                  <L t="Obchodné meno povinnej osoby" htmlFor="pvc-name" />
-                  <div style={{ position: "relative" }}>
-                    <input id="pvc-name" value={p.orgName || ""} placeholder={me.orgName || ""} autoComplete="off" onChange={(e) => { setP({ ...p, orgName: e.target.value }); setTyped(e.target.value); }} onBlur={() => setTimeout(() => setTyped(""), 150)} />
-                    {typed && sugs.length > 0 && (
-                      <ul className="suggest" role="listbox">
-                        {sugs.map((x) => (
-                          <li key={x.ico}>
-                            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(x.ico)}>
-                              <span className={`sg-dot${x.terminated ? " off" : ""}`} />
-                              <span className="sg-main"><span className="sg-name">{x.name}</span><span className="sg-meta">IČO {x.ico}</span></span>
-                              <span className="sg-town">{x.town || ""}</span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-                <div className="field">
-                  <L t="IČO" htmlFor="pvc-ico" />
-                  <input id="pvc-ico" value={p.ico || ""} inputMode="numeric" onChange={(e) => { const v = e.target.value; setP({ ...p, ico: v }); if (v.replace(/\s/g, "").match(/^\d{8}$/)) pick(v.replace(/\s/g, "")); }} />
-                </div>
-                {field("Sídlo", "address")}
-                {field("Štatutárny orgán (zodpovedá za program)", "statutory")}
-              </div>
-              <p className="hint" role="status" style={{ marginTop: 0, ...(reg.warn ? { color: "var(--warn)" } : {}) }}>
-                {reg.busy ? "Načítavam údaje firmy z registra…" : reg.note || "Stačí zadať IČO alebo vybrať firmu podľa názvu – sídlo a štatutárny orgán sa doplnia z registra."}{" "}
-                {!reg.busy && <button type="button" className="linkbtn" onClick={() => fillFromRegister((p.ico || "").replace(/\D/g, ""), "refresh")}>Načítať z registra</button>}
-              </p>
+              <FirmFields value={p} onChange={(f) => setP((x) => ({ ...x, ...f(x) }))} endpoint="/api/aml/program" auto={!data.program.updatedAt} noun="program" placeholder={me.orgName || ""} L={L}
+                labels={{ name: "Obchodné meno povinnej osoby", ico: "IČO", address: "Sídlo", statutory: "Štatutárny orgán (zodpovedá za program)" }} />
               <div className="field"><L t="Odvetvie – podľa neho program doplní typické neobvyklé operácie a rizikové faktory" />
                 <div className="noo-forms">{SECTOR_KEYS.map((k) => (
                   <label key={k} className="check-row"><input type="checkbox" checked={(p.sectors || []).includes(k)} onChange={(e) => setP({ ...p, sectors: e.target.checked ? [...(p.sectors || []), k] : (p.sectors || []).filter((x) => x !== k) })} /><span>{nb(SECTORS[k].label)} <span className="src">{nb(SECTORS[k].ref)}</span></span></label>
@@ -205,26 +137,29 @@ export default function AmlProgramPage() {
               <h2>2. Odborná príprava zamestnancov</h2>
               <p className={data.training.due ? "err" : "hint"}>
                 {data.training.last ? `Posledná odborná príprava ${d(data.training.last)}; ďalšia najneskôr ${d(data.training.dueDate)}.` : "Zatiaľ nie je zaznamenaná žiadna odborná príprava."}
-                {data.training.due ? " Ročná odborná príprava je po termíne – naplánujte ju." : ""} Zamestnanci v styku s klientmi ju absolvujú pred zaradením na prácu a najmenej raz za kalendárny rok.
+                {data.training.last && data.training.due ? " Ročná odborná príprava je po termíne – naplánujte ju." : !data.training.last ? " Zapíšte poslednú, aj keď ste ju robili interne alebo s iným školiteľom." : ""} Zamestnanci v styku s klientmi ju absolvujú pred zaradením na prácu a najmenej raz za kalendárny rok.
               </p>
               {data.trainings.length > 0 && (
-                <table className="mini"><thead><tr><th>Dátum</th><th>Druh</th><th>Lektor</th><th>Účastníci</th><th /></tr></thead><tbody>
-                  {data.trainings.map((t) => <tr key={t.id}><td>{d(t.date)}</td><td>{TRAINING_KIND[t.kind]}</td><td>{t.lecturer}</td><td>{t.participants.length}</td><td><a href={`/app/aml/program/skolenie/${t.id}`}>Záznam na tlač</a></td></tr>)}
+                <table className="mini"><thead><tr><th>Dátum</th><th>Druh</th><th>Zabezpečil</th><th>Preskúšanie</th><th>Účastníci</th><th /></tr></thead><tbody>
+                  {data.trainings.map((t) => <tr key={t.id}><td>{d(t.date)}</td><td>{TRAINING_KIND[t.kind]}</td><td>{t.provider ? TRAINING_PROVIDER[t.provider] : ""}<div className="src">{t.lecturer}</div></td><td>{t.exam ? TRAINING_EXAM[t.exam] : "–"}</td><td>{t.participants.length}</td><td><a href={`/app/aml/program/skolenie/${t.id}`}>Záznam na tlač</a></td></tr>)}
                 </tbody></table>
               )}
-              <h3 style={{ marginTop: 16 }}>Zapísať odbornú prípravu</h3>
+              <h3 style={{ marginTop: 16 }}>Zapísať odbornú prípravu alebo preskúšanie</h3>
               <div className="aml-grid">
                 <div className="field"><L t="Dátum" /><input type="date" value={tr.date} onChange={(e) => setTr({ ...tr, date: e.target.value })} /></div>
                 <div className="field"><L t="Druh" /><select value={tr.kind} onChange={(e) => setTr({ ...tr, kind: e.target.value })}>{Object.entries(TRAINING_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-                <div className="field"><L t="Lektor" /><input value={tr.lecturer} placeholder={p.trainer || ""} onChange={(e) => setTr({ ...tr, lecturer: e.target.value })} /></div>
+                <div className="field"><L t="Kto ju zabezpečil" /><select value={tr.provider} onChange={(e) => setTr({ ...tr, provider: e.target.value })}>{Object.entries(TRAINING_PROVIDER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div className="field"><L t="Lektor" /><input value={tr.kind === "exam" ? "" : tr.lecturer} disabled={tr.kind === "exam"} placeholder={tr.kind === "exam" ? "pri samotnom preskúšaní netreba" : p.trainer || ""} onChange={(e) => setTr({ ...tr, lecturer: e.target.value })} /></div>
                 <div className="field"><L t="Miesto konania" /><input value={tr.place} placeholder={p.address ? `sídlo – ${p.address}` : "sídlo firmy / online"} onChange={(e) => setTr({ ...tr, place: e.target.value })} /></div>
                 <div className="field"><L t="Trvanie (min)" /><input type="number" value={tr.durationMin} onChange={(e) => setTr({ ...tr, durationMin: e.target.value })} /></div>
+                <div className="field"><L t="Preskúšanie zamestnancov" /><select value={tr.exam} onChange={(e) => setTr({ ...tr, exam: e.target.value })}><option value="">{tr.kind === "exam" ? "– vyberte –" : "bez preskúšania"}</option>{Object.entries(TRAINING_EXAM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+                <div className="field"><L t="Kto preskúšal" /><input value={tr.examiner} disabled={!tr.exam} placeholder={tr.exam ? "meno a funkcia" : "vyplňte pri preskúšaní"} onChange={(e) => setTr({ ...tr, examiner: e.target.value })} /></div>
               </div>
               <div className="field"><L t="Obsah" /><input value={tr.topics} onChange={(e) => setTr({ ...tr, topics: e.target.value })} /></div>
-              <div className="field"><L t="Účastníci – jeden na riadok: meno; funkcia; výsledok testu" /><textarea value={tr.participants} placeholder={"Mária Nováková; asistentka; 90 %\nPeter Malý; advokátsky koncipient; 85 %"} onChange={(e) => setTr({ ...tr, participants: e.target.value })} /></div>
+              <div className="field"><L t="Účastníci – jeden na riadok: meno; funkcia; výsledok preskúšania" /><textarea value={tr.participants} placeholder={"Mária Nováková; asistentka; 90 %\nPeter Malý; advokátsky koncipient; 85 %"} onChange={(e) => setTr({ ...tr, participants: e.target.value })} /></div>
               <button className="btn" onClick={async () => {
                 const participants = tr.participants.split("\n").map((l) => l.split(";").map((x) => x.trim())).filter((x) => x[0]).map(([name, role, result]) => ({ name, role, result }));
-                if (await post({ action: "training", training: { ...tr, lecturer: tr.lecturer || p.trainer, place: tr.place || (p.address ? `sídlo – ${p.address}` : ""), participants } }, "Odborná príprava je zapísaná.")) setTr((x) => ({ ...x, participants: "" }));
+                if (await post({ action: "training", training: { ...tr, lecturer: tr.kind === "exam" ? "" : tr.lecturer || p.trainer, place: tr.place || (p.address ? `sídlo – ${p.address}` : ""), participants } }, tr.kind === "exam" ? "Preskúšanie je zapísané." : "Odborná príprava je zapísaná.")) setTr((x) => ({ ...x, participants: "" }));
               }}>Zapísať</button>
             </section>
 
